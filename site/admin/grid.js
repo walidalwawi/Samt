@@ -2299,7 +2299,9 @@ var m = s.match(/^(-?\d+(?:\.\d+)?)(px|%|vh|vw|rem|em)?$/);
 if (!m) return null;
 var u = m[2] || "px";
 if (u === "%" && BOX_VIEW) return Math.round(parseFloat(m[1]) * (side === "t" || side === "b" ? BOX_VIEW.h : BOX_VIEW.w)) / 100 + "px";
-if (u === "%") u = side === "t" || side === "b" ? "vh" : "vw";
+/* A SHARE OF THE WINDOW'S HEIGHT IS A SHARE OF THE SHEET FRAME (--bd-vh, MEASURED BY THE RUNTIME), NOT OF vh: ON AN IPHONE THE TWO ARE NOT THE SAME HEIGHT, AND MIXING THEM MADE THE PINNED STRIP MASSIVE (28 Nov) */
+if (u === "%" && (side === "t" || side === "b")) return "calc(var(--bd-vh, 1vh) * " + m[1] + ")";
+if (u === "%") u = "vw";
 return m[1] + u;
 }
 function boxVal(b, k, phone) {
@@ -3345,7 +3347,7 @@ var x = sheetAx(k, phone) === "x";
 var first = pi === 0;
 var key = x ? (first ? "l" : "r") : (first ? "t" : "b");
 var edge = x ? (first ? "right" : "left") : (first ? "bottom" : "top");
-var wc = BOX_VIEW ? (x ? BOX_VIEW.w : BOX_VIEW.h) + "px" : x ? "100vw" : "100vh";
+var wc = BOX_VIEW ? (x ? BOX_VIEW.w : BOX_VIEW.h) + "px" : x ? "100vw" : "calc(var(--bd-vh, 1vh) * 100)";
 var M = boxLen(boxVal(k.box || {}, "m" + key, phone), key) || "0px";
 return { id: id, pi: pi, N: P.length, P: P, x: x, key: key, edge: edge, drawn: "max(0px, calc(" + wc + " - " + M + "))", len: "max(0px, min(max(calc(" + wc + " - " + M + "), var(--k-pl, 0px)), calc(" + wc + " - 48px)))" };
 }
@@ -4178,6 +4180,38 @@ return out.filter(Boolean).join("\n");
 function bdLayers(doc, preview) {
 var root = doc.getElementById("bd-ly");
 if (!root) return;
+/* ONE HEIGHT FOR EVERYTHING: --bd-vh = 1% OF THE SHEET FRAME AS IT REALLY IS ON THIS SCREEN */
+var vhSync = function () {
+var fh = root.getBoundingClientRect().height;
+if (fh) doc.documentElement.style.setProperty("--bd-vh", Math.round(fh * 100) / 10000 + "px");
+};
+vhSync();
+window.addEventListener("resize", vhSync);
+if (window.visualViewport) window.visualViewport.addEventListener("resize", vhSync);
+/* ?bd-debug IN THE ADDRESS: A BOX OF REAL MEASUREMENTS FROM THIS SCREEN (FOR A SCREENSHOT) */
+if (/bd-debug/.test(String(window.location.href))) setTimeout(function () {
+var R = function (e) { var r = e.getBoundingClientRect(); return Math.round(r.top) + "→" + Math.round(r.bottom) + " (" + Math.round(r.height) + ")"; };
+var probe = doc.createElement("div");
+probe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:100vh;visibility:hidden;";
+doc.body.appendChild(probe);
+var L = ["inner " + window.innerWidth + "×" + window.innerHeight + " · 100vh " + Math.round(probe.getBoundingClientRect().height) + " · vv " + (window.visualViewport ? Math.round(window.visualViewport.height) + "@" + Math.round(window.visualViewport.offsetTop) : "-") + " · dpr " + window.devicePixelRatio, "frame " + R(root) + " · --bd-vh " + doc.documentElement.style.getPropertyValue("--bd-vh") + " · pins " + (root.getAttribute("style") || "").replace(/--bd-pin-/g, "").replace(/\s+/g, "")];
+Array.prototype.forEach.call(root.querySelectorAll(".bd-ly-k"), function (k) {
+L.push("SHEET " + k.getAttribute("data-k") + " " + R(k) + " " + (k.className.match(/is-st-\w+/) || [""])[0] + " " + (k.getAttribute("style") || "").replace(/\s+/g, "").slice(0, 40));
+var t = k.querySelector(".bd-ly-track");
+if (t) L.push(" track " + R(t) + " i=" + t.style.getPropertyValue("--i") + " " + getComputedStyle(t).transform.replace(/\s+/g, ""));
+Array.prototype.forEach.call(k.querySelectorAll(".bd-ly-pane"), function (pn) {
+var pp = pn.querySelector(".bd-ly-paper");
+var pl = pn.querySelector(".bd-panel");
+L.push(" pane " + pn.getAttribute("data-page") + " " + R(pn) + " pt" + getComputedStyle(pn).paddingTop + " | paper " + (pp ? R(pp) + " min" + getComputedStyle(pp).minHeight + " fx" + getComputedStyle(pp).flexGrow : "-") + " | panel " + (pl ? R(pl) : "-"));
+});
+var bl = k.querySelector(":scope > .bd-ly-blur");
+if (bl) L.push(" blur " + R(bl) + " " + String(getComputedStyle(bl).clipPath).slice(0, 70));
+});
+var box = doc.createElement("pre");
+box.style.cssText = "position:fixed;left:4px;right:4px;bottom:90px;z-index:2147483600;margin:0;padding:8px;background:#fff;color:#000;border:2px solid #f00;font:9px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;max-height:60vh;overflow:auto;";
+box.textContent = L.join("\n");
+doc.body.appendChild(box);
+}, 2500);
 var content = doc.getElementById("bd-ly-content");
 var els = Array.prototype.slice.call(root.querySelectorAll(".bd-ly-k"));
 var base = parseInt(root.getAttribute("data-dur"), 10) || 460;
@@ -5038,6 +5072,38 @@ if (window.parent && window.parent !== window && window.parent.__bdInkCache) ret
 } catch (err) {}
 return (window.__bdInkCache = window.__bdInkCache || {});
 })();
+var work = (function () {
+if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap || !window.URL || !window.Blob) return null;
+var jobs = {};
+var n = 0;
+var wk = null;
+var dead = false;
+var fail = function () {
+dead = true;
+Object.keys(jobs).forEach(function (id) { var f = jobs[id]; delete jobs[id]; f(null); });
+};
+var code = "var chain=Promise.resolve();function job(m){return fetch(m.src).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){return createImageBitmap(b);}).then(function(bm){var k=Math.min(1,m.cap/Math.max(bm.width,bm.height));var w=Math.max(1,Math.round(bm.width*k));var h=Math.max(1,Math.round(bm.height*k));var cv=new OffscreenCanvas(w,h);var cx=cv.getContext('2d');cx.drawImage(bm,0,0,w,h);if(bm.close)bm.close();var px=cx.getImageData(0,0,w,h);var d=px.data;for(var i=0;i<d.length;i+=4){var lum=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];var a=Math.max(0,Math.min(1,(232-lum)/172))*(d[i+3]/255);d[i]=m.ink[0];d[i+1]=m.ink[1];d[i+2]=m.ink[2];d[i+3]=Math.round(a*255);}cx.putImageData(px,0,0);return cv.convertToBlob({type:'image/png'});}).then(function(bl){self.postMessage({id:m.id,blob:bl});}).catch(function(){self.postMessage({id:m.id});});}self.onmessage=function(e){var m=e.data;chain=chain.then(function(){return job(m);});};";
+return function (src, ink, cap, cb) {
+if (dead) return cb(null);
+try {
+if (!wk) {
+wk = new Worker(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
+wk.onmessage = function (e) {
+var f = jobs[e.data.id];
+delete jobs[e.data.id];
+if (f) f(e.data.blob || null);
+};
+wk.onerror = fail;
+}
+var id = ++n;
+jobs[id] = cb;
+wk.postMessage({ id: id, src: new URL(src, document.baseURI).href, ink: ink, cap: cap });
+} catch (err) {
+fail();
+cb(null);
+}
+};
+})();
 var bake = function (img) {
 var src = img.getAttribute("data-bd-src") || img.currentSrc || img.src;
 if (!src || src.indexOf("data:") === 0 || src.indexOf("blob:") === 0) return;
@@ -5055,11 +5121,28 @@ if (cache[key] === "…") {
 return;
 }
 if (cache[key]) return done(cache[key]);
+/* A PHONE HAS LITTLE CANVAS MEMORY (SAFARI STOPS DRAWING PAST ITS LIMIT AND THE DRAWING KEEPS ITS WHITE BOX): BAKE NO BIGGER THAN THE SCREEN CAN SHOW, AND GIVE THE MEMORY BACK AFTER EACH ONE */
+var cap = Math.max(900, Math.min(1800, Math.round(Math.max(window.innerWidth, 320) * Math.min(3, window.devicePixelRatio || 1))));
+var finish = function (url) {
+cache[key] = url;
+done(url);
+(cache[key + "|w"] || []).forEach(function (f) { f(url); });
+delete cache[key + "|w"];
+};
+/* OFF THE MAIN THREAD FIRST (28 Nov): THIRTY BAKES IN A ROW FROZE PAINTING, SO A PHONE SHOWED BLANK PAPER WHILE SCROLLING RIGHT AFTER LOAD. A WORKER DOES THE PIXELS; ONLY IF IT CANNOT (OLD BROWSER, OTHER DOMAIN) THE PAGE DOES IT ITSELF, SPACED OUT */
+if (work && !img.__bdInkMain) {
+cache[key] = "…";
+work(src, ink, cap, function (bl) {
+if (bl) return finish(URL.createObjectURL(bl));
+delete cache[key];
+img.__bdInkMain = true;
+later(img);
+});
+return;
+}
 var w = img.naturalWidth;
 var h = img.naturalHeight;
 if (!w || !h) return;
-/* A PHONE HAS LITTLE CANVAS MEMORY (SAFARI STOPS DRAWING PAST ITS LIMIT AND THE DRAWING KEEPS ITS WHITE BOX): BAKE NO BIGGER THAN THE SCREEN CAN SHOW, AND GIVE THE MEMORY BACK AFTER EACH ONE */
-var cap = Math.max(900, Math.min(1800, Math.round(Math.max(window.innerWidth, 320) * Math.min(3, window.devicePixelRatio || 1))));
 var k = Math.min(1, cap / Math.max(w, h));
 w = Math.round(w * k);
 h = Math.round(h * k);
@@ -5088,12 +5171,6 @@ d[i + 3] = Math.round(a * 255);
 cx.putImageData(px, 0, 0);
 /* KEPT AS A BLOB URL: CHEAP TO ASSIGN AGAIN AND AGAIN, DECODED ONCE BY THE BROWSER */
 cache[key] = "…";
-var finish = function (url) {
-cache[key] = url;
-done(url);
-(cache[key + "|w"] || []).forEach(function (f) { f(url); });
-delete cache[key + "|w"];
-};
 try {
 if (cv.toBlob) cv.toBlob(function (bl) { if (bl) finish(URL.createObjectURL(bl)); else delete cache[key]; free(); }, "image/png");
 else { finish(cv.toDataURL("image/png")); free(); }
@@ -5111,7 +5188,7 @@ var img = queue.shift();
 if (!img) return;
 busy = true;
 try { bake(img); } catch (err) {}
-setTimeout(function () { busy = false; next(); }, 0);
+setTimeout(function () { busy = false; next(); }, img.__bdInkMain ? 180 : 0);
 };
 var later = function (img) { queue.push(img); next(); };
 Array.prototype.forEach.call(root.querySelectorAll("img"), function (img) {
@@ -5671,7 +5748,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#ca8a04";
+var BD_BUILD = "#0284c7";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;

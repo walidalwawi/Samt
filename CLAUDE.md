@@ -259,3 +259,9 @@ Ask before assuming.
 
 ## Update 28 Nov (17:40) — no elastic bounce (BD_BUILD = #ca8a04)
 - Walid: scrolling past an edge must not reveal what is behind. overscroll-behavior is now none (was contain) on .bd-ly-pane, the content layer, body.bd-layered and html, so a page stops dead at its top and bottom instead of rubber-banding (iOS Safari 16+).
+
+## Update 28 Nov (17:50) — bake in a worker, frame-true heights, ?bd-debug (BD_BUILD = #0284c7)
+- BLANK PAPER WHILE SCROLLING RIGHT AFTER LOAD (samt phone): the 30 lines-only bakes ran back to back on the main thread (~1.1 s blocked), so Safari could not paint new tiles. bdInk now bakes in a Worker (fetch → createImageBitmap → OffscreenCanvas → PNG blob), one after another; main thread blocked ~80 ms. Without Worker/OffscreenCanvas, or for an image the worker cannot fetch, the page bakes it itself, 180 ms apart.
+- FRAME-TRUE HEIGHTS: a top/bottom % is now calc(var(--bd-vh, 1vh) * N) instead of Nvh (boxLen, sheetPinGeo wc). Runtime vhSync() sets --bd-vh on <html> to 1% of the real #bd-ly frame (load, resize, visualViewport resize). Nothing in the sheet engine mixes frame % with vh any more. Chrome output pixel-identical.
+- ?bd-debug in the address shows a red box of real measurements on that screen (inner size, 100vh, frame, every sheet / track / pane / paper / blur box). For Safari problems that cannot be reproduced here: ask Walid for a screenshot of it.
+- OPEN: walidalwawi phone header band still ~210px on Walid iPhone after the 17:15 fix; cause not yet known (72px in Chrome even with the frame taller than vh). Waiting for a ?bd-debug screenshot.
