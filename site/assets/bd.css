@@ -1,4 +1,4 @@
-/* PUBLISHED mvxipppv */
+/* PUBLISHED mx0db1da */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;1,400&family=Courier+Prime:ital,wght@0,400;1,400&display=swap");
 
@@ -2376,7 +2376,7 @@ right: 0px;
 bottom: 0px;
 left: 0px;
 --k-peek: 200px;
---k-sliver: 236px;
+--k-sliver: calc(44px + max(192px, var(--bd-pin-left, 0px)));
 --k-strip: 0px;
 --k-nudge: 0px;
 box-shadow: none;
@@ -3282,7 +3282,7 @@ right: 0px;
 bottom: 0px;
 left: 0px;
 --k-peek: 52px;
---k-sliver: 131px;
+--k-sliver: calc(14px + max(117px, var(--bd-pin-top, 0px)));
 --k-strip: 0px;
 --k-nudge: 0px;
 box-shadow: none;
