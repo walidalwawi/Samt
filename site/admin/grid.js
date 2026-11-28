@@ -4131,7 +4131,7 @@ var ease = (LAYER_EASE[Ls.ease] || LAYER_EASE.paper)[1];
 var KD = "var(--ly-pdur, var(--k-dur, var(--ly-dur)))";
 var out = [
 ":root {\n--ly-dur: " + Ls.dur + "ms;\n--ly-ease: " + ease + ";\n--ly-tilt: " + (Ls.tilt || 0) + "deg;\n--ly-focus: " + Ls.focusBlur + "px;\n}",
-"body.bd-layered {\nheight: 100%;\nmargin: 0;\noverflow: hidden;\n}",
+"html:has(> body.bd-layered) {\noverscroll-behavior: none;\n}\nbody.bd-layered {\nheight: 100%;\nmargin: 0;\noverflow: hidden;\noverscroll-behavior: none;\n}",
 ".bd-ly {\nposition: fixed;\ninset: 0;\noverflow: hidden;\n}",
 ".bd-ly-sheet {\nposition: absolute;\n--lx: 0px;\n--ly: 0px;\n--lr: 0deg;\ntransform: translate3d(var(--lx), var(--ly), 0) rotate(var(--lr));\ntransition: transform var(--ly-dur) var(--ly-ease), box-shadow var(--ly-dur) var(--ly-ease), filter var(--ly-dur) var(--ly-ease);\nwill-change: transform;\n}",
 ".bd-ly-sheet.is-moving {\n--lr: var(--ly-tilt);\n}",
@@ -4139,7 +4139,7 @@ var out = [
 ".bd-ly-pane > .bd-ly-paper {\ndisplay: flex;\nflex-direction: column;\nflex: 1 0 auto;\nmin-height: 100%;\nbox-sizing: border-box;\n}",
 ".bd-ly-paper > .bd-panel {\nflex: 1 0 auto;\nbox-sizing: border-box;\n}",
 ".bd-ly-pane::after {\ncontent: \"\";\ndisplay: block;\nflex: none;\nheight: var(--pm-b, 0px);\n}",
-".bd-ly-content {\ninset: 0;\nz-index: 1;\noverflow-y: auto;\n-webkit-overflow-scrolling: touch;\noverscroll-behavior: contain;\nbackground: var(--bd-page);\n}",
+".bd-ly-content {\ninset: 0;\nz-index: 1;\noverflow-y: auto;\n-webkit-overflow-scrolling: touch;\noverscroll-behavior: none;\nbackground: var(--bd-page);\n}",
 Ls.reveal === "rise" ? ".bd-ly:not(.is-v-post) .bd-ly-content {\n--ly: 18px;\n}" : "",
 ".bd-ly-art {\ndisplay: none;\n}",
 ".bd-ly-art.is-shown {\ndisplay: block;\n}",
@@ -4161,7 +4161,7 @@ Ls.lift ? ".bd-ly-k.is-moving {\nbox-shadow: 8px 8px 0 rgba(0, 0, 0, 0.06);\n}\n
 ".bd-ly-track.is-ax-y {\nflex-direction: column;\nwidth: 100%;\nheight: calc(var(--n) * 100%);\ntransform: translate3d(0, calc(var(--i) * -100% / var(--n)), 0);\n}",
 ".bd-ly-track.is-ax-x {\nflex-direction: row;\nwidth: calc(var(--n) * 100%);\nheight: 100%;\ntransform: translate3d(calc(var(--i) * -100% / var(--n)), 0, 0);\n}",
 ".bd-ly-track.is-snap {\ntransition: none;\n}",
-".bd-ly-pane {\nflex: 0 0 calc(100% / var(--n));\ndisplay: flex;\nflex-direction: column;\nmin-width: 0;\nmin-height: 0;\noverflow-y: auto;\n-webkit-overflow-scrolling: touch;\noverscroll-behavior: contain;\n}",
+".bd-ly-pane {\nflex: 0 0 calc(100% / var(--n));\ndisplay: flex;\nflex-direction: column;\nmin-width: 0;\nmin-height: 0;\noverflow-y: auto;\n-webkit-overflow-scrolling: touch;\noverscroll-behavior: none;\n}",
 sheetBoxCSS(false),
 sheetPinCSS(false),
 sheetStateCSS("is-e-", sheetEdges(false)),
@@ -5671,7 +5671,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#7c3aed";
+var BD_BUILD = "#ca8a04";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;

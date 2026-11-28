@@ -1,4 +1,4 @@
-/* PUBLISHED mx0ffrx7 */
+/* PUBLISHED mx0fp9rw */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;1,400&family=Courier+Prime:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #000000;
+background: #ffffff;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -2217,10 +2217,14 @@ max-width: 600px;
 --ly-tilt: 0deg;
 --ly-focus: 5px;
 }
+html:has(> body.bd-layered) {
+overscroll-behavior: none;
+}
 body.bd-layered {
 height: 100%;
 margin: 0;
 overflow: hidden;
+overscroll-behavior: none;
 }
 .bd-ly {
 position: fixed;
@@ -2265,7 +2269,7 @@ inset: 0;
 z-index: 1;
 overflow-y: auto;
 -webkit-overflow-scrolling: touch;
-overscroll-behavior: contain;
+overscroll-behavior: none;
 background: var(--bd-page);
 }
 .bd-ly-art {
@@ -2381,7 +2385,7 @@ min-width: 0;
 min-height: 0;
 overflow-y: auto;
 -webkit-overflow-scrolling: touch;
-overscroll-behavior: contain;
+overscroll-behavior: none;
 }
 .bd-ly-k[data-k="menu"] {
 top: 0px;

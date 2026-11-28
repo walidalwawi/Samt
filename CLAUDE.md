@@ -256,3 +256,6 @@ Ask before assuming.
 ## Update 28 Nov (17:30) — update dot, drawings that kept their white box (BD_BUILD = #7c3aed)
 - UPDATE DOT: every published page has an 8px dot fixed in the top right corner (html::after, /* UPDATE DOT */ in bd.css). Each Publish turns it black → white → grey (site.pubDot, bumped in publish()). It lives in bd.css, so it shows which stylesheet the browser really loaded. Thin grey ring so the white one is visible.
 - LINES-ONLY DRAWINGS WITH A WHITE BOX (samt Journal): bdInk dropped the second copy of a drawing that appears twice on a page (the cache said "pending" and it returned for good), so 5 of 30 were never baked and kept plain multiply, which Safari shows as a white box. Waiters are now served when the first bake finishes. Also for phones: bakes run one at a time, no bigger than the screen can show (innerWidth × pixel ratio, 900–1800px), and each canvas is emptied afterwards (Safari stops drawing past its canvas memory limit).
+
+## Update 28 Nov (17:40) — no elastic bounce (BD_BUILD = #ca8a04)
+- Walid: scrolling past an edge must not reveal what is behind. overscroll-behavior is now none (was contain) on .bd-ly-pane, the content layer, body.bd-layered and html, so a page stops dead at its top and bottom instead of rubber-banding (iOS Safari 16+).
