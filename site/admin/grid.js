@@ -1,11 +1,6 @@
 /* BACK OFFICE — SITE GRID EDITOR
 LOADS content/site.json FROM GITHUB, EDITS PAGES ON A SNAPPING GRID, KEEPS A DRAFT IN THIS BROWSER,
 AND PUBLISHES PAGES + CSS + JS + IMAGES AS ONE COMMIT. CLOUDFLARE DEPLOYS EVERY COMMIT ON main. */
-/* TEMPLATE IMAGES */
-var BD_TEMPLATE_IMAGES = {
-eoup: { id: "72504ab3fe3a9144273677ac04fdabee", file: "eoup-library-circles.jpg" },
-letter: { id: "d6ccadf82f999f43c9ec859f0dc3bb9b", file: "resignation-letter.webp" }
-};
 
 /* FONT OPTIONS */
 var BD_SYSTEM_FONTS = ["Helvetica Neue", "Arial", "Georgia", "Times New Roman"];
@@ -326,9 +321,6 @@ t.textContent = msg;
 t.hidden = false;
 clearTimeout(toastTimer);
 toastTimer = setTimeout(function () { t.hidden = true; }, 3200);
-}
-function getPath(obj, path) {
-return path.split(".").reduce(function (o, k) { return o == null ? undefined : o[k]; }, obj);
 }
 function setPath(obj, path, val) {
 var keys = path.split(".");
@@ -856,93 +848,6 @@ var home = newPage("Home", "a", "", "1");
 return { id: uid(), name: "Untitled site", site: site, order: [home.id], pages: (function () { var o = {}; o[home.id] = home; return o; })() };
 }
 
-/* D445 TEMPLATE */
-function templateProject() {
-var site = siteDefaults("Walid Al Wawi");
-site.w = 750;
-site.pad = 100;
-site.top = 50;
-site.colsM = 6;
-site.row = 50;
-site.indent = 100;
-site.indentM = 0;
-site.colors = { page: "#ffffff", panel: "#ffffff", ink: "#111111", rule: "#ffffff" };
-site.styles = stylesFrom(15, 20, 15, 20, 15, 20, 15, 20);
-site.showNum = false;
-site.nav = Object.assign(navDefaults(), { icon: "text", label: "index;", btnCase: "lowercase", btnSize: 15, btnTop: 50, btnSide: 100, btnTopM: 24, btnSideM: 20, current: "arrow", fade: 0.08, title: "hide", indent: 20 });
-site.master = masterDefaults();
-site.master.space = 50;
-site.master.spaceM = 50;
-site.master.types = {
-text: { x: 0, w: 12, xm: 0, wm: 6, space: "", spaceM: "" },
-notes: { x: 3, w: 9, xm: 1, wm: 5, space: "", spaceM: "" },
-image: { x: 1, w: 10, xm: 0, wm: 6, space: "", spaceM: "" },
-gallery: { x: 1, w: 10, xm: 0, wm: 6, space: "", spaceM: "" },
-link: { x: 0, w: 4, xm: 0, wm: 6, space: "", spaceM: "" },
-list: { x: 0, w: 12, xm: 0, wm: 6, space: "", spaceM: "" },
-embed: { x: 0, w: 12, xm: 0, wm: 6, space: "", spaceM: "" },
-html: { x: 0, w: 12, xm: 0, wm: 6, space: "", spaceM: "" },
-rule: { x: 0, w: 12, xm: 0, wm: 6, space: "", spaceM: "" }
-};
-site.sections = [{ key: "a", label: "a. art" }, { key: "b", label: "b. biography" }, { key: "c", label: "c. commentary" }, { key: "e", label: "e. external" }];
-site.externals = [
-{ section: "e", title: "Samt for Art and Research", url: "https://samt.co" },
-{ section: "e", title: "@walidalwawi", url: "https://www.instagram.com/walidalwawi/" },
-{ section: "e", title: "Practical Practice", url: "#" }
-];
-var pages = [];
-function T(html, x, y, w, h, extra) {
-return { id: uid(), type: "text", d: { x: x, y: y, w: w, h: h }, m: null, props: Object.assign({ html: html, font: "sans", size: "body", indent: false, align: "left" }, extra || {}) };
-}
-function N(items, x, y, w, h) {
-return { id: uid(), type: "notes", d: { x: x, y: y, w: w, h: h }, m: null, props: { items: items } };
-}
-function IMG(key, alt, x, y, w, h) {
-var t = BD_TEMPLATE_IMAGES[key];
-return { id: uid(), type: "image", d: { x: x, y: y, w: w, h: h }, m: null, props: { assetId: t.id, file: t.file, alt: alt, caption: "", fit: "contain" } };
-}
-function L(heading, rows, y, h) {
-return { id: uid(), type: "list", d: { x: 0, y: y, w: 12, h: h }, m: null, props: { heading: heading, rows: rows } };
-}
-function P(section, slug, num, title, h1, els, desc) {
-var pg = newPage(title, section, slug, num);
-pg.h1 = h1 || "";
-pg.desc = desc || "";
-pg.els = els;
-pages.push(pg);
-}
-var stub = function () { return [T("<p>Text to come.</p>", 0, 0, 12, 4)]; };
-P("a", "eoup", "1", "EOUP", "EOUP, 2018", [
-T("<p>Paper Architecture / Installation. Commissioned by The Qattan Art Foundation for YAYA 2018.</p><p>Proposes a hypothetical organisation that works on providing relief for Palestinian Refugees residing outside of the PLO mandates or UNRWA jurisdiction.<sup>1</sup> Hosted within a structure that mixes the iconography of the Dome of the Rock with the mechanism of parachuting in an architectural image that identifies its purpose as a body of aid to Palestinians.<sup>2</sup></p>", 0, 0, 12, 30, { indent: true }),
-N(['<a href="/files/EOUP-Charter.pdf">EOUP-Charter.pdf</a>', '<a href="/files/Negotiation_Affairs_Department_PLO-Excerpt.pdf">Negotiation_Affairs_Department_PLO-Excerpt</a>'], 5, 34, 7, 6),
-IMG("eoup", "EOUP installed at Library Circles, James Art Center, Dubai", 1, 46, 9, 40),
-N(["Library Circles, James Art Center, Dubai."], 5, 90, 7, 4)
-], "EOUP. Paper Architecture / Installation. Commissioned by The Qattan Art Foundation for YAYA 2018.");
-[["forbidden-fruit", "2", "Forbidden Fruit"], ["eternity-of-silence", "3", "Eternity Of Silence"], ["inaudible-dialogue", "4", "Inaudible Dialogue"], ["qibla", "5", "Qibla"], ["passport", "6", "Passport"], ["white-socks", "7", "White Socks"], ["chair-of-saladin", "8", "Chair Of Saladin"], ["coffin", "9", "Coffin"], ["thobe", "10", "Thobe"], ["grasshopper", "11", "Grasshopper"], ["hiding", "12", "Hiding"]].forEach(function (a) {
-P("a", a[0], a[1], a[2], "", stub());
-});
-P("b", "biography", "b.1", "Biography", "", [
-T("<p>Walid Al Wawi is a Palestinian artist, writer, and cultural practitioner whose work moves between painting, performance, video, installation, and text. Rooted in more than a decade of engagement in the SWANA region, his practice interrogates the conditions of art in times of crisis, exposing sentimentalism as a mechanism through which institutional frameworks reduce Arab identity to tragedy.</p><p>Al Wawi’s practice unfolds at the intersection of performance, installation, and object-based intervention, where material is weaponised against the infrastructures that seek to contain it. His works dismantle the symbols through which authority, nationalism, and capital reproduce themselves. Rather than documenting identity, his practice performs its impossibility, staging Palestinian existence as both a refusal of imposed categories and an insistence on continuity beyond them.</p><p>Among his projects, <a href=\"/eoup\">EOUP</a> (Embassy of Unofficial Palestine) proposes an architectural installation imagining a hypothetical organisation that provides relief for Palestinian refugees outside the mandates of the PLO or UNRWA. The work combines the iconography of the Dome of the Rock with the mechanics of parachuting, creating an architectural image that identifies itself as a body of aid. Through video, audio, text, and constructed form, EOUP opens an inquiry into jurisdiction, exile, and the possibilities of unofficial spaces.</p><p>Al Wawi has been welcomed by institutions including Darat al Funun, Jameel Arts Centre, Tate Exchange, the Museum of Modern and Contemporary Art South Korea, and FIAC Art Fair, though his work insists on the limits of such spaces.</p><p>Building on this trajectory, in 2017 Al Wawi founded Samt, a virtual platform for art and research that exists primarily online through <a href=\"https://samt.co\" target=\"_blank\" rel=\"noopener\">samt.co</a>. Conceived as both a critique and an alternative to the Western-centered art educational canon, Samt challenges the political economy and hierarchical structures of the art system. By shifting the site of discourse from fixed geographies to a fluid techno-digital approach, it expands the terrain of art beyond its physical confinements.</p><p>In 2022, Samt advanced this mission with the creation of the Samt Alternative Art School (SAAS), directly confronting the Eurocentric academy, capitalist frameworks, and patriarchal dominance embedded in the historical and contemporary art canon, fostering instead a pedagogy of insurgent practice.</p>", 0, 0, 12, 60, { indent: true })
-], "Walid Al Wawi is a Palestinian artist, writer, and cultural practitioner.");
-P("b", "resume", "b.2", "Resume", "", [
-L("Residencies", [["2017", "Museum of Modern and Contemporary Art, Seoul"]], 0, 8),
-L("Exhibitions, Fairs &amp; International contributions", [["2022", "Verbal History, Public Art Fund, New York"], ["2022", "He-athen, Mathaf, Qatar"], ["2019", "EOUP, Art Jameel, Dubai"], ["2019", "Qala, Darat Al Funun, Amman"], ["2018", "We Shall Be Monsters, Qattan Art Foundation, Ramallah"], ["2017", "May God Teach You English, MMCA, Seoul"], ["2017", "The Rationaliser .b, XX Bienal, Santa Cruz"], ["2017", "Dialectic, Tate Exchange, London"], ["2017", "Portrait Patriot, Momentum, Berlin"], ["2016", "Flood System, Art16, London"], ["2016", "Iteration, Satalite, Dubai"], ["2016", "The Rationaliser, Fe Alharaka Baraka, Maraya Art Center, Dubai"], ["2014", "The Grasshopper, FIAC In Process, Paris"], ["2014", "Modification and tragedy, Turning point, Tashkeel, Dubai"], ["2013", "Hiding, INCUBARTE, Spain"], ["2013", "Flood System, Maraya Art Center, Abudhabi Art, Dubai"], ["2012", "Place the dots, Funoon, Art Dubai, Dubai"]], 14, 40),
-L("Curation", [["", "Qala 0.89003 at Darat Al Funun, The Lab"], ["", "Qala 0.89002 at Gray Noise, Alserkal Avenue"], ["", "Qala 0.89001 at Satellite, Alserkal Avenue"], ["", "Flag Continent at TATE exchange"]], 60, 12),
-L("Awards &amp; Honours", [["2018", "10 Finalists, YAYA 2018, Qattan Art Foundation"], ["2017", "Slama Art Fellowship"], ["2016", "50 Finalists, Sovereign Art Prize"], ["2013", "Kunooz Art Prize, Ayyam Gallery"], ["2013", "50 Shortlisted, Emergant International Artist"], ["2011", "First Place in Fine Arts, Shikha Manal YAA"]], 78, 16),
-L("Collections", [["2020", "Burjeel Art Foundation"], ["2016", "Zayed Bin Sultan Al Nahyan"], ["2016", "Maraya Art Center"]], 100, 10)
-], "Residencies, exhibitions, curation, awards and collections of Walid Al Wawi.");
-P("b", "", "b.3", "Resignation", "1988/2024 – ?, Resignation", [
-T("<p>In 2024, Al Wawi initiated Resignation, a performance that frames his daily existence as a Palestinian as an ongoing work, one that began at birth and will continue until the end of his mortal journey. In affirmation of this, all work on this website and any future works added will be exhibited with no financial compensation to the artist, under specific conditions.</p>", 0, 0, 12, 24),
-N(["Approval is granted by the artist.", "Art production costs are covered if needed.", "Artwork delivery to the exhibition space and back to the artist is covered.", '<a href="/files/Resignation-Letter.pdf">Resignation-Letter</a>'], 5, 28, 7, 12),
-IMG("letter", "Handwritten resignation letter by Walid Al Wawi", 1, 46, 9, 84)
-], "In 2024, Al Wawi initiated Resignation, a performance that frames his daily existence as a Palestinian as an ongoing work.");
-[["how-to-deseed-a-watermelon", "c.1", "How To Deseed A Watermelon For Safe Consumption"], ["militant-improvisation", "c.2", "Militant Improvisation: The Militant Cultural Front"], ["the-many-and-the-ones", "c.3", "The Many And The Ones"], ["south-north-palestine", "c.4", "South, North, Palestine"], ["israels-co-opting", "c.5", "“Israel's” co opting of indigenous struggle."], ["al-thawabit", "c.6", "Al Thawabit"]].forEach(function (a) {
-P("c", a[0], a[1], a[2], "", stub());
-});
-var o = {};
-pages.forEach(function (p) { o[p.id] = p; });
-return { id: uid(), name: "Walid Al Wawi", site: site, order: pages.map(function (p) { return p.id; }), pages: o };
-}
 
 /* CSS GENERATORS */
 function sizeTokens(s, m) {
@@ -3356,9 +3261,6 @@ if (t === "dots") return ["radial-gradient(circle, " + c + " 1px, transparent 1.
 if (t === "ruled") return [ln(180), "linear-gradient(90deg, transparent 63px, " + c + " 63px, " + c + " 64px, transparent 64px)"];
 return [];
 }
-function sheetPattern(k) {
-return sheetPatternList(k).join(", ");
-}
 /* THE PAPER: PATTERN LINES AND FILL, PAINTED ON EACH PAGE OF THE SHEET. A GRADIENT RUNS OVER THE WHOLE SCROLLABLE PAGE (local) AND OVER ALL THE SHEET'S PAGES (page j of N takes the j-th slice), SO THE SHEET READS AS ONE PIECE OF PAPER */
 function pagePaperK(k, q) {
 return q && q.pattern ? Object.assign({}, k, { pattern: q.pattern === "none" ? "" : q.pattern }) : k;
@@ -3500,7 +3402,6 @@ out.push(sel + ",\n" + sel + " .bd-ly-pane {\npointer-events: none;\n}\n" + sel 
 });
 return out.join("\n");
 }
-var SHEET_EDGES = [["left", "Left"], ["right", "Right"], ["top", "Top"], ["bottom", "Bottom"]];
 /* A SHEET'S SPREAD DIRECTION AND ★ PAGE: THE PHONE HAS ITS OWN (axisM, mainM); BLANK = SAME AS DESKTOP */
 function sheetAx(k, phone) {
 return phone && (k.axisM === "x" || k.axisM === "y") ? k.axisM : k.axis === "x" ? "x" : "y";
@@ -3602,20 +3503,6 @@ if (!cov) return { st: "hidden", i: pane };
 if (k.rest === "open") return { st: f.k < 0 || n < f.k ? "tuck" : "open", i: pane };
 return { st: k.rest === "hidden" ? "hidden" : "peek", i: pane };
 });
-}
-/* COMPATIBILITY: WHICH SHEET PAGES ACT AS JOURNAL / LIBRARY / ABOUT */
-function layerRoles() {
-var panes = [];
-var about = null;
-sheetList().forEach(function (k) {
-sheetPanes(k).forEach(function (q) {
-panes.push(q);
-if (!about && k.rest !== "open" && k.rest !== "still") about = q;
-});
-});
-var journal = panes.filter(function (q) { return q.blog; })[0] || null;
-var library = panes.filter(function (q) { return (q.els || []).some(function (e) { return e.type === "library"; }); })[0] || null;
-return { journal: journal, library: library, about: about };
 }
 function layerBody(page, ctx) {
 var keep = S.renderPage;
@@ -4079,20 +3966,6 @@ if (!phone && parseInt(k.dur, 10) > 0) d.push("--k-dur: " + parseInt(k.dur, 10) 
 out.push(sel + " {\n" + d.join("\n") + "\n}");
 });
 return out.join("\n");
-}
-/* A PAGE'S INSET: HOW FAR THE PAGE SITS INSIDE ITS SHEET'S FRAME (THE SHEET'S PAPER SHOWS AROUND IT) */
-function insetCSS(q, phone, sel) {
-q = effPage(q);
-var b = q.box || {};
-var d = [];
-var M = {};
-BOX_SIDES.forEach(function (sd) {
-M[sd[0]] = boxLen(boxVal(b, "m" + sd[0], phone), sd[0]);
-if (M[sd[0]] != null) d.push("margin-" + sd[1] + ": " + M[sd[0]] + ";");
-});
-if ((M.t != null || M.b != null) && !b.fit) d.push("min-height: calc(100% - " + (M.t || "0px") + " - " + (M.b || "0px") + ");");
-if (M.l != null || M.r != null) d.push("width: auto;", "box-sizing: border-box;");
-return d.length ? sel + " {\n" + d.join("\n") + "\n}" : "";
 }
 /* THE BLOG ANIMATION TOOL: WHEN A POST OPENS, THE SHEET HOLDING ITS BLOG LEAVES TO THIS SIDE (site.postGo.side desktop, sideM phone; blank = the sheet's own edge; a blank phone follows the desktop choice) */
 var POST_SIDES = ["left", "right", "top", "bottom"];
@@ -4988,19 +4861,6 @@ return '<section class="bd-stack"' + (edit ? ' data-stack="' + p.id + '"' : "") 
 }).join("\n");
 var head = headHTML(page);
 return (fixed ? fixed + "\n" : "") + '<div class="bd-panel bd-pg-' + page.id + '">\n' + (top ? top + "\n" : "") + '<main class="bd-main">\n\n' + (head ? "<!-- HEADER -->\n" + head + "\n" : "") + "<!-- CONTENT -->\n" + contentHTML(page, ctx) + "\n" + (stack ? "\n<!-- STACKED -->\n" + stack + "\n" : "") + "\n</main>" + (bottom ? "\n" + bottom : "") + "\n</div>";
-}
-function pageHTMLOld(page, ctx) {
-var s = S.project.site;
-var head = "";
-if (s.header && page.header !== false) {
-head = '<header class="bd-head">\n' + headInner(page) + "</header>\n";
-}
-var flow = isMaster(page);
-var els = (flow ? page.els : sortedEls(page, "d")).map(function (e) { return elHTML(e, ctx); }).filter(Boolean).join("\n\n");
-return '<div class="bd-panel">\n<main class="bd-main">\n\n' + (head ? "<!-- HEADER -->\n" + head + "\n" : "") + '<!-- CONTENT -->\n<div class="' + (flow ? "bd-flow" : "bd-grid") + '">\n' + els + "\n</div>\n\n</main>\n</div>";
-}
-function hasType(t) {
-return S.project.order.some(function (id) { var p = S.project.pages[id]; return p && (p.els || []).some(function (e) { return e.type === t; }); });
 }
 function hasMenuButton() {
 return S.project.order.some(function (id) { var p = S.project.pages[id]; return p && (p.els || []).some(function (e) { return e.type === "menubtn" && e.props.mode !== "list"; }); });
@@ -6094,11 +5954,6 @@ return L;
 }
 function toolHidden(id) {
 return editorPrefs().hidden.indexOf(id) > -1;
-}
-function toolZoneOf(id) {
-var L = toolLayout();
-for (var z in L) if (L[z].indexOf(id) > -1) return z;
-return "";
 }
 function toolButtonHTML(id, t, z) {
 if (t.html) {
@@ -7202,13 +7057,6 @@ h += '<div class="bd-ed-sec"><div class="bd-ed-actions">'
 if (S.confirm === "page") h += '<div class="bd-ed-confirm">Delete “' + esc(cp.title) + '” for good? <button class="bd-ed-btn is-danger" data-act="page-del-yes">Delete</button><button class="bd-ed-btn" data-act="confirm-no">Keep</button></div>';
 return h + "</div>";
 }
-/* ONE SHEET'S SETTINGS — SHOWN ON THE RIGHT WHEN ITS TITLE IS TAPPED IN PAGES (S.sheetSel) */
-function sheetFour(P, b, pre, ph) {
-return '<div class="bd-ed-row" style="grid-template-columns:repeat(4,minmax(0,1fr))">' + BOX_SIDES.map(function (sd) {
-var k = pre + sd[0] + (ph ? "M" : "");
-return '<label class="bd-ed-field"><span class="bd-ed-label">' + sd[1] + '</span><input class="bd-ed-input bd-ed-n" data-bind="' + P + "box." + k + '" value="' + esc(b[k] == null ? "" : b[k]) + '"' + (ph && b[pre + sd[0]] ? ' placeholder="' + esc(b[pre + sd[0]]) + '"' : "") + "></label>";
-}).join("") + "</div>";
-}
 /* THE SIMPLE WAY TO SAY HOW A SHEET MOVES (Starts, When another opens, Strip) — WRITTEN INTO THE SHEET'S rest / out / sliver / peek FIELDS */
 function sheetMoveState(k) {
 var num = function (x) { return parseFloat(x) || 0; };
@@ -7251,40 +7099,6 @@ put(Math.max(0, parseFloat(v) || 0), st.m);
 } else if (part === "stripM") {
 put(st.d, v === "" || v == null ? "" : Math.max(0, parseFloat(v) || 0));
 }
-}
-/* THE SHEET AS A MAP: THE GREEN SHEET HOLDS ITS PAGES (RED), THE BLUE WINDOW IS WHAT SHOWS — DRAG IT ONTO THE MAIN PAGE */
-function sheetMapHTML(n) {
-var k = sheetList()[n];
-var panes = sheetPanes(k);
-var N = Math.max(1, panes.length);
-var x = k.axis === "x";
-var mi = Math.max(0, panes.map(function (q) { return q.id; }).indexOf(k.main));
-var W = 300;
-var sx = x ? 12 : 75;
-var sy = 26;
-var sw = x ? W - 24 : 150;
-var sl = x ? sw / N : Math.min(64, 220 / N);
-var shh = x ? 84 : sl * N;
-var H = sy + shh + 16;
-var g = "#4cba3a";
-var r = "#d94545";
-var o = '<div class="bd-ed-sec"><span class="bd-ed-title">Layout</span><svg class="bd-smap" viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Sheet, its pages and the window" data-n="' + n + '" data-count="' + N + '" data-axis="' + (x ? "x" : "y") + '" data-sx="' + sx + '" data-sy="' + sy + '" data-sl="' + sl + '" style="touch-action:none;display:block;max-width:360px">';
-o += '<text x="' + sx + '" y="16" font-size="11" fill="currentColor" opacity=".6">' + esc(k.name || "Sheet") + " · " + N + (N === 1 ? " page" : " pages") + "</text>";
-o += '<rect x="' + sx + '" y="' + sy + '" width="' + sw + '" height="' + shh + '" fill="none" stroke="' + g + '" stroke-width="3"/>';
-panes.forEach(function (q, i) {
-var px = x ? sx + i * sl + 10 : sx + 14;
-var py = x ? sy + 14 : sy + i * sl + 8;
-var pw = x ? sl - 20 : sw - 28;
-var ph = x ? shh - 28 : sl - 16;
-o += '<g data-act="page" data-id="' + q.id + '" style="cursor:pointer"><rect x="' + px + '" y="' + py + '" width="' + pw + '" height="' + ph + '" fill="none" stroke="' + r + '" stroke-width="2.5"/><text x="' + (px + 8) + '" y="' + (py + 16) + '" font-size="11" fill="' + r + '">' + esc(String(q.title || "").slice(0, Math.max(6, Math.floor(pw / 6.5)))) + "</text>" + (i === mi ? '<text x="' + (px + 8) + '" y="' + (py + 30) + '" font-size="10" fill="currentColor" opacity=".6">main</text>' : "") + "</g>";
-});
-var wx = x ? sx + mi * sl : sx;
-var wy = x ? sy : sy + mi * sl;
-var ww = x ? sl : sw;
-var wh = x ? shh : sl;
-o += '<rect data-sheetwin="1" x="' + wx + '" y="' + wy + '" width="' + ww + '" height="' + wh + '" fill="rgba(80,160,185,.35)" stroke="rgba(80,160,185,.9)" stroke-width="1.5" style="cursor:grab"/>';
-o += '<text x="' + (x ? wx + ww - 6 : wx + ww - 6) + '" y="' + (wy + wh - 6) + '" text-anchor="end" font-size="10" fill="currentColor" opacity=".7" pointer-events="none">window · drag</text>';
-return o + '</svg><div class="bd-ed-hint">The blue window is what shows when the sheet opens. Drag it onto the page that should be the main one. Tap a page to edit it; drag margins and edges on the canvas.</div></div>';
 }
 (function () {
 var drag = null;
@@ -7499,9 +7313,6 @@ k.rest = "still";
 k.main = id;
 k.restPage = "";
 });
-}
-/* ONCE: A PINNED SHEET WHOSE PHONE MARGINS CUT IT INTO A BAND (A BIG CROSS MARGIN) MOVES THE BAND TO THE PINNED PAGE ITSELF AND STAYS PUT ON PHONE, SO THE OTHER PAGE IS NO LONGER SQUEEZED INTO THE BAND */
-function layStayIn(p) {
 }
 /* ONCE: A STRIP THAT PEEKS FROM THE LEFT/TOP LIES AT THE END OF ITS SHEET, FROM THE RIGHT/BOTTOM AT THE START, SO THE SPREAD READS THE RIGHT WAY ROUND */
 function layMigrateOrderIn(p) {
@@ -8220,11 +8031,6 @@ if (S.confirm === "inherit") return skin(t, SK.end, '<div class="bd-ed-confirm">
 if (S.confirm === "page" && kind === "page") return skin(t, SK.end, '<div class="bd-ed-confirm">Delete this page for good? <button class="bd-ed-btn is-danger" data-act="page-del-yes">Delete</button><button class="bd-ed-btn" data-act="confirm-no">Keep</button></div>');
 return skin(t, SK.end, two('<button class="bd-ed-btn bd-ed-inherit" data-act="inherit-ask"' + attrs + ">Inherit all</button>", delBtn));
 }
-function inheritBar(kind, i) {
-var attrs = ' data-kind="' + kind + '" data-i="' + (i == null ? "" : i) + '"';
-if (S.confirm === "inherit") return '<div class="bd-ed-sec bd-ed-inh"><div class="bd-ed-confirm">Reset every setting of this ' + kind + ' to the master? <button class="bd-ed-btn bd-ed-inherit" data-act="inherit-yes"' + attrs + '>Inherit all</button><button class="bd-ed-btn" data-act="inherit-no">Keep</button></div></div>';
-return '<div class="bd-ed-sec bd-ed-inh"><button class="bd-ed-btn bd-ed-inherit" data-act="inherit-ask"' + attrs + ">Inherit all</button></div>";
-}
 function sheetPanelHTML(n) {
 var k = sheetList()[n];
 if (!k) return "";
@@ -8423,13 +8229,6 @@ var pb = pageBoxPanel({ id: "", box: s.postBox || {}, sheetBg: (s.postBox || {})
 if (bare) return h + pb;
 skinColour("master");
 return '<div class="bd-ed-skinwrap bd-ed-pc-bm">' + h + pb + "</div>";
-}
-/* THE GLASS: A MENU BAR STUCK TO THE WINDOW. IT NEVER MOVES WHILE PAPER SLIDES UNDER IT, SO NO SHEET EVER NEEDS A BAND */
-function glassPanel() {
-var g = S.project.site.glass;
-return '<div class="bd-ed-sec"><span class="bd-ed-title">On the glass</span>' + field("Menu bar", seg("site.glass.menu", g.menu || "", [["", "Off"], ["phone", "Phone"], ["desktop", "Desktop"], ["both", "Both"]]))
-+ (g.menu ? field("At the", seg("site.glass.at", g.at === "top" ? "top" : "bottom", [["top", "Top"], ["bottom", "Bottom"]])) + fillIn("Colour", "site.glass.color", g.color || "", S.project.site.colors.panel, "Panel") + row(numIn("See-through %", "site.glass.alpha", g.alpha), numIn("Blur below", "site.glass.blur", g.blur)) : "")
-+ '<div class="bd-ed-hint">The glass is the window itself. A bar stuck to it shows the sheet menu\u2019s links and never moves while the paper slides, which is how a phone keeps its menu without breaking a sheet into a band.</div></div>';
 }
 function glassHTML() {
 var s = S.project.site;
@@ -9085,8 +8884,6 @@ if (pg.kind === "pin") h += '<div class="bd-ed-sec"><div class="bd-ed-hint">Add 
 R.innerHTML = pg.kind === "pin" ? h : skinWrap(h);
 }
 
-/* CODE DRAWER */
-var CODE_TABS = [["site", "Site CSS"], ["page", "Page CSS"], ["head", "Head"], ["el", "Block"], ["out", "Full output"], ["files", "Files"]];
 function codeBlock() {
 var id = S.codeBlockId;
 var b = id ? curPage().els.filter(function (x) { return x.id === id; })[0] : null;
@@ -9220,9 +9017,6 @@ function rulesSplit(text) {
 var t = String(text || "");
 var i = t.search(/\/\*\s*PHONE\s*\*\//);
 return i < 0 ? { desk: t, mob: "" } : { desk: t.slice(0, i), mob: t.slice(i).replace(/^\/\*\s*PHONE\s*\*\/\s*/, "") };
-}
-function cssFullSplit(text) {
-return cssSplit(text);
 }
 function cssDiffApply(base, now, dry) {
 var changes = 0;
