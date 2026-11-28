@@ -241,3 +241,9 @@ Ask before assuming.
 - Editor only: a no-change publish of both sites produces the same files (stamp aside).
 - tests/pixelcheck.py (shoot every page desktop + phone, diff two runs) and tests/publish_headless.py (the editor's own publish() against a stub GitHub) are the safety net for the clean-up that follows.
 - DECIDED BY WALID, NOT BUILT YET: the phone follows the desktop unless a value is overridden; settings that are no longer used are removed and cleaned; one measuring pass in the runtime for blur, click areas and the pinned strip.
+
+## Update 28 Nov (night) — the phone follows the desktop, dead code out (BD_BUILD = #0d9488)
+- THE PHONE FOLLOWS THE DESKTOP: pv(m, d) in grid.js — a blank phone value (`<key>M`) means the desktop value. Used for the phone tokens (page margins, gaps, head space, indent, nav, button), text styles (sizeM, lhM), sizeTokens (fsM, lhM), gallery / library columns, gutter and row height (colsM, gutterM, rowHM). Before, a blank wrote `--bd-gap: px;` or `--cols: ;`.
+- DATA CLEANED: every phone value that only repeated its desktop value is now blank in content/site.json (samt 20, walidalwawi 60), done through the editor own publish(); the published pages, bd.css and bd.js are byte-identical (stamp aside). Phone values that really differ are kept. LEFT ALONE: sheet edgeM (a blank changes the edge CSS) and master.types.*.spaceM (blank there means "follow the site spacing").
+- DEAD CODE REMOVED (no caller anywhere): cssFullSplit, glassPanel, inheritBar, layStayIn, sheetMapHTML, sheetFour, toolZoneOf, hasType, pageHTMLOld, insetCSS, layerRoles, sheetPattern, templateProject, getPath; vars CODE_TABS, SHEET_EDGES, BD_TEMPLATE_IMAGES. Checked by walking every panel on both sites (no script errors) and a no-change publish.
+- NOT DONE: one shared measuring pass for blurSync / hitClip / pinLen in the runtime. It mostly matters in Safari, which cannot be tested headless here; left as it is rather than risk it blind.

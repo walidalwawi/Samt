@@ -10,9 +10,9 @@
   "colsM": 6,
   "row": 8,
   "gap": 0,
-  "gapM": 0,
+  "gapM": "",
   "indent": 0,
-  "indentM": 0,
+  "indentM": "",
   "labelW": 100,
   "labelWM": 88,
   "colors": {
@@ -45,7 +45,7 @@
     "font": "mono",
     "size": 13,
     "lh": 20,
-    "sizeM": 13,
+    "sizeM": "",
     "lhM": 18,
     "weight": 400,
     "italic": false,
@@ -69,8 +69,8 @@
     "font": "mono",
     "size": 13,
     "lh": 18,
-    "sizeM": 13,
-    "lhM": 18,
+    "sizeM": "",
+    "lhM": "",
     "weight": "400",
     "italic": false,
     "textCase": "none",
@@ -81,8 +81,8 @@
     "font": "mono",
     "size": 13,
     "lh": 18,
-    "sizeM": 13,
-    "lhM": 18,
+    "sizeM": "",
+    "lhM": "",
     "weight": 400,
     "italic": false,
     "textCase": "none",
@@ -118,8 +118,8 @@
    "font": "mono",
    "size": 0,
    "lh": 0,
-   "sizeM": 0,
-   "lhM": 0,
+   "sizeM": "",
+   "lhM": "",
    "color": "",
    "navCase": "none",
    "tracking": 0,
@@ -139,7 +139,7 @@
    "headX": 2,
    "headXM": 1,
    "headSpace": 0,
-   "headSpaceM": 0,
+   "headSpaceM": "",
    "types": {
     "text": {
      "x": 0,
@@ -310,7 +310,7 @@
    "spans": [
     12
    ],
-   "colsM": 1,
+   "colsM": "",
    "gutter": 40,
    "gutterM": 24
   },
@@ -636,7 +636,7 @@
     "radius": 0,
     "vcM": 0,
     "vrM": 1,
-    "mainM": "56ud3gky",
+    "mainM": "",
     "axisM": "y",
     "rim": {
      "shape": "",
@@ -698,7 +698,7 @@
     "vc": 0,
     "vr": 0,
     "pin": "",
-    "vcM": 0,
+    "vcM": "",
     "vrM": 1,
     "mainM": "b2lr3tkr",
     "axisM": "x"
@@ -955,7 +955,7 @@
     "spans": [
      12
     ],
-    "colsM": 1,
+    "colsM": "",
     "gutter": 30,
     "gutterM": 20
    },
@@ -963,7 +963,7 @@
    "box": {
     "mr": "0",
     "mb": "10%",
-    "mrM": "0"
+    "mrM": ""
    },
    "mode": "sheet",
    "postArrows": true
@@ -4355,12 +4355,12 @@
     "spans": [
      12
     ],
-    "colsM": 1,
+    "colsM": "",
     "gutter": 30,
     "gutterM": 20
    },
    "box": {
-    "mtM": "0",
+    "mtM": "",
     "mr": "0",
     "mt": "0",
     "mb": "15%"
@@ -4565,8 +4565,8 @@
     "card": "#ffffff",
     "mt": "0",
     "mb": "0",
-    "mbM": "0",
-    "mtM": "0",
+    "mbM": "",
+    "mtM": "",
     "mr": "5%",
     "radius": 0,
     "ml": "0",
@@ -4575,7 +4575,7 @@
     "prM": "",
     "pbM": "",
     "plM": "",
-    "mlM": "0",
+    "mlM": "",
     "mrM": "0",
     "shadow": "none"
    },

@@ -401,6 +401,10 @@ nav: navDefaults(),
 master: masterDefaults()
 };
 }
+/* THE PHONE FOLLOWS THE DESKTOP (Walid, 28 Nov): A BLANK PHONE VALUE MEANS THE DESKTOP ONE. BEFORE, A BLANK WROTE "px" WITH NO NUMBER */
+function pv(m, d) {
+return m === "" || m == null || (typeof m === "number" && isNaN(m)) ? d : m;
+}
 function styleDef(font, size, lh, sizeM, lhM) {
 return { font: font, size: size, lh: lh, sizeM: sizeM, lhM: lhM, weight: 400, italic: false, textCase: "none", tracking: 0, color: "" };
 }
@@ -434,8 +438,8 @@ out.push("text-transform: " + x.textCase + ";");
 out.push("letter-spacing: " + (x.tracking || 0) + "em;");
 if (x.color) out.push("color: " + x.color + ";");
 }
-out.push("font-size: " + (phone ? x.sizeM : x.size) + "px;");
-out.push("line-height: " + (phone ? x.lhM : x.lh) + "px;");
+out.push("font-size: " + (phone ? pv(x.sizeM, x.size) : x.size) + "px;");
+out.push("line-height: " + (phone ? pv(x.lhM, x.lh) : x.lh) + "px;");
 out.push("}");
 return out.join("\n");
 }).join("\n");
@@ -851,8 +855,8 @@ return { id: uid(), name: "Untitled site", site: site, order: [home.id], pages: 
 
 /* CSS GENERATORS */
 function sizeTokens(s, m) {
-var fs = m ? s.fsM : s.fs;
-var lh = m ? s.lhM : s.lh;
+var fs = m ? pv(s.fsM, s.fs) : s.fs;
+var lh = m ? pv(s.lhM, s.lh) : s.lh;
 return { ls: Math.round(fs * 1.45 * 10) / 10, ll: Math.round(lh * 1.3 * 10) / 10 };
 }
 function navBg(n) {
@@ -2172,27 +2176,27 @@ function mobileRules(s, R) {
 var t = sizeTokens(s, true);
 return [R + " {",
 "--bd-top: 0px;",
-"--bd-wt: " + s.mtM + "px;",
-"--bd-wr: " + s.mrM + "px;",
-"--bd-wb: " + s.mbM + "px;",
-"--bd-wl: " + s.mlM + "px;",
-"--bd-pad: " + s.mlM + "px;",
-"--bd-cols: " + s.colsM + ";",
-"--bd-gap: " + s.gapM + "px;",
-"--bd-indent: " + s.indentM + "px;",
-"--bd-label: " + s.labelWM + "px;",
-"--bd-fs: " + s.styles.body.sizeM + "px;",
-"--bd-lh: " + s.styles.body.lhM + "px;",
-"--bd-ms: " + s.styles.mono.sizeM + "px;",
-"--bd-ml: " + s.styles.mono.lhM + "px;",
-"--bd-ls: " + s.styles.heading.sizeM + "px;",
-"--bd-ll: " + s.styles.heading.lhM + "px;",
-"--bd-space: " + s.master.spaceM + "px;",
-"--bd-head-x: " + s.master.headXM + ";",
-"--bd-head-space: " + s.master.headSpaceM + "px;",
-"--bd-btn-top: " + s.nav.btnTopM + "px;",
+"--bd-wt: " + pv(s.mtM, s.mt) + "px;",
+"--bd-wr: " + pv(s.mrM, s.mr) + "px;",
+"--bd-wb: " + pv(s.mbM, s.mb) + "px;",
+"--bd-wl: " + pv(s.mlM, s.ml) + "px;",
+"--bd-pad: " + pv(s.mlM, s.ml) + "px;",
+"--bd-cols: " + pv(s.colsM, s.cols) + ";",
+"--bd-gap: " + pv(s.gapM, s.gap) + "px;",
+"--bd-indent: " + pv(s.indentM, s.indent) + "px;",
+"--bd-label: " + pv(s.labelWM, s.labelW) + "px;",
+"--bd-fs: " + pv(s.styles.body.sizeM, s.styles.body.size) + "px;",
+"--bd-lh: " + pv(s.styles.body.lhM, s.styles.body.lh) + "px;",
+"--bd-ms: " + pv(s.styles.mono.sizeM, s.styles.mono.size) + "px;",
+"--bd-ml: " + pv(s.styles.mono.lhM, s.styles.mono.lh) + "px;",
+"--bd-ls: " + pv(s.styles.heading.sizeM, s.styles.heading.size) + "px;",
+"--bd-ll: " + pv(s.styles.heading.lhM, s.styles.heading.lh) + "px;",
+"--bd-space: " + pv(s.master.spaceM, s.master.space) + "px;",
+"--bd-head-x: " + pv(s.master.headXM, s.master.headX) + ";",
+"--bd-head-space: " + pv(s.master.headSpaceM, s.master.headSpace) + "px;",
+"--bd-btn-top: " + pv(s.nav.btnTopM, s.nav.btnTop) + "px;",
 (s.nav.menuTopM !== "" && s.nav.menuTopM != null && !isNaN(parseFloat(s.nav.menuTopM)) ? "--bd-menu-top: " + parseFloat(s.nav.menuTopM) + "px;" : (s.nav.menuTop !== "" && s.nav.menuTop != null && !isNaN(parseFloat(s.nav.menuTop)) ? "--bd-menu-top: " + parseFloat(s.nav.menuTop) + "px;" : "--bd-menu-top: var(--bd-menu-top);")),
-"--bd-btn-side: " + s.nav.btnSideM + "px;",
+"--bd-btn-side: " + pv(s.nav.btnSideM, s.nav.btnSide) + "px;",
 "--bd-nav-size: " + (s.nav.sizeM ? s.nav.sizeM + "px" : "var(--bd-fs)") + ";",
 "--bd-nav-lh: " + (s.nav.lhM ? s.nav.lhM + "px" : "var(--bd-lh)") + ";",
 "}",
@@ -2251,14 +2255,14 @@ var out = [];
 page.els.forEach(function (e) {
 if (e.type === "library") {
 var lp = e.props;
-out.push(".bd-e-" + e.id + " {\n--cols: " + (phone ? lp.colsM : lp.cols) + ";\n--gut: " + (phone ? lp.gutterM : lp.gutter) + "px;" + (phone ? "" : "\n--ratio: " + (lp.ratio === "auto" ? "auto" : String(lp.ratio).replace("/", " / ")) + ";") + "\n}");
+out.push(".bd-e-" + e.id + " {\n--cols: " + (phone ? pv(lp.colsM, lp.cols) : lp.cols) + ";\n--gut: " + (phone ? pv(lp.gutterM, lp.gutter) : lp.gutter) + "px;" + (phone ? "" : "\n--ratio: " + (lp.ratio === "auto" ? "auto" : String(lp.ratio).replace("/", " / ")) + ";") + "\n}");
 }
 }); page.els.forEach(function (e) {
 if (e.type !== "gallery") return;
 var g = e.props;
 var sel = ".bd-e-" + e.id + " .bd-gi";
 if (phone) {
-out.push(sel + " {\n--cols: " + g.colsM + ";\n--gut: " + g.gutterM + "px;\n--rowh: " + g.rowHM + "px;\n}");
+out.push(sel + " {\n--cols: " + pv(g.colsM, g.cols) + ";\n--gut: " + pv(g.gutterM, g.gutter) + "px;\n--rowh: " + pv(g.rowHM, g.rowH) + "px;\n}");
 if (g.layout === "free" && g.freeM === "stack") out.push(sel + " {\nheight: auto;\npadding-bottom: 0;\n}\n" + sel + " figure {\nposition: static;\nwidth: 100% !important;\n}\n" + sel + " figure + figure {\nmargin-top: var(--gut);\n}");
 return;
 }
@@ -5636,7 +5640,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#16a34a";
+var BD_BUILD = "#0d9488";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;
