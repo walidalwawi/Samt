@@ -1,4 +1,4 @@
-/* PUBLISHED mx0ewf6l */
+/* PUBLISHED mx0f8438 */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;1,400&family=Courier+Prime:ital,wght@0,400;1,400&display=swap");
 
@@ -2400,7 +2400,7 @@ box-sizing: border-box;
 padding-left: max(0px, min(max(calc(100vw - 85vw), var(--k-pl, 0px)), calc(100vw - 48px)));
 }
 #bd-ly .bd-ly-k[data-k="menu"] .bd-ly-pane[data-page="56ud3gky"] {
-transform: translate3d(calc(var(--k-sx, 0px) * -1 * max(calc(clamp(-1, calc(var(--i) - 1), 1) * clamp(-1, calc(var(--i) - 1), 1)), var(--k-hold, 0))), calc(var(--k-sy, 0px) * -1 * max(calc(clamp(-1, calc(var(--i) - 1), 1) * clamp(-1, calc(var(--i) - 1), 1)), var(--k-hold, 0))), 0);
+transform: translate3d(0, calc(var(--k-sy, 0px) * -1 * max(calc(clamp(-1, calc(var(--i) - 1), 1) * clamp(-1, calc(var(--i) - 1), 1)), var(--k-hold, 0))), 0);
 }
 #bd-ly .bd-ly-k[data-k="menu"] .bd-ly-pane[data-page="56ud3gky"] {
 overflow: visible;
@@ -3312,10 +3312,14 @@ box-sizing: border-box;
 padding-top: max(0px, min(max(calc(100vh - 85vh), var(--k-pl, 0px)), calc(100vh - 48px)));
 }
 #bd-ly .bd-ly-k[data-k="menu"] .bd-ly-pane[data-page="56ud3gky"] {
-transform: translate3d(calc(var(--k-sx, 0px) * -1 * max(calc(clamp(-1, calc(var(--i) - 1), 1) * clamp(-1, calc(var(--i) - 1), 1)), var(--k-hold, 0))), calc(var(--k-sy, 0px) * -1 * max(calc(clamp(-1, calc(var(--i) - 1), 1) * clamp(-1, calc(var(--i) - 1), 1)), var(--k-hold, 0))), 0);
+transform: translate3d(calc(var(--k-sx, 0px) * -1 * max(calc(clamp(-1, calc(var(--i) - 1), 1) * clamp(-1, calc(var(--i) - 1), 1)), var(--k-hold, 0))), 0, 0);
 }
 #bd-ly .bd-ly-k[data-k="menu"] .bd-ly-pane[data-page="56ud3gky"] {
 overflow: visible;
+}
+#bd-ly .bd-ly-k[data-k="menu"] .bd-ly-pane[data-page="56ud3gky"] > .bd-ly-paper {
+flex: 0 0 auto;
+min-height: max(0px, calc(100vh - 85vh));
 }
 #bd-ly .bd-ly-k[data-k="menu"],
 #bd-ly .bd-ly-k[data-k="menu"] .bd-ly-pane {

@@ -310,7 +310,7 @@
    "spans": [
     12
    ],
-   "colsM": "",
+   "colsM": 1,
    "gutter": 40,
    "gutterM": 24
   },
@@ -955,7 +955,7 @@
     "spans": [
      12
     ],
-    "colsM": "",
+    "colsM": 1,
     "gutter": 30,
     "gutterM": 20
    },
@@ -4355,7 +4355,7 @@
     "spans": [
      12
     ],
-    "colsM": "",
+    "colsM": 1,
     "gutter": 30,
     "gutterM": 20
    },

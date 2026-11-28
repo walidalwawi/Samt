@@ -3347,7 +3347,7 @@ var key = x ? (first ? "l" : "r") : (first ? "t" : "b");
 var edge = x ? (first ? "right" : "left") : (first ? "bottom" : "top");
 var wc = BOX_VIEW ? (x ? BOX_VIEW.w : BOX_VIEW.h) + "px" : x ? "100vw" : "100vh";
 var M = boxLen(boxVal(k.box || {}, "m" + key, phone), key) || "0px";
-return { id: id, pi: pi, N: P.length, P: P, x: x, key: key, edge: edge, len: "max(0px, min(max(calc(" + wc + " - " + M + "), var(--k-pl, 0px)), calc(" + wc + " - 48px)))" };
+return { id: id, pi: pi, N: P.length, P: P, x: x, key: key, edge: edge, drawn: "max(0px, calc(" + wc + " - " + M + "))", len: "max(0px, min(max(calc(" + wc + " - " + M + "), var(--k-pl, 0px)), calc(" + wc + " - 48px)))" };
 }
 /* THE PINNED PAGE EITHER SLIDES TO THE WINDOW'S EDGE WHEN THE OTHER PAGE OPENS (DEFAULT) OR STAYS EXACTLY WHERE IT IS (A BAND THAT NEVER MOVES; THE OTHER PAGE SLIDES IN BESIDE IT) — PHONE CAN DIFFER */
 function sheetPinStay(k, phone) {
@@ -3383,6 +3383,8 @@ var g = sheetPinGeo(k, phone);
 var sel = '#bd-ly .bd-ly-k[data-k="' + k.id + '"]';
 /* THE PHONE STARTS FROM A CLEAN PANE: THE DESKTOP PIN RULES NAME THE PAGE ([data-page]), SO THE RESET MUST OUTRANK THEM, OR THE DESKTOP PADDING-LEFT SURVIVES ON A PHONE THAT SPREADS THE OTHER WAY */
 if (phone && (g || sheetPinGeo(k, false))) out.push(sel + " .bd-ly-pane[data-page] {\ntranslate: none;\nz-index: auto;\npadding: 0;\nclip-path: none;\ntransform: none;\n}");
+var gd = phone ? sheetPinGeo(k, false) : null;
+if (phone && gd && !gd.x && !(g && !g.x && g.id === gd.id)) out.push(sel + ' .bd-ly-pane[data-page="' + gd.id + '"] > .bd-ly-paper {\nflex: 1 0 auto;\nmin-height: 100%;\n}');
 if (!g) return;
 var ax = g.x ? "x" : "y";
 var pg = function (i) { return ' .bd-ly-pane[data-page="' + g.P[i] + '"]'; };
@@ -3399,9 +3401,13 @@ out.push(sel + pg(1) + "[data-own] {\nclip-path: inset(" + (g.x ? "0 0 0 " + g.l
 var sh = "calc(var(--i) * -100% / var(--n) + clamp(-1, calc(var(--i) - " + g.pi + "), 1) * " + g.len + ")";
 out.push(sel + " .bd-ly-track.is-ax" + (phone ? "m" : "") + "-" + ax + " {\ntransform: translate3d(" + (g.x ? sh + ", 0, 0" : "0, " + sh + ", 0") + ");\n}");
 for (var pj = 0; pj < g.pi; pj++) out.push(sel + pg(pj) + " {\nbox-sizing: border-box;\npadding-" + (g.x ? "left" : "top") + ": " + g.len + ";\n}");
-out.push(sel + pg(g.pi) + " {\ntransform: " + tf + ";\n}");
+/* PINNED LAST: ALONG THE SHEET'S OWN AXIS THE OTHER PAGE ENDS EXACTLY WHERE THE PINNED PAGE BEGINS, SO THE PINNED PAGE ONLY FOLLOWS SIDEWAYS SCROLLING. FOLLOWING ALONG THE AXIS DRAGGED THE MENU UP OVER THE ABOUT TEXT ON A PHONE */
+var tl = g.x ? "translate3d(0, calc(var(--k-sy, 0px) * -1 * " + ff + "), 0)" : "translate3d(calc(var(--k-sx, 0px) * -1 * " + ff + "), 0, 0)";
+out.push(sel + pg(g.pi) + " {\ntransform: " + tl + ";\n}");
 }
 out.push(sel + pg(g.pi) + " {\noverflow: visible;\n}");
+/* A PINNED STRIP ON A VERTICAL SHEET IS AS TALL AS ITS CONTENT, AT LEAST AS DRAWN, BOTH IN WINDOW UNITS. BEFORE, ITS PAPER GREW TO "THE FRAME MINUS 95vh", AND ON AN IPHONE THE FRAME AND vh ARE NOT THE SAME HEIGHT, SO THE STRIP CAME OUT ~140px TOO TALL IN SAFARI */
+if (!g.x) out.push(sel + pg(g.pi) + " > .bd-ly-paper {\nflex: 0 0 auto;\nmin-height: " + g.drawn + ";\n}");
 out.push(sel + ",\n" + sel + " .bd-ly-pane {\npointer-events: none;\n}\n" + sel + " .bd-ly-paper {\npointer-events: auto;\n}");
 });
 return out.join("\n");
@@ -5640,7 +5646,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#0d9488";
+var BD_BUILD = "#dc2626";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;
