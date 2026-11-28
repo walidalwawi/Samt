@@ -265,3 +265,6 @@ Ask before assuming.
 - FRAME-TRUE HEIGHTS: a top/bottom % is now calc(var(--bd-vh, 1vh) * N) instead of Nvh (boxLen, sheetPinGeo wc). Runtime vhSync() sets --bd-vh on <html> to 1% of the real #bd-ly frame (load, resize, visualViewport resize). Nothing in the sheet engine mixes frame % with vh any more. Chrome output pixel-identical.
 - ?bd-debug in the address shows a red box of real measurements on that screen (inner size, 100vh, frame, every sheet / track / pane / paper / blur box). For Safari problems that cannot be reproduced here: ask Walid for a screenshot of it.
 - OPEN: walidalwawi phone header band still ~210px on Walid iPhone after the 17:15 fix; cause not yet known (72px in Chrome even with the frame taller than vh). Waiting for a ?bd-debug screenshot.
+
+## Update 28 Nov (18:00) — Paper is one slider: thin tracing → solid (BD_BUILD = #e879f9)
+- Walid: the thickness should run all the way to solid paper. paperHTML is now ONE slider "Paper · thin tracing → solid" (no Solid | Tracing paper seg). paperNums: 0 = see-through 95 / blur 1, 50 = 48 / 24 (blur full from halfway), 100 = see-through 0 / blur 0 (solid). paperOf reads the position back from the see-through number alone. Exact numbers stay behind their button. Editor only; the published sites are untouched (not republished, so the update dot stays black).

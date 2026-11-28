@@ -5748,7 +5748,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#0284c7";
+var BD_BUILD = "#e879f9";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;
@@ -8157,25 +8157,23 @@ if (out === "peek" || out === "posts") h += two(numIn("Strip · desktop px", P +
 return h + '<div class="bd-ed-hint">' + (out === "posts" ? "A post of this sheet\u2019s blog opens: the sheet leaves a strip you can tap to come back. Any other page: it slides fully away. " : "") + (out === "peek" || out === "posts" ? "The strip shows at the edge the sheet leaves towards, past any pinned strip above it; tap it to bring the sheet back. How much it blurs: Master · Site → Sheet motion." : "Resume, Biography and other pages not on a sheet get the whole window.") + "</div>";
 }
 /* PAPER (28 Nov, Walid: "I only have tracing paper and solid"): ONE CHOICE, Solid | Tracing paper, AND ONE Thickness SLIDER THAT SETS SEE-THROUGH AND BLUR TOGETHER (thin = clear and sharp, thick = milky and blurred). NOTHING NEW IS STORED: THE CHOICE AND THE SLIDER ARE READ BACK FROM THE TWO NUMBERS, WHICH STAY EDITABLE UNDER "Exact numbers". USED BY A SHEET (alpha / blur) AND A CARD PAGE (cardA / blur) */
+/* ONE SLIDER (Walid, 28 Nov): THIN TRACING PAPER → THICK → SOLID PAPER. 0 = see-through 95 / blur 1; halfway the blur is full (24); 100 = solid (see-through 0, no blur needed). READ BACK FROM THE SEE-THROUGH NUMBER */
 var PAPER_THIN = { see: 95, blur: 1 };
-var PAPER_THICK = { see: 50, blur: 24 };
+var PAPER_THICK = { see: 0, blur: 24 };
 function paperNums(t) {
 var f = Math.max(0, Math.min(100, t)) / 100;
-return { see: Math.round(PAPER_THIN.see + (PAPER_THICK.see - PAPER_THIN.see) * f), blur: Math.round(PAPER_THIN.blur + (PAPER_THICK.blur - PAPER_THIN.blur) * f) };
+if (f >= 1) return { see: 0, blur: 0 };
+return { see: Math.round(PAPER_THIN.see * (1 - f)), blur: Math.round(PAPER_THIN.blur + (PAPER_THICK.blur - PAPER_THIN.blur) * Math.min(1, f * 2)) };
 }
 function paperOf(see, blur, dflt) {
 var a = see === "" || see == null || isNaN(parseFloat(see)) ? dflt : parseFloat(see);
-var b = parseFloat(blur) || 0;
-if (a <= 0 && b <= 0) return { kind: "solid", thick: 40 };
-var ta = (PAPER_THIN.see - a) / (PAPER_THIN.see - PAPER_THICK.see) * 100;
-var tb = (b - PAPER_THIN.blur) / (PAPER_THICK.blur - PAPER_THIN.blur) * 100;
-return { kind: "trace", thick: Math.round(Math.max(0, Math.min(100, (ta + tb) / 2))) };
+var t = Math.round(Math.max(0, Math.min(100, (PAPER_THIN.see - a) / PAPER_THIN.see * 100)));
+return { kind: t >= 100 ? "solid" : "trace", thick: t };
 }
 function paperHTML(prefix, seeKey, blurKey, see, blur, dflt, seeLabel) {
 var pp = paperOf(see, blur, dflt);
 var key = prefix + "|" + seeKey + "|" + blurKey + "|" + dflt;
-var h = '<span class="bd-ed-label">Paper</span>' + seg("paper.kind|" + key, pp.kind, [["solid", "Solid"], ["trace", "Tracing paper"]]);
-if (pp.kind === "trace") h += field("Thickness · thin → thick", '<input type="range" min="0" max="100" step="1" data-bind="paper.thick|' + key + '" data-type="num" value="' + pp.thick + '" aria-label="Paper thickness">');
+var h = field("Paper · thin tracing → solid", '<input type="range" min="0" max="100" step="1" data-bind="paper.thick|' + key + '" data-type="num" value="' + pp.thick + '" aria-label="Paper thickness, from thin tracing paper to solid">');
 h += '<button class="bd-ed-btn" data-act="set" data-path="ui.paperExact" data-val="' + (S.paperExact ? "" : "1") + '">' + (S.paperExact ? "Hide exact numbers" : "Exact numbers") + "</button>";
 if (S.paperExact) h += two(numIn(seeLabel || "See-through %", prefix + seeKey, see == null ? "" : see, "blank"), numIn("Blur", prefix + blurKey, blur == null ? "" : blur, "blank"));
 return h;
