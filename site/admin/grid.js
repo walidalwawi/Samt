@@ -5776,7 +5776,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#4f46e5";
+var BD_BUILD = "#16a34a";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;
@@ -6973,7 +6973,7 @@ return field(label, '<div class="bd-ed-list-row" style="grid-template-columns:mi
 function fillIn(label, path, val, fallback, empty) {
 var g = parseFill(val);
 var none = val === "none";
-var h = seg("fill.mode|" + path, g ? "grad" : none ? "none" : "solid", [["solid", "Solid"], ["grad", "Gradient"], ["none", "None"]]);
+var h = seg("fill.mode|" + path, g ? "grad" : none ? "none" : "solid", [["solid", "One colour"], ["grad", "Gradient"], ["none", "None"]]);
 if (g) {
 var sv = function (c) { return c === "transparent" ? (g.a !== "transparent" ? g.a : g.b !== "transparent" ? g.b : "#ffffff") : c; };
 var ends = g.a === "transparent" ? "xc" : g.b === "transparent" ? "cx" : "cc";
@@ -8238,6 +8238,30 @@ var h = seg(P + "out", out, [["hide", "Slides fully away"], ["peek", "Leaves a s
 if (out === "peek" || out === "posts") h += two(numIn("Strip · desktop px", P + "sliver", k.sliver, "int"), numIn("Strip · phone px", P + "sliverM", k.sliverM, "int"));
 return h + '<div class="bd-ed-hint">' + (out === "posts" ? "A post of this sheet\u2019s blog opens: the sheet leaves a strip you can tap to come back. Any other page: it slides fully away. " : "") + (out === "peek" || out === "posts" ? "The strip shows at the edge the sheet leaves towards, past any pinned strip above it; tap it to bring the sheet back. How much it blurs: Master · Site → Sheet motion." : "Resume, Biography and other pages not on a sheet get the whole window.") + "</div>";
 }
+/* PAPER (28 Nov, Walid: "I only have tracing paper and solid"): ONE CHOICE, Solid | Tracing paper, AND ONE Thickness SLIDER THAT SETS SEE-THROUGH AND BLUR TOGETHER (thin = clear and sharp, thick = milky and blurred). NOTHING NEW IS STORED: THE CHOICE AND THE SLIDER ARE READ BACK FROM THE TWO NUMBERS, WHICH STAY EDITABLE UNDER "Exact numbers". USED BY A SHEET (alpha / blur) AND A CARD PAGE (cardA / blur) */
+var PAPER_THIN = { see: 95, blur: 1 };
+var PAPER_THICK = { see: 50, blur: 24 };
+function paperNums(t) {
+var f = Math.max(0, Math.min(100, t)) / 100;
+return { see: Math.round(PAPER_THIN.see + (PAPER_THICK.see - PAPER_THIN.see) * f), blur: Math.round(PAPER_THIN.blur + (PAPER_THICK.blur - PAPER_THIN.blur) * f) };
+}
+function paperOf(see, blur, dflt) {
+var a = see === "" || see == null || isNaN(parseFloat(see)) ? dflt : parseFloat(see);
+var b = parseFloat(blur) || 0;
+if (a <= 0 && b <= 0) return { kind: "solid", thick: 40 };
+var ta = (PAPER_THIN.see - a) / (PAPER_THIN.see - PAPER_THICK.see) * 100;
+var tb = (b - PAPER_THIN.blur) / (PAPER_THICK.blur - PAPER_THIN.blur) * 100;
+return { kind: "trace", thick: Math.round(Math.max(0, Math.min(100, (ta + tb) / 2))) };
+}
+function paperHTML(prefix, seeKey, blurKey, see, blur, dflt, seeLabel) {
+var pp = paperOf(see, blur, dflt);
+var key = prefix + "|" + seeKey + "|" + blurKey + "|" + dflt;
+var h = '<span class="bd-ed-label">Paper</span>' + seg("paper.kind|" + key, pp.kind, [["solid", "Solid"], ["trace", "Tracing paper"]]);
+if (pp.kind === "trace") h += field("Thickness · thin → thick", '<input type="range" min="0" max="100" step="1" data-bind="paper.thick|' + key + '" data-type="num" value="' + pp.thick + '" aria-label="Paper thickness">');
+h += '<button class="bd-ed-btn" data-act="set" data-path="ui.paperExact" data-val="' + (S.paperExact ? "" : "1") + '">' + (S.paperExact ? "Hide exact numbers" : "Exact numbers") + "</button>";
+if (S.paperExact) h += two(numIn(seeLabel || "See-through %", prefix + seeKey, see == null ? "" : see, "blank"), numIn("Blur", prefix + blurKey, blur == null ? "" : blur, "blank"));
+return h;
+}
 function sheetEditHTML(n) {
 var k = sheetList()[n];
 if (!k) return "";
@@ -8250,7 +8274,7 @@ return pages.length > 1 ? '<button class="bd-ed-pinpill' + (on ? " is-on" : "") 
 }).join("");
 var h = skin("Details", SK.det, field("Name", input(P + "name", k.name || "")));
 h += skin("Layout", SK.lay, two(seg(P + (S.mode === "phone" ? "axisM" : "axis"), sheetAx(k, S.mode === "phone"), [["y", "Vertical"], ["x", "Horizontal"]]), '<div class="bd-ed-pins">' + pins + "</div>") + sheetLayoutHTML(n, true));
-h += skin("Style", SK.sty, ovrNote("sheet", k, n) + blendNote() + '<span class="bd-ed-label">Background</span>' + fillIn("", P + "color", k.color, "#E4E1DA") + two(numIn("See-through %", P + "alpha", k.alpha), numIn("Blur", P + "blur", k.blur)) + '<span class="bd-ed-label">Decoration</span>' + patThumbs(P + "pattern", k.pattern || "") + numIn("Grain %", P + "grain", k.grain || "", "blank", 0) + (k.pattern ? row(field("Lines", '<input type="color" class="bd-ed-input" data-bind="' + P + 'patColor" value="' + esc(k.patColor || "#000000") + '">'), numIn("Spacing px", P + "patSize", k.patSize), numIn("Strength %", P + "patAlpha", k.patAlpha)) : "") + numIn("Corners", P + "radius", k.radius == null ? "" : k.radius, "blank") + rimPanel(P, k, false));
+h += skin("Style", SK.sty, ovrNote("sheet", k, n) + blendNote() + paperHTML(P, "alpha", "blur", k.alpha, k.blur, SHEET_DEFAULTS.alpha) + '<span class="bd-ed-label">Colour</span>' + fillIn("", P + "color", k.color, "#E4E1DA") + '<span class="bd-ed-label">Decoration</span>' + patThumbs(P + "pattern", k.pattern || "") + numIn("Grain %", P + "grain", k.grain || "", "blank", 0) + (k.pattern ? row(field("Lines", '<input type="color" class="bd-ed-input" data-bind="' + P + 'patColor" value="' + esc(k.patColor || "#000000") + '">'), numIn("Spacing px", P + "patSize", k.patSize), numIn("Strength %", P + "patAlpha", k.patAlpha)) : "") + numIn("Corners", P + "radius", k.radius == null ? "" : k.radius, "blank") + rimPanel(P, k, false));
 if (!sheetPin(k) && !sheetPin(k, true)) h += skin("When a page underneath opens", SK.lay, sheetAwayHTML(k, P));
 h += inhDelBar("sheet", n, '<button class="bd-ed-btn is-danger" data-act="sheet-del" data-i="' + n + '">' + I.trash + "Dissolve</button>");
 return h;
@@ -9040,7 +9064,7 @@ h += skin("Layout", SK.lay, lay);
 
 var pgOvr = ovrNote("page", pg);
 var sty = pgOvr + (cardOn ? fillIn("Card colour", "page.box.card", bx.card || "", "#ffffff", "None") + (pg.parent ? fillIn("Behind the page", "page.sheetBg", pg.sheetBg || "", "#ffffff", "Site") : "") : "")
-+ (cardOn ? two(numIn("Card see-through %", "page.box.cardA", bx.cardA == null ? "" : bx.cardA, "blank"), numIn("Blur", "page.box.blur", bx.blur == null ? "" : bx.blur, "blank")) : "")
++ (cardOn ? paperHTML("page.box.", "cardA", "blur", bx.cardA, bx.blur, 0, "Card see-through %") : "")
 + (cardOn && onSheet ? '<span class="bd-ed-label">Decoration</span>' + patThumbs("page.pattern", pg.pattern || "", [["", "Inherit"], ["none", "None"]]) : "")
 + (cardOn && !onSheet && !pg.parent ? '<span class="bd-ed-label">Decoration</span>' + patThumbs("page.pattern", pg.pattern || "", [["", "None"]]) : "")
 + (cardOn ? numIn("Corners", "page.box.radius", bx.radius == null ? "" : bx.radius, "blank") + rimPanel("page.box.", bx, true) : '<div class="bd-ed-hint">This page uses its sheet’s edges. Make it a Card to give it its own.</div>');
@@ -12267,6 +12291,16 @@ else g1[part] = v;
 nv0 = "linear-gradient(" + g1.angle + "deg, " + g1.a + ", " + g1.b + ")";
 }
 applyPath(real, nv0);
+} else if (root === "paper") {
+/* paper.kind|<prefix>|<see key>|<blur key>|<default see> AND paper.thick|… WRITE THE TWO REAL NUMBERS */
+var pr = rest.split("|");
+var seeP = pr[1] + pr[2];
+var blurP = pr[1] + pr[3];
+var nums;
+if (pr[0] === "kind") nums = v === "solid" ? { see: 0, blur: 0 } : paperNums(40);
+else nums = paperNums(parseFloat(v) || 0);
+applyPath(seeP, nums.see);
+applyPath(blurP, nums.blur);
 } else if (root === "smove") {
 var sb = rest.indexOf("|");
 sheetMove(sheetList()[+rest.slice(0, sb)], rest.slice(sb + 1), v);

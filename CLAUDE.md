@@ -234,3 +234,10 @@ Ask before assuming.
 - NOT FOUND (layers on): 404.html carries `<p class="bd-nf">Page not found</p>`, fixed bottom left in the site's own text (/* NOT FOUND */ in bd.css).
 - PUBLISH WITHOUT A BROWSER: the editor's own publish() can be run headless against a stub GitHub that captures the tree (a no-change run reproduces the repo byte for byte except the stamp). Used for: phone header (site.master.headSpaceM 40 → 16; page wt3x1lay own 1-column layout so its empty second column adds no gap; band 146 → 72px), descriptions, image alt text, lighter images, samt drawings as lossless WebP.
 - Not run: tests/ (they need the 1eee309 content snapshot). Checked instead by pixel comparison of every changed page, desktop and phone, before and after.
+
+## Update 28 Nov (later) — Paper: Solid | Tracing paper + Thickness, pixel check (BD_BUILD = #16a34a)
+- Walid: "I only have tracing paper and solid." The sheet's Style and a Card page's Style start with PAPER (paperHTML): Solid | Tracing paper, and for tracing paper ONE slider, Thickness (thin → thick), that writes see-through and blur together (paperNums: thin = see-through 95 / blur 1, thick = 50 / 24). Nothing new is stored: the choice and the slider position are read back from the two numbers (paperOf), which stay editable behind "Exact numbers" (S.paperExact). Pseudo-paths paper.kind|… and paper.thick|… in applyPath write alpha/blur (sheet) or box.cardA/box.blur (card).
+- The colour fill's first choice reads "One colour" (was "Solid") so it is not confused with solid paper; on a sheet, Paper comes before Colour.
+- Editor only: a no-change publish of both sites produces the same files (stamp aside).
+- tests/pixelcheck.py (shoot every page desktop + phone, diff two runs) and tests/publish_headless.py (the editor's own publish() against a stub GitHub) are the safety net for the clean-up that follows.
+- DECIDED BY WALID, NOT BUILT YET: the phone follows the desktop unless a value is overridden; settings that are no longer used are removed and cleaned; one measuring pass in the runtime for blur, click areas and the pinned strip.
