@@ -1,4 +1,4 @@
-/* PUBLISHED mx0db1da */
+/* PUBLISHED mx0diw5d */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;1,400&family=Courier+Prime:ital,wght@0,400;1,400&display=swap");
 
@@ -1385,6 +1385,16 @@ right: 0;
 bottom: 0;
 width: 3px;
 background: var(--bd-ink);
+}
+
+/* NOT FOUND */
+.bd-nf {
+position: fixed;
+left: 16px;
+bottom: 16px;
+z-index: 40;
+margin: 0;
+pointer-events: none;
 }
 
 /* MASTER */

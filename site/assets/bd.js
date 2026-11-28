@@ -118,12 +118,36 @@ var sr = b.k.getBoundingClientRect();
 var d = "";
 b.papers.forEach(function (pp) {
 var r = pp.getBoundingClientRect();
-var x = Math.round((r.left - sr.left) * 10) / 10;
-var y = Math.round((r.top - sr.top) * 10) / 10;
-var w = Math.round(r.width * 10) / 10;
-var h = Math.round(r.height * 10) / 10;
+/* A PAPER LONGER THAN ITS PANE IS CUT BY THE PANE (overflow), SO THE BLUR IS CUT THERE TOO. BEFORE, THE BLUR FOLLOWED THE WHOLE PAPER AND SMEARED WHAT LAY BELOW A PINNED STRIP (28 Nov) */
+var x0 = r.left;
+var y0 = r.top;
+var x1 = r.right;
+var y1 = r.bottom;
+var cut = [0, 0, 0, 0];
+var pn = pp.closest(".bd-ly-pane");
+if (pn) {
+var ps = getComputedStyle(pn);
+var q = pn.getBoundingClientRect();
+if (ps.overflowY !== "visible") {
+if (q.top > y0) { y0 = q.top; cut[0] = 1; }
+if (q.bottom < y1) { y1 = q.bottom; cut[2] = 1; }
+}
+if (ps.overflowX !== "visible") {
+if (q.left > x0) { x0 = q.left; cut[3] = 1; }
+if (q.right < x1) { x1 = q.right; cut[1] = 1; }
+}
+}
+if (x1 - x0 < 0.5 || y1 - y0 < 0.5) return;
+var x = Math.round((x0 - sr.left) * 10) / 10;
+var y = Math.round((y0 - sr.top) * 10) / 10;
+var w = Math.round((x1 - x0) * 10) / 10;
+var h = Math.round((y1 - y0) * 10) / 10;
 var cs = getComputedStyle(pp);
 var v = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius].map(function (z) { return parseFloat(z) || 0; });
+if (cut[0] || cut[3]) v[0] = 0;
+if (cut[0] || cut[1]) v[1] = 0;
+if (cut[2] || cut[1]) v[2] = 0;
+if (cut[2] || cut[3]) v[3] = 0;
 var f = Math.min(1, w / ((v[0] + v[1]) || 1e9), w / ((v[3] + v[2]) || 1e9), h / ((v[0] + v[3]) || 1e9), h / ((v[1] + v[2]) || 1e9));
 v = v.map(function (z) { return z * f; });
 d += "M" + (x + v[0]) + " " + y + "H" + (x + w - v[1]) + "A" + v[1] + " " + v[1] + " 0 0 1 " + (x + w) + " " + (y + v[1]) + "V" + (y + h - v[2]) + "A" + v[2] + " " + v[2] + " 0 0 1 " + (x + w - v[2]) + " " + (y + h) + "H" + (x + v[3]) + "A" + v[3] + " " + v[3] + " 0 0 1 " + x + " " + (y + h - v[3]) + "V" + (y + v[0]) + "A" + v[0] + " " + v[0] + " 0 0 1 " + (x + v[0]) + " " + y + "Z";
@@ -463,7 +487,8 @@ root.classList.toggle("is-v-post", f.k < 0);
 root.setAttribute("data-focus", F);
 mark();
 var ft = art(F);
-doc.title = ft ? ft.getAttribute("data-title") + " — " + siteTitle : siteTitle;
+var tt = ft ? (ft.getAttribute("data-title") || "") : "";
+doc.title = tt.replace(/[\s\-\u2013\u2014_.\u00b7|\/\\]+/g, "") && tt.toLowerCase() !== String(siteTitle).toLowerCase() ? tt + " — " + siteTitle : siteTitle;
 if (f.k < 0) content.focus({ preventScroll: true });
 if (preview || pop) return;
 try {
