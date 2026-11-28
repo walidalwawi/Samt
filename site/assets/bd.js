@@ -919,23 +919,31 @@ img.removeAttribute("srcset");
 img.src = url;
 img.style.mixBlendMode = "normal";
 };
-if (cache[key] === "…") return;
+/* THE SAME DRAWING TWICE ON A PAGE: THE SECOND ONE WAITS FOR THE FIRST BAKE INSTEAD OF BEING DROPPED (IT KEPT ITS WHITE BOX) */
+if (cache[key] === "…") {
+(cache[key + "|w"] = cache[key + "|w"] || []).push(done);
+return;
+}
 if (cache[key]) return done(cache[key]);
 var w = img.naturalWidth;
 var h = img.naturalHeight;
 if (!w || !h) return;
-var k = Math.min(1, 1800 / Math.max(w, h));
+/* A PHONE HAS LITTLE CANVAS MEMORY (SAFARI STOPS DRAWING PAST ITS LIMIT AND THE DRAWING KEEPS ITS WHITE BOX): BAKE NO BIGGER THAN THE SCREEN CAN SHOW, AND GIVE THE MEMORY BACK AFTER EACH ONE */
+var cap = Math.max(900, Math.min(1800, Math.round(Math.max(window.innerWidth, 320) * Math.min(3, window.devicePixelRatio || 1))));
+var k = Math.min(1, cap / Math.max(w, h));
 w = Math.round(w * k);
 h = Math.round(h * k);
 var cv = document.createElement("canvas");
 cv.width = w;
 cv.height = h;
 var cx = cv.getContext("2d");
+var free = function () { cv.width = 0; cv.height = 0; };
 var px;
 try {
 cx.drawImage(img, 0, 0, w, h);
 px = cx.getImageData(0, 0, w, h);
 } catch (err) {
+free();
 return;
 }
 var d = px.data;
@@ -953,22 +961,37 @@ cache[key] = "…";
 var finish = function (url) {
 cache[key] = url;
 done(url);
+(cache[key + "|w"] || []).forEach(function (f) { f(url); });
+delete cache[key + "|w"];
 };
 try {
-if (cv.toBlob) cv.toBlob(function (bl) { if (bl) finish(URL.createObjectURL(bl)); else delete cache[key]; }, "image/png");
-else finish(cv.toDataURL("image/png"));
+if (cv.toBlob) cv.toBlob(function (bl) { if (bl) finish(URL.createObjectURL(bl)); else delete cache[key]; free(); }, "image/png");
+else { finish(cv.toDataURL("image/png")); free(); }
 } catch (err) {
 delete cache[key];
+free();
 }
 };
+/* ONE AT A TIME: THIRTY CANVASES AT ONCE IS WHAT RAN A PHONE OUT OF MEMORY */
+var queue = [];
+var busy = false;
+var next = function () {
+if (busy) return;
+var img = queue.shift();
+if (!img) return;
+busy = true;
+try { bake(img); } catch (err) {}
+setTimeout(function () { busy = false; next(); }, 0);
+};
+var later = function (img) { queue.push(img); next(); };
 Array.prototype.forEach.call(root.querySelectorAll("img"), function (img) {
 if (img.__bdInk) return;
 if (getComputedStyle(img).getPropertyValue("--bd-ink-img").trim() !== "1") return;
 img.__bdInk = true;
 if (img.src.indexOf("blob:") === 0) return;
 img.loading = "eager";
-if (img.complete && img.naturalWidth) bake(img);
-else img.addEventListener("load", function () { bake(img); }, { once: true });
+if (img.complete && img.naturalWidth) later(img);
+else img.addEventListener("load", function () { later(img); }, { once: true });
 });
 }
 

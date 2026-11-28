@@ -5049,23 +5049,31 @@ img.removeAttribute("srcset");
 img.src = url;
 img.style.mixBlendMode = "normal";
 };
-if (cache[key] === "…") return;
+/* THE SAME DRAWING TWICE ON A PAGE: THE SECOND ONE WAITS FOR THE FIRST BAKE INSTEAD OF BEING DROPPED (IT KEPT ITS WHITE BOX) */
+if (cache[key] === "…") {
+(cache[key + "|w"] = cache[key + "|w"] || []).push(done);
+return;
+}
 if (cache[key]) return done(cache[key]);
 var w = img.naturalWidth;
 var h = img.naturalHeight;
 if (!w || !h) return;
-var k = Math.min(1, 1800 / Math.max(w, h));
+/* A PHONE HAS LITTLE CANVAS MEMORY (SAFARI STOPS DRAWING PAST ITS LIMIT AND THE DRAWING KEEPS ITS WHITE BOX): BAKE NO BIGGER THAN THE SCREEN CAN SHOW, AND GIVE THE MEMORY BACK AFTER EACH ONE */
+var cap = Math.max(900, Math.min(1800, Math.round(Math.max(window.innerWidth, 320) * Math.min(3, window.devicePixelRatio || 1))));
+var k = Math.min(1, cap / Math.max(w, h));
 w = Math.round(w * k);
 h = Math.round(h * k);
 var cv = document.createElement("canvas");
 cv.width = w;
 cv.height = h;
 var cx = cv.getContext("2d");
+var free = function () { cv.width = 0; cv.height = 0; };
 var px;
 try {
 cx.drawImage(img, 0, 0, w, h);
 px = cx.getImageData(0, 0, w, h);
 } catch (err) {
+free();
 return;
 }
 var d = px.data;
@@ -5083,22 +5091,37 @@ cache[key] = "…";
 var finish = function (url) {
 cache[key] = url;
 done(url);
+(cache[key + "|w"] || []).forEach(function (f) { f(url); });
+delete cache[key + "|w"];
 };
 try {
-if (cv.toBlob) cv.toBlob(function (bl) { if (bl) finish(URL.createObjectURL(bl)); else delete cache[key]; }, "image/png");
-else finish(cv.toDataURL("image/png"));
+if (cv.toBlob) cv.toBlob(function (bl) { if (bl) finish(URL.createObjectURL(bl)); else delete cache[key]; free(); }, "image/png");
+else { finish(cv.toDataURL("image/png")); free(); }
 } catch (err) {
 delete cache[key];
+free();
 }
 };
+/* ONE AT A TIME: THIRTY CANVASES AT ONCE IS WHAT RAN A PHONE OUT OF MEMORY */
+var queue = [];
+var busy = false;
+var next = function () {
+if (busy) return;
+var img = queue.shift();
+if (!img) return;
+busy = true;
+try { bake(img); } catch (err) {}
+setTimeout(function () { busy = false; next(); }, 0);
+};
+var later = function (img) { queue.push(img); next(); };
 Array.prototype.forEach.call(root.querySelectorAll("img"), function (img) {
 if (img.__bdInk) return;
 if (getComputedStyle(img).getPropertyValue("--bd-ink-img").trim() !== "1") return;
 img.__bdInk = true;
 if (img.src.indexOf("blob:") === 0) return;
 img.loading = "eager";
-if (img.complete && img.naturalWidth) bake(img);
-else img.addEventListener("load", function () { bake(img); }, { once: true });
+if (img.complete && img.naturalWidth) later(img);
+else img.addEventListener("load", function () { later(img); }, { once: true });
 });
 }
 function bdGalleries(root) {
@@ -5290,6 +5313,8 @@ var s = S.project.site;
 var pages = S.project.order.map(function (id) { return S.project.pages[id]; });
 var out = [baseCSS(s, "export")];
 out.push("/* SCROLLBARS */\n" + scrollCSS() + "\n");
+/* UPDATE DOT (Walid, 28 Nov): A SMALL DOT IN THE TOP RIGHT CORNER OF EVERY PAGE; EACH PUBLISH TURNS IT BLACK → WHITE → GREY (site.pubDot), SO A GLANCE SHOWS WHETHER THE NEWEST VERSION LOADED */
+out.push("/* UPDATE DOT */\nhtml::after {\ncontent: \"\";\nposition: fixed;\ntop: 8px;\nright: 8px;\nz-index: 2147483000;\nwidth: 8px;\nheight: 8px;\nborder-radius: 50%;\nbackground: " + ["#000000", "#ffffff", "#8c8c8c"][(S.project.site.pubDot | 0) % 3] + ";\nbox-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);\npointer-events: none;\n}\n");
 if (layersOn()) out.push("/* NOT FOUND */\n.bd-nf {\nposition: fixed;\nleft: 16px;\nbottom: 16px;\nz-index: 40;\nmargin: 0;\npointer-events: none;\n}\n");
 out.push("/* MASTER */\n" + masterRules(s, false) + "\n");
 out.push("/* COLUMNS */\n" + colRules(false) + "\n");
@@ -5646,7 +5671,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#dc2626";
+var BD_BUILD = "#7c3aed";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;
@@ -11338,6 +11363,7 @@ try {
 ensurePhoneAll();
 var failed = await pullRemoteImages();
 setStatus("Publishing…");
+S.project.site.pubDot = ((S.project.site.pubDot | 0) + 1) % 3;
 var stamp = Date.now().toString(36);
 var files = {};
 S.project.order.forEach(function (id) {

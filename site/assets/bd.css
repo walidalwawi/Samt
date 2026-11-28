@@ -1,4 +1,4 @@
-/* PUBLISHED mx0f8438 */
+/* PUBLISHED mx0ffrx7 */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;1,400&family=Courier+Prime:ital,wght@0,400;1,400&display=swap");
 
@@ -1385,6 +1385,21 @@ right: 0;
 bottom: 0;
 width: 3px;
 background: var(--bd-ink);
+}
+
+/* UPDATE DOT */
+html::after {
+content: "";
+position: fixed;
+top: 8px;
+right: 8px;
+z-index: 2147483000;
+width: 8px;
+height: 8px;
+border-radius: 50%;
+background: #000000;
+box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
+pointer-events: none;
 }
 
 /* NOT FOUND */
