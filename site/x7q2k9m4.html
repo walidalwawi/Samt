@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Catcher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;1,400&family=Courier+Prime:ital,wght@0,400;1,400&family=Noto+Kufi+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* TOKENS */
+:root {
+--bd-ct-page: #ffffff;
+--bd-ct-fold: #cfcdc6;
+--bd-ct-ink: #16140F;
+--bd-ct-mute: #7a776f;
+--bd-ct-hair: #d9d6ce;
+--bd-ct-seal: #b4281c;
+--bd-ct-sans: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+--bd-ct-mono: "Courier Prime", Menlo, Consolas, monospace;
+--bd-ct-arabic: "Noto Kufi Arabic", "Geeza Pro", "Segoe UI", sans-serif;
+color-scheme: light;
+}
+
+/* BASE */
+* {
+box-sizing: border-box;
+}
+html,
+body {
+height: 100%;
+margin: 0;
+}
+body {
+background: var(--bd-ct-page);
+color: var(--bd-ct-ink);
+font-family: var(--bd-ct-sans);
+font-size: 22px;
+line-height: 30px;
+-webkit-font-smoothing: antialiased;
+-webkit-text-size-adjust: 100%;
+}
+button,
+input {
+font: inherit;
+color: inherit;
+}
+:focus-visible {
+outline: 1px solid var(--bd-ct-seal);
+outline-offset: 3px;
+}
+
+/* LAYOUT */
+.bd-ct {
+display: grid;
+grid-template-columns: minmax(340px, 2fr) 3fr;
+height: 100%;
+}
+.bd-ct-ledger {
+display: flex;
+flex-direction: column;
+min-height: 0;
+border-right: 1px solid var(--bd-ct-ink);
+}
+.bd-ct-stage {
+display: flex;
+align-items: center;
+justify-content: center;
+min-height: 0;
+padding: 50px;
+}
+
+/* LEDGER HEAD */
+.bd-ct-head {
+display: flex;
+flex-direction: column;
+gap: 16px;
+padding: 50px 50px 24px 50px;
+border-bottom: 1px solid var(--bd-ct-ink);
+}
+.bd-ct-home {
+font-family: var(--bd-ct-mono);
+font-size: 12px;
+line-height: 15px;
+color: var(--bd-ct-mute);
+text-decoration: none;
+}
+.bd-ct-count {
+min-height: 45px;
+font-family: var(--bd-ct-mono);
+font-size: 12px;
+line-height: 15px;
+text-transform: uppercase;
+letter-spacing: 0.08em;
+}
+.bd-ct-count.is-count {
+font-family: var(--bd-ct-sans);
+font-size: 56px;
+line-height: 45px;
+letter-spacing: -0.02em;
+font-variant-numeric: tabular-nums;
+}
+
+/* TICKER */
+.bd-ct-ticker {
+border: 1px solid var(--bd-ct-ink);
+font-family: var(--bd-ct-mono);
+font-size: 12px;
+line-height: 15px;
+}
+.bd-ct-ticker-head {
+display: flex;
+gap: 10px;
+width: 100%;
+padding: 8px 10px;
+border: 0;
+background: none;
+text-align: left;
+cursor: pointer;
+}
+.bd-ct-ticker-arrow {
+flex: none;
+width: 1ch;
+}
+.bd-ct-ticker-latest {
+min-width: 0;
+overflow-wrap: anywhere;
+}
+.bd-ct-ticker-log {
+max-height: 0;
+overflow-y: auto;
+transition: max-height 0.3s ease;
+}
+.bd-ct-ticker.is-open .bd-ct-ticker-log {
+max-height: 180px;
+border-top: 1px solid var(--bd-ct-ink);
+}
+.bd-ct-log {
+padding: 6px 10px;
+border-bottom: 1px dotted var(--bd-ct-hair);
+overflow-wrap: anywhere;
+}
+.bd-ct-log-time {
+color: var(--bd-ct-mute);
+}
+.bd-ct-dim {
+color: var(--bd-ct-mute);
+}
+.bd-ct-ledger.is-done .bd-ct-ticker {
+display: none;
+}
+
+/* POEM */
+.bd-ct-poem {
+flex: 1;
+min-height: 0;
+overflow-y: auto;
+padding: 32px 50px 50px 50px;
+}
+.bd-ct-line {
+opacity: 0;
+transition: opacity 0.8s ease;
+}
+.bd-ct-line.is-in {
+opacity: 1;
+}
+.bd-ct-line.is-seam {
+padding-left: 2em;
+font-style: italic;
+color: var(--bd-ct-mute);
+}
+.bd-ct-line.is-seam.is-deep {
+padding-left: 3.5em;
+font-size: 0.82em;
+}
+.bd-ct-line.is-close {
+padding-left: 2em;
+font-style: italic;
+}
+.bd-ct-gap {
+height: 0.7em;
+}
+.bd-ct-poem.is-waiting::after {
+content: "";
+display: inline-block;
+width: 0.5em;
+height: 1em;
+background: var(--bd-ct-ink);
+vertical-align: text-bottom;
+animation: bd-ct-blink 1s steps(1) infinite;
+}
+@keyframes bd-ct-blink {
+50% {
+opacity: 0;
+}
+}
+
+/* GATE */
+.bd-ct-gate {
+display: flex;
+flex-direction: column;
+gap: 28px;
+width: 100%;
+max-width: 380px;
+}
+.bd-ct-field {
+display: flex;
+flex-direction: column;
+gap: 6px;
+}
+.bd-ct-label {
+font-family: var(--bd-ct-mono);
+font-size: 12px;
+line-height: 15px;
+text-transform: uppercase;
+letter-spacing: 0.08em;
+color: var(--bd-ct-mute);
+}
+.bd-ct-input {
+width: 100%;
+padding: 6px 0;
+border: 0;
+border-bottom: 1px solid var(--bd-ct-ink);
+border-radius: 0;
+background: none;
+font-size: 22px;
+line-height: 30px;
+outline-offset: 6px;
+}
+.bd-ct-note {
+font-family: var(--bd-ct-mono);
+font-size: 12px;
+line-height: 15px;
+color: var(--bd-ct-mute);
+}
+.bd-ct-btn {
+align-self: flex-start;
+padding: 12px 28px;
+border: 1px solid var(--bd-ct-ink);
+border-radius: 0;
+background: var(--bd-ct-ink);
+color: var(--bd-ct-page);
+font-family: var(--bd-ct-mono);
+font-size: 12px;
+line-height: 15px;
+letter-spacing: 0.14em;
+text-transform: uppercase;
+cursor: pointer;
+}
+.bd-ct-btn.is-quiet {
+background: none;
+color: var(--bd-ct-ink);
+}
+
+/* ORACLE */
+.bd-ct-game {
+display: none;
+width: 100%;
+max-width: 640px;
+}
+.bd-ct-oracle {
+display: block;
+width: 100%;
+height: auto;
+max-height: calc(100vh - 100px);
+}
+.bd-ct-base path {
+fill: var(--bd-ct-fold);
+}
+.bd-ct-flaps path {
+stroke: var(--bd-ct-ink);
+stroke-width: 1;
+stroke-linejoin: round;
+vector-effect: non-scaling-stroke;
+cursor: pointer;
+outline: none;
+}
+.bd-ct-tag {
+pointer-events: none;
+transition: opacity 0.2s ease;
+}
+.bd-ct-tag text {
+text-anchor: middle;
+fill: var(--bd-ct-ink);
+}
+.bd-ct-tag-ar {
+font-family: var(--bd-ct-arabic);
+font-size: 44px;
+font-weight: 600;
+}
+.bd-ct-tag-en {
+font-family: var(--bd-ct-mono);
+font-size: 17px;
+letter-spacing: 0.14em;
+text-transform: uppercase;
+}
+.bd-ct-tag.is-spent {
+opacity: 0.25;
+}
+.bd-ct-oracle.is-folding .bd-ct-tag {
+opacity: 0;
+}
+
+/* CARD */
+.bd-ct-card {
+display: none;
+width: 100%;
+max-width: 380px;
+}
+.bd-ct-face {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 20px;
+padding: 24px;
+border: 1px solid var(--bd-ct-ink);
+}
+.bd-ct-title {
+font-family: var(--bd-ct-mono);
+font-size: 12px;
+line-height: 15px;
+letter-spacing: 0.14em;
+text-transform: uppercase;
+}
+.bd-ct-cardseal {
+width: 96px;
+height: 96px;
+}
+.bd-ct-square {
+display: grid;
+grid-template-columns: 40px repeat(3, 1fr) 40px;
+grid-template-rows: 40px repeat(3, auto) 40px;
+width: 100%;
+container-type: inline-size;
+}
+.bd-ct-word {
+position: relative;
+font-family: var(--bd-ct-arabic);
+font-size: 20px;
+line-height: 1;
+}
+.bd-ct-turn {
+display: flex;
+align-items: center;
+gap: 6px;
+height: 100%;
+direction: rtl;
+}
+.bd-ct-word.is-right .bd-ct-turn,
+.bd-ct-word.is-left .bd-ct-turn {
+position: absolute;
+top: 50%;
+left: 50%;
+width: calc(100cqw - 80px);
+height: 40px;
+}
+.bd-ct-word.is-right .bd-ct-turn {
+transform: translate(-50%, -50%) rotate(90deg);
+}
+.bd-ct-word.is-left .bd-ct-turn {
+transform: translate(-50%, -50%) rotate(-90deg);
+}
+.bd-ct-kashida {
+flex: 1;
+block-size: 1px;
+min-inline-size: 8px;
+background: var(--bd-ct-ink);
+}
+.bd-ct-word.is-top {
+grid-column: 2 / 5;
+grid-row: 1;
+}
+.bd-ct-word.is-bottom {
+grid-column: 2 / 5;
+grid-row: 5;
+}
+.bd-ct-word.is-right {
+grid-column: 5;
+grid-row: 2 / 5;
+}
+.bd-ct-word.is-left {
+grid-column: 1;
+grid-row: 2 / 5;
+}
+.bd-ct-cell {
+display: flex;
+align-items: center;
+justify-content: center;
+aspect-ratio: 1;
+border: 1px solid var(--bd-ct-ink);
+margin: -0.5px;
+font-family: var(--bd-ct-mono);
+font-size: 17px;
+font-variant-numeric: tabular-nums;
+}
+.bd-ct-sum {
+font-family: var(--bd-ct-mono);
+font-size: 12px;
+line-height: 15px;
+color: var(--bd-ct-mute);
+}
+
+/* RESULT */
+.bd-ct-result {
+display: none;
+flex-direction: column;
+align-items: center;
+gap: 18px;
+width: 100%;
+max-width: 420px;
+text-align: center;
+}
+.bd-ct-seal {
+width: 200px;
+height: 200px;
+}
+.bd-ct-arch {
+font-size: 34px;
+line-height: 38px;
+}
+.bd-ct-arch-ar {
+font-family: var(--bd-ct-arabic);
+font-size: 22px;
+line-height: 30px;
+direction: rtl;
+}
+.bd-ct-verdict {
+font-family: var(--bd-ct-mono);
+font-size: 12px;
+line-height: 15px;
+letter-spacing: 0.3em;
+text-transform: uppercase;
+color: var(--bd-ct-seal);
+}
+.bd-ct-mantra {
+font-style: italic;
+font-size: 18px;
+line-height: 24px;
+}
+.bd-ct-meta {
+font-family: var(--bd-ct-mono);
+font-size: 12px;
+line-height: 15px;
+color: var(--bd-ct-mute);
+}
+.bd-ct-row {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+justify-content: center;
+}
+
+/* STATES */
+.bd-ct.is-play .bd-ct-gate,
+.bd-ct.is-card .bd-ct-gate,
+.bd-ct.is-result .bd-ct-gate {
+display: none;
+}
+.bd-ct.is-play .bd-ct-game {
+display: block;
+}
+.bd-ct.is-card .bd-ct-card {
+display: block;
+}
+.bd-ct.is-result .bd-ct-result {
+display: flex;
+}
+
+/* REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+.bd-ct-line,
+.bd-ct-tag,
+.bd-ct-ticker-log {
+transition: none;
+}
+.bd-ct-poem.is-waiting::after {
+animation: none;
+}
+}
+
+/* MOBILE */
+@media (max-width: 760px) {
+html,
+body {
+height: auto;
+}
+body {
+font-size: 18px;
+line-height: 23px;
+}
+.bd-ct {
+grid-template-columns: 1fr;
+height: auto;
+}
+.bd-ct-stage {
+order: -1;
+min-height: 78vh;
+padding: 20px;
+border-bottom: 1px solid var(--bd-ct-ink);
+}
+.bd-ct-ledger {
+border-right: 0;
+}
+.bd-ct-head {
+padding: 20px;
+}
+.bd-ct-count.is-count {
+font-size: 44px;
+}
+.bd-ct-poem {
+min-height: 240px;
+padding: 20px 20px 30px 20px;
+overflow-y: visible;
+}
+.bd-ct-oracle {
+max-height: none;
+}
+.bd-ct-input {
+font-size: 18px;
+line-height: 23px;
+}
+.bd-ct-arch {
+font-size: 28px;
+line-height: 32px;
+}
+.bd-ct-seal {
+width: 170px;
+height: 170px;
+}
+}
+</style>
+</head>
+<body>
+
+<div class="bd-ct" id="bd-ct">
+
+<div class="bd-ct-ledger" id="bd-ct-ledger">
+<div class="bd-ct-head">
+<a class="bd-ct-home" href="/">Samt</a>
+<div class="bd-ct-count" id="bd-ct-count"></div>
+<div class="bd-ct-ticker" id="bd-ct-ticker">
+<button class="bd-ct-ticker-head" type="button" id="bd-ct-ticker-head" aria-expanded="false">
+<span class="bd-ct-ticker-arrow" id="bd-ct-ticker-arrow">+</span>
+<span class="bd-ct-ticker-latest" id="bd-ct-ticker-latest"></span>
+</button>
+<div class="bd-ct-ticker-log" id="bd-ct-ticker-log"></div>
+</div>
+</div>
+<div class="bd-ct-poem" id="bd-ct-poem" aria-live="polite"></div>
+</div>
+
+<div class="bd-ct-stage">
+
+<form class="bd-ct-gate" id="bd-ct-gate" autocomplete="off">
+<label class="bd-ct-field">
+<span class="bd-ct-label">Name</span>
+<input class="bd-ct-input" id="bd-ct-name" type="text" maxlength="40" autocapitalize="words" spellcheck="false">
+</label>
+<label class="bd-ct-field">
+<span class="bd-ct-label">Intention · one word</span>
+<input class="bd-ct-input" id="bd-ct-word" type="text" maxlength="40" autocapitalize="none" spellcheck="false">
+</label>
+<div class="bd-ct-note">Arabic or English. The letters are weighed. Nothing is saved.</div>
+<button class="bd-ct-btn" type="submit">Begin</button>
+</form>
+
+<div class="bd-ct-game" id="bd-ct-game">
+<svg class="bd-ct-oracle" id="bd-ct-oracle" viewBox="100 50 800 800" aria-label="Paper oracle with four paths">
+<defs>
+<filter id="bd-ct-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise"/>
+<feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.35 0" result="grain"/>
+<feComposite in="grain" in2="SourceGraphic" operator="in" result="clipped"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="clipped"/></feMerge>
+</filter>
+<linearGradient id="bd-ct-grad2" x1="10%" y1="10%" x2="100%" y2="100%">
+<stop offset="20%" stop-color="#bbb" stop-opacity="0"/>
+<stop offset="40%" stop-color="#fff" stop-opacity="0.5"/>
+<stop offset="60%" stop-color="#fff" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="bd-ct-grad1" x1="100%" y1="-100%" x2="50%" y2="100%">
+<stop offset="0%" stop-color="white" stop-opacity="0"/>
+<stop offset="40%" stop-color="white" stop-opacity="0.6"/>
+<stop offset="80%" stop-color="white" stop-opacity="1"/>
+<stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+</defs>
+<g class="bd-ct-base" filter="url(#bd-ct-grain)">
+<path id="bd-ct-b0" pointer-events="none"/>
+<path id="bd-ct-b1" pointer-events="none"/>
+<path id="bd-ct-b2" pointer-events="none"/>
+<path id="bd-ct-b3" pointer-events="none"/>
+</g>
+<g class="bd-ct-flaps">
+<path id="bd-ct-f0" role="button" tabindex="0" data-flap="0"/>
+<path id="bd-ct-f1" role="button" tabindex="0" data-flap="1"/>
+<path id="bd-ct-f2" role="button" tabindex="0" data-flap="2"/>
+<path id="bd-ct-f3" role="button" tabindex="0" data-flap="3"/>
+</g>
+<g class="bd-ct-tag" id="bd-ct-g0"><text class="bd-ct-tag-ar" x="0" y="-10"></text><text class="bd-ct-tag-en" x="0" y="22"></text></g>
+<g class="bd-ct-tag" id="bd-ct-g1"><text class="bd-ct-tag-ar" x="0" y="-10"></text><text class="bd-ct-tag-en" x="0" y="22"></text></g>
+<g class="bd-ct-tag" id="bd-ct-g2"><text class="bd-ct-tag-ar" x="0" y="-10"></text><text class="bd-ct-tag-en" x="0" y="22"></text></g>
+<g class="bd-ct-tag" id="bd-ct-g3"><text class="bd-ct-tag-ar" x="0" y="-10"></text><text class="bd-ct-tag-en" x="0" y="22"></text></g>
+</svg>
+</div>
+
+<div class="bd-ct-card" id="bd-ct-card">
+<div class="bd-ct-face">
+<div class="bd-ct-title" id="bd-ct-title"></div>
+<img class="bd-ct-cardseal" id="bd-ct-cardseal" alt="">
+<div class="bd-ct-square">
+<div class="bd-ct-word is-top" id="bd-ct-w-top"></div>
+<div class="bd-ct-word is-right" id="bd-ct-w-right"></div>
+<div class="bd-ct-word is-bottom" id="bd-ct-w-bottom"></div>
+<div class="bd-ct-word is-left" id="bd-ct-w-left"></div>
+<span class="bd-ct-cell" style="grid-row:2;grid-column:2"></span><span class="bd-ct-cell" style="grid-row:2;grid-column:3"></span><span class="bd-ct-cell" style="grid-row:2;grid-column:4"></span>
+<span class="bd-ct-cell" style="grid-row:3;grid-column:2"></span><span class="bd-ct-cell" style="grid-row:3;grid-column:3"></span><span class="bd-ct-cell" style="grid-row:3;grid-column:4"></span>
+<span class="bd-ct-cell" style="grid-row:4;grid-column:2"></span><span class="bd-ct-cell" style="grid-row:4;grid-column:3"></span><span class="bd-ct-cell" style="grid-row:4;grid-column:4"></span>
+</div>
+<div class="bd-ct-sum" id="bd-ct-sum"></div>
+<button class="bd-ct-btn" type="button" id="bd-ct-record">Record</button>
+</div>
+</div>
+
+<div class="bd-ct-result" id="bd-ct-result">
+<div class="bd-ct-seal" id="bd-ct-seal"></div>
+<div class="bd-ct-arch" id="bd-ct-arch"></div>
+<div class="bd-ct-arch-ar" id="bd-ct-arch-ar"></div>
+<div class="bd-ct-verdict" id="bd-ct-verdict"></div>
+<div class="bd-ct-mantra" id="bd-ct-mantra"></div>
+<div class="bd-ct-meta" id="bd-ct-meta"></div>
+<div class="bd-ct-row">
+<button class="bd-ct-btn" type="button" id="bd-ct-again">Begin again</button>
+<button class="bd-ct-btn is-quiet" type="button" id="bd-ct-copy">Copy poem</button>
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+/* CATCHER — ONE BUILD OF THE THREE VERSIONS
+   person: name + intention word are weighed (abjad) into a seed
+   poem:   first card is the spine; seams are endings lent by cards not chosen; the seed picks which
+   close:  the first card's own ending
+   end:    parity of cards + seed, dominant path, layered seal */
+
+/* DATA */
+const BD_PATHS = [
+{ ar: "جس|د", en: "Body" },
+{ ar: "نف|س", en: "Spirit" },
+{ ar: "جه|اد", en: "Struggle" },
+{ ar: "بص|ر", en: "Vision" }
+];
+const BD_CARDS = [
+{ p: 0, en: "Clay", s: "طي|ن", at: "الأص|ل", t: "The Origin", w: ["does clay,", "whirled into porcelain,", "miss", "the trees it cradled", "in the wilderness."], e: ["does clay miss", "the wilderness."], b: "whirled into porcelain" },
+{ p: 0, en: "Rust", s: "ص|دأ", at: "الذاك|رة", t: "The Memory", w: ["does a tongue", "ever", "taste itself.", "bite,", "blood,", "rust is but", "the memory of earth", "on its lips."], e: ["does a tongue", "taste the memory of earth", "on its lips."], b: "bite, blood" },
+{ p: 0, en: "Kiln", s: "أت|ون", at: "الأم|انة", t: "The Trust", w: ["feed the dust", "to the kiln.", "what the fire spits", "was neither borrowed", "nor yours", "to lend."], e: ["what the fire spits", "was never yours", "to lend."], b: "feed the dust" },
+{ p: 0, en: "Eclipse", s: "كس|وف", at: "الحج|اب", t: "The Veil", w: ["cover the sun", "with your fingertips.", "part the rips", "of the eclipse."], e: ["with your fingertips.", "cover the eclipse."], b: "part the rips" },
+{ p: 1, en: "Wind", s: "ري|ح", at: "السال|ك", t: "The Seeker", w: ["the wind lifts,", "claims no treasure", "nor guilt,", "weighed into measure", "by what resists."], e: ["weighed into measure", "by what resists."], b: "claims no treasure" },
+{ p: 1, en: "Salt", s: "مل|ح", at: "الع|دم", t: "The Void", w: ["how can an ocean,", "stripped", "of its bitter salt,", "carry a ship,", "when", "it can preserve", "no soul."], e: ["carry a ship,", "preserve no soul."], b: "stripped" },
+{ p: 1, en: "Flute", s: "ن|اي", at: "الص|دى", t: "The Echo", w: ["let the echo", "of the mute", "stretch the belly", "of the flute."], e: ["of the mute,", "stretch the belly", "of the flute."], b: "let the echo" },
+{ p: 1, en: "Estuary", s: "مص|ب", at: "الع|ودة", t: "The Return", w: ["let your rivers", "dye the sea.", "surrender,", "baptised", "by estuary."], e: ["let your rivers", "be baptised", "by estuary."], b: "surrender" },
+{ p: 2, en: "Ladder", s: "سل|م", at: "الصع|ود", t: "The Ascent", w: ["breath by breath", "against the ledge,", "this ladder stands.", "every step,", "a cliff."], e: ["breath by breath,", "a cliff."], b: "every step" },
+{ p: 2, en: "Mountain", s: "جب|ل", at: "الثب|ات", t: "The Anchor", w: ["like a mountain", "trapped in quicksand,", "stand."], e: ["like a mountain,", "stand."], b: "trapped in quicksand" },
+{ p: 2, en: "Thread", s: "خي|ط", at: "الوص|ل", t: "The Tether", w: ["to find the start", "of a stray thread,", "hold", "the frayed end."], e: ["to find the start,", "hold the frayed end."], b: "hold" },
+{ p: 2, en: "Bird", s: "طي|ر", at: "الوث|بة", t: "The Leap", w: ["be a flightless bird.", "a precipice."], e: ["a flightless bird", "at a precipice."], b: "a flightless bird" },
+{ p: 3, en: "Light", s: "ن|ور", at: "المص|در", t: "The Source", w: ["light upon light.", "die before you die", "so forever you may", "live."], e: ["light upon light.", "so forever you may", "live."], b: "die before you die" },
+{ p: 3, en: "Star", s: "نج|م", at: "الدل|يل", t: "The Guide", w: ["a lost star,", "pinned", "in the abyss,", "is guide", "when maps", "go amiss."], e: ["a lost star", "is guide", "when maps", "go amiss."], b: "pinned in the abyss" },
+{ p: 3, en: "Moon", s: "قم|ر", at: "الم|رآة", t: "The Mirror", w: ["for the moon to wash", "its face in the rill,", "water", "must", "be still."], e: ["for the moon to wash,", "water", "must", "be still."], b: "water must be still" },
+{ p: 3, en: "Horizon", s: "أف|ق", at: "المنت|هى", t: "The Limit", w: ["keep the horizon far,", "yet, no farther", "than an eye", "from its lid."], e: ["no farther", "than an eye", "from its lid."], b: "keep the horizon far" }
+];
+BD_CARDS.forEach((c, i) => { c.id = i; c.sub = i % 4; });
+const BD_TIERS = [[50, "light seed"], [100, "growing root"], [200, "weighted branch"], [400, "laden tree"], [700, "forest"], [Infinity, "the weight of mountains"]];
+const BD_INTRO = "Hold intention. Choose path.<br>Repeat 3 times to weave the thread.";
+const BD_TIME = { line: 700, fold: 560 };
+
+/* ABJAD */
+const BdAbjad = {
+values: { "ا": 1, "ب": 2, "ج": 3, "د": 4, "ه": 5, "و": 6, "ز": 7, "ح": 8, "ط": 9, "ي": 10, "ك": 20, "ل": 30, "م": 40, "ن": 50, "س": 60, "ع": 70, "ف": 80, "ص": 90, "ق": 100, "ر": 200, "ش": 300, "ت": 400, "ث": 500, "خ": 600, "ذ": 700, "ض": 800, "ظ": 900, "غ": 1000, "أ": 1, "إ": 1, "آ": 1, "ؤ": 6, "ئ": 10, "ة": 5, "ى": 10, "ء": 1 },
+latin: { a: "ا", b: "ب", c: "ك", d: "د", e: "ي", f: "ف", g: "ج", h: "ه", i: "ي", j: "ج", k: "ك", l: "ل", m: "م", n: "ن", o: "و", p: "ب", q: "ق", r: "ر", s: "س", t: "ت", u: "و", v: "ف", w: "و", x: "كس", y: "ي", z: "ز" },
+toArabic(text) {
+let out = "";
+for (const ch of String(text || "").normalize("NFKD").toLowerCase()) {
+if (this.values[ch]) out += ch;
+else if (this.latin[ch]) out += this.latin[ch];
+}
+return out;
+},
+weigh(text) {
+let sum = 0;
+const parts = [];
+for (const ch of this.toArabic(text)) { sum += this.values[ch]; parts.push(ch + "(" + this.values[ch] + ")"); }
+return { sum: sum, formula: parts.join(" + ") };
+},
+square(sum) {
+const v = Math.floor((sum - 12) / 3);
+const r = (sum - 12) % 3;
+const rank = [4, 9, 2, 3, 5, 7, 8, 1, 6];
+return rank.map(k => v + k - 1 + ((r === 1 && k >= 7) || (r === 2 && k >= 4) ? 1 : 0));
+},
+split(word) {
+const parts = word.split("|");
+return { head: parts[0], tail: parts[1] || "" };
+}
+};
+BD_CARDS.forEach(c => { c.weight = BdAbjad.weigh(c.at).sum; });
+
+/* POEM RULES — pure, so they can be tested without the page */
+const BdPoem = {
+stanza(card, last) {
+const lines = card.w.slice();
+if (!last) lines[lines.length - 1] = lines[lines.length - 1].replace(/\.$/, ",");
+return lines;
+},
+pool(picks, lent) {
+const cur = picks[picks.length - 1];
+const prev = picks[picks.length - 2];
+const taken = picks.map(c => c.id);
+let cards;
+if (cur.p === prev.p) cards = BD_CARDS.filter(c => c.p === cur.p);
+else { const touched = picks.map(c => c.p); cards = BD_CARDS.filter(c => touched.indexOf(c.p) < 0); }
+cards = cards.filter(c => taken.indexOf(c.id) < 0);
+return { free: cards.filter(c => lent.indexOf(c.id) < 0), all: cards };
+},
+seam(picks, lent, number) {
+const pool = this.pool(picks, lent);
+if (pool.free.length) {
+const card = pool.free[number % pool.free.length];
+const lines = card.e.slice();
+lines[lines.length - 1] = lines[lines.length - 1].replace(/\.$/, "—");
+return { card: card, lines: lines, kind: "ending" };
+}
+if (pool.all.length) {
+const card = pool.all[number % pool.all.length];
+return { card: card, lines: [card.b + "—"], kind: "bridge" };
+}
+return null;
+},
+close(first) {
+return first.e.slice();
+},
+verdict(picks, seed) {
+const cards = picks.reduce((n, c) => n + c.weight, 0);
+const grand = cards + seed;
+const counts = [0, 0, 0, 0];
+picks.forEach(c => { counts[c.p]++; });
+const top = Math.max.apply(null, counts);
+const heavy = picks.slice().sort((a, b) => b.weight - a.weight);
+const path = top === 1 ? heavy[0].p : counts.indexOf(top);
+const arch = heavy.filter(c => c.p === path)[0];
+const even = grand % 2 === 0;
+return { cards: cards, grand: grand, counts: counts, path: path, arch: arch, even: even, word: even ? "STAY GROUNDED" : "ASCEND", tier: BD_TIERS.filter(t => cards <= t[0])[0][1], mantra: picks.map(c => c.b).join(" / ") };
+}
+};
+
+/* SEALS */
+const BdSeal = {
+star(points, inner) {
+const pts = [];
+for (let i = 0; i < points * 2; i++) {
+const r = (i % 2 === 0) ? 34 : inner;
+const a = (Math.PI * i / points) - Math.PI / 2;
+pts.push((50 + r * Math.cos(a)).toFixed(2) + "," + (50 + r * Math.sin(a)).toFixed(2));
+}
+return pts.join(" ");
+},
+card(sum) {
+const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="#b4281c" stroke-width="3"/><circle cx="50" cy="50" r="41" fill="none" stroke="#b4281c" stroke-width="1"/><polygon points="' + this.star(5 + (sum % 6), 15) + '" fill="#b4281c"/></svg>';
+return "data:image/svg+xml," + encodeURIComponent(svg);
+},
+/* layer 1 the person (ring), layer 2 the verdict (frame), layer 3 the path (centre), layer 4 the three cards (marks) */
+final(v, picks, seed) {
+const red = "#b4281c";
+let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Seal">';
+const dashes = seed ? 7 + (seed % 13) : 0;
+const around = 2 * Math.PI * 94;
+s += '<circle cx="100" cy="100" r="94" fill="none" stroke="' + red + '" stroke-width="5"' + (dashes ? ' stroke-dasharray="' + (around / dashes * 0.72).toFixed(2) + " " + (around / dashes * 0.28).toFixed(2) + '" transform="rotate(' + (seed % 360) + ' 100 100)"' : "") + "/>";
+s += '<circle cx="100" cy="100" r="84" fill="none" stroke="' + red + '" stroke-width="1"/>';
+s += v.even ? '<rect x="48" y="48" width="104" height="104" fill="none" stroke="' + red + '" stroke-width="3"/>' : '<polygon points="100,30 164,142 36,142" fill="none" stroke="' + red + '" stroke-width="3" stroke-linejoin="round"/>';
+const cy = v.even ? 100 : 108;
+if (v.path === 0) s += '<circle cx="100" cy="' + cy + '" r="20" fill="' + red + '"/>';
+if (v.path === 1) s += [-12, 0, 12].map(d => '<path d="M 76 ' + (cy + d) + ' q 6 -8 12 0 t 12 0 t 12 0 t 12 0" fill="none" stroke="' + red + '" stroke-width="3" stroke-linecap="round"/>').join("");
+if (v.path === 2) s += '<path d="M 88 ' + (cy - 24) + " V " + (cy + 24) + " M 112 " + (cy - 24) + " V " + (cy + 24) + [-14, 0, 14].map(d => " M 88 " + (cy + d) + " H 112").join("") + '" fill="none" stroke="' + red + '" stroke-width="3" stroke-linecap="square"/>';
+if (v.path === 3) s += '<path d="M 72 ' + cy + " Q 100 " + (cy - 26) + " 128 " + cy + " Q 100 " + (cy + 26) + " 72 " + cy + ' Z" fill="none" stroke="' + red + '" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="' + cy + '" r="7" fill="' + red + '"/>';
+picks.forEach((c, n) => {
+const a = (-90 + n * 120 + (v.even ? 45 : 60)) * Math.PI / 180;
+const x = 100 + 72 * Math.cos(a);
+const y = 100 + 72 * Math.sin(a);
+for (let k = 0; k <= c.sub; k++) {
+const t = a + Math.PI / 2;
+const off = (k - c.sub / 2) * 7;
+s += '<circle cx="' + (x + off * Math.cos(t)).toFixed(2) + '" cy="' + (y + off * Math.sin(t)).toFixed(2) + '" r="2.4" fill="' + red + '"/>';
+}
+});
+return s + "</svg>";
+}
+};
+
+/* FOLD — the paper really moves between its two shapes */
+const BdFold = {
+centre: "501 431",
+open: [[120, 60], [500, 110], [500, 430], [180, 430], [120, 60], [120, 60], [450, 380], [120, 60]],
+shut(i) {
+const p1 = [160, 110];
+const p2 = [500, i === 3 ? 50 : 60];
+const p3 = [500, 430];
+const p4 = [i === 0 ? 120 : 130, 430];
+return [p1, p2, p3, p4, p1, p2, p4, p1];
+},
+tags: [[[320, 250], [690, 250], [690, 620], [320, 620]], [[360, 300], [640, 300], [640, 570], [350, 570]]],
+at: 0,
+raf: 0,
+d(pts) {
+return "M " + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L ") + " Z";
+},
+draw(t) {
+this.at = t;
+for (let i = 0; i < 4; i++) {
+const a = this.open;
+const b = this.shut(i);
+const d = this.d(a.map((p, k) => [p[0] + (b[k][0] - p[0]) * t, p[1] + (b[k][1] - p[1]) * t]));
+const turn = "rotate(" + (i * 90) + ", " + this.centre + ")";
+const base = document.getElementById("bd-ct-b" + i);
+const flap = document.getElementById("bd-ct-f" + i);
+base.setAttribute("d", d);
+base.setAttribute("transform", turn);
+flap.setAttribute("d", d);
+flap.setAttribute("transform", turn);
+flap.setAttribute("fill", t < 0.5 ? "url(#bd-ct-grad1)" : "url(#bd-ct-grad2)");
+const from = this.tags[0][i];
+const to = this.tags[1][i];
+document.getElementById("bd-ct-g" + i).setAttribute("transform", "translate(" + (from[0] + (to[0] - from[0]) * t) + "," + (from[1] + (to[1] - from[1]) * t) + ")");
+}
+},
+go(to, done) {
+cancelAnimationFrame(this.raf);
+const from = this.at;
+const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (still || from === to) { this.draw(to); if (done) done(); return; }
+const start = performance.now();
+const step = now => {
+const k = Math.min(1, (now - start) / BD_TIME.fold);
+const ease = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+this.draw(from + (to - from) * ease);
+if (k < 1) this.raf = requestAnimationFrame(step);
+else if (done) done();
+};
+this.raf = requestAnimationFrame(step);
+}
+};
+
+/* TICKER */
+const BdTicker = {
+print(msg) {
+document.getElementById("bd-ct-ticker-latest").innerHTML = msg;
+const row = document.createElement("div");
+row.className = "bd-ct-log";
+const time = new Date().toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+row.innerHTML = '<span class="bd-ct-log-time">[' + time + "]</span> " + msg;
+const log = document.getElementById("bd-ct-ticker-log");
+log.appendChild(row);
+log.scrollTop = log.scrollHeight;
+},
+toggle() {
+const box = document.getElementById("bd-ct-ticker");
+const open = box.classList.toggle("is-open");
+document.getElementById("bd-ct-ticker-arrow").textContent = open ? "-" : "+";
+document.getElementById("bd-ct-ticker-head").setAttribute("aria-expanded", open ? "true" : "false");
+}
+};
+
+/* STATE */
+const bdFresh = () => ({ step: 0, path: 0, picks: [], lent: [], total: 0, seed: 0, busy: false, queue: Promise.resolve(), card: null, text: [] });
+let BdS = bdFresh();
+let bdRun = 0;
+const bdEl = id => document.getElementById(id);
+const bdMode = name => { const root = bdEl("bd-ct"); ["is-play", "is-card", "is-result"].forEach(c => root.classList.remove(c)); if (name) root.classList.add(name); };
+const bdWord = (id, word) => { const w = BdAbjad.split(word); bdEl(id).innerHTML = "<div class='bd-ct-turn'><span>" + w.head + "&zwj;</span><div class='bd-ct-kashida'></div><span>&zwj;" + w.tail + "</span></div>"; };
+
+/* WRITER */
+const BdWrite = {
+lines(rows, cls) {
+const run = bdRun;
+BdS.queue = BdS.queue.then(async () => {
+if (run !== bdRun) return;
+const box = bdEl("bd-ct-poem");
+box.classList.remove("is-waiting");
+for (const text of rows) {
+if (run !== bdRun) return;
+const div = document.createElement("div");
+div.className = "bd-ct-line" + (cls ? " " + cls : "");
+div.textContent = text;
+box.appendChild(div);
+void div.offsetWidth;
+div.classList.add("is-in");
+box.scrollTop = box.scrollHeight;
+await new Promise(r => setTimeout(r, BD_TIME.line));
+}
+if (run !== bdRun) return;
+const gap = document.createElement("div");
+gap.className = "bd-ct-gap";
+box.appendChild(gap);
+});
+},
+wait(on) {
+const run = bdRun;
+BdS.queue = BdS.queue.then(() => { if (run === bdRun) bdEl("bd-ct-poem").classList.toggle("is-waiting", on); });
+}
+};
+
+/* GAME */
+const BdGame = {
+init() {
+BdFold.draw(0);
+this.pathTags();
+bdEl("bd-ct-count").innerHTML = BD_INTRO;
+BdTicker.print('<span class="bd-ct-dim">System Ready...</span>');
+bdEl("bd-ct-gate").addEventListener("submit", e => { e.preventDefault(); this.begin(); });
+bdEl("bd-ct-ticker-head").addEventListener("click", () => BdTicker.toggle());
+bdEl("bd-ct-record").addEventListener("click", () => this.record());
+bdEl("bd-ct-again").addEventListener("click", () => this.again());
+bdEl("bd-ct-copy").addEventListener("click", () => this.copy());
+document.querySelectorAll("[data-flap]").forEach(p => {
+p.addEventListener("click", () => this.tap(+p.getAttribute("data-flap")));
+p.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.tap(+p.getAttribute("data-flap")); } });
+});
+},
+begin() {
+const name = BdAbjad.weigh(bdEl("bd-ct-name").value);
+const word = BdAbjad.weigh(bdEl("bd-ct-word").value);
+BdS.seed = name.sum + word.sum;
+if (name.sum) BdTicker.print('Name: <span class="bd-ct-dim">' + name.formula + "</span> = " + name.sum);
+if (word.sum) BdTicker.print('Intention: <span class="bd-ct-dim">' + word.formula + "</span> = " + word.sum);
+BdTicker.print(BdS.seed ? "Carried in: " + BdS.seed + ". Select path..." : '<span class="bd-ct-dim">Nothing carried in. Select path...</span>');
+bdEl("bd-ct-poem").classList.add("is-waiting");
+bdMode("is-play");
+},
+pathTags() {
+for (let i = 0; i < 4; i++) {
+const g = bdEl("bd-ct-g" + i);
+g.classList.remove("is-spent");
+g.children[0].textContent = BD_PATHS[i].ar.replace("|", "");
+g.children[1].textContent = BD_PATHS[i].en;
+}
+},
+cardTags(path) {
+for (let i = 0; i < 4; i++) {
+const c = BD_CARDS[path * 4 + i];
+const g = bdEl("bd-ct-g" + i);
+g.classList.toggle("is-spent", BdS.picks.indexOf(c) > -1);
+g.children[0].textContent = c.s.replace("|", "");
+g.children[1].textContent = c.en;
+}
+},
+tap(i) {
+if (BdS.busy) return;
+const svg = bdEl("bd-ct-oracle");
+if (BdS.step === 0) {
+if (!BdS.picks.length) { const h = bdEl("bd-ct-count"); h.classList.add("is-count"); h.textContent = "0"; BdTicker.print('<span class="bd-ct-dim">Sequence initiated. Position locked.</span>'); }
+BdS.busy = true;
+BdS.path = i;
+BdTicker.print("Path: " + BD_PATHS[i].en + '. <span class="bd-ct-dim">Calculate weight...</span>');
+svg.classList.add("is-folding");
+BdFold.go(1, () => { this.cardTags(i); svg.classList.remove("is-folding"); BdS.step = 1; BdS.busy = false; });
+return;
+}
+const card = BD_CARDS[BdS.path * 4 + i];
+if (BdS.picks.indexOf(card) > -1) return;
+this.draw(card);
+},
+draw(card) {
+BdS.picks.push(card);
+BdS.card = card;
+const n = BdS.picks.length;
+const last = n === 3;
+BdTicker.print("Trail: [" + card.en + "] " + card.t + ". Weight: " + card.weight + '<br><span class="bd-ct-dim">' + BdAbjad.weigh(card.at).formula + "</span>");
+if (n > 1) {
+const seam = BdPoem.seam(BdS.picks, BdS.lent, BdS.total + card.weight + BdS.seed);
+if (seam) {
+BdS.lent.push(seam.card.id);
+const above = BdS.picks[n - 2].w.length;
+BdWrite.lines(seam.lines, "is-seam" + (above < 4 ? " is-deep" : ""));
+BdS.text.push(seam.lines.map(l => "    " + l).join("\n"));
+BdTicker.print('<span class="bd-ct-dim">Seam lent by</span> ' + seam.card.en + ' <span class="bd-ct-dim">(not chosen)</span>');
+}
+}
+const stanza = BdPoem.stanza(card, false);
+BdWrite.lines(stanza, "");
+BdS.text.push(stanza.join("\n"));
+if (last) {
+const close = BdPoem.close(BdS.picks[0]);
+BdWrite.lines(close, "is-close");
+BdS.text.push(close.map(l => "    " + l).join("\n"));
+} else BdWrite.wait(true);
+bdEl("bd-ct-title").textContent = card.t;
+bdEl("bd-ct-cardseal").src = BdSeal.card(card.weight);
+bdWord("bd-ct-w-top", BD_PATHS[card.p].ar);
+bdWord("bd-ct-w-right", card.s);
+bdWord("bd-ct-w-bottom", card.at);
+bdWord("bd-ct-w-left", card.weight % 2 === 0 ? "ثاب|ت" : "متق|لب");
+const sq = BdAbjad.square(card.weight);
+document.querySelectorAll(".bd-ct-cell").forEach((cell, k) => { cell.textContent = sq[k]; });
+bdEl("bd-ct-sum").textContent = "every row and column: " + card.weight;
+bdEl("bd-ct-record").textContent = last ? "Conclude" : "Record";
+bdMode("is-card");
+},
+record() {
+BdS.total += BdS.card.weight;
+bdEl("bd-ct-count").textContent = BdS.total;
+if (BdS.picks.length === 3) { this.end(); return; }
+BdTicker.print('<span class="bd-ct-dim">Recorded.</span> Net weight: ' + BdS.total + ". Select next...");
+BdS.step = 0;
+this.pathTags();
+bdMode("is-play");
+BdS.busy = true;
+BdFold.draw(1);
+BdFold.go(0, () => { BdS.busy = false; });
+},
+end() {
+const v = BdPoem.verdict(BdS.picks, BdS.seed);
+BdTicker.print("Complete. Total: " + v.grand + " [" + v.word + "]");
+bdEl("bd-ct-seal").innerHTML = BdSeal.final(v, BdS.picks, BdS.seed);
+bdEl("bd-ct-arch").textContent = v.arch.t;
+bdEl("bd-ct-arch-ar").textContent = v.arch.at.replace("|", "");
+bdEl("bd-ct-verdict").textContent = v.tier + ", " + v.word.toLowerCase();
+bdEl("bd-ct-mantra").textContent = v.mantra;
+bdEl("bd-ct-meta").innerHTML = (BdS.seed ? "cards " + v.cards + " + carried " + BdS.seed + " = " + v.grand : "total " + v.grand) + "<br>" + BD_PATHS[v.path].en + " · " + v.counts.join("–");
+bdEl("bd-ct-ledger").classList.add("is-done");
+bdMode("is-result");
+},
+again() {
+bdRun++;
+const seed = BdS.seed;
+BdS = bdFresh();
+BdS.seed = seed;
+bdEl("bd-ct-ledger").classList.remove("is-done");
+const poem = bdEl("bd-ct-poem");
+poem.innerHTML = "";
+poem.classList.remove("is-waiting");
+const h = bdEl("bd-ct-count");
+h.classList.remove("is-count");
+h.innerHTML = BD_INTRO;
+bdEl("bd-ct-copy").textContent = "Copy poem";
+BdTicker.print('<span class="bd-ct-dim">Thread cut.</span>');
+BdFold.draw(0);
+this.pathTags();
+bdMode("");
+},
+copy() {
+const text = BdS.text.join("\n\n");
+const done = () => { bdEl("bd-ct-copy").textContent = "Copied"; };
+if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => {});
+}
+};
+
+if (typeof document !== "undefined") {
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => BdGame.init());
+else BdGame.init();
+}
+if (typeof module !== "undefined") module.exports = { BD_CARDS, BdAbjad, BdPoem, BdSeal };
+</script>
+</body>
+</html>
