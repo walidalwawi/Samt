@@ -12,7 +12,6 @@
 /* TOKENS */
 :root {
 --bd-ct-page: #ffffff;
---bd-ct-fold: #cfcdc6;
 --bd-ct-ink: #16140F;
 --bd-ct-mute: #7a776f;
 --bd-ct-hair: #d9d6ce;
@@ -265,16 +264,27 @@ width: 100%;
 height: auto;
 max-height: calc(100vh - 100px);
 }
-.bd-ct-base path {
-fill: var(--bd-ct-fold);
+.bd-ct-shadow polygon {
+fill: #16140F;
+fill-opacity: 0.07;
 }
-.bd-ct-flaps path {
-stroke: var(--bd-ct-ink);
+.bd-ct-flap {
+cursor: pointer;
+outline: none;
+}
+.bd-ct-tri {
+stroke-width: 0.6;
+stroke-linejoin: round;
+}
+.bd-ct-rim {
+fill: none;
+stroke: #d9d8d3;
 stroke-width: 1;
 stroke-linejoin: round;
 vector-effect: non-scaling-stroke;
-cursor: pointer;
-outline: none;
+}
+.bd-ct-flap:focus-visible .bd-ct-rim {
+stroke: var(--bd-ct-ink);
 }
 .bd-ct-tag {
 pointer-events: none;
@@ -567,41 +577,22 @@ height: 170px;
 
 <div class="bd-ct-game" id="bd-ct-game">
 <svg class="bd-ct-oracle" id="bd-ct-oracle" viewBox="100 50 800 800" aria-label="Paper oracle with four paths">
-<defs>
-<filter id="bd-ct-grain" x="0" y="0" width="100%" height="100%">
-<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise"/>
-<feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.35 0" result="grain"/>
-<feComposite in="grain" in2="SourceGraphic" operator="in" result="clipped"/>
-<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="clipped"/></feMerge>
-</filter>
-<linearGradient id="bd-ct-grad2" x1="10%" y1="10%" x2="100%" y2="100%">
-<stop offset="20%" stop-color="#bbb" stop-opacity="0"/>
-<stop offset="40%" stop-color="#fff" stop-opacity="0.5"/>
-<stop offset="60%" stop-color="#fff" stop-opacity="1"/>
-</linearGradient>
-<linearGradient id="bd-ct-grad1" x1="100%" y1="-100%" x2="50%" y2="100%">
-<stop offset="0%" stop-color="white" stop-opacity="0"/>
-<stop offset="40%" stop-color="white" stop-opacity="0.6"/>
-<stop offset="80%" stop-color="white" stop-opacity="1"/>
-<stop offset="100%" stop-color="#fff" stop-opacity="0"/>
-</linearGradient>
-</defs>
-<g class="bd-ct-base" filter="url(#bd-ct-grain)">
-<path id="bd-ct-b0" pointer-events="none"/>
-<path id="bd-ct-b1" pointer-events="none"/>
-<path id="bd-ct-b2" pointer-events="none"/>
-<path id="bd-ct-b3" pointer-events="none"/>
+<g id="bd-ct-paper">
+<g class="bd-ct-shadow">
+<polygon id="bd-ct-s0"/>
+<polygon id="bd-ct-s1"/>
+<polygon id="bd-ct-s2"/>
+<polygon id="bd-ct-s3"/>
 </g>
-<g class="bd-ct-flaps">
-<path id="bd-ct-f0" role="button" tabindex="0" data-flap="0"/>
-<path id="bd-ct-f1" role="button" tabindex="0" data-flap="1"/>
-<path id="bd-ct-f2" role="button" tabindex="0" data-flap="2"/>
-<path id="bd-ct-f3" role="button" tabindex="0" data-flap="3"/>
-</g>
+<g class="bd-ct-flap" id="bd-ct-f0" role="button" tabindex="0" data-flap="0"><polygon class="bd-ct-tri"/><polygon class="bd-ct-tri"/><polygon class="bd-ct-tri"/><polygon class="bd-ct-tri"/><polygon class="bd-ct-rim"/></g>
+<g class="bd-ct-flap" id="bd-ct-f1" role="button" tabindex="0" data-flap="1"><polygon class="bd-ct-tri"/><polygon class="bd-ct-tri"/><polygon class="bd-ct-tri"/><polygon class="bd-ct-tri"/><polygon class="bd-ct-rim"/></g>
+<g class="bd-ct-flap" id="bd-ct-f2" role="button" tabindex="0" data-flap="2"><polygon class="bd-ct-tri"/><polygon class="bd-ct-tri"/><polygon class="bd-ct-tri"/><polygon class="bd-ct-tri"/><polygon class="bd-ct-rim"/></g>
+<g class="bd-ct-flap" id="bd-ct-f3" role="button" tabindex="0" data-flap="3"><polygon class="bd-ct-tri"/><polygon class="bd-ct-tri"/><polygon class="bd-ct-tri"/><polygon class="bd-ct-tri"/><polygon class="bd-ct-rim"/></g>
 <g class="bd-ct-tag" id="bd-ct-g0"><text class="bd-ct-tag-ar" x="0" y="-10"></text><text class="bd-ct-tag-en" x="0" y="22"></text></g>
 <g class="bd-ct-tag" id="bd-ct-g1"><text class="bd-ct-tag-ar" x="0" y="-10"></text><text class="bd-ct-tag-en" x="0" y="22"></text></g>
 <g class="bd-ct-tag" id="bd-ct-g2"><text class="bd-ct-tag-ar" x="0" y="-10"></text><text class="bd-ct-tag-en" x="0" y="22"></text></g>
 <g class="bd-ct-tag" id="bd-ct-g3"><text class="bd-ct-tag-ar" x="0" y="-10"></text><text class="bd-ct-tag-en" x="0" y="22"></text></g>
+</g>
 </svg>
 </div>
 
@@ -674,7 +665,7 @@ const BD_CARDS = [
 BD_CARDS.forEach((c, i) => { c.id = i; c.sub = i % 4; });
 const BD_TIERS = [[50, "light seed"], [100, "growing root"], [200, "weighted branch"], [400, "laden tree"], [700, "forest"], [Infinity, "the weight of mountains"]];
 const BD_INTRO = "Hold intention. Choose path.<br>Repeat 3 times to weave the thread.";
-const BD_TIME = { line: 700, fold: 560 };
+const BD_TIME = { line: 700, fold: 720 };
 
 /* ABJAD */
 const BdAbjad = {
@@ -800,38 +791,58 @@ return s + "</svg>";
 
 /* FOLD — the paper really moves between its two shapes */
 const BdFold = {
-centre: "501 431",
-open: [[120, 60], [500, 110], [500, 430], [180, 430], [120, 60], [120, 60], [450, 380], [120, 60]],
+/* white paper on white: each flap is four flat facets round one inner point; only their tone and a flat shadow show the folds */
+centre: [501, 431],
+open: { q: [[120, 60], [500, 110], [500, 430], [180, 430]], m: [450, 380] },
 shut(i) {
-const p1 = [160, 110];
 const p2 = [500, i === 3 ? 50 : 60];
-const p3 = [500, 430];
 const p4 = [i === 0 ? 120 : 130, 430];
-return [p1, p2, p3, p4, p1, p2, p4, p1];
+return { q: [[160, 110], p2, [500, 430], p4], m: [(p2[0] + p4[0]) / 2, (p2[1] + p4[1]) / 2] };
 },
+/* grey level of the four facets of each flap, open then shut */
+tone: [
+[[255, 255, 243, 243], [240, 255, 255, 240]],
+[[247, 247, 236, 236], [246, 251, 251, 246]],
+[[239, 239, 249, 249], [235, 245, 245, 235]],
+[[251, 251, 240, 240], [244, 253, 253, 244]]
+],
 tags: [[[320, 250], [690, 250], [690, 620], [320, 620]], [[360, 300], [640, 300], [640, 570], [350, 570]]],
 at: 0,
 raf: 0,
-d(pts) {
-return "M " + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L ") + " Z";
+mix(a, b, t) {
+return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+},
+pts(list) {
+return list.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
 },
 draw(t) {
 this.at = t;
+const c = this.centre;
+const pinch = 1 - 0.06 * Math.sin(Math.PI * t);
+document.getElementById("bd-ct-paper").setAttribute("transform", "translate(" + c[0] + " " + c[1] + ") scale(" + pinch.toFixed(4) + ") translate(" + (-c[0]) + " " + (-c[1]) + ")");
 for (let i = 0; i < 4; i++) {
-const a = this.open;
 const b = this.shut(i);
-const d = this.d(a.map((p, k) => [p[0] + (b[k][0] - p[0]) * t, p[1] + (b[k][1] - p[1]) * t]));
-const turn = "rotate(" + (i * 90) + ", " + this.centre + ")";
-const base = document.getElementById("bd-ct-b" + i);
+const q = this.open.q.map((p, k) => this.mix(p, b.q[k], t));
+const m = this.mix(this.open.m, b.m, t);
+const turn = "rotate(" + (i * 90) + " " + c[0] + " " + c[1] + ")";
 const flap = document.getElementById("bd-ct-f" + i);
-base.setAttribute("d", d);
-base.setAttribute("transform", turn);
-flap.setAttribute("d", d);
 flap.setAttribute("transform", turn);
-flap.setAttribute("fill", t < 0.5 ? "url(#bd-ct-grad1)" : "url(#bd-ct-grad2)");
+for (let k = 0; k < 4; k++) {
+const g = Math.round(this.tone[i][0][k] + (this.tone[i][1][k] - this.tone[i][0][k]) * t);
+const col = "rgb(" + g + "," + g + "," + (g - 2) + ")";
+const tri = flap.children[k];
+tri.setAttribute("points", this.pts([q[k], q[(k + 1) % 4], m]));
+tri.setAttribute("fill", col);
+tri.setAttribute("stroke", col);
+}
+flap.children[4].setAttribute("points", this.pts(q));
+const sh = document.getElementById("bd-ct-s" + i);
+sh.setAttribute("points", this.pts(q));
+sh.setAttribute("transform", "translate(7 9) " + turn);
 const from = this.tags[0][i];
 const to = this.tags[1][i];
-document.getElementById("bd-ct-g" + i).setAttribute("transform", "translate(" + (from[0] + (to[0] - from[0]) * t) + "," + (from[1] + (to[1] - from[1]) * t) + ")");
+const at = this.mix(from, to, t);
+document.getElementById("bd-ct-g" + i).setAttribute("transform", "translate(" + at[0] + "," + at[1] + ")");
 }
 },
 go(to, done) {
