@@ -261,8 +261,16 @@ function view(box) {
 var v = V(), gb = gridBox(), t = fitTo(box, gb, 40), fk = focusK();
 var I = isoAmt(), W = winAmt();
 if (I > 0 && fk) {
-var r = geo(fk).rect;
-t = lerp(t, fitTo(box, { l: Math.min(0, r.l), r: Math.max(v.w, r.r), t: Math.min(0, r.t), b: Math.max(v.h, r.b) }, 40), I);
+/* ISOLATE KEEPS THE CANVAS ALONG THE SHEET'S OWN AXIS: A VERTICAL SHEET KEEPS THE FULL HEIGHT OF THE 2 × 2 GRID, A HORIZONTAL ONE ITS FULL WIDTH; IT IS ONLY CENTRED ON THE OTHER AXIS */
+var G = geo(fk), r = G.rect, cw = box.clientWidth, ch = box.clientHeight, ti;
+if (G.ax === "y") {
+var sy = (ch - 80) / Math.max(1, gb.b - gb.t), l0 = Math.min(0, r.l), r0 = Math.max(v.w, r.r);
+ti = { s: sy, oy: 40 - gb.t * sy, ox: (cw - (r0 - l0) * sy) / 2 - l0 * sy };
+} else {
+var sx = (cw - 80) / Math.max(1, gb.r - gb.l), t0 = Math.min(0, r.t), b0 = Math.max(v.h, r.b);
+ti = { s: sx, ox: 40 - gb.l * sx, oy: (ch - (b0 - t0) * sx) / 2 - t0 * sx };
+}
+t = lerp(t, ti, I);
 }
 if (W > 0) t = lerp(t, fitTo(box, { l: 0, r: v.w, t: 0, b: v.h }, 34), W);
 return t;
