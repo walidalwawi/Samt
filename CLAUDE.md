@@ -328,3 +328,4 @@ Ask before assuming.
 - 30 Nov 21:15 (office v16): Isolate keeps the whole 2 × 2 canvas in place with its border showing (scale from the grid full height for a vertical sheet, full width for a horizontal one); only the other sheets go. office.html ?v=16.
 - 30 Nov 21:40 (office v17): fix list 4 — setLook writes only the changed key, nothing copied from the sheet; decoration stays on the sheet paper without Card mode; colour / thickness / edge still make a Card (engine). office.html ?v=17.
 - 30 Nov 21:50 (office v18): fix list 5 — engine toasts and caught errors show in the reading line (red = failed), status shows the engine warning. office.html ?v=18.
+- 30 Nov 21:55 (office v19): fix list 6 — reading line clears on pointerup / pointercancel, Desktop|Phone, tabs and selection; results fade after 4 s. office.html ?v=19.

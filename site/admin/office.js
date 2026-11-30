@@ -57,7 +57,8 @@ if (!quiet) draw();
 }
 function sayText() { return U.note || U.say || (E ? sizeNow() : ""); }
 function sayDraw() { var n = $("bd-of-say"); if (n) { n.textContent = sayText(); n.classList.toggle("is-warn", !!U.note && !!U.noteWarn); } }
-function say(m) { U.say = m || ""; sayDraw(); }
+/* A READING OR A RESULT ("About left of Menu") STAYS A FEW SECONDS, THEN THE SIZE READING COMES BACK; A DRAG'S READING GOES WHEN THE FINGER LIFTS */
+function say(m) { U.say = m || ""; clearTimeout(U.sayT); if (U.say && !DRAG) U.sayT = setTimeout(function () { U.say = ""; sayDraw(); }, 4000); sayDraw(); }
 /* WHAT THE ENGINE HAS TO SAY (its toasts: a failed publish, an upload that did not go, "Published") SHOWS IN THE READING LINE */
 function note(m, warn) { U.note = String(m || ""); U.noteWarn = warn !== false; clearTimeout(U.noteT); sayDraw(); U.noteT = setTimeout(function () { U.note = ""; sayDraw(); }, 7000); }
 function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye })); } catch (err) {} }
@@ -776,14 +777,14 @@ key: function () { var v = ($("bd-of-key").value || "").trim(); if (!v) return; 
 "switch": function () { U.pop = !U.pop; draw(); },
 "site-go": function (v) { if (E.REPO && E.REPO.repo === v) { U.pop = false; return draw(); } try { E.saveNow && E.saveNow(); localStorage.setItem(SITE, v); } catch (err) {} location.reload(); },
 view: function (v) { U.tab = U.tab === "site" ? "site" : ""; animTo({ explode: 0, flat: 100, isolate: 200, window: 300 }[v]); },
-device: function (v) { U.device = v; keepUI(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; draw(); },
-tab: function (v) { U.tab = U.tab === v ? "" : v; U.confirm = ""; draw(); },
+device: function (v) { U.device = v; U.say = ""; keepUI(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; draw(); },
+tab: function (v) { U.tab = U.tab === v ? "" : v; U.confirm = ""; U.say = ""; draw(); },
 stab: function (v) { U.stab = v; drawTabs(); drawBar(); },
 sheet: function (v) { U.k = v; U.p = ""; U.el = ""; U.tab = ""; U.confirm = ""; say(""); if (mode() === "window") { draw(); animTo(200); } else draw(); },
 page: function (v) { pick(v); say(""); draw(); },
 desel: function () { U.k = ""; U.p = ""; U.el = ""; U.tab = ""; U.confirm = ""; say(""); draw(); },
-posts: function (v) { U.tab = "posts"; U.blog = v; var b = page(v); if (b && !U.p) { U.k = sheetOf(v) ? sheetOf(v).id : ""; } draw(); },
-blogtab: function (v) { U.tab = U.tab === "blog" ? "" : "blog"; U.blog = v; draw(); },
+posts: function (v) { U.tab = "posts"; U.say = ""; U.blog = v; var b = page(v); if (b && !U.p) { U.k = sheetOf(v) ? sheetOf(v).id : ""; } draw(); },
+blogtab: function (v) { U.tab = U.tab === "blog" ? "" : "blog"; U.say = ""; U.blog = v; draw(); },
 undo: function () { E.doUndo(); U.confirm = ""; var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; say("Undone"); draw(); },
 ask: function (v) { U.confirm = v; drawBar(); },
 no: function () { U.confirm = ""; drawBar(); },
@@ -1033,7 +1034,7 @@ function endDrag(ev) {
 if (!DRAG) return;
 var d = DRAG;
 DRAG = null;
-if (d.type === "h") { if (!d.first) E.changed(); if (mode() === "window") restage(); draw(); return; }
+if (d.type === "h") { if (!d.first) E.changed(); U.say = ""; if (mode() === "window") restage(); draw(); return; }
 if (d.ghost) d.ghost.remove();
 EAT = true;
 setTimeout(function () { EAT = false; }, 0);
@@ -1061,7 +1062,7 @@ if (to > -1 && from > -1) change(function () { var k2 = all.splice(from, 1)[0]; 
 draw();
 }
 document.addEventListener("pointerup", endDrag);
-document.addEventListener("pointercancel", function () { if (DRAG && DRAG.ghost) DRAG.ghost.remove(); DRAG = null; if (E) draw(); });
+document.addEventListener("pointercancel", function () { if (DRAG && DRAG.ghost) DRAG.ghost.remove(); if (DRAG && DRAG.type === "h" && !DRAG.first) E.changed(); DRAG = null; U.say = ""; if (E) draw(); });
 window.addEventListener("resize", function () { if (E) drawMap(); });
 boot();
 })();
