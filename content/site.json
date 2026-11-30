@@ -607,7 +607,7 @@
     "color": "#ffffff",
     "alpha": 90,
     "blur": 10,
-    "shadow": "soft",
+    "shadow": "none",
     "grain": 22,
     "nudge": 0,
     "dur": "",
@@ -838,7 +838,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2
+  "pubDot": 0
  },
  "order": [
   "56ud3gky",

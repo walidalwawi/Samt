@@ -1,4 +1,4 @@
-/* PUBLISHED mx3mwpkz */
+/* PUBLISHED mx3mwzhd */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;1,400&family=Courier+Prime:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #8c8c8c;
+background: #000000;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -2669,8 +2669,7 @@ backdrop-filter: blur(11.2px);
 .bd-ly-pane[data-page="nsye72w3"] > .bd-ly-paper {
 margin: 0px 0 0 0;
 min-height: calc(100% - 0px - 0px);
-box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
-clip-path: inset(-60px 0 -60px -60px);
+box-shadow: none;
 }
 .bd-ly-pane[data-page="nsye72w3"] {
 --pm-b: 0px;
@@ -2709,8 +2708,7 @@ height: auto;
 .bd-ly-pane[data-page="56ud3gky"] > .bd-ly-paper {
 margin: 0px 85vw 0 0px;
 min-height: calc(100% - 0px - 0px);
-box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
-clip-path: inset(-60px -60px -60px 0);
+box-shadow: none;
 }
 .bd-ly-pane[data-page="56ud3gky"] {
 --pm-b: 0px;
@@ -3702,8 +3700,7 @@ padding-left: 30px;
 .bd-ly-pane[data-page="nsye72w3"] > .bd-ly-paper {
 margin: 0px 0 0 0;
 min-height: calc(100% - 0px - 0px);
-box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
-clip-path: inset(-60px -60px 0 -60px);
+box-shadow: none;
 }
 .bd-ly-pane[data-page="nsye72w3"] {
 --pm-b: 0px;
@@ -3744,8 +3741,7 @@ height: auto;
 .bd-ly-pane[data-page="56ud3gky"] > .bd-ly-paper {
 margin: 0px 0px 0 0px;
 min-height: calc(100% - 0px - calc(var(--bd-vh, 1vh) * 65));
-box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
-clip-path: inset(0 -60px -60px -60px);
+box-shadow: none;
 }
 .bd-ly-pane[data-page="56ud3gky"] {
 --pm-b: calc(var(--bd-vh, 1vh) * 65);
