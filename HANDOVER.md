@@ -2,6 +2,10 @@
 
 Read this first, then CLAUDE.md (long, the history of every decision). This file is the short version of where things stand and what to build next.
 
+## THE VAULT (Walid, 30 Nov 18:41)
+
+Any button or control Walid asks to remove is NEVER deleted. It goes into the Vault (in the model: `site` → Vault; the `VAULT` list in the artifact) and he can bring it back into the bar with one tap. In there now: "Pages lie" (side by side / one above the other — replaced by dropping a page on a side of a sheet) and "Screen rests on". Do the same in the real office.
+
 ## Who you work for
 
 Walid. Artist and designer. Works ONLY on an iPad and an iPhone (Safari). Strictly visual.
