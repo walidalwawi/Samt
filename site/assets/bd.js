@@ -104,6 +104,24 @@ function hitAll() {
 model.forEach(function (m) { (m.hit || []).forEach(hitClip); });
 pinLen();
 }
+/* THE WIDTH A PAPER'S CONTENT NEEDS WHEN IT DOES NOT FIT: FROM ITS LEFTMOST TO ITS RIGHTMOST ELEMENT, PLUS THE PAPER'S OWN SPACE AROUND THE PANEL'S CONTENT BOX; 0 WHEN IT FITS */
+function paperNeed(pp) {
+var pn = pp.querySelector(".bd-panel") || pp;
+var L = Infinity, R = -Infinity;
+pn.querySelectorAll("*").forEach(function (e) {
+var b = e.getBoundingClientRect();
+if (!b.width && !b.height) return;
+if (b.left < L) L = b.left;
+if (b.right > R) R = b.right;
+});
+var pr = pp.getBoundingClientRect();
+/* ONLY CONTENT THAT REALLY RUNS PAST THE PAPER'S EDGE ASKS FOR MORE; THEN IT GETS ITS OWN SPACE ON BOTH SIDES TOO */
+if (!(R > L) || (R <= pr.right + 0.5 && L >= pr.left - 0.5)) return 0;
+var cs = getComputedStyle(pn), nr = pn.getBoundingClientRect();
+var cl = nr.left + (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.paddingLeft) || 0);
+var cr = nr.right - (parseFloat(cs.borderRightWidth) || 0) - (parseFloat(cs.paddingRight) || 0);
+return Math.ceil(R - L + (cl - pr.left) + (pr.right - cr));
+}
 /* PAGES SIDE BY SIDE ON ONE SHEET END ON THE SAME LINE: EVERY PAPER IS AS LONG AS THE LONGEST PAGE AND GROWS WITH IT */
 function pinLen() {
 /* A PINNED STRIP IS AS BIG AS ITS PAGE REALLY IS (HEIGHT ON A VERTICAL SHEET, WIDTH ON A HORIZONTAL ONE): THE SHEET, THE OPEN PAGE AND EVERYTHING UNDER IT USE THAT, NOT THE DRAWN MARGIN ALONE */
@@ -125,8 +143,11 @@ var h = Math.ceil(r.height);
 m.el.style.setProperty("--k-pl", h + "px");
 pg[m.pin === 0 ? "bottom" : "top"] += h;
 } else {
+/* SIDE BY SIDE: MEASURED AT ITS DRAWN WIDTH; WHEN ITS CONTENT NEEDS MORE (a nowrap menu on a narrow window), --k-pl = WHAT IT NEEDS, AT MOST THE WINDOW */
 m.el.style.removeProperty("--k-pl");
-pg[m.pin === 0 ? "right" : "left"] += Math.ceil(r.width);
+var need = Math.min(paperNeed(pp), root.clientWidth || window.innerWidth);
+if (need > pp.getBoundingClientRect().width + 1) m.el.style.setProperty("--k-pl", need + "px");
+pg[m.pin === 0 ? "right" : "left"] += Math.ceil(pp.getBoundingClientRect().width);
 }
 });
 ["top", "bottom", "left", "right"].forEach(function (e) { root.style.setProperty("--bd-pin-" + e, pg[e] + "px"); });
