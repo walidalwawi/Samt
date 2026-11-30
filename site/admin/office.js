@@ -3,7 +3,7 @@ IT OWNS NO DATA AND NO ENGINE: THE FULL BACK OFFICE (admin.html) RUNS UNSEEN IN 
 LAYOUT (Walid's sketches IMG_9854-9856 and the model artifact WogQgv3y5495TwW9WJuqJi):
 LEFT  · site switch · [site] + [page] [sheet] · every sheet drawn small at its true shape on ONE red line (the screen's edge), posts hanging under their blog, pages underneath below
 MAP   · Explode → Flat → Isolate → Window on one ruler; Desktop | Phone; Undo, Publish
-UNDER · the mat (sheet name + its pages, Blog when there is one) and ONE bar for whatever is selected
+UNDER · the mat (sheet name + its pages, Blog when there is one); RIGHT · ONE tools panel (Live, Undo, Discard, Publish on top; name + styling, then tools, delete at the bottom)
 EVERY POSITION COMES FROM THE ENGINE (sheetGeo); NOTHING IS ARRANGED BY HAND. WINDOW IS THE REAL PAGE, EDITED ON THE PAGE ITSELF.
 THE VAULT: A CONTROL WALID ASKED TO REMOVE IS NEVER DELETED; site → Vault BRINGS IT BACK. */
 (function () {
@@ -174,12 +174,12 @@ if (db) db.disabled = !E.hasDraft() || !!U.busy;
 function draw() {
 if (!U.ready) return;
 var app = $("bd-of-app");
-if (!$("bd-of-map")) app.innerHTML = '<aside class="bd-of-side" id="bd-of-side"></aside><section class="bd-of-main"><div class="bd-of-head" id="bd-of-head"></div><div class="bd-of-map" id="bd-of-map"></div><div class="bd-of-tabs" id="bd-of-tabs"></div></section><div class="bd-of-bar" id="bd-of-bar"></div>';
+if (!$("bd-of-map")) app.innerHTML = '<aside class="bd-of-side" id="bd-of-side"></aside><section class="bd-of-main"><div class="bd-of-head" id="bd-of-head"></div><div class="bd-of-map" id="bd-of-map"></div><div class="bd-of-tabs" id="bd-of-tabs"></div></section><div class="bd-of-acts" id="bd-of-acts"></div><div class="bd-of-bar" id="bd-of-bar"></div>';
 app.className = "bd-of-app is-" + mode();
 var keep = $("bd-of-list") ? $("bd-of-list").scrollTop : 0;
 $("bd-of-side").innerHTML = sideHTML();
 $("bd-of-list").scrollTop = keep;
-$("bd-of-head").innerHTML = headHTML();
+heads();
 drawTabs();
 drawBar();
 drawMap();
@@ -195,11 +195,16 @@ h += '<div class="bd-of-list" id="bd-of-list">' + listHTML() + "</div>";
 return h + '<div class="bd-of-foot"><button class="bd-of-chip' + (U.tab === "site" ? " is-on" : "") + '" data-do="tab" data-v="site">site</button></div>';
 }
 function headHTML() {
-return '<h1>MAP</h1><div class="bd-of-views"><div class="bd-of-seg"><button data-do="view" data-v="explode">Explode</button><button data-do="view" data-v="flat">Flat</button><button data-do="view" data-v="isolate">Isolate</button><button data-do="view" data-v="window">Window</button></div><input type="range" class="bd-of-rule" id="bd-of-rule" min="0" max="300" step="1" value="' + U.r + '" aria-label="Explode, flat, isolate, window"></div><button class="bd-of-eye' + (U.eye ? " is-on" : "") + '" data-do="eye" aria-pressed="' + !!U.eye + '" aria-label="Show the pages of every sheet in Flat and Isolate"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + '>Phone</button></div><span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + '</span><button class="bd-of-chip is-quiet" data-do="undo">Undo</button>' + (U.confirm === "discard" ? '<button class="bd-of-chip is-main" data-do="discard-yes">Discard</button><button class="bd-of-chip is-quiet" data-do="no-head">Keep</button>' : '<button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard"' + (E.hasDraft() ? "" : " disabled") + ">Discard</button>") + '<button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button>";
+return '<h1>MAP</h1><div class="bd-of-views"><div class="bd-of-seg"><button data-do="view" data-v="explode">Explode</button><button data-do="view" data-v="flat">Flat</button><button data-do="view" data-v="isolate">Isolate</button><button data-do="view" data-v="window">Window</button></div><input type="range" class="bd-of-rule" id="bd-of-rule" min="0" max="300" step="1" value="' + U.r + '" aria-label="Explode, flat, isolate, window"></div><button class="bd-of-eye' + (U.eye ? " is-on" : "") + '" data-do="eye" aria-pressed="' + !!U.eye + '" aria-label="Show the pages of every sheet in Flat and Isolate"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + '>Phone</button></div>';
 }
+/* LIVE / UNDO / DISCARD / PUBLISH: THE ROW ON TOP OF THE TOOLS PANEL */
+function actsHTML() {
+return '<span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + '</span><button class="bd-of-chip is-quiet" data-do="undo">Undo</button>' + (U.confirm === "discard" ? '<button class="bd-of-chip is-main" data-do="discard-yes">Discard</button><button class="bd-of-chip is-quiet" data-do="no-head">Keep</button>' : '<button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard"' + (E.hasDraft() ? "" : " disabled") + ">Discard</button>") + '<button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button>";
+}
+function heads() { $("bd-of-head").innerHTML = headHTML(); $("bd-of-acts").innerHTML = actsHTML(); }
 function drawList() { var n = $("bd-of-list"); if (n) { var k = n.scrollTop; n.innerHTML = listHTML(); n.scrollTop = k; } }
 function drawTabs() { var n = $("bd-of-tabs"); if (n) n.innerHTML = tabsHTML(); }
-function drawBar() { var n = $("bd-of-bar"); if (n) n.innerHTML = barHTML(); }
+function drawBar() { var n = $("bd-of-bar"); if (n) { n.innerHTML = barHTML(); endMove(n); } }
 
 /* LEFT: EVERY SHEET SMALL AT ITS TRUE SHAPE ON THE RED LINE */
 function stackOf(q) {
@@ -526,7 +531,7 @@ return h + '<span class="bd-of-say' + (U.note && U.noteWarn ? " is-warn" : "") +
 }
 
 /* THE ONE BAR */
-function F(label, inner, cls) { return '<div class="bd-of-f' + (cls ? " " + cls : "") + '"><label>' + label + "</label>" + inner + "</div>"; }
+function F(label, inner, cls) { return '<div class="bd-of-f' + (cls ? " " + cls : "") + '">' + (label === "&nbsp;" ? "" : "<label>" + label + "</label>") + inner + "</div>"; }
 function seg(act, cur, opts) { return '<div class="bd-of-seg">' + opts.map(function (o) { return '<button data-do="' + act + '" data-v="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) ? ' class="is-on"' : "") + ">" + esc(o[1]) + "</button>"; }).join("") + "</div>"; }
 function txt(set, v, ph, wide) { return '<input type="text" class="bd-of-in' + (wide ? " is-wide" : "") + '" data-set="' + set + '" value="' + esc(v) + '" placeholder="' + esc(ph || "") + '">'; }
 function num(set, v, ph) { return '<input type="text" inputmode="decimal" class="bd-of-in is-num" data-set="' + set + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(ph || "") + '">'; }
@@ -561,11 +566,16 @@ if (own === true) return F("&nbsp;", '<button class="bd-of-chip is-quiet" data-d
 return "";
 }
 function confirmBtn(key, label, yes) { return '<div class="bd-of-chips">' + (U.confirm === key ? '<button class="bd-of-chip is-main" data-do="' + yes + '">' + label + '</button><button class="bd-of-chip is-quiet" data-do="no">Keep</button>' : '<button class="bd-of-chip is-quiet is-red" data-do="ask" data-v="' + key + '">' + label + "</button>") + "</div>"; }
-/* THE BAR: LINE 1 = THE PAGE OR SHEET STYLING, LINE 2 = TOOLS AND SUBTOOLS */
+/* THE TOOLS PANEL (right edge): FIRST THE NAME AND STYLING, THEN TOOLS AND SUBTOOLS, AND AT THE BOTTOM WHAT DELETES (page, post, strip, blog, sheet, block) */
 function R(a, b) { return { a: a || "", b: b || "" }; }
 function barHTML() {
 var r = barRows() || R();
-return '<div class="bd-of-line is-look">' + r.a + '</div><div class="bd-of-line is-tools">' + r.b + "</div>";
+return '<div class="bd-of-line is-look">' + r.a + '</div><div class="bd-of-line is-tools">' + r.b + '</div><div class="bd-of-line is-end"></div>';
+}
+function endMove(bar) {
+var end = bar.querySelector(".bd-of-line.is-end");
+if (!end) return;
+bar.querySelectorAll('[data-do=ask][data-v=del], [data-do=ask][data-v=dissolve], [data-do=ask][data-v=el], [data-do=del-yes], [data-do=dissolve-yes], [data-do=el-del-yes]').forEach(function (b) { var f = b.closest(".bd-of-f"); if (f && f.parentNode !== end) end.appendChild(f); });
 }
 function barRows() {
 var m = mode();
@@ -1185,8 +1195,8 @@ blogtab: function (v) { U.tab = U.tab === "blog" ? "" : "blog"; U.say = ""; U.bl
 undo: function () { E.doUndo(); U.confirm = ""; U.el = ""; say("Undone"); draw(); },
 ask: function (v) { U.confirm = v; drawBar(); },
 /* DISCARD: THROW AWAY EVERY CHANGE THAT IS NOT LIVE (the engine reloads the published site) */
-discard: function () { U.confirm = "discard"; $("bd-of-head").innerHTML = headHTML(); rulerSync(); },
-"no-head": function () { U.confirm = ""; $("bd-of-head").innerHTML = headHTML(); rulerSync(); },
+discard: function () { U.confirm = "discard"; heads(); rulerSync(); },
+"no-head": function () { U.confirm = ""; heads(); rulerSync(); },
 "discard-yes": function () {
 var was = E.S.project;
 U.confirm = "";
