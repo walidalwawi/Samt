@@ -535,7 +535,7 @@ return R(F("Font A", '<input type="text" class="bd-of-in" list="bd-of-fonts" dat
 if (U.stab === "colours") return R(F("Page", '<input type="color" class="bd-of-pick is-big" data-set="color.page" value="' + esc(c.page || "#ffffff") + '">') + F("Text", '<input type="color" class="bd-of-pick is-big" data-set="color.ink" value="' + esc(c.ink || "#111111") + '">') + F("Lines", '<input type="color" class="bd-of-pick is-big" data-set="color.rule" value="' + esc(c.rule || "#111111") + '">'));
 if (U.stab === "frame") return R(F("Page title at the top", seg("flag.header", s.header ? "on" : "", [["", "Off"], ["on", "On"]])) + F("Tap images to zoom", seg("flag.zoom", s.zoom ? "on" : "", [["", "Off"], ["on", "On"]])), F("Space around the content", num("site.pad", s.pad, "px")) + F("Space on top", num("site.mt", s.mt, "px")) + F("Space below", num("site.mb", s.mb, "px")));
 if (U.stab === "motion") {
-var edges = K().filter(function (k) { return !E.sheetPin(k); }).map(function (k) { return phone() ? k.edgeM || k.edge : k.edge; });
+var edges = K().map(function (k) { return phone() ? k.edgeM || k.edge : k.edge; });
 var same = edges.every(function (e) { return e === edges[0]; }) ? edges[0] : "";
 return R(F("Sheets leave by", seg("move", L.trans || "slide", MOVES)) + F("Towards · " + dev, seg("toward", same || "", SIDES)), F("Speed", '<div class="bd-of-range"><input type="range" min="200" max="1400" step="50" data-set="site.dur" value="' + (parseInt(L.dur, 10) || 700) + '" aria-label="Speed"><span>quick</span><span>slow</span></div>'));
 }
@@ -913,7 +913,7 @@ postgo: function (v) { var s = site(); change(function () { s.postGo = Object.as
 "flag.header": function (v) { change(function () { site().header = v === "on"; }); },
 "flag.zoom": function (v) { change(function () { site().zoom = v === "on"; }); },
 move: function (v) { change(function () { site().layers.trans = v; K().forEach(function (k) { k.lv = ""; }); }); },
-toward: function (v) { change(function () { K().forEach(function (k) { if (E.sheetPin(k)) return; if (phone()) k.edgeM = v; else k.edge = v; }); }); },
+toward: function (v) { change(function () { K().forEach(function (k) { if (phone()) k.edgeM = v; else k.edge = v; }); }); },
 eye: function () { U.eye = !U.eye; keepUI(); var b = document.querySelector(".bd-of-eye"); if (b) { b.classList.toggle("is-on", U.eye); b.setAttribute("aria-pressed", String(U.eye)); } drawMap(); },
 vault: function (v) { U.back[v] = !U.back[v]; keepUI(); drawBar(); },
 "add-el": function (v, files) {

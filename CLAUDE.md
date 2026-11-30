@@ -332,3 +332,4 @@ Ask before assuming.
 - 30 Nov 22:00 (office v20): fix list 7 — a restack that sheetPinOrder would undo is refused with a reading-line note. office.html ?v=20.
 - 30 Nov 22:10 (office v21): fix list 8 — Delete strip / Delete blog and N posts with the in-bar confirm; Type → Blog adds a Post cards block, Type → Page removes it (refused while posts exist). office.html ?v=21.
 - 30 Nov 22:15 (office v22): fix list 9 — offSheets / swapInto clean k.pin / pinM / main / mainM / restPage / revM. office.html ?v=22.
+- 30 Nov 22:20 (office v23): fix list 10 — Motion → Towards writes every sheet's edge, pinned ones too. office.html ?v=23.
