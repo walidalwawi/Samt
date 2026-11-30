@@ -185,19 +185,23 @@ K().forEach(function (k) {
 var g = geo(k), left = LX + g.rect.l * m, w = (g.rect.r - g.rect.l) * m, hh = (g.rect.b - g.rect.t) * m;
 h += '<div class="bd-of-row' + (U.k === k.id && !U.p ? " is-sel" : "") + '" data-sheet="' + k.id + '">';
 h += '<div class="bd-of-cap" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + Math.max(8, left).toFixed(1) + 'px">' + esc(k.name || "Sheet") + "</div>";
-h += '<div class="bd-of-mini" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + left.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + Math.max(10, hh).toFixed(1) + 'px">';
+h += '<div class="bd-of-hold"><div class="bd-of-mini" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + left.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + Math.max(10, hh).toFixed(1) + 'px">';
 g.slots.forEach(function (sl) {
 var b = sl.box, q = sl.q;
 h += '<div class="bd-of-p' + (U.p === q.id ? " is-sel" : "") + '" data-drag="page" data-pg="' + q.id + '" style="left:' + ((b.l - g.rect.l) * m + 2).toFixed(1) + "px;top:" + ((b.t - g.rect.t) * m + 2).toFixed(1) + "px;width:" + Math.max(6, (b.r - b.l) * m - 6).toFixed(1) + "px;height:" + Math.max(6, (b.b - b.t) * m - 6).toFixed(1) + 'px">' + esc(nameOf(q)) + (isBlog(q) ? "<b>blog</b>" : "") + "</div>";
 });
 h += "</div>";
+/* A BLOG'S POSTS HANG STRAIGHT OFF THE BLOG PAGE: BELOW IT WHEN NOTHING LIES UNDER IT, ELSE BESIDE IT */
 g.slots.forEach(function (sl) {
 if (!isBlog(sl.q)) return;
-var n = posts(sl.q.id).length;
-var bl = left + (sl.box.l - g.rect.l) * m + 2, bw = Math.max(34, (sl.box.r - sl.box.l) * m - 6);
-h += '<button class="bd-of-stack' + (U.tab === "posts" && U.blog === sl.q.id ? " is-sel" : "") + '" data-do="posts" data-v="' + sl.q.id + '" style="margin-left:' + bl.toFixed(1) + "px;width:" + bw.toFixed(1) + "px;height:" + (sh * 0.62).toFixed(1) + 'px">' + n + (n === 1 ? " post" : " posts") + "</button>";
+var n = posts(sl.q.id).length, b = sl.box, sel = U.tab === "posts" && U.blog === sl.q.id ? " is-sel" : "", lab = n + (n === 1 ? " post" : " posts"), stH = sh * 0.62;
+var bl = left + (b.l - g.rect.l) * m + 2, bw = Math.max(34, (b.r - b.l) * m - 6);
+if (b.b >= g.rect.b - 1) { h += '<button class="bd-of-stack' + sel + '" data-do="posts" data-v="' + sl.q.id + '" style="margin-left:' + bl.toFixed(1) + "px;width:" + bw.toFixed(1) + "px;height:" + stH.toFixed(1) + 'px">' + lab + "</button>"; return; }
+var sw2 = Math.min(bw, 84), onL = left >= sw2 + 26, top = (b.t - g.rect.t) * m + 2 + Math.max(0, ((b.b - b.t) * m - 6 - stH) / 2);
+var x = onL ? left - 18 - sw2 : left + w + 18;
+h += '<button class="bd-of-stack is-side' + (onL ? " is-l" : " is-r") + sel + '" data-do="posts" data-v="' + sl.q.id + '" style="left:' + x.toFixed(1) + "px;top:" + top.toFixed(1) + "px;width:" + sw2.toFixed(1) + "px;height:" + stH.toFixed(1) + 'px">' + lab + "</button>";
 });
-h += "</div>";
+h += "</div></div>";
 });
 h += '<div class="bd-of-under" data-under="1">';
 under().forEach(function (q) {
@@ -438,7 +442,13 @@ if (own === true) h += F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do=
 return h;
 }
 function confirmBtn(key, label, yes) { return U.confirm === key ? '<button class="bd-of-chip is-main" data-do="' + yes + '">' + label + '</button><button class="bd-of-chip is-quiet" data-do="no">Keep</button>' : '<button class="bd-of-chip is-quiet is-red" data-do="ask" data-v="' + key + '">' + label + "</button>"; }
+/* THE BAR: LINE 1 = THE PAGE OR SHEET STYLING, LINE 2 = TOOLS AND SUBTOOLS */
+function R(a, b) { return { a: a || "", b: b || "" }; }
 function barHTML() {
+var r = barRows() || R();
+return '<div class="bd-of-line is-look">' + r.a + '</div><div class="bd-of-line is-tools">' + r.b + "</div>";
+}
+function barRows() {
 var m = mode();
 if (U.tab === "site") return siteBar();
 if (U.tab === "posts") return postsBar();
@@ -447,81 +457,80 @@ if (m === "window") return windowBar();
 var p = page(U.p), k = selK();
 if (p) return p.parent ? postBar(p) : pageBar(p);
 if (k) return sheetBar(k);
-return "";
+return R();
 }
 function sheetBar(k) {
-var h = F("Sheet", txt("sheet.name", k.name || "", "Name"));
+var a = F("Sheet", txt("sheet.name", k.name || "", "Name")) + styleFields(sheetLook(k)), h = "";
 var dev = phone() ? "phone" : "desktop";
 if ((k.pages || []).length > 1 && U.back.star) h += F("Screen rests on · " + dev, seg("star", E.layStar(k, phone()), (k.pages || []).map(function (id, i) { return [i, nameOf(page(id))]; })));
 if ((k.pages || []).length > 1 && U.back.ax) h += F("Pages · " + dev, seg("ax", E.sheetAx(k, phone()), [["x", "⇆"], ["y", "⇅"]]));
-h += styleFields(sheetLook(k));
 var blogs = (k.pages || []).map(page).filter(isBlog);
 if (blogs.length) {
 h += F("When a post opens", seg("out", k.out === "posts" || k.out === "peek" ? "posts" : "hide", [["hide", "Away"], ["posts", "Leaves a strip"]]));
 if (k.out === "posts" || k.out === "peek") h += F("Strip · " + dev, num(phone() ? "sheet.sliverM" : "sheet.sliver", phone() ? k.sliverM : k.sliver, phone() ? String(k.sliver || "") : "px"));
 }
 h += F("&nbsp;", confirmBtn("dissolve", "Dissolve", "dissolve-yes"));
-return h;
+return R(a, h);
 }
 function pageBar(p) {
 var k = sheetOf(p.id);
-var h = F(isFrame(p) ? "Strip" : "Page", txt("page.title", p.title || "", "Name"));
+var a = F(isFrame(p) ? "Strip" : "Page", txt("page.title", p.title || "", "Name")) + styleFields(pageLook(p, k), k ? ownLook(p) : undefined), h = "";
 if (!isFrame(p)) h += F("Type", seg("type", isBlog(p) ? "blog" : "page", [["page", "Page"], ["blog", "Blog"]]));
 h += F("Description", txt("page.desc", p.desc || "", "For Google and link previews", true));
-h += styleFields(pageLook(p, k), k ? ownLook(p) : undefined);
 if (k && ["l", "r", "t", "b"].some(function (s) { return (p.box || {})["m" + s + (phone() ? "M" : "")]; })) h += F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="pm0">Clear margins</button>');
 if (!isFrame(p) && !isBlog(p)) h += F("&nbsp;", confirmBtn("del", "Delete page", "del-yes"));
-return h;
+return R(a, h);
 }
 function postBar(p) {
 var sib = posts(p.parent), i = sib.indexOf(p);
 var h = F("Post", txt("page.title", p.title || "", "Name"));
 h += F("Heading", txt("page.h1", p.h1 || "", p.title || "", true));
 h += F("Date", '<input type="date" class="bd-of-in" data-set="page.date" value="' + esc(p.date || "") + '">');
+var a = h; h = "";
 h += F("Short text", txt("page.excerpt", p.excerpt || "", "On the card", true));
 h += F("Order", '<div class="bd-of-seg"><button data-do="post-move" data-v="-1"' + (i > 0 ? "" : " disabled") + '>↑</button><button data-do="post-move" data-v="1"' + (i < sib.length - 1 ? "" : " disabled") + ">↓</button></div>");
 h += F("&nbsp;", confirmBtn("del", "Delete post", "del-yes"));
-return h;
+return R(a, h);
 }
 function postsBar() {
 var b = page(U.blog);
-if (!b) return "";
-return F(esc(nameOf(b)) + " · posts", '<div class="bd-of-chips">' + posts(b.id).map(function (q) { return '<button class="bd-of-chip is-quiet' + (U.p === q.id ? " is-on" : "") + '" data-do="page" data-v="' + q.id + '">' + esc(q.h1 || q.title) + "</button>"; }).join("") + '<button class="bd-of-chip is-red" data-do="add-post">+ post</button></div>', "is-grow");
+if (!b) return R();
+return R(F(esc(nameOf(b)) + " · posts", '<div class="bd-of-chips">' + posts(b.id).map(function (q) { return '<button class="bd-of-chip is-quiet' + (U.p === q.id ? " is-on" : "") + '" data-do="page" data-v="' + q.id + '">' + esc(q.h1 || q.title) + "</button>"; }).join("") + "</div>"), F("&nbsp;", '<button class="bd-of-chip is-red" data-do="add-post">+ post</button>'));
 }
 function blogBar() {
 var s = site(), a = s.postArrows || {}, go = s.postGo || {}, dev = phone() ? "phone" : "desktop";
 var h = F("Arrows on posts", seg("arrows", a.on ? (a.look === "arrows" ? "arrows" : "text") : "", [["", "Off"], ["arrows", "Arrows"], ["text", "Words"]]));
 h += F("Blog title shows", seg("bloghead", s.blogHead || "both", HEADS));
 h += F("Post title shows", seg("posthead", s.postHead || "both", HEADS));
+var a2 = h; h = "";
 h += F("A post opens · the sheet goes · " + dev, seg("postgo", (phone() ? go.sideM || go.side : go.side) || "", [["", "Its own way"]].concat(SIDES)));
 h += F("&nbsp;", '<button class="bd-of-chip is-red" data-do="add-post">+ post</button>');
-return h;
+return R(a2, h);
 }
 function siteBar() {
 var s = site(), st = s.styles || {}, b = st.body || {}, hd = st.heading || {}, L = s.layers || {}, c = s.colors || {};
 var dev = phone() ? "phone" : "desktop";
 if (U.stab === "type") {
 var dl = '<datalist id="bd-of-fonts">' + FONTS.map(function (f) { return '<option value="' + esc(f) + '">'; }).join("") + "</datalist>";
-return F("Font A", '<input type="text" class="bd-of-in" list="bd-of-fonts" data-set="site.sans" value="' + esc(s.sans || "") + '">' + dl) + F("Font B", '<input type="text" class="bd-of-in" list="bd-of-fonts" data-set="site.mono" value="' + esc(s.mono || "") + '">') + F("Text in", seg("font.body", b.font || "sans", [["sans", "A"], ["mono", "B"]])) + F("Text size · " + dev, num(phone() ? "style.body.sizeM" : "style.body.size", phone() ? b.sizeM : b.size, phone() ? String(b.size || "") : "")) + F("Headings in", seg("font.heading", hd.font || "sans", [["sans", "A"], ["mono", "B"]])) + F("Heading size · " + dev, num(phone() ? "style.heading.sizeM" : "style.heading.size", phone() ? hd.sizeM : hd.size, phone() ? String(hd.size || "") : ""));
+return R(F("Font A", '<input type="text" class="bd-of-in" list="bd-of-fonts" data-set="site.sans" value="' + esc(s.sans || "") + '">' + dl) + F("Font B", '<input type="text" class="bd-of-in" list="bd-of-fonts" data-set="site.mono" value="' + esc(s.mono || "") + '">'), F("Text in", seg("font.body", b.font || "sans", [["sans", "A"], ["mono", "B"]])) + F("Text size · " + dev, num(phone() ? "style.body.sizeM" : "style.body.size", phone() ? b.sizeM : b.size, phone() ? String(b.size || "") : "")) + F("Headings in", seg("font.heading", hd.font || "sans", [["sans", "A"], ["mono", "B"]])) + F("Heading size · " + dev, num(phone() ? "style.heading.sizeM" : "style.heading.size", phone() ? hd.sizeM : hd.size, phone() ? String(hd.size || "") : "")));
 }
-if (U.stab === "colours") return F("Page", '<input type="color" class="bd-of-pick is-big" data-set="color.page" value="' + esc(c.page || "#ffffff") + '">') + F("Text", '<input type="color" class="bd-of-pick is-big" data-set="color.ink" value="' + esc(c.ink || "#111111") + '">') + F("Lines", '<input type="color" class="bd-of-pick is-big" data-set="color.rule" value="' + esc(c.rule || "#111111") + '">');
-if (U.stab === "frame") return F("Page title at the top", seg("flag.header", s.header ? "on" : "", [["", "Off"], ["on", "On"]])) + F("Tap images to zoom", seg("flag.zoom", s.zoom ? "on" : "", [["", "Off"], ["on", "On"]])) + F("Space around the content", num("site.pad", s.pad, "px")) + F("Space on top", num("site.mt", s.mt, "px")) + F("Space below", num("site.mb", s.mb, "px"));
+if (U.stab === "colours") return R(F("Page", '<input type="color" class="bd-of-pick is-big" data-set="color.page" value="' + esc(c.page || "#ffffff") + '">') + F("Text", '<input type="color" class="bd-of-pick is-big" data-set="color.ink" value="' + esc(c.ink || "#111111") + '">') + F("Lines", '<input type="color" class="bd-of-pick is-big" data-set="color.rule" value="' + esc(c.rule || "#111111") + '">'));
+if (U.stab === "frame") return R(F("Page title at the top", seg("flag.header", s.header ? "on" : "", [["", "Off"], ["on", "On"]])) + F("Tap images to zoom", seg("flag.zoom", s.zoom ? "on" : "", [["", "Off"], ["on", "On"]])), F("Space around the content", num("site.pad", s.pad, "px")) + F("Space on top", num("site.mt", s.mt, "px")) + F("Space below", num("site.mb", s.mb, "px")));
 if (U.stab === "motion") {
 var edges = K().filter(function (k) { return !E.sheetPin(k); }).map(function (k) { return phone() ? k.edgeM || k.edge : k.edge; });
 var same = edges.every(function (e) { return e === edges[0]; }) ? edges[0] : "";
-return F("Sheets leave by", seg("move", L.trans || "slide", MOVES)) + F("Towards · " + dev, seg("toward", same || "", SIDES)) + F("Speed", '<div class="bd-of-range"><input type="range" min="200" max="1400" step="50" data-set="site.dur" value="' + (parseInt(L.dur, 10) || 700) + '" aria-label="Speed"><span>quick</span><span>slow</span></div>');
+return R(F("Sheets leave by", seg("move", L.trans || "slide", MOVES)) + F("Towards · " + dev, seg("toward", same || "", SIDES)), F("Speed", '<div class="bd-of-range"><input type="range" min="200" max="1400" step="50" data-set="site.dur" value="' + (parseInt(L.dur, 10) || 700) + '" aria-label="Speed"><span>quick</span><span>slow</span></div>'));
 }
-return F("Vault", '<div class="bd-of-chips">' + VAULT.map(function (x) { return '<button class="bd-of-chip' + (U.back[x[0]] ? " is-on" : " is-quiet") + '" data-do="vault" data-v="' + x[0] + '">' + esc(x[1]) + "</button>"; }).join("") + "</div>", "is-grow");
+return R(F("Vault", '<div class="bd-of-chips">' + VAULT.map(function (x) { return '<button class="bd-of-chip' + (U.back[x[0]] ? " is-on" : " is-quiet") + '" data-do="vault" data-v="' + x[0] + '">' + esc(x[1]) + "</button>"; }).join("") + "</div>"));
 }
 function elOf(id) { var p = page(U.p); return p ? p.els.filter(function (x) { return x.id === id; })[0] : null; }
 function windowBar() {
 var p = page(U.p);
-if (!p) return "";
-var e = elOf(U.el);
+if (!p) return R();
+var e = elOf(U.el), base = p.parent ? postBar(p) : pageBar(p);
 if (!e) {
-var base = p.parent ? postBar(p) : pageBar(p);
 if (isFrame(p)) return base;
-return base + F("Add", '<div class="bd-of-chips"><button class="bd-of-chip is-quiet" data-do="add-el" data-v="text">+ Text</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="image">+ Image</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="gallery">+ Images</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="embed">+ Video</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="quote">+ Quote</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="rule">+ Line</button></div>');
+return R(base.a, F("Add", '<div class="bd-of-chips"><button class="bd-of-chip is-quiet" data-do="add-el" data-v="text">+ Text</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="image">+ Image</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="gallery">+ Images</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="embed">+ Video</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="quote">+ Quote</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="rule">+ Line</button></div>') + base.b);
 }
 var t = e.type, i = p.els.indexOf(e), h = F(NAMES[t] || t, "");
 if (t === "text" || t === "quote") h += F("&nbsp;", '<div class="bd-of-seg"><button data-cmd="bold" aria-label="Bold"><b>B</b></button><button data-cmd="italic" aria-label="Italic"><i>I</i></button></div>');
@@ -530,7 +539,7 @@ else if (t === "gallery") h += F("&nbsp;", '<button class="bd-of-chip is-quiet" 
 else if (t === "embed") h += F("Video link", txt("el." + e.id + ".url", e.props.url || "", "Vimeo or YouTube", true));
 h += F("&nbsp;", '<div class="bd-of-seg"><button data-do="el-move" data-v="-1"' + (i ? "" : " disabled") + ' aria-label="Move up">↑</button><button data-do="el-move" data-v="1"' + (i < p.els.length - 1 ? "" : " disabled") + ' aria-label="Move down">↓</button></div>');
 h += F("&nbsp;", confirmBtn("el", "Remove", "el-del-yes") + '<button class="bd-of-chip" data-do="el-done">Done</button>');
-return h;
+return R(base.a, h);
 }
 
 /* WINDOW: THE REAL PAGE AT THE REAL WINDOW SIZE, EDITED ON THE PAGE ITSELF */
