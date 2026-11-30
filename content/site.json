@@ -43,7 +43,7 @@
   "styles": {
    "body": {
     "font": "mono",
-    "size": 13,
+    "size": 12,
     "lh": 20,
     "sizeM": "",
     "lhM": 18,
@@ -55,7 +55,7 @@
    },
    "heading": {
     "font": "mono",
-    "size": 17,
+    "size": 15,
     "lh": 22,
     "sizeM": 16,
     "lhM": 21,
@@ -838,7 +838,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1
+  "pubDot": 2
  },
  "order": [
   "56ud3gky",

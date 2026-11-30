@@ -1,4 +1,4 @@
-/* PUBLISHED mx3pi7mk */
+/* PUBLISHED mx3pj8gw */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;1,400&family=Courier+Prime:ital,wght@0,400;1,400&display=swap");
 
@@ -22,11 +22,11 @@
 --bd-gap: 0px;
 --bd-indent: 0px;
 --bd-label: 100px;
---bd-fs: 13px;
+--bd-fs: 12px;
 --bd-lh: 20px;
 --bd-ms: 12px;
 --bd-ml: 15px;
---bd-ls: 17px;
+--bd-ls: 15px;
 --bd-ll: 22px;
 --bd-space: 32px;
 --bd-head-x: 2;
@@ -1275,7 +1275,7 @@ font-style: normal;
 text-transform: none;
 letter-spacing: 0em;
 color: #000000;
-font-size: 13px;
+font-size: 12px;
 line-height: 20px;
 }
 .bd-text.is-heading,
@@ -1288,7 +1288,7 @@ font-weight: 400;
 font-style: normal;
 text-transform: none;
 letter-spacing: 0em;
-font-size: 17px;
+font-size: 15px;
 line-height: 22px;
 }
 .bd-text.is-small,
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #ffffff;
+background: #8c8c8c;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -2867,7 +2867,7 @@ margin-top: 120px;
 --bd-gap: 0px;
 --bd-indent: 0px;
 --bd-label: 88px;
---bd-fs: 13px;
+--bd-fs: 12px;
 --bd-lh: 18px;
 --bd-ms: 11px;
 --bd-ml: 16px;
@@ -2926,7 +2926,7 @@ padding: 16px;
 .bd-site,
 .bd-ts-body,
 .bd-list.is-body ul {
-font-size: 13px;
+font-size: 12px;
 line-height: 18px;
 }
 .bd-text.is-heading,
