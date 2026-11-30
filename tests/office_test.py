@@ -34,10 +34,10 @@ async def run():
             async def shot(name):
                 n[0]+=1; await pg.screenshot(path=f'o2_{SITE}_{tag}_{n[0]}{name}.png')
             E="document.getElementById('bd-of-engine').contentWindow"
-            await pg.wait_for_timeout(2500); await shot('map'); print(tag,'thumbs',await pg.evaluate("document.querySelectorAll('.bd-of-thumbfr').length"),'path',await pg.evaluate("document.querySelector('.bd-of-path').textContent"))
-            await pg.click('.bd-of-cellp:not(.is-stack) >> nth=0'); await pg.wait_for_timeout(2200); await shot('page'); print(tag,'path',await pg.evaluate("document.querySelector('.bd-of-path').textContent"))
+            await pg.wait_for_timeout(2500); await shot('map'); print(tag,'thumbs',await pg.evaluate("document.querySelectorAll('.bd-of-spread').length"),'path',await pg.evaluate("document.querySelector('.bd-of-path').textContent"))
+            await pg.click('.bd-of-tag [data-do=page] >> nth=0'); await pg.wait_for_timeout(2200); await shot('page'); print(tag,'path',await pg.evaluate("document.querySelector('.bd-of-path').textContent"))
             await pg.click('[data-do=home]'); await pg.wait_for_timeout(600)
-            await pg.click('.bd-of-cellp.is-stack >> nth=0'); await pg.wait_for_timeout(600); await shot('posts')
+            await pg.click('.bd-of-tag [data-do=posts] >> nth=0'); await pg.wait_for_timeout(600); await shot('posts')
             await pg.click('.bd-of-rowwrap [data-do=page] >> nth=0'); await pg.wait_for_timeout(2500)
             fr=pg.frame_locator('#bd-of-prev')
             ed=fr.locator('[contenteditable=true]')
