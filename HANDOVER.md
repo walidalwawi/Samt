@@ -29,6 +29,37 @@ Always `git pull --rebase` before pushing art-site (Walid publishes from the bac
 2. `/office` — the simple office (`site/office.html`, `site/admin/office.js`, `office.css`, v4). Owns no data: loads `/admin.html` in an unseen frame and drives the engine (`E = frame.contentWindow`). Has: path line, a flat map, posts list, editing on the real page, a sheet screen with the Paper slider, Undo, Publish.
 3. THE MODEL — `design/office-model.html` in both repos, also published as an artifact for Walid. Self-contained, not connected to any site. This is the agreed design for the map and the sheets panel. **The next job is to build this model into `/office`.**
 
+## START HERE (30 Nov 18:20) — Walid has said: start building this into the back office of both sites
+
+**The model's source of truth is the artifact, not the repo copy.** Read it with the artifact tools: https://claude.ai/artifact/WogQgv3y5495TwW9WJuqJi (slug f15d8557-0d0d-4042-aa88-6818b0d63893). `design/office-model.html` in the repos is OLDER: it lacks what Walid asked for in artifact comments on 30 Nov 18:00-18:17:
+- sheets in the map have no white mat and no see-through effect between layers; the sheet's paper shows only in page margins
+- posts hang under their blog page in the left panel ("5 posts" under Journal), not in a separate list
+- the left panel sits further left, with a faint short line between it and the map
+- Explode is a tilted, lifted-apart drawing (this is the ONE place tilt is wanted; Flat stays flat) with a red slider: left = flat with names, sliding tilts and lifts the layers and fades every name out
+- in Isolate the pages are OPEN: text is typed in place, a tapped block can be moved up / down / removed
+Read Walid's comment threads on the artifact too (`read_comments`); they are his latest word.
+
+### What the model does not cover yet (both live sites use all of this; the engine has all of it; each needs a place in Walid's layout)
+
+Do not invent places for these. Build the map, panel, tabs and bar first; put each item below where it is suggested, show Walid, and move it if he says so.
+
+| The sites use | Engine | Suggested place |
+|---|---|---|
+| Menu block (Samt Cover), Index link with the blog crumb (walidalwawi) | `sheetmenu`, `indexlink` | Isolate tools |
+| Post cards on a blog page, post info, post arrows | `posts`, post info, `site.postArrows` | Isolate tools on a Blog page + a Blog tab in the bar |
+| Library list (Samt), gallery, link, list, fold-out | `library`, `gallery`, `link`, `list`, `toggle` | Isolate tools |
+| Lines-only drawings (Samt Journal), captions, image description, zoom | image Look `ink`, `site.zoom` | bar when an image is tapped in Isolate |
+| Post details: heading with the year ("2019, Thobe"), date, excerpt, order | `page.h1`, `date`, `excerpt`, `movePost` | page tab, when the page is a post |
+| Blog titles and numbers, all posts sharing one styling | `site.blogHead/postHead`, `site.postBox`, `site.postLayout` | Blog tab in the bar |
+| Which way a sheet leaves, how (slide / push), speed | `site.layers.trans/dur`, `k.edge/edgeM` | `site` |
+| "Strip for its posts" and its size (walidalwawi Portfolio, Comment) | `k.out` "posts", `k.sliver/M` | sheet tab, only on a sheet holding a blog |
+| Fonts, text styles and sizes (desktop / phone), site colours | `site.master` | `site` |
+| Page frame: site padding, gaps, space under the header, page title at the top | `site.master`, `site.header` | `site` |
+| Page padding, max width, columns, heading, description, address | `page.box`, `colset`, `h1`, description, slug | page tab |
+| Sheet shadow, corners, cut edges, grain, gradient | `k.shadow`, radius, `k.rim`, `k.grain`, fills | sheet tab (behind a "more") |
+| Card page (a page as its own card on a sheet) | `page.mode` | page tab |
+| Publish, "changes not live yet", site switch, image upload | `publish()`, `storeImage` | top of the left panel / `site` (office.js already has all four) |
+
 ## THE NEXT JOB: build the model into /office
 
 Walid's two sketches (30 Nov) are the spec. The model is those sketches made to work. Open `design/office-model.html` in a browser and use it before writing anything.
