@@ -714,6 +714,53 @@ border-top: 9px solid var(--of-red);
 opacity: 1;
 }
 
+/* MAP LAYERS: ISOLATE DRAWING UNDER, LINES AND BARS ABOVE, WINDOW ON ITS OWN */
+.bd-of-draw {
+position: absolute;
+inset: 0;
+}
+.bd-of-iso {
+position: absolute;
+inset: 0;
+opacity: 0;
+pointer-events: none;
+overflow: hidden;
+}
+.bd-of-iso iframe {
+position: absolute;
+left: 0;
+top: 0;
+border: 0;
+transform-origin: 0 0;
+background: transparent;
+}
+.bd-of-map.is-iso .bd-of-mg,
+.bd-of-map.is-iso .bd-of-mp {
+background: transparent !important;
+box-shadow: none;
+}
+.bd-of-map.is-iso .bd-of-mp em,
+.bd-of-map.is-iso .bd-of-mn {
+display: none;
+}
+.bd-of-map.is-iso .bd-of-mp.is-sel {
+box-shadow: inset 0 0 0 1.5px var(--of-red);
+}
+.bd-of-map.is-iso .bd-of-ms.is-sel::after {
+background: transparent;
+}
+.bd-of-win,
+#bd-of-winf {
+display: none;
+}
+.bd-of-map.is-win .bd-of-win,
+.bd-of-map.is-win #bd-of-winf {
+display: block;
+}
+.bd-of-map.is-win .bd-of-draw,
+.bd-of-map.is-win .bd-of-iso {
+display: none;
+}
 /* WINDOW: THE REAL PAGE INSIDE A PLAIN RED FRAME */
 .bd-of-win {
 position: absolute;
@@ -779,20 +826,26 @@ overflow: hidden;
 text-overflow: ellipsis;
 }
 
-/* THE ONE BAR: FULL WIDTH UNDER BOTH PANELS */
+/* THE ONE BAR: FULL WIDTH UNDER BOTH PANELS, ALWAYS EXACTLY TWO LINES (more scrolls sideways) */
 .bd-of-bar {
 grid-column: 1 / -1;
-display: flex;
-flex-wrap: wrap;
-align-items: flex-end;
-gap: 14px 22px;
-min-height: 68px;
+display: grid;
+grid-template-rows: 48px 48px;
+grid-auto-flow: column;
+grid-auto-columns: max-content;
+align-items: end;
+gap: 12px 22px;
+height: 136px;
+overflow-x: auto;
+overflow-y: hidden;
+-webkit-overflow-scrolling: touch;
+scrollbar-width: none;
 margin: 0 18px 14px 14px;
 padding: 14px 18px;
 border-radius: 8px;
 background: var(--of-card);
 }
-.bd-of-bar:empty {
+.bd-of-bar::-webkit-scrollbar {
 display: none;
 }
 .bd-of-f {
@@ -800,7 +853,8 @@ display: flex;
 flex-direction: column;
 }
 .bd-of-f.is-grow {
-flex: 1 1 100%;
+grid-row: 1 / 3;
+align-self: start;
 }
 .bd-of-f label {
 margin: 0 0 6px;
@@ -900,8 +954,14 @@ border-radius: var(--of-r);
 }
 .bd-of-chips {
 display: flex;
-flex-wrap: wrap;
+flex-wrap: nowrap;
 gap: 6px;
+}
+.bd-of-f.is-grow .bd-of-chips {
+flex-wrap: wrap;
+max-width: 900px;
+max-height: 82px;
+overflow-y: auto;
 }
 .bd-of-tag {
 display: inline-flex;
