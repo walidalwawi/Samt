@@ -4278,6 +4278,11 @@ pinLen();
 function pinLen() {
 /* A PINNED STRIP IS AS BIG AS ITS PAGE REALLY IS (HEIGHT ON A VERTICAL SHEET, WIDTH ON A HORIZONTAL ONE): THE SHEET, THE OPEN PAGE AND EVERYTHING UNDER IT USE THAT, NOT THE DRAWN MARGIN ALONE */
 var pg = { top: 0, bottom: 0, left: 0, right: 0 };
+/* A TRACK THAT IS NOT A ROW ON THIS SCREEN KEEPS NO LINED-UP HEIGHTS FROM THE OTHER LAYOUT (a desktop row resized to a phone column kept its papers as tall as the longest page, so the menu strip covered the whole window) */
+model.forEach(function (m) {
+if (getComputedStyle(m.track).flexDirection === "row") return;
+m.track.querySelectorAll(".bd-ly-pane > .bd-ly-paper").forEach(function (x) { if (x.style.minHeight) x.style.minHeight = ""; });
+});
 model.forEach(function (m) {
 if (m.pin < 0) return;
 var kid = m.track.children[m.pin];
@@ -4779,6 +4784,28 @@ if (cls[1] === "top") { pn.scrollTop = pn.scrollHeight - pn.clientHeight; pn.bdK
 };
 endUp();
 window.addEventListener("load", endUp);
+/* CROSSING THE PHONE LINE WITHOUT A RELOAD (iPad split view, turning the iPad, a resized window): THE PHONE HAS ITS OWN ★ PAGE, PIN AND PAGE ORDER, SO EVERY SHEET IS PLACED AGAIN FOR THE PAGE THAT IS OPEN */
+var mqP = window.matchMedia ? window.matchMedia("(max-width: 760px)") : null;
+var reMq = function () {
+var ph = mqP.matches;
+model.forEach(function (m, x) {
+var at = function (a) { return ph && m.el.hasAttribute(a + "-m") ? a + "-m" : a; };
+m.main = parseInt(m.el.getAttribute(at("data-main")), 10) || 0;
+var pi = parseInt(m.el.getAttribute(at("data-pin")), 10);
+m.pin = isNaN(pi) ? -1 : pi;
+if (m.rev && cur[x]) {
+m.track.classList.add("is-snap");
+m.track.style.setProperty("--i", vis(m, cur[x].i));
+void m.track.offsetWidth;
+m.track.classList.remove("is-snap");
+}
+});
+go(F, true);
+hitAll();
+setTimeout(hitAll, 60);
+};
+if (mqP && mqP.addEventListener) mqP.addEventListener("change", reMq);
+else if (mqP && mqP.addListener) mqP.addListener(reMq);
 }
 /* CANVAS IN LAYERS MODE — THE PAGE ON ITS SHEET, WITH THE PEEKING SHEETS ABOVE IT DRAWN AT THEIR EDGES (STATIC) */
 function layerEditCSS(page, phone) {
@@ -5759,7 +5786,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#b91c1c";
+var BD_BUILD = "#4d7c0f";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;
