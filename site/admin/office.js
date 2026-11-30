@@ -348,9 +348,23 @@ function sizeTag(r, t, dy) { return '<div class="bd-of-size" style="left:' + (t.
 function sizeNow() {
 var k = selK() || (U.p ? sheetOf(U.p) : null); if (!k) return "";
 var g = geo(k), out = "";
-if (U.p) g.slots.forEach(function (sl) { if (sl.q.id === U.p) out = nameOf(sl.q) + " · " + sizeOf(sl.box); });
+if (U.p) g.slots.forEach(function (sl) { if (sl.q.id === U.p) out = nameOf(sl.q) + " · " + sizeOf(sl.box) + stripNeed(k, sl); });
 else out = (k.name || "Sheet") + " · " + sizeOf(g.rect);
 return out;
+}
+/* WALID'S RULE: A STRIP IS NEVER SMALLER THAN ITS CONTENT. WHEN THE REAL PAGE (WINDOW) SHOWS THE STRIP'S CONTENT NEEDS MORE THAN DRAWN, THE READING SAYS SO */
+function stripNeed(k, sl) {
+try {
+if (E.sheetPin(k, phone()) !== sl.q.id) return "";
+var fr = $("bd-of-prev");
+if (!fr || String(fr.bdFor || "").split("|")[1] !== U.device) return "";
+var el = fr.contentDocument.querySelector('.bd-ly-k[data-k="' + k.id + '"]');
+var px = el ? parseFloat(el.style.getPropertyValue("--k-pl")) || 0 : 0;
+if (!px) return "";
+var v = V(), x = geo(k).ax === "x";
+var want = Math.round(px / (x ? v.w : v.h) * 100), drawn = Math.round((x ? sl.box.r - sl.box.l : sl.box.b - sl.box.t) / (x ? v.w : v.h) * 100);
+return want > drawn ? " · its content needs " + want + "%" : "";
+} catch (err) { return ""; }
 }
 /* WHERE THE SHEET WOULD END FOR BOTH ITS PAGES TOGETHER TO BE ONE WINDOW LONG: A SMALL RED TRIANGLE */
 function guide(k, g, t) {

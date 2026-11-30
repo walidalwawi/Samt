@@ -3349,7 +3349,7 @@ var key = x ? (first ? "l" : "r") : (first ? "t" : "b");
 var edge = x ? (first ? "right" : "left") : (first ? "bottom" : "top");
 var wc = BOX_VIEW ? (x ? BOX_VIEW.w : BOX_VIEW.h) + "px" : x ? "100vw" : "calc(var(--bd-vh, 1vh) * 100)";
 var M = boxLen(boxVal(k.box || {}, "m" + key, phone), key) || "0px";
-var g = { id: id, pi: pi, N: P.length, P: P, x: x, key: key, edge: edge, drawn: "max(0px, calc(" + wc + " - " + M + "))", len: "max(0px, min(max(calc(" + wc + " - " + M + "), var(--k-pl, 0px)), calc(" + wc + " - 48px)))" };
+var g = { id: id, pi: pi, N: P.length, P: P, x: x, key: key, edge: edge, wc: wc, M: M, drawn: "max(0px, calc(" + wc + " - " + M + "))", len: "max(0px, min(max(calc(" + wc + " - " + M + "), var(--k-pl, 0px)), calc(" + wc + " - 48px)))" };
 /* SIDE BY SIDE, PINNED LAST (30 Nov, Walid: no pin, the paper decides): THE SHEET SLIDES UNTIL THE OPENED PAGE'S FAR EDGE MEETS THE WINDOW'S EDGE, NO FURTHER.
 WHAT STAYS OF THE PINNED PAGE IS WHAT THE OPENED PAGE LEAVES FREE: THE SHEET'S MARGIN ON THE FAR SIDE PLUS THAT PAGE'S OWN MARGIN THERE.
 A PAGE AS WIDE AS THE WINDOW PUSHES THE PINNED PAGE OUT; NOTHING IS PADDED OR SQUEEZED. STACKED SHEETS (y) KEEP THE STRIP: A PAGE THERE IS AS LONG AS ITS TEXT. */
@@ -3358,7 +3358,9 @@ var far = boxLen(boxVal(k.box || {}, "ml", phone), "l") || "0px";
 var other = sheetPage(P[0]);
 var own = boxLen(boxVal((other && other.box) || {}, "ml", phone), "l") || "0px";
 g.auto = true;
-g.len = "max(0px, min(calc(" + far + " + " + own + "), " + wc + "))";
+/* WHAT THE STRIP'S CONTENT NEEDS BEYOND THE INSET (RUNTIME --k-pl = THE WIDTH ITS CONTENT NEEDS, SET ONLY WHEN THAT IS MORE THAN DRAWN); THE OPENED PAGE STARTS THAT MUCH LATER AND IS THAT MUCH NARROWER */
+g.ext = "max(0px, calc(var(--k-pl, 0px) - " + far + " - " + own + "))";
+g.len = "max(0px, min(calc(" + far + " + " + own + " + " + g.ext + "), " + wc + "))";
 }
 return g;
 }
@@ -3397,7 +3399,8 @@ var sel = '#bd-ly .bd-ly-k[data-k="' + k.id + '"]';
 /* THE PHONE STARTS FROM A CLEAN PANE: THE DESKTOP PIN RULES NAME THE PAGE ([data-page]), SO THE RESET MUST OUTRANK THEM, OR THE DESKTOP PADDING-LEFT SURVIVES ON A PHONE THAT SPREADS THE OTHER WAY */
 if (phone && (g || sheetPinGeo(k, false))) out.push(sel + " .bd-ly-pane[data-page] {\ntranslate: none;\nz-index: auto;\npadding: 0;\nclip-path: none;\ntransform: none;\n}");
 var gd = phone ? sheetPinGeo(k, false) : null;
-if (phone && gd && !gd.x && !(g && !g.x && g.id === gd.id)) out.push(sel + ' .bd-ly-pane[data-page="' + gd.id + '"] > .bd-ly-paper {\nflex: 1 0 auto;\nmin-height: 100%;\n}');
+if (phone && gd && !gd.x && !(g && !g.x && g.id === gd.id)) out.push(sel + ' .bd-ly-pane[data-page="' + gd.id + '"] > .bd-ly-paper {\nflex: 1 0 auto;\nmin-height: 100%;\nmax-height: none;\n}');
+if (phone && gd && !gd.x && gd.pi === gd.N - 1 && !(g && !g.x && g.id === gd.id)) out.push(sel + ' .bd-ly-pane[data-page="' + gd.id + '"]::after {\nflex: none;\n}');
 if (!g) return;
 var ax = g.x ? "x" : "y";
 var pg = function (i) { return ' .bd-ly-pane[data-page="' + g.P[i] + '"]'; };
@@ -3420,7 +3423,11 @@ out.push(sel + pg(g.pi) + " {\ntransform: " + tl + ";\n}");
 }
 out.push(sel + pg(g.pi) + " {\noverflow: visible;\n}");
 /* A PINNED STRIP ON A VERTICAL SHEET IS AS TALL AS ITS CONTENT, AT LEAST AS DRAWN, BOTH IN WINDOW UNITS. BEFORE, ITS PAPER GREW TO "THE FRAME MINUS 95vh", AND ON AN IPHONE THE FRAME AND vh ARE NOT THE SAME HEIGHT, SO THE STRIP CAME OUT ~140px TOO TALL IN SAFARI */
-if (!g.x) out.push(sel + pg(g.pi) + " > .bd-ly-paper {\nflex: 0 0 auto;\nmin-height: " + g.drawn + ";\n}");
+/* WALID'S RULE (1 Dec): A SHEET'S SIDE IS AT MOST THE WINDOW AND AT LEAST ITS CONTENT; THE DRAWN SIZE IS USED BETWEEN THOSE TWO.
+THE STRIP IS AS TALL AS ITS CONTENT WHEN THE CONTENT IS TALLER THAN DRAWN, NEVER TALLER THAN THE WINDOW, AND THE SHEET'S END MARGIN GIVES WAY (THE ::after SPACER SHRINKS)
+SO STRIP + MARGIN NEVER RUN PAST THE WINDOW. A CARD PAGE (OWN LOOK) KEEPS ITS OWN PAPER BUT NOT ITS FIXED HEIGHT: AS A CARD THE STRIP WAS A SCROLL BOX OF THE DRAWN HEIGHT, SO ITS LINKS WERE CUT OFF OR SCROLLED UP OUT OF SIGHT (samt phone, Menu as a card, Cover bottom dragged to 92%). BEFORE, CONTENT + THE FULL MARGIN OVERHUNG THE PANE BY (CONTENT − DRAWN), AND SAFARI SHOWED THE STRIP LIFTED BY THAT MUCH (JOURNAL CUT OFF AT THE TOP) */
+if (!g.x) out.push(sel + pg(g.pi) + " > .bd-ly-paper {\nflex: 0 0 auto;\nheight: auto;\nmin-height: " + g.drawn + ";\nmax-height: " + g.wc + ";\n}");
+if (!g.x && g.pi === g.N - 1) out.push(sel + pg(g.pi) + "::after {\nflex: 0 1 auto;\nmin-height: 0;\n}");
 out.push(sel + ",\n" + sel + " .bd-ly-pane {\npointer-events: none;\n}\n" + sel + " .bd-ly-paper {\npointer-events: auto;\n}");
 });
 return out.join("\n");
@@ -4047,6 +4054,10 @@ took[x[1]] = pa[x[1]];
 /* ON A PINNED SHEET THE SIDE MARGINS BELONG TO THE PANE (SO ITS HIT AREA IS THE PAPER, NO CLIP-PATH, AND THE BLUR STILL SEES WHAT LIES UNDER IT) */
 var kpin = sheetPin(k, phone);
 var hitPane = !!kpin && kpin !== String(q.id);
+/* WALID'S RULE: A PINNED STRIP LYING SIDE BY SIDE IS AT LEAST AS WIDE AS ITS CONTENT NEEDS (RUNTIME --k-pl), AT MOST THE WINDOW: ITS FAR MARGIN GIVES WAY. BETWEEN THE TWO, THE DRAWN WIDTH */
+var gP = sheetPinGeo(k, phone);
+if (gP && gP.x && gP.id === String(q.id)) pm[gP.key] = "min(" + pm[gP.key] + ", max(0px, calc(" + gP.wc + " - var(--k-pl, 0px))))";
+if (gP && gP.auto && hitPane && String(q.id) === gP.P[0]) pm.l = "calc(" + pm.l + " + " + gP.ext + ")";
 out.push(sel + " {\nmargin: " + pm.t + " " + (hitPane ? "0" : pm.r) + " 0 " + (hitPane ? "0" : pm.l) + ";\nmin-height: calc(100% - " + pm.t + " - " + pm.b + ");\nbox-shadow: " + sheetLine(k, phone) + ";\n" + sheetJoinClip(k, qi, qa.length, phone) + sheetRadius(k, qi, qa.length, hitPane === false && !!kpin, phone) + "}");
 var rp = rimPaperCSS(k, q, qi, qa.length, phone, sel);
 if (rp) out.push(rp);
@@ -4278,6 +4289,24 @@ function hitAll() {
 model.forEach(function (m) { (m.hit || []).forEach(hitClip); });
 pinLen();
 }
+/* THE WIDTH A PAPER'S CONTENT NEEDS WHEN IT DOES NOT FIT: FROM ITS LEFTMOST TO ITS RIGHTMOST ELEMENT, PLUS THE PAPER'S OWN SPACE AROUND THE PANEL'S CONTENT BOX; 0 WHEN IT FITS */
+function paperNeed(pp) {
+var pn = pp.querySelector(".bd-panel") || pp;
+var L = Infinity, R = -Infinity;
+pn.querySelectorAll("*").forEach(function (e) {
+var b = e.getBoundingClientRect();
+if (!b.width && !b.height) return;
+if (b.left < L) L = b.left;
+if (b.right > R) R = b.right;
+});
+var pr = pp.getBoundingClientRect();
+/* ONLY CONTENT THAT REALLY RUNS PAST THE PAPER'S EDGE ASKS FOR MORE; THEN IT GETS ITS OWN SPACE ON BOTH SIDES TOO */
+if (!(R > L) || (R <= pr.right + 0.5 && L >= pr.left - 0.5)) return 0;
+var cs = getComputedStyle(pn), nr = pn.getBoundingClientRect();
+var cl = nr.left + (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.paddingLeft) || 0);
+var cr = nr.right - (parseFloat(cs.borderRightWidth) || 0) - (parseFloat(cs.paddingRight) || 0);
+return Math.ceil(R - L + (cl - pr.left) + (pr.right - cr));
+}
 /* PAGES SIDE BY SIDE ON ONE SHEET END ON THE SAME LINE: EVERY PAPER IS AS LONG AS THE LONGEST PAGE AND GROWS WITH IT */
 function pinLen() {
 /* A PINNED STRIP IS AS BIG AS ITS PAGE REALLY IS (HEIGHT ON A VERTICAL SHEET, WIDTH ON A HORIZONTAL ONE): THE SHEET, THE OPEN PAGE AND EVERYTHING UNDER IT USE THAT, NOT THE DRAWN MARGIN ALONE */
@@ -4299,8 +4328,11 @@ var h = Math.ceil(r.height);
 m.el.style.setProperty("--k-pl", h + "px");
 pg[m.pin === 0 ? "bottom" : "top"] += h;
 } else {
+/* SIDE BY SIDE: MEASURED AT ITS DRAWN WIDTH; WHEN ITS CONTENT NEEDS MORE (a nowrap menu on a narrow window), --k-pl = WHAT IT NEEDS, AT MOST THE WINDOW */
 m.el.style.removeProperty("--k-pl");
-pg[m.pin === 0 ? "right" : "left"] += Math.ceil(r.width);
+var need = Math.min(paperNeed(pp), root.clientWidth || window.innerWidth);
+if (need > pp.getBoundingClientRect().width + 1) m.el.style.setProperty("--k-pl", need + "px");
+pg[m.pin === 0 ? "right" : "left"] += Math.ceil(pp.getBoundingClientRect().width);
 }
 });
 ["top", "bottom", "left", "right"].forEach(function (e) { root.style.setProperty("--bd-pin-" + e, pg[e] + "px"); });
@@ -5790,7 +5822,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#c2410c";
+var BD_BUILD = "#4338ca";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;
