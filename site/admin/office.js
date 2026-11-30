@@ -384,43 +384,68 @@ if (!$("bd-of-draw")) box.innerHTML = '<div class="bd-of-iso" id="bd-of-isow"></
 }
 /* THE REAL PAGES: EVERY SHEET'S OWN FLAT DRAWING FROM THE ENGINE (spreadDoc: the real pages at real px), ONE FRAME PER SHEET,
 STACKED IN SHEET ORDER UNDER THE MAP'S LINES AND BARS. SHOWN IN FLAT AND ISOLATE; THEY FADE OUT AS THE MAP EXPLODES, AND THE OTHER SHEETS FADE AS ONE IS ISOLATED. */
-function sheetDoc(k, fr, nx, t) {
-var n = kIndex(k), G = E.sheetGeo(n, phone()), v = V(), B = { l: 0, t: 0, r: v.w, b: v.h };
-var U2 = function (r) { if (r) B = { l: Math.min(B.l, r.l), t: Math.min(B.t, r.t), r: Math.max(B.r, r.r), b: Math.max(B.b, r.b) }; };
-U2(G.rect); U2(G.ghost);
-K().forEach(function (o, j) { if (j !== n) U2(E.sheetGeo(j, phone()).rect); });
-B = { l: B.l - 24, t: B.t - 24, r: B.r + 24, b: B.b + 24 };
-[fr, nx].forEach(function (f) {
-if (!f) return;
-f.style.width = Math.round(B.r - B.l) + "px";
-f.style.height = Math.round(B.b - B.t) + "px";
-f.style.transform = "translate(" + (t.ox + B.l * t.s).toFixed(1) + "px," + (t.oy + B.t * t.s).toFixed(1) + "px) scale(" + t.s.toFixed(4) + ")";
-});
-/* THE PAPER IS DRAWN AS THE ENGINE PUBLISHES IT: A PAGE'S OWN MARGINS ARE SPACE INSIDE THE PAPER (THE SHEET'S PAPER SHOWS THERE), NOT A SMALLER PAPER */
-var key = k.id + "|" + U.device + "|" + (E.S.undo ? E.S.undo.length : 0) + "|" + JSON.stringify(k.box || {}) + "|" + JSON.stringify(G.rect);
+/* THE REAL PAGES IN FLAT / ISOLATE ARE DRAWN BY THE SAME PIPELINE AS WINDOW (1 Dec, Walid: Isolate must look like Window):
+ONE FRAME PER PAGE OF A SHEET, AT WINDOW SIZE, HOLDING THE REAL PUBLISHED PAGE OPENED ON THAT PAGE (exportLayered + layerDoc + exportCSS / exportJS, the site head and fonts, the runtime),
+SO FONTS, THE SHEET MENU, PADDING, COLUMNS, PAPER AND THE STRIP'S REAL LENGTH ARE THE WINDOW'S. INSIDE THE FRAME EVERYTHING BUT THAT PAGE'S PAPER IS HIDDEN,
+THE FRAME IS CLIPPED TO THE PAPER, AND THE PAPER'S CORNER IS LAID ON THE PAGE'S BOX ON THE MAP. */
+function isoDoc(k, p) {
+var css = E.exportCSS();
+var js = E.exportJS();
+var doc = E.exportLayered(p, p.title + " — " + site().name);
+var body = E.layerDoc(p, "view");
+var only = "\nhtml::after{display:none}\n#bd-ly-bar,.bd-ly-bar{display:none !important}\n.bd-ly-content > *{visibility:hidden !important}\n.bd-ly-k:not([data-k=\"" + k.id + "\"]){visibility:hidden !important}\n.bd-ly-k[data-k=\"" + k.id + "\"] .bd-ly-pane:not([data-page=\"" + p.id + "\"]){visibility:hidden !important}\n";
+return doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + only + "</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
+}
+function isoPlace(f, sl, t) {
+var v = V(), o = f.bdOff;
+f.style.width = v.w + "px";
+f.style.height = v.h + "px";
+if (!o) return;
+f.style.transform = "translate(" + (t.ox + (sl.box.l - o.x) * t.s).toFixed(1) + "px," + (t.oy + (sl.box.t - o.y) * t.s).toFixed(1) + "px) scale(" + t.s.toFixed(4) + ")";
+f.style.clipPath = "inset(" + Math.max(0, o.y).toFixed(1) + "px " + Math.max(0, v.w - o.x - o.w).toFixed(1) + "px " + Math.max(0, v.h - o.y - o.h).toFixed(1) + "px " + Math.max(0, o.x).toFixed(1) + "px)";
+}
+function isoFrame(k, sl, fr, nx, t) {
+var key = sl.q.id + "|" + U.device + "|" + (E.S.undo ? E.S.undo.length : 0) + "|" + (P().__v || 0) + "|" + JSON.stringify(k.box || {}) + "|" + JSON.stringify(sl.q.box || {});
+[fr, nx].forEach(function (f) { if (f) isoPlace(f, sl, t); });
 if (nx && nx.bdFor === key) return;
 if (fr.bdFor === key) { if (nx) nx.remove(); return; }
 /* WHILE A RED BAR IS DRAGGED THE PAGES KEEP THEIR LAST DRAWING; THEY ARE DRAWN AGAIN WHEN THE FINGER LIFTS */
 if (DRAG && fr.bdFor) return;
 var doc;
-try {
-doc = E.spreadDoc(n, phone());
-doc = doc.replace("</head>", "<style>html,body,#bd-spread{background:transparent !important}#bd-spread .bd-sp-ghost,#bd-spread .bd-sp-win,#bd-spread .bd-sp-tap{display:none !important}#bd-spread .bd-sp-sheet{box-shadow:none !important}html::after{display:none}</style></head>").replace(/<script>[\s\S]*?<\/script>/, "");
-} catch (err) { fr.bdFor = key; return note((k.name || "Sheet") + " could not be drawn: " + (err && err.message || err)); }
-if (!fr.bdFor) { fr.bdFor = key; fr.srcdoc = doc; return; }
-/* A NEW DRAWING LOADS UNSEEN BESIDE THE OLD ONE AND TAKES ITS PLACE ONLY WHEN IT IS READY (NO BLANK FLASH) */
-if (nx) nx.remove();
-nx = document.createElement("iframe");
-nx.className = "is-next";
-nx.setAttribute("data-k", k.id);
-nx.tabIndex = -1;
-nx.title = fr.title;
-nx.style.cssText = fr.style.cssText;
-nx.style.visibility = "hidden";
-nx.bdFor = key;
-nx.onload = function () { if (!nx.isConnected) return; if (fr.isConnected) fr.remove(); nx.classList.remove("is-next"); nx.style.visibility = ""; };
-fr.parentNode.insertBefore(nx, fr.nextSibling);
-nx.srcdoc = doc;
+try { doc = isoDoc(k, sl.q); } catch (err) { fr.bdFor = key; return note((k.name || "Sheet") + " could not be drawn: " + (err && err.message || err)); }
+/* THE FIRST DRAWING GOES STRAIGHT IN; A NEW ONE LOADS UNSEEN BESIDE THE OLD AND TAKES ITS PLACE WHEN ITS PAPER HAS BEEN MEASURED (NO BLANK FLASH, NO JUMP) */
+var nf = fr;
+if (fr.bdFor) {
+if (nx) { clearInterval(nx.bdT); nx.remove(); }
+nf = document.createElement("iframe");
+nf.className = "is-next";
+nf.setAttribute("data-k", k.id);
+nf.setAttribute("data-p", sl.q.id);
+nf.tabIndex = -1;
+nf.title = fr.title;
+nf.style.cssText = fr.style.cssText;
+nf.style.visibility = "hidden";
+fr.parentNode.insertBefore(nf, fr.nextSibling);
+}
+nf.bdFor = key;
+var tries = 0, seen = 0;
+clearInterval(nf.bdT);
+nf.bdT = setInterval(function () {
+var fd = null;
+try { fd = nf.contentDocument; } catch (err) {}
+if (++tries > 300 || !nf.isConnected) return clearInterval(nf.bdT);
+if (!fd || fd.URL !== "about:srcdoc" || fd.readyState === "loading" || !fd.getElementById("bd-ly")) return;
+/* LET THE RUNTIME MEASURE THE STRIP (pinLen) BEFORE THE PAPER IS READ */
+if (++seen < 6) return;
+var pp = fd.querySelector('.bd-ly-k[data-k="' + k.id + '"] .bd-ly-pane[data-page="' + sl.q.id + '"] > .bd-ly-paper');
+if (!pp) return;
+clearInterval(nf.bdT);
+var r = pp.getBoundingClientRect();
+nf.bdOff = { x: r.left, y: r.top, w: r.width, h: r.height };
+isoPlace(nf, sl, T || t);
+if (nf !== fr) { if (fr.isConnected) fr.remove(); nf.classList.remove("is-next"); nf.style.visibility = ""; }
+}, 50);
+nf.srcdoc = doc;
 }
 function realPages(box, t, fk) {
 var w = $("bd-of-isow");
@@ -429,15 +454,21 @@ if (!w) return;
 var Ex = exAmt(), I = isoAmt(), all = U.eye ? Math.max(0, 1 - Ex * 4) : Math.max(0, Math.min(1, (I - 0.5) * 2));
 var ids = {};
 K().forEach(function (k, i) {
-ids[k.id] = 1;
-var fr = w.querySelector('iframe[data-k="' + k.id + '"]:not(.is-next)'), nx = w.querySelector('iframe.is-next[data-k="' + k.id + '"]');
-if (!fr) { fr = document.createElement("iframe"); fr.setAttribute("data-k", k.id); fr.tabIndex = -1; fr.title = k.name || "Sheet"; w.appendChild(fr); }
 var on = fk && k.id === fk.id;
 var op = (on || U.eye ? all : 0) * (1 - winAmt());
+E.sheetGeo(i, phone()).slots.forEach(function (sl) {
+if (!sl || !sl.q) return;
+var id = k.id + "|" + sl.q.id;
+ids[id] = 1;
+var q = '[data-k="' + k.id + '"][data-p="' + sl.q.id + '"]';
+var fr = w.querySelector("iframe" + q + ":not(.is-next)"), nx = w.querySelector("iframe.is-next" + q);
+if (!fr && op <= 0.01) return;
+if (!fr) { fr = document.createElement("iframe"); fr.setAttribute("data-k", k.id); fr.setAttribute("data-p", sl.q.id); fr.tabIndex = -1; fr.title = (k.name || "Sheet") + " · " + nameOf(sl.q); w.appendChild(fr); }
 [fr, nx].forEach(function (f) { if (f) { f.style.zIndex = String(K().length - i); f.style.opacity = op.toFixed(2); } });
-if (op > 0.01) sheetDoc(k, fr, nx, t);
+if (op > 0.01) isoFrame(k, sl, fr, nx, t);
 });
-Array.prototype.slice.call(w.querySelectorAll("iframe")).forEach(function (f) { if (!ids[f.getAttribute("data-k")]) f.remove(); });
+});
+Array.prototype.slice.call(w.querySelectorAll("iframe")).forEach(function (f) { if (!ids[f.getAttribute("data-k") + "|" + f.getAttribute("data-p")]) f.remove(); });
 }
 function drawMap() {
 var box = $("bd-of-map");
