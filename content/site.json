@@ -613,7 +613,7 @@
     "dur": "",
     "box": {
      "ml": "15%",
-     "mr": "85%",
+     "mr": "90%",
      "mt": "",
      "mb": "",
      "mtM": "0",
@@ -838,7 +838,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1
+  "pubDot": 2
  },
  "order": [
   "56ud3gky",
@@ -4366,7 +4366,7 @@
     "gutterM": 20
    },
    "box": {
-    "mtM": "",
+    "mtM": "0",
     "mr": "0",
     "mt": "",
     "mb": "",
@@ -4636,7 +4636,8 @@
     "mrM": "0",
     "mtM": "0",
     "mbM": "0",
-    "shadow": "none"
+    "shadow": "none",
+    "mr": ""
    },
    "ownLayout": false,
    "colset": {
