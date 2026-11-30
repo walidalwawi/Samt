@@ -323,3 +323,4 @@ Ask before assuming.
 - 30 Nov 20:40 (office v12): the site button sits centred under the end of the dotted red line at the foot of the pages panel (.bd-of-foot); the + now sits on the red line, then page · sheet. office.html ?v=12.
 - 30 Nov 20:15: AUDIT of /office (v12) → HANDOVER.md "FIX LIST FOR /office". Top items: pin is still in the data and the engine (Walid decided no pin; the automatic slide rule was never built), Isolate real pages are drawn wrong (spreadDoc patch), desktop page margins leak to the phone, setLook writes look Walid did not set and forces Card mode. No code changed.
 - 30 Nov 20:45 (office v13 + engine #b91c1c): fix list items 1–3 (see HANDOVER.md progress). grid.js cache-bust v=1796130000 in admin.html (both repos, BD_HOST untouched). office.html ?v=13.
+- 30 Nov 20:55 (office v14): the one-window triangle rides in the grid ruler (top row for side-by-side sheets, right column for stacked), never on the paper. office.html ?v=14.

@@ -307,7 +307,9 @@ if (Math.abs(len - 2 * g.L) < 1) return "";
 var atEnd = g.star === g.N - 1;
 var p = atEnd ? (g.ax === "x" ? g.rect.r : g.rect.b) - g.L : (g.ax === "x" ? g.rect.l : g.rect.t) + g.L;
 var hit = Math.abs(len - g.L) < 1;
-var st = g.ax === "x" ? "left:" + (t.ox + p * t.s).toFixed(1) + "px;top:" + (t.oy + g.rect.t * t.s - 3).toFixed(1) + "px" : "top:" + (t.oy + p * t.s).toFixed(1) + "px;left:" + (t.ox + g.rect.l * t.s - 3).toFixed(1) + "px";
+/* THE TRIANGLE RIDES IN THE GRID RULER (TOP ROW FOR SIDE BY SIDE, RIGHT COLUMN FOR STACKED), NEVER ON THE PAPER */
+var bw = $("bd-of-map") ? $("bd-of-map").clientWidth : 0;
+var st = g.ax === "x" ? "left:" + (t.ox + p * t.s).toFixed(1) + "px;top:30px" : "top:" + (t.oy + p * t.s).toFixed(1) + "px;left:" + (bw - 22) + "px";
 return '<div class="bd-of-guide ' + (g.ax === "x" ? "is-v" : "is-h") + (hit ? " is-hit" : "") + '" style="' + st + '"></div>';
 }
 function layers(box) {
