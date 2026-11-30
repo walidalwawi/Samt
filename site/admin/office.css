@@ -429,6 +429,21 @@ flex-direction: column;
 .bd-of-views .bd-of-seg button {
 min-width: 78px;
 }
+.bd-of-eye {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 34px;
+height: 30px;
+border-radius: 7px;
+background: var(--of-track);
+color: var(--of-mute);
+transition: background 0.15s, color 0.15s;
+}
+.bd-of-eye.is-on {
+background: var(--of-red);
+color: var(--of-redsoft);
+}
 .bd-of-status {
 display: inline-flex;
 align-items: center;

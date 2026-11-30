@@ -56,7 +56,7 @@ E.changed();
 if (!quiet) draw();
 }
 function say(m) { U.say = m || ""; var n = $("bd-of-say"); if (n) n.textContent = U.say; }
-function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back })); } catch (err) {} }
+function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye })); } catch (err) {} }
 
 /* THE RULER: 0 EXPLODE · 100 FLAT · 200 ISOLATE · 300 WINDOW */
 function exAmt() { return U.r < 100 ? (100 - U.r) / 100 : 0; }
@@ -103,7 +103,7 @@ if (p < 1) requestAnimationFrame(step);
 function boot() {
 var key = "";
 try { key = localStorage.getItem(KEY) || ""; } catch (err) {}
-try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); if (u.device) U.device = u.device; if (u.back) U.back = u.back; } catch (err) {}
+try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); if (u.device) U.device = u.device; if (u.back) U.back = u.back; U.eye = !!u.eye; } catch (err) {}
 if (!key) return gate("");
 $("bd-of-app").innerHTML = '<p class="bd-of-wait">Opening your site…</p>';
 var fr = document.createElement("iframe");
@@ -162,7 +162,7 @@ var h = '<aside class="bd-of-side">';
 h += '<div class="bd-of-brand"><button class="bd-of-switch" data-do="switch" aria-expanded="' + U.pop + '"><strong>' + esc(cur.name) + "</strong><span>" + esc(cur.domain || "") + '</span><i aria-hidden="true">⌃⌄</i></button>' + (U.pop ? '<div class="bd-of-sites">' + sites + "</div>" : "") + "</div>";
 h += '<div class="bd-of-add"><button class="bd-of-chip' + (U.tab === "site" ? " is-on" : "") + '" data-do="tab" data-v="site">site</button><span class="bd-of-plus" aria-hidden="true">+</span><button class="bd-of-chip" data-do="add-page">page</button><button class="bd-of-chip" data-do="add-sheet">sheet</button></div>';
 h += '<div class="bd-of-list" id="bd-of-list">' + listHTML() + "</div></aside>";
-h += '<section class="bd-of-main"><div class="bd-of-head"><h1>MAP</h1><div class="bd-of-views"><div class="bd-of-seg"><button data-do="view" data-v="explode">Explode</button><button data-do="view" data-v="flat">Flat</button><button data-do="view" data-v="isolate">Isolate</button><button data-do="view" data-v="window">Window</button></div><input type="range" class="bd-of-rule" id="bd-of-rule" min="0" max="300" step="1" value="' + U.r + '" aria-label="Explode, flat, isolate, window"></div><span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + '>Phone</button></div><span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + '</span><button class="bd-of-chip is-quiet" data-do="undo">Undo</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + '>Publish</button></div>';
+h += '<section class="bd-of-main"><div class="bd-of-head"><h1>MAP</h1><div class="bd-of-views"><div class="bd-of-seg"><button data-do="view" data-v="explode">Explode</button><button data-do="view" data-v="flat">Flat</button><button data-do="view" data-v="isolate">Isolate</button><button data-do="view" data-v="window">Window</button></div><input type="range" class="bd-of-rule" id="bd-of-rule" min="0" max="300" step="1" value="' + U.r + '" aria-label="Explode, flat, isolate, window"></div><button class="bd-of-eye' + (U.eye ? " is-on" : "") + '" data-do="eye" aria-pressed="' + !!U.eye + '" aria-label="Show the pages of every sheet in Flat and Isolate"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + '>Phone</button></div><span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + '</span><button class="bd-of-chip is-quiet" data-do="undo">Undo</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + '>Publish</button></div>';
 h += '<div class="bd-of-map" id="bd-of-map"></div><div class="bd-of-tabs" id="bd-of-tabs">' + tabsHTML() + "</div></section>";
 h += '<div class="bd-of-bar" id="bd-of-bar">' + barHTML() + "</div>";
 var keep = $("bd-of-list") ? $("bd-of-list").scrollTop : 0;
@@ -326,7 +326,8 @@ fr.srcdoc = doc;
 function realPages(box, t, fk) {
 var w = $("bd-of-isow");
 if (!w) return;
-var Ex = exAmt(), I = isoAmt(), all = Math.max(0, 1 - Ex * 4);
+/* EYE OFF: only the isolated sheet shows its pages. EYE ON: every sheet shows its pages, in Flat and in Isolate */
+var Ex = exAmt(), I = isoAmt(), all = U.eye ? Math.max(0, 1 - Ex * 4) : Math.max(0, Math.min(1, (I - 0.5) * 2));
 var ids = {};
 K().forEach(function (k, i) {
 ids[k.id] = 1;
@@ -334,7 +335,7 @@ var fr = w.querySelector('iframe[data-k="' + k.id + '"]');
 if (!fr) { fr = document.createElement("iframe"); fr.setAttribute("data-k", k.id); fr.tabIndex = -1; fr.title = k.name || "Sheet"; w.appendChild(fr); }
 fr.style.zIndex = String(K().length - i);
 var on = fk && k.id === fk.id;
-var op = all * (on ? 1 : 1 - I);
+var op = on || U.eye ? all : 0;
 fr.style.opacity = op.toFixed(2);
 if (op > 0.01) sheetDoc(k, fr, t);
 });
@@ -345,7 +346,7 @@ var box = $("bd-of-map");
 if (!box) return;
 layers(box);
 box.classList.toggle("is-win", mode() === "window");
-box.classList.toggle("is-iso", exAmt() < 0.25 && mode() !== "window");
+box.classList.toggle("is-iso", (U.eye ? exAmt() < 0.25 : isoAmt() > 0.5) && mode() !== "window");
 if (mode() === "window") return stage();
 var t = DRAG && DRAG.t ? DRAG.t : view(box);
 T = t;
@@ -353,13 +354,13 @@ var v = V(), Ex = exAmt(), I = isoAmt(), W = winAmt(), fk = focusK(), sel = U.k,
 var names = Math.max(0, 1 - Ex / 0.4).toFixed(2);
 var gap = box.clientHeight * 0.2;
 var ZL = function (z) { return Ex > 0 ? '<div class="bd-of-layer" style="transform:translateZ(' + (z * Ex).toFixed(1) + 'px)">' : ""; }, ZE = Ex > 0 ? "</div>" : "";
-var fade = function (on) { return I > 0 && !on ? "opacity:" + (1 - I).toFixed(2) + ";" : ""; };
+var fade = function (on) { return I > 0 && !on && !U.eye ? "opacity:" + (1 - I).toFixed(2) + ";" : ""; };
 h += ZL(0) + '<div class="bd-of-mu" data-do="desel" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + fade(false) + '"><span style="opacity:' + names + '">underneath</span></div>' + ZE;
 var list = K().map(function (k, i) { return i; }).reverse();
 if (sel && Ex === 0) list.sort(function (a, b) { return (K()[a].id === sel) - (K()[b].id === sel); });
 list.forEach(function (i) {
 var k = K()[i], g = E.sheetGeo(i, phone()), dy = lift(i), on = fk && k.id === fk.id;
-if (I >= 1 && !on) return;
+if (I >= 1 && !on && !U.eye) return;
 var org = { l: t.ox + g.rect.l * t.s, t: t.oy + (g.rect.t + dy) * t.s };
 var lk = sheetLook(k);
 h += ZL(gap * (K().length - i));
@@ -827,6 +828,7 @@ postgo: function (v) { var s = site(); change(function () { s.postGo = Object.as
 "flag.zoom": function (v) { change(function () { site().zoom = v === "on"; }); },
 move: function (v) { change(function () { site().layers.trans = v; K().forEach(function (k) { k.lv = ""; }); }); },
 toward: function (v) { change(function () { K().forEach(function (k) { if (E.sheetPin(k)) return; if (phone()) k.edgeM = v; else k.edge = v; }); }); },
+eye: function () { U.eye = !U.eye; keepUI(); var b = document.querySelector(".bd-of-eye"); if (b) { b.classList.toggle("is-on", U.eye); b.setAttribute("aria-pressed", String(U.eye)); } drawMap(); },
 vault: function (v) { U.back[v] = !U.back[v]; keepUI(); drawBar(); },
 "add-el": function (v, files) {
 var p = page(U.p);
