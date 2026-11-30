@@ -750,7 +750,16 @@ function sideOf(e, el) {
 var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, d = { l: x, r: 1 - x, t: y, b: 1 - y };
 return Object.keys(d).sort(function (a, b) { return d[a] - d[b]; })[0];
 }
-function offSheets(pid) { site().sheets.forEach(function (k) { k.pages = (k.pages || []).filter(function (id) { return id !== pid; }); if (k.restPage === pid) k.restPage = ""; }); site().sheets = site().sheets.filter(function (k) { return (k.pages || []).length; }); }
+/* A PAGE LEAVES ITS SHEET: EVERYTHING ON THE SHEET THAT NAMED IT GOES TOO (pin, ★ page, strip page, the phone's swap) */
+function forget(k, pid) {
+if (k.pin === pid) k.pin = "";
+if (k.pinM === pid) delete k.pinM;
+if (k.main === pid) k.main = "";
+if (k.mainM === pid) k.mainM = "";
+if (k.restPage === pid) k.restPage = "";
+if ((k.pages || []).length < 2) { delete k.revM; if (k.pin) k.pin = ""; }
+}
+function offSheets(pid) { site().sheets.forEach(function (k) { if ((k.pages || []).indexOf(pid) < 0) return; k.pages = k.pages.filter(function (id) { return id !== pid; }); forget(k, pid); }); site().sheets = site().sheets.filter(function (k) { return (k.pages || []).length; }); }
 function placeSide(pid, k, side) {
 var from = sheetOf(pid);
 if (from !== k && (k.pages || []).length >= 2) { say("A sheet holds two pages"); return false; }
@@ -767,8 +776,11 @@ return true;
 function swapInto(pid, k, at) {
 var from = sheetOf(pid);
 var i = k.pages.indexOf(at);
-if (from) from.pages[from.pages.indexOf(pid)] = at;
+/* THE TWO PAGES CHANGE PLACES AND TAKE OVER EACH OTHER'S ★ PAGE; A PIN NEVER PASSES TO ANOTHER PAGE (it is dropped) */
+var trade = function (sh, a, b) { ["main", "mainM", "restPage"].forEach(function (f) { if (sh[f] === a) sh[f] = b; }); if (sh.pin === a) sh.pin = ""; if (sh.pinM === a) delete sh.pinM; };
+if (from) { from.pages[from.pages.indexOf(pid)] = at; trade(from, pid, at); }
 k.pages[i] = pid;
+trade(k, at, pid);
 say(nameOf(page(pid)) + " and " + nameOf(page(at)) + " changed places");
 }
 
