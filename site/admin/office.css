@@ -477,6 +477,9 @@ color: var(--of-ink);
 .bd-of-status.is-draft::before {
 background: var(--of-red);
 }
+.bd-of-status.is-warn {
+color: var(--of-red);
+}
 
 /* THE RULER: ONE SLIDER UNDER THE FOUR VIEWS */
 .bd-of-rule {
@@ -848,6 +851,9 @@ font-variant-numeric: tabular-nums;
 white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
+}
+.bd-of-say.is-warn {
+color: var(--of-red);
 }
 
 /* THE ONE BAR: FULL WIDTH UNDER BOTH PANELS, ALWAYS EXACTLY TWO LINES (more scrolls sideways) */

@@ -55,7 +55,11 @@ fn();
 E.changed();
 if (!quiet) draw();
 }
-function say(m) { U.say = m || ""; var n = $("bd-of-say"); if (n) n.textContent = U.say || (E ? sizeNow() : ""); }
+function sayText() { return U.note || U.say || (E ? sizeNow() : ""); }
+function sayDraw() { var n = $("bd-of-say"); if (n) { n.textContent = sayText(); n.classList.toggle("is-warn", !!U.note && !!U.noteWarn); } }
+function say(m) { U.say = m || ""; sayDraw(); }
+/* WHAT THE ENGINE HAS TO SAY (its toasts: a failed publish, an upload that did not go, "Published") SHOWS IN THE READING LINE */
+function note(m, warn) { U.note = String(m || ""); U.noteWarn = warn !== false; clearTimeout(U.noteT); sayDraw(); U.noteT = setTimeout(function () { U.note = ""; sayDraw(); }, 7000); }
 function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye })); } catch (err) {} }
 
 /* THE RULER: 0 EXPLODE · 100 FLAT · 200 ISOLATE · 300 WINDOW */
@@ -122,6 +126,8 @@ if (ok) {
 clearInterval(t);
 E = w;
 U.ready = true;
+var t0 = w.toast;
+if (typeof t0 === "function") w.toast = function (m) { note(m, !/^Published/.test(String(m))); return t0.apply(this, arguments); };
 if (!U.device) U.device = window.innerWidth < 760 ? "phone" : "desk";
 draw();
 setInterval(status, 600);
@@ -141,14 +147,14 @@ $("bd-of-app").innerHTML = '<div class="bd-of-gate"><h1>Connect</h1><p>Paste you
 function statusText() {
 if (U.busy) return U.busy;
 var s = String(E.S.status || "");
-if (/publish/i.test(s) && /…/.test(s)) return s;
-if (/upload|copying/i.test(s)) return s;
+if (/…/.test(s) && /publish|going live|upload|copying/i.test(s)) return s;
+if (E.S.statusWarn && s) return s;
 return E.hasDraft() ? "Not live yet" : "Live";
 }
 function status() {
 if (!E) return;
 var el = $("bd-of-status");
-if (el) { var t = statusText(); if (el.textContent !== t) el.textContent = t; el.classList.toggle("is-draft", E.hasDraft()); }
+if (el) { var t = statusText(); if (el.textContent !== t) el.textContent = t; el.classList.toggle("is-draft", E.hasDraft()); el.classList.toggle("is-warn", !!E.S.statusWarn); }
 var pb = $("bd-of-pub");
 if (pb) pb.disabled = !E.hasDraft() || !!U.busy;
 }
@@ -344,7 +350,7 @@ try {
 var doc = E.spreadDoc(n, phone());
 doc = doc.replace("</head>", "<style>html,body,#bd-spread{background:transparent !important}#bd-spread .bd-sp-ghost,#bd-spread .bd-sp-win,#bd-spread .bd-sp-tap{display:none !important}#bd-spread .bd-sp-sheet{box-shadow:none !important}html::after{display:none}" + pmCSS + "</style></head>").replace(/<script>[\s\S]*?<\/script>/, "");
 fr.srcdoc = doc;
-} catch (err) {}
+} catch (err) { note((k.name || "Sheet") + " could not be drawn: " + (err && err.message || err)); }
 }
 function realPages(box, t, fk) {
 var w = $("bd-of-isow");
@@ -429,7 +435,7 @@ h += "</div>";
 } else if (p) h += '<div class="bd-of-mat"><button class="is-name" data-do="desel">Underneath</button><button class="is-on">' + esc(p.parent ? p.h1 || p.title : nameOf(p)) + "</button></div>";
 if (blog && sheetOf(blog.id)) h += '<div class="bd-of-mat"><button class="is-name' + (U.tab === "blog" ? " is-on" : "") + '" data-do="blogtab" data-v="' + blog.id + '">Blog</button><button data-do="posts" data-v="' + blog.id + '"' + (U.tab === "posts" ? ' class="is-on"' : "") + ">" + posts(blog.id).length + " posts</button>" + (p && p.parent ? '<button class="is-on">' + esc(p.h1 || p.title) + "</button>" : "") + "</div>";
 }
-return h + '<span class="bd-of-say" id="bd-of-say">' + esc(U.say || sizeNow()) + "</span>";
+return h + '<span class="bd-of-say' + (U.note && U.noteWarn ? " is-warn" : "") + '" id="bd-of-say">' + esc(sayText()) + "</span>";
 }
 
 /* THE ONE BAR */
@@ -594,7 +600,8 @@ hook();
 }, 50);
 fr.srcdoc = doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + "\nhtml::after{display:none}\n.bd-of-can{cursor:pointer}\n.bd-of-on{outline:2px solid #e0312b !important;outline-offset:6px}\n[contenteditable]{cursor:text;-webkit-user-select:text;user-select:text}\n[contenteditable]:focus{outline:1.5px solid #e0312b;outline-offset:6px}\n</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n" + back + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
 } catch (err) {
-fr.srcdoc = "<p style=\"font:14px sans-serif;padding:20px\">The page could not be drawn.</p>";
+fr.srcdoc = "<p style=\"font:14px sans-serif;padding:20px\">The page could not be drawn: " + esc(err && err.message || err) + "</p>";
+note("The page could not be drawn: " + (err && err.message || err));
 }
 }
 function scrolls() {
@@ -688,7 +695,7 @@ tk[add[add.length - 1].file] = 1;
 }
 if (add.length) change(function () { e.props.items = (e.props.items || []).concat(add); }, true);
 }
-} catch (err) {}
+} catch (err) { note("The image did not upload: " + (err && err.message || err)); }
 U.busy = "";
 status();
 restage();
@@ -784,7 +791,7 @@ publish: async function () {
 if (U.busy) return;
 U.busy = "Publishing…";
 status();
-try { await E.publish(); } catch (err) {}
+try { await E.publish(); } catch (err) { note("Not published: " + (err && err.message || err)); }
 U.busy = "";
 status();
 },
