@@ -4050,7 +4050,11 @@ var hitPane = !!kpin && kpin !== String(q.id);
 out.push(sel + " {\nmargin: " + pm.t + " " + (hitPane ? "0" : pm.r) + " 0 " + (hitPane ? "0" : pm.l) + ";\nmin-height: calc(100% - " + pm.t + " - " + pm.b + ");\nbox-shadow: " + sheetLine(k, phone) + ";\n" + sheetJoinClip(k, qi, qa.length, phone) + sheetRadius(k, qi, qa.length, hitPane === false && !!kpin, phone) + "}");
 var rp = rimPaperCSS(k, q, qi, qa.length, phone, sel);
 if (rp) out.push(rp);
-out.push('.bd-ly-pane[data-page="' + q.id + '"] {\n--pm-b: ' + pm.b + ';\n' + (hitPane ? "margin-left: " + pm.l + ";\nmargin-right: " + pm.r + ";\n" + (sheetAx(k, phone) === "x" ? "flex-basis: calc(100% / var(--n) - " + pm.l + " - " + pm.r + ");\n" : "") : "") + "}");
+/* THE PHONE UNDOES WHAT THE DESKTOP RULE PUT ON THE PANE (samt Cover: side by side on desktop with About inset 15%, stacked on a phone — the desktop flex-basis made About 58px shorter on a phone, so the Menu strip slid up and showed only its last link) */
+var dPin = phone ? sheetPin(k, false) : "", dHit = !!dPin && dPin !== String(q.id), undo = "";
+if (phone && dHit && !hitPane) undo += "margin-left: 0px;\nmargin-right: 0px;\n";
+if (phone && dHit && sheetAx(k, false) === "x" && !(hitPane && sheetAx(k, phone) === "x")) undo += "flex-basis: calc(100% / var(--n));\n";
+out.push('.bd-ly-pane[data-page="' + q.id + '"] {\n--pm-b: ' + pm.b + ';\n' + (hitPane ? "margin-left: " + pm.l + ";\nmargin-right: " + pm.r + ";\n" + (sheetAx(k, phone) === "x" ? "flex-basis: calc(100% / var(--n) - " + pm.l + " - " + pm.r + ");\n" : "") : "") + undo + "}");
 }
 if (!phone) out.push(sel + " {\nbackground: " + (st && st.id === q.id ? sheetPaper(k, sheetSolid(k)) : sheetPaper(cardPaperK(k, q), sheetSolid(k), panesK.indexOf(q), panesK.length)) + ";\n}");
 if (!phone && q.sheetBg) out.push(sel + " {\nbackground: " + bgVal(q.sheetBg) + ";\n}");
@@ -5786,7 +5790,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#4d7c0f";
+var BD_BUILD = "#c2410c";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;
