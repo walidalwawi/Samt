@@ -311,12 +311,17 @@ fr.style.width = Math.round(B.r - B.l) + "px";
 fr.style.height = Math.round(B.b - B.t) + "px";
 fr.style.transform = "translate(" + (t.ox + B.l * t.s).toFixed(1) + "px," + (t.oy + B.t * t.s).toFixed(1) + "px) scale(" + t.s.toFixed(4) + ")";
 w.style.opacity = Math.max(0, Math.min(1, (isoAmt() - 0.5) * 2)).toFixed(2);
-var key = k.id + "|" + U.device + "|" + (E.S.undo ? E.S.undo.length : 0) + "|" + JSON.stringify(k.box || {});
+/* THE ENGINE'S FLAT DRAWING IGNORES A PAGE'S OWN MARGINS: DRAW EACH PAPER INSIDE ITS MARGINS HERE, SO DRAGGING A PAGE EDGE SHOWS ON THE PAGE */
+var pmCSS = G.slots.map(function (sl) {
+var m = sl.pm, h = Math.max(0, (sl.slot.b - sl.slot.t) - m.t - m.b);
+return '#bd-spread .bd-ly-pane[data-page="' + sl.q.id + '"] > .bd-ly-paper{margin:' + m.t + "px " + m.r + "px " + m.b + "px " + m.l + "px !important;min-height:0 !important;height:" + h + "px !important;overflow:hidden !important}";
+}).join("");
+var key = k.id + "|" + U.device + "|" + (E.S.undo ? E.S.undo.length : 0) + "|" + JSON.stringify(k.box || {}) + "|" + pmCSS;
 if (fr.bdFor === key) return;
 fr.bdFor = key;
 try {
 var doc = E.spreadDoc(n, phone());
-doc = doc.replace("</head>", "<style>html,body,#bd-spread{background:transparent !important}#bd-spread .bd-sp-ghost,#bd-spread .bd-sp-win,#bd-spread .bd-sp-tap{display:none !important}#bd-spread .bd-sp-sheet{box-shadow:none !important}html::after{display:none}</style></head>").replace(/<script>[\s\S]*?<\/script>/, "");
+doc = doc.replace("</head>", "<style>html,body,#bd-spread{background:transparent !important}#bd-spread .bd-sp-ghost,#bd-spread .bd-sp-win,#bd-spread .bd-sp-tap{display:none !important}#bd-spread .bd-sp-sheet{box-shadow:none !important}html::after{display:none}" + pmCSS + "</style></head>").replace(/<script>[\s\S]*?<\/script>/, "");
 fr.srcdoc = doc;
 } catch (err) {}
 }

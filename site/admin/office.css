@@ -315,9 +315,7 @@ touch-action: none;
 cursor: grab;
 }
 .bd-of-p b {
-position: absolute;
-left: 4px;
-bottom: 2px;
+display: block;
 font-weight: 600;
 }
 .bd-of-p.is-sel,
