@@ -1,3 +1,5 @@
+> NEW HERE? Read HANDOVER.md first (30 Nov 2026): where things stand, the next job, the rules.
+
 # Walid Al Wawi · CLAUDE.md
 
 ## What this is
@@ -297,3 +299,7 @@ Ask before assuming.
 - Two drawings side by side (stacked on a phone): PULLED APART — each sheet in stack order down the drawing, every piece kept at its true left-right position, then Underneath (a screen-sized blue box holding the post stacks, plain pages and + Page); TOGETHER — the same pieces as they lie, sheets drawn bottom to top, the screen marked by the green dots.
 - All numbers come straight from E.sheetGeo(n, phone) (rect, slots, ax) and E.gridView; nothing is arranged or overridden. atHome() and the spreadDoc layers are gone: the plan shows each sheet resting on its own ★ page, exactly like the sheet drawing in the full office (samt phone: the screen rests on Library, Journal to its left; Cover = About above the screen, the Menu strip across its top).
 - Phone | Desktop switch stays. Every blue box opens its page; "Paper" beside a sheet label opens the sheet. office.html loads ?v=4. RULE: when Walid draws something, build THAT drawing, in his marks and colours, before anything cleverer.
+
+## Update 30 Nov (later) — the model of the new map, handover
+- Walid drew the back office he wants (two sketches: "flat" and "Explode"). Built as a self-contained working model, design/office-model.html (not served, not connected to a site; also published to him as an artifact): sheets panel on the left (+ page / sheet, sheets in stack order on one red screen-edge line, pink pages underneath below a red rule, drag to restack / move pages, settings), map on the right (flat | explode, desktop | phone, red screen frame, tap a sheet = it comes to the front and stays in the map, [edit] above each page, red bars resize sheet edges and page margins, 5% snap). Geometry follows sheetGeo's rules; seeded with Samt's live numbers.
+- HANDOVER.md (both repos) says how the model maps onto the engine and the order to build it into /office. Nothing on the live sites changed; grid.js untouched (BD_BUILD stays #e879f9).

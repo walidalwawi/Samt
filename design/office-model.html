@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Back office · sheets and map (working model)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* TOKENS */
+:root {
+--bd-ink: #111111;
+--bd-paper: #ffffff;
+--bd-grey: #d4d4d4;
+--bd-red: #e3241b;
+--bd-pink: #f7b9c2;
+--bd-mute: #777777;
+}
+/* BASE */
+* {
+box-sizing: border-box;
+}
+html,
+body {
+margin: 0;
+height: 100%;
+}
+body {
+background: var(--bd-paper);
+color: var(--bd-ink);
+font-family: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+font-size: 17px;
+line-height: 1.15;
+-webkit-user-select: none;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+}
+button,
+input,
+textarea {
+font: inherit;
+color: inherit;
+}
+button {
+background: var(--bd-paper);
+border: 1.5px solid var(--bd-ink);
+border-radius: 0;
+padding: 4px 9px;
+min-height: 34px;
+cursor: pointer;
+}
+button.is-on {
+background: var(--bd-ink);
+color: var(--bd-paper);
+}
+button.is-red {
+border-color: var(--bd-red);
+color: var(--bd-red);
+}
+button.is-red.is-on {
+background: var(--bd-red);
+color: var(--bd-paper);
+}
+input[type=text] {
+border: 0;
+border-bottom: 1.5px solid var(--bd-ink);
+border-radius: 0;
+padding: 4px 0;
+width: 100%;
+background: transparent;
+-webkit-user-select: text;
+user-select: text;
+}
+input[type=range] {
+width: 100%;
+accent-color: var(--bd-ink);
+}
+textarea {
+width: 100%;
+height: 120px;
+border: 1.5px solid var(--bd-ink);
+font-family: monospace;
+font-size: 11px;
+-webkit-user-select: text;
+user-select: text;
+}
+/* FRAME */
+.bd-app {
+display: grid;
+grid-template-columns: 320px 1fr;
+grid-template-rows: auto 1fr;
+height: 100%;
+}
+.bd-top {
+grid-column: 1 / 3;
+display: flex;
+align-items: center;
+gap: 8px;
+padding: 6px 10px;
+border-bottom: 1.5px solid var(--bd-ink);
+}
+.bd-path {
+flex: 1;
+font-size: 19px;
+font-weight: 500;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+.bd-path b {
+font-weight: 600;
+}
+.bd-path span {
+color: var(--bd-mute);
+}
+/* SHEETS PANEL */
+.bd-side {
+border-right: 1.5px solid var(--bd-ink);
+display: flex;
+flex-direction: column;
+min-height: 0;
+}
+.bd-add {
+display: flex;
+align-items: center;
+gap: 8px;
+padding: 10px;
+font-size: 22px;
+}
+.bd-list {
+position: relative;
+flex: 1;
+overflow: auto;
+padding: 6px 0 20px;
+}
+.bd-redline {
+position: absolute;
+left: 124px;
+top: 0;
+bottom: 0;
+width: 0;
+border-left: 2px solid var(--bd-red);
+pointer-events: none;
+}
+.bd-row {
+position: relative;
+margin: 0 0 22px;
+}
+.bd-shname {
+display: inline-block;
+margin-left: 124px;
+padding: 1px 6px 2px;
+border: 1.5px solid var(--bd-ink);
+border-bottom: 0;
+background: var(--bd-paper);
+font-weight: 600;
+touch-action: none;
+cursor: grab;
+}
+.bd-row.is-sel .bd-shname {
+background: var(--bd-ink);
+color: var(--bd-paper);
+}
+.bd-shbox {
+display: inline-flex;
+gap: 4px;
+padding: 4px;
+border: 1.5px solid var(--bd-ink);
+background: var(--bd-paper);
+}
+.bd-shbox.is-y {
+flex-direction: column;
+}
+.bd-row.is-drop .bd-shbox {
+outline: 3px solid var(--bd-red);
+}
+.bd-p {
+position: relative;
+width: 104px;
+height: 46px;
+padding: 3px 5px;
+background: var(--bd-grey);
+border: 1.5px solid transparent;
+overflow: hidden;
+touch-action: none;
+cursor: grab;
+font-size: 15px;
+}
+.bd-p.is-star {
+border-color: var(--bd-red);
+}
+.bd-p.is-sel {
+background: var(--bd-ink);
+color: var(--bd-paper);
+}
+.bd-p.is-drop {
+outline: 3px solid var(--bd-red);
+}
+.bd-p small {
+position: absolute;
+right: 4px;
+bottom: 2px;
+font-size: 12px;
+color: var(--bd-red);
+}
+.bd-p.is-pink {
+background: var(--bd-pink);
+}
+.bd-p.is-pink.is-sel {
+background: var(--bd-ink);
+}
+.bd-p.is-stack {
+cursor: default;
+box-shadow: 4px 4px 0 var(--bd-paper), 4px 4px 0 1.5px var(--bd-pink);
+}
+.bd-rule {
+position: relative;
+border-top: 2px solid var(--bd-red);
+margin: 4px 0 10px;
+}
+.bd-rule span {
+position: absolute;
+left: 130px;
+top: 2px;
+font-size: 13px;
+color: var(--bd-red);
+}
+.bd-under {
+padding: 20px 0 30px 124px;
+min-height: 120px;
+display: flex;
+flex-direction: column;
+gap: 8px;
+align-items: flex-start;
+}
+.bd-under.is-drop {
+background: #fdeef0;
+}
+.bd-ghost {
+position: fixed;
+z-index: 99;
+pointer-events: none;
+padding: 4px 8px;
+background: var(--bd-ink);
+color: var(--bd-paper);
+transform: translate(-50%, -130%);
+}
+.bd-setbtn {
+border-width: 1.5px 0 0;
+width: 100%;
+text-align: left;
+padding: 8px 10px;
+font-size: 19px;
+}
+.bd-set {
+border-top: 1.5px solid var(--bd-ink);
+padding: 10px;
+max-height: 55%;
+overflow: auto;
+}
+.bd-set h4 {
+margin: 0 0 6px;
+font-size: 15px;
+font-weight: 500;
+color: var(--bd-mute);
+}
+.bd-f {
+margin: 0 0 12px;
+}
+.bd-f label {
+display: block;
+font-size: 14px;
+color: var(--bd-mute);
+margin: 0 0 3px;
+}
+.bd-seg {
+display: flex;
+flex-wrap: wrap;
+gap: 0;
+}
+.bd-seg button {
+margin: 0 -1.5px -1.5px 0;
+}
+/* MAP */
+.bd-main {
+display: flex;
+flex-direction: column;
+min-width: 0;
+min-height: 0;
+}
+.bd-bar {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 12px;
+padding: 8px 10px;
+}
+.bd-say {
+flex: 1;
+text-align: right;
+color: var(--bd-mute);
+font-size: 15px;
+min-width: 120px;
+}
+.bd-map {
+position: relative;
+flex: 1;
+min-height: 0;
+overflow: hidden;
+touch-action: none;
+}
+.bd-mu {
+position: absolute;
+background: var(--bd-pink);
+padding: 5px 7px;
+font-size: 14px;
+overflow: hidden;
+}
+.bd-mu span {
+position: absolute;
+right: 6px;
+bottom: 4px;
+}
+.bd-mu.is-sel {
+outline: 2px solid var(--bd-ink);
+}
+.bd-ms {
+position: absolute;
+border: 1.5px solid var(--bd-ink);
+}
+.bd-ms.is-sel {
+border-width: 2.5px;
+}
+.bd-mp {
+position: absolute;
+padding: 3px 5px;
+font-size: 14px;
+overflow: hidden;
+white-space: nowrap;
+}
+.bd-mp.is-sel {
+outline: 2px solid var(--bd-red);
+outline-offset: -2px;
+}
+.bd-mn {
+position: absolute;
+left: 3px;
+bottom: 2px;
+font-size: 13px;
+font-weight: 600;
+}
+.bd-join {
+position: absolute;
+background: var(--bd-red);
+pointer-events: none;
+}
+.bd-scr {
+position: absolute;
+border: 2.5px solid var(--bd-red);
+pointer-events: none;
+}
+.bd-scr i {
+position: absolute;
+width: 16px;
+height: 0;
+border-top: 2.5px solid var(--bd-red);
+}
+.bd-scr i:nth-child(1) {
+left: -15px;
+top: -8px;
+transform: rotate(45deg);
+}
+.bd-scr i:nth-child(2) {
+right: -15px;
+top: -8px;
+transform: rotate(-45deg);
+}
+.bd-scr i:nth-child(3) {
+left: -15px;
+bottom: -8px;
+transform: rotate(-45deg);
+}
+.bd-scr i:nth-child(4) {
+right: -15px;
+bottom: -8px;
+transform: rotate(45deg);
+}
+.bd-tags {
+position: absolute;
+display: flex;
+gap: 4px;
+white-space: nowrap;
+transform: translateY(-100%);
+padding-bottom: 16px;
+z-index: 3;
+}
+.bd-tags button {
+min-height: 28px;
+padding: 1px 7px;
+font-size: 15px;
+}
+.bd-h {
+position: absolute;
+width: 44px;
+height: 44px;
+margin: -22px 0 0 -22px;
+touch-action: none;
+cursor: grab;
+}
+.bd-h::after {
+content: "";
+position: absolute;
+left: 50%;
+top: 50%;
+background: var(--bd-red);
+border: 1.5px solid var(--bd-red);
+}
+.bd-h.is-v::after {
+width: 8px;
+height: 30px;
+margin: -15px 0 0 -4px;
+}
+.bd-h.is-h::after {
+width: 30px;
+height: 8px;
+margin: -4px 0 0 -15px;
+}
+.bd-h.is-page::after {
+background: var(--bd-paper);
+}
+/* EDIT */
+.bd-edit {
+position: absolute;
+inset: 0;
+background: var(--bd-paper);
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 14px;
+gap: 12px;
+overflow: auto;
+}
+.bd-sheet-ed {
+border: 1.5px solid var(--bd-ink);
+width: min(100%, 520px);
+flex: 1;
+min-height: 300px;
+padding: 22px;
+background: var(--bd-grey);
+}
+.bd-sheet-ed h2 {
+margin: 0 0 14px;
+font-weight: 600;
+font-size: 30px;
+}
+.bd-sheet-ed p {
+margin: 0 0 12px;
+max-width: 34em;
+-webkit-user-select: text;
+user-select: text;
+}
+/* PHONE */
+@media (max-width: 760px) {
+.bd-app {
+grid-template-columns: 1fr;
+grid-template-rows: auto auto 1fr;
+height: auto;
+min-height: 100%;
+}
+.bd-top {
+grid-column: 1;
+}
+.bd-side {
+border-right: 0;
+border-bottom: 1.5px solid var(--bd-ink);
+}
+.bd-list {
+max-height: 300px;
+}
+.bd-set {
+max-height: none;
+}
+.bd-map {
+min-height: 440px;
+}
+.bd-say {
+flex-basis: 100%;
+text-align: left;
+}
+}
+</style>
+</head>
+<body>
+<div class="bd-app" id="bd-app">
+<div class="bd-top">
+<div class="bd-path" id="bd-path"></div>
+<button data-do="undo">undo</button>
+</div>
+<div class="bd-side">
+<div class="bd-add">+ <button data-do="add-page">page</button><button data-do="add-sheet">sheet</button></div>
+<div class="bd-list" id="bd-list"></div>
+<button class="bd-setbtn" data-do="settings" id="bd-setbtn">settings</button>
+<div class="bd-set" id="bd-set" hidden></div>
+</div>
+<div class="bd-main">
+<div class="bd-bar">
+<div class="bd-seg"><button data-do="view" data-v="flat">flat</button><button data-do="view" data-v="explode">explode</button></div>
+<div class="bd-seg"><button data-do="device" data-v="desk">desktop</button><button data-do="device" data-v="phone">phone</button></div>
+<div class="bd-say" id="bd-say"></div>
+</div>
+<div class="bd-map" id="bd-map"></div>
+</div>
+</div>
+<script>
+/* ============================================================
+   WORKING MODEL of the back office map (not wired to the sites).
+   Geometry follows the real engine (grid.js sheetGeo):
+   a sheet = 1 or 2 pages along an axis (x side by side, y stacked),
+   the STAR page is the one the screen rests on, the join between
+   two pages always lies on a screen edge, margins cut the sheet's
+   outer edges, each page can have its own margins inside its half.
+   Desktop and phone each have their own axis, star and margins.
+   ============================================================ */
+var WIN = { desk: { w: 1280, h: 800 }, phone: { w: 390, h: 780 } };
+var KEY = "bd-office-model-v1";
+var SAMT = {
+  site: "samt", device: "desk", view: "flat", sel: null, edit: null, set: false, n: 1,
+  pages: {
+    about: { name: "About" }, menu: { name: "Menu" }, journal: { name: "Journal", blog: true }, library: { name: "Library" },
+    p1: { name: "How To Deseed A Watermelon For Safe Consumption", parent: "journal" },
+    p2: { name: "Handala And The Freeze Point", parent: "journal" },
+    p3: { name: "Militant Improvisation", parent: "journal" },
+    p4: { name: "The Bourgeoi’rtist", parent: "journal" },
+    p5: { name: "Art In Times Of Crisis", parent: "journal" }
+  },
+  sheets: [
+    { id: "cover", name: "Cover", paper: 5, pin: "menu", pages: ["about", "menu"],
+      desk: { ax: "x", star: 1, m: { l: 0, r: 1088, t: 0, b: 0 }, pm: { about: { r: 64 } } },
+      phone: { ax: "y", star: 1, m: { l: 0, r: 0, t: 0, b: 663 }, pm: {} } },
+    { id: "blogs", name: "Blogs", paper: 5, pin: "", pages: ["journal", "library"],
+      desk: { ax: "y", star: 0, m: { l: 0, r: 192, t: 0, b: 0 }, pm: { journal: { b: 80 }, library: { b: 120 } } },
+      phone: { ax: "x", star: 1, m: { l: 0, r: 0, t: 0, b: 0 }, pm: { journal: { b: 78 }, library: { b: 117 } } } }
+  ],
+  under: ["p1", "p2", "p3", "p4", "p5"]
+};
+var S, HIST = [], T = null, DRAG = null, EAT = false;
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.sheets && s.pages) return s; } catch (e) {} return clone(SAMT); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function snap() { HIST.push(JSON.stringify(S)); if (HIST.length > 60) HIST.shift(); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function $(id) { return document.getElementById(id); }
+function say(m) { $("bd-say").textContent = m || ""; }
+function sheet(id) { for (var i = 0; i < S.sheets.length; i++) if (S.sheets[i].id === id) return S.sheets[i]; return null; }
+function sheetOf(pid) { for (var i = 0; i < S.sheets.length; i++) if (S.sheets[i].pages.indexOf(pid) > -1) return S.sheets[i]; return null; }
+function V() { return WIN[S.device]; }
+function mg(o) { return { l: o.l || 0, r: o.r || 0, t: o.t || 0, b: o.b || 0 }; }
+/* GEOMETRY (same rules as the engine) */
+function geo(k) {
+  var v = V(), d = k[S.device], n = k.pages.length, x = d.ax === "x", dim = x ? v.w : v.h, m = mg(d.m);
+  var star = Math.max(0, Math.min(d.star, n - 1));
+  var a0 = -star * dim + (x ? m.l : m.t), a1 = (n - star) * dim - (x ? m.r : m.b);
+  var rect = x ? { l: a0, r: a1, t: m.t, b: v.h - m.b } : { l: m.l, r: v.w - m.r, t: a0, b: a1 };
+  var slots = k.pages.map(function (id, i) {
+    var s0 = (i - star) * dim, s1 = s0 + dim, pm = mg(d.pm[id] || {});
+    var sl = x ? { l: Math.max(s0, rect.l), r: Math.min(s1, rect.r), t: rect.t, b: rect.b } : { l: rect.l, r: rect.r, t: Math.max(s0, rect.t), b: Math.min(s1, rect.b) };
+    return { id: id, slot: sl, box: { l: sl.l + pm.l, r: sl.r - pm.r, t: sl.t + pm.t, b: sl.b - pm.b } };
+  });
+  return { rect: rect, slots: slots, x: x, dim: dim, star: star, join: n > 1 ? (1 - star) * dim : null };
+}
+function lift(i) { return S.view === "explode" ? (i + 1) * 0.2 * V().h : 0; }
+/* PATH */
+function drawPath() {
+  var h = "<b>" + esc(S.site) + "</b> <span>›</span> map";
+  if (S.sel && S.sel.sheet) { var k = sheet(S.sel.sheet); if (k) h += " <span>›</span> " + esc(k.name); }
+  if (S.sel && !S.sel.sheet && S.sel.page) h += " <span>›</span> underneath";
+  if (S.sel && S.sel.page && S.pages[S.sel.page]) h += " <span>›</span> " + esc(S.pages[S.sel.page].name);
+  if (S.edit) h += " <span>›</span> <b>editing</b>";
+  $("bd-path").innerHTML = h;
+}
+/* SHEETS PANEL */
+function pBox(id, k) {
+  var p = S.pages[id], cls = "bd-p", d = k ? k[S.device] : null;
+  if (!k) cls += " is-pink";
+  if (k && k.pages[Math.min(d.star, k.pages.length - 1)] === id) cls += " is-star";
+  if (S.sel && S.sel.page === id) cls += " is-sel";
+  return '<div class="' + cls + '" data-drag="page" data-pg="' + id + '">' + esc(p.name) + (k && k.pin === id ? "<small>pin</small>" : "") + "</div>";
+}
+function drawList() {
+  var h = '<div class="bd-redline"></div>';
+  S.sheets.forEach(function (k) {
+    var d = k[S.device], x = d.ax === "x", star = Math.min(d.star, k.pages.length - 1);
+    var left = 124 - 5.5 - (x ? star * 108 : 0);
+    h += '<div class="bd-row' + (S.sel && S.sel.sheet === k.id ? " is-sel" : "") + '" data-sheet="' + k.id + '">';
+    h += '<div class="bd-shname" data-drag="sheet" data-id="' + k.id + '">' + esc(k.name) + "</div><br>";
+    h += '<div class="bd-shbox' + (x ? "" : " is-y") + '" style="margin-left:' + left + 'px">' + k.pages.map(function (id) { return pBox(id, k); }).join("") + "</div></div>";
+  });
+  h += '<div class="bd-rule"><span>underneath · sheets never go below this</span></div>';
+  h += '<div class="bd-under" data-under="1">';
+  var blogs = {};
+  S.under.forEach(function (id) { var p = S.pages[id]; if (p.parent) (blogs[p.parent] = blogs[p.parent] || []).push(id); });
+  Object.keys(blogs).forEach(function (b) { h += '<div class="bd-p is-pink is-stack" data-do="stack" data-b="' + b + '">' + esc(S.pages[b] ? S.pages[b].name : "blog") + " posts · " + blogs[b].length + "</div>"; });
+  S.under.forEach(function (id) { if (!S.pages[id].parent) h += pBox(id, null); });
+  h += "</div>";
+  $("bd-list").innerHTML = h;
+}
+/* SETTINGS */
+function seg(act, cur, opts) { return '<div class="bd-seg">' + opts.map(function (o) { return '<button data-do="' + act + '" data-v="' + o[0] + '"' + (String(cur) === String(o[0]) ? ' class="is-on"' : "") + ">" + esc(o[1]) + "</button>"; }).join("") + "</div>"; }
+function drawSet() {
+  var el = $("bd-set"); el.hidden = !S.set; $("bd-setbtn").className = "bd-setbtn" + (S.set ? " is-on" : "");
+  if (!S.set) return;
+  var h = "", k = S.sel && S.sel.sheet ? sheet(S.sel.sheet) : null, pid = S.sel && S.sel.page, dev = S.device === "phone" ? "phone" : "desktop";
+  if (k) {
+    var d = k[S.device];
+    h += "<h4>sheet</h4>";
+    h += '<div class="bd-f"><label>name</label><input type="text" data-set="sheet-name" value="' + esc(k.name) + '"></div>';
+    if (k.pages.length > 1) {
+      h += '<div class="bd-f"><label>pages lie · ' + dev + "</label>" + seg("ax", d.ax, [["x", "side by side"], ["y", "one above the other"]]) + "</div>";
+      h += '<div class="bd-f"><label>screen rests on · ' + dev + "</label>" + seg("star", Math.min(d.star, 1), k.pages.map(function (id, i) { return [i, S.pages[id].name]; })) + "</div>";
+      h += '<div class="bd-f"><label>pinned page (never leaves the screen)</label>' + seg("pin", k.pin || "", [["", "none"]].concat(k.pages.map(function (id) { return [id, S.pages[id].name]; }))) + "</div>";
+      h += '<div class="bd-f"><button data-do="swap">swap the two pages</button></div>';
+    }
+    h += '<div class="bd-f"><label>paper · thin tracing → solid</label><input type="range" min="0" max="100" step="5" data-set="paper" value="' + (k.paper | 0) + '"></div>';
+    h += '<div class="bd-f"><button data-do="edges0">full screen (clear the sheet margins · ' + dev + ")</button></div>";
+    h += '<div class="bd-f">' + (S.confirm === "dissolve" ? 'pages go underneath. <button class="is-red is-on" data-do="dissolve-yes">dissolve</button> <button data-do="no">keep</button>' : '<button class="is-red" data-do="ask" data-v="dissolve">dissolve sheet</button>') + "</div>";
+  }
+  if (pid && S.pages[pid]) {
+    h += "<h4>page</h4>";
+    h += '<div class="bd-f"><label>name</label><input type="text" data-set="page-name" value="' + esc(S.pages[pid].name) + '"></div>';
+    if (k) h += '<div class="bd-f"><button data-do="pm0">clear this page’s margins · ' + dev + "</button></div>";
+    h += '<div class="bd-f"><button data-do="edit" data-pg="' + pid + '">edit</button> ' + (S.confirm === "del" ? '<button class="is-red is-on" data-do="del-yes">delete page</button> <button data-do="no">keep</button>' : '<button class="is-red" data-do="ask" data-v="del">delete page</button>') + "</div>";
+  }
+  if (!k && !pid) h += '<div class="bd-f">tap a sheet or a page first. its settings show here.</div>';
+  h += "<h4>model</h4>";
+  h += '<div class="bd-f"><button data-do="copy">copy layout</button> ' + (S.confirm === "reset" ? '<button class="is-red is-on" data-do="reset-yes">reset</button> <button data-do="no">keep</button>' : '<button class="is-red" data-do="ask" data-v="reset">back to samt as it is live</button>') + "</div>";
+  if (S.copy) h += '<div class="bd-f"><textarea readonly id="bd-copy">' + esc(S.copy) + "</textarea></div>";
+  el.innerHTML = h;
+}
+/* MAP */
+function fit(box) {
+  var v = V(), b = { l: 0, r: v.w, t: 0, b: v.h };
+  S.sheets.forEach(function (k, i) { var g = geo(k), dy = lift(i); b.l = Math.min(b.l, g.rect.l); b.r = Math.max(b.r, g.rect.r); b.t = Math.min(b.t, g.rect.t + dy); b.b = Math.max(b.b, g.rect.b + dy); });
+  var cw = box.clientWidth, ch = box.clientHeight, pad = 34, top = 104;
+  var s = Math.min((cw - pad * 2) / (b.r - b.l), (ch - top - pad) / (b.b - b.t));
+  return { s: s, ox: pad + (cw - pad * 2 - (b.r - b.l) * s) / 2 - b.l * s, oy: top + (ch - top - pad - (b.b - b.t) * s) / 2 - b.t * s };
+}
+function pos(r, t, dy, rel) {
+  var l = t.ox + r.l * t.s, tp = t.oy + (r.t + (dy || 0)) * t.s;
+  if (rel) { l -= rel.l; tp -= rel.t; }
+  return "left:" + l.toFixed(1) + "px;top:" + tp.toFixed(1) + "px;width:" + Math.max(0, (r.r - r.l) * t.s).toFixed(1) + "px;height:" + Math.max(0, (r.b - r.t) * t.s).toFixed(1) + "px;";
+}
+function handles(r, t, dy, kind) {
+  var cx = t.ox + (r.l + r.r) / 2 * t.s, cy = t.oy + ((r.t + r.b) / 2 + dy) * t.s, h = "";
+  [["l", t.ox + r.l * t.s, cy, "is-v"], ["r", t.ox + r.r * t.s, cy, "is-v"], ["t", cx, t.oy + (r.t + dy) * t.s, "is-h"], ["b", cx, t.oy + (r.b + dy) * t.s, "is-h"]].forEach(function (a) {
+    h += '<div class="bd-h ' + a[3] + (kind === "page" ? " is-page" : "") + '" data-h="' + kind + ":" + a[0] + '" style="left:' + a[1].toFixed(1) + "px;top:" + a[2].toFixed(1) + 'px"></div>';
+  });
+  return h;
+}
+function drawMap() {
+  var box = $("bd-map");
+  if (S.edit && S.pages[S.edit]) { box.innerHTML = editHTML(); return; }
+  var t = DRAG && DRAG.t ? DRAG.t : fit(box); T = t;
+  var v = V(), h = "", selK = S.sel && S.sel.sheet, top = "";
+  var un = S.under.map(function (id) { return S.pages[id].name; });
+  h += '<div class="bd-mu' + (S.sel && !S.sel.sheet && S.sel.page ? " is-sel" : "") + '" data-do="under" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + '"><span>underneath' + (un.length ? " · " + un.length + (un.length === 1 ? " page" : " pages") : "") + "</span></div>";
+  var order = S.sheets.map(function (k, i) { return i; }).reverse();
+  if (selK) order.sort(function (a, b) { return (S.sheets[a].id === selK) - (S.sheets[b].id === selK); });
+  order.forEach(function (i) {
+    var k = S.sheets[i], g = geo(k), dy = lift(i), on = k.id === selK, a = 0.14 + 0.86 * (k.paper | 0) / 100;
+    var origin = { l: t.ox + g.rect.l * t.s, t: t.oy + (g.rect.t + dy) * t.s };
+    h += '<div class="bd-ms' + (on ? " is-sel" : "") + '" data-do="sheet" data-id="' + k.id + '" style="' + pos(g.rect, t, dy) + "background:rgba(255,255,255," + a.toFixed(2) + ')">';
+    g.slots.forEach(function (sl) {
+      h += '<div class="bd-mp' + (on && S.sel.page === sl.id ? " is-sel" : "") + '" data-do="sheet" data-id="' + k.id + '" data-pg="' + sl.id + '" style="' + pos(sl.box, t, dy, origin) + "background:rgba(205,205,205," + (0.4 + 0.6 * (k.paper | 0) / 100).toFixed(2) + ')">' + esc(S.pages[sl.id].name) + "</div>";
+    });
+    if (g.join !== null) {
+      var j = g.x ? { l: g.join, r: g.join, t: g.rect.t, b: g.rect.b } : { l: g.rect.l, r: g.rect.r, t: g.join, b: g.join };
+      var jx = t.ox + j.l * t.s - origin.l, jy = t.oy + (j.t + dy) * t.s - origin.t;
+      h += '<div class="bd-join" style="' + (g.x ? "left:" + (jx - 1.5).toFixed(1) + "px;top:-9px;width:2.5px;height:calc(100% + 18px)" : "top:" + (jy - 1.5).toFixed(1) + "px;left:-9px;height:2.5px;width:calc(100% + 18px)") + '"></div>';
+    }
+    if (!on) h += '<div class="bd-mn">' + esc(k.name) + "</div>";
+    h += "</div>";
+    if (on) {
+      var tx = Math.max(4, t.ox + g.rect.l * t.s), ty = Math.max(88, t.oy + (g.rect.t + dy) * t.s);
+      top += '<div class="bd-tags" style="left:' + tx.toFixed(1) + "px;top:" + (ty - 44).toFixed(1) + 'px"><button class="is-on" data-do="sheet" data-id="' + k.id + '">' + esc(k.name) + "</button></div>";
+      top += '<div class="bd-tags" style="left:' + tx.toFixed(1) + "px;top:" + ty.toFixed(1) + 'px">' + g.slots.map(function (sl) {
+        return '<button data-do="sheet" data-id="' + k.id + '" data-pg="' + sl.id + '"' + (S.sel.page === sl.id ? ' class="is-red is-on"' : "") + ">" + esc(S.pages[sl.id].name) + '</button><button class="is-red" data-do="edit" data-pg="' + sl.id + '">edit</button>';
+      }).join("&nbsp;") + "</div>";
+      top += handles(g.rect, t, dy, "sheet");
+      g.slots.forEach(function (sl) { if (S.sel.page === sl.id) top += handles(sl.box, t, dy, "page"); });
+    }
+  });
+  h += '<div class="bd-scr" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + '"><i></i><i></i><i></i><i></i></div>';
+  if (S.sel && !S.sel.sheet && S.sel.page && S.pages[S.sel.page]) top += '<div class="bd-tags" style="left:' + t.ox.toFixed(1) + "px;top:" + Math.max(34, t.oy).toFixed(1) + 'px"><button class="is-on">underneath</button><button>' + esc(S.pages[S.sel.page].name) + '</button><button class="is-red" data-do="edit" data-pg="' + S.sel.page + '">edit</button></div>';
+  box.innerHTML = h + top;
+  var cw = box.clientWidth;
+  box.querySelectorAll(".bd-tags").forEach(function (n) { var over = n.offsetLeft + n.offsetWidth + 4 - cw; if (over > 0) n.style.left = Math.max(4, n.offsetLeft - over) + "px"; });
+}
+function editHTML() {
+  var p = S.pages[S.edit], k = sheetOf(S.edit);
+  return '<div class="bd-edit"><div><button data-do="edit-close">← back to the map</button></div><div class="bd-sheet-ed"><h2>' + esc(p.name) + "</h2><p>" + (k ? "on the sheet “" + esc(k.name) + "”" : "a page underneath") + ".</p><p>in the real office this is the live page, in the middle of the screen. you type on the page itself, tap an image to replace it, and add blocks from a bar under it. that part already works at /office on both sites.</p><p>this model only covers the map and the sheets panel. nothing here is saved to the site.</p></div></div>";
+}
+function draw() {
+  drawPath(); drawList(); drawSet(); drawMap();
+  document.querySelectorAll('[data-do="view"]').forEach(function (b) { b.className = b.dataset.v === S.view ? "is-on" : ""; });
+  document.querySelectorAll('[data-do="device"]').forEach(function (b) { b.className = b.dataset.v === S.device ? "is-on" : ""; });
+  save();
+}
+/* CHANGES */
+function dropPage(pid) {
+  var k = sheetOf(pid);
+  if (k) {
+    k.pages.splice(k.pages.indexOf(pid), 1);
+    if (k.pin === pid) k.pin = "";
+    ["desk", "phone"].forEach(function (dv) { delete k[dv].pm[pid]; k[dv].star = Math.max(0, Math.min(k[dv].star, k.pages.length - 1)); });
+    if (!k.pages.length) S.sheets.splice(S.sheets.indexOf(k), 1);
+  } else { var i = S.under.indexOf(pid); if (i > -1) S.under.splice(i, 1); }
+}
+function movePage(pid, to) {
+  /* to: { under } | { sheet, at page } */
+  var from = sheetOf(pid);
+  if (to.under) { if (!from) return; dropPage(pid); S.under.push(pid); say(S.pages[pid].name + " now lies underneath"); return; }
+  var k = sheet(to.sheet); if (!k) return;
+  if (from === k) { if (to.at && to.at !== pid && k.pages.length === 2) { k.pages.reverse(); say("the two pages changed places"); } return; }
+  if (k.pages.length < 2) { dropPage(pid); k.pages.push(pid); say(S.pages[pid].name + " added to " + k.name); return; }
+  if (!to.at) { say("a sheet holds two pages. drop it on the page it should replace."); return; }
+  /* full sheet: the two pages change places */
+  var i = k.pages.indexOf(to.at), other = to.at;
+  if (from) { var j = from.pages.indexOf(pid); from.pages[j] = other; if (from.pin === pid) from.pin = ""; ["desk", "phone"].forEach(function (dv) { delete from[dv].pm[pid]; }); }
+  else { S.under.splice(S.under.indexOf(pid), 1); S.under.push(other); }
+  k.pages[i] = pid; if (k.pin === other) k.pin = "";
+  ["desk", "phone"].forEach(function (dv) { delete k[dv].pm[other]; });
+  say(S.pages[pid].name + " and " + S.pages[other].name + " changed places");
+}
+function newId(p) { var id; do { id = p + (S.n++); } while (S.pages[id] || sheet(id)); return id; }
+var DO = {
+  undo: function () { if (!HIST.length) { say("nothing to undo"); return; } var keep = { device: S.device, view: S.view, set: S.set }; S = JSON.parse(HIST.pop()); S.device = keep.device; S.view = keep.view; S.set = keep.set; S.edit = null; say("undone"); },
+  view: function (b) { S.view = b.dataset.v; },
+  device: function (b) { S.device = b.dataset.v; },
+  settings: function () { S.set = !S.set; S.confirm = ""; S.copy = ""; },
+  sheet: function (b) { var same = S.sel && S.sel.sheet === b.dataset.id; S.sel = { sheet: b.dataset.id, page: b.dataset.pg || (same ? S.sel.page : "") || "" }; S.confirm = ""; say(sheet(b.dataset.id).name + " is in front. drag the red bars to resize. tap edit to open a page."); },
+  under: function () { S.sel = null; S.confirm = ""; say(""); },
+  stack: function (b) { say("posts open underneath. they are listed from their blog page."); },
+  edit: function (b) { S.edit = b.dataset.pg; },
+  "edit-close": function () { S.edit = null; },
+  "add-page": function () { snap(); var id = newId("page"); S.pages[id] = { name: "New page" }; S.under.push(id); S.sel = { sheet: "", page: id }; say("new page, underneath. drag it onto a sheet to lay it there."); },
+  "add-sheet": function () {
+    snap(); var pid = newId("page"), id = newId("sheet"); S.pages[pid] = { name: "New page" };
+    var one = function () { return { ax: "y", star: 0, m: { l: 0, r: 0, t: 0, b: 0 }, pm: {} }; };
+    S.sheets.unshift({ id: id, name: "Sheet " + (S.sheets.length + 1), paper: 100, pin: "", pages: [pid], desk: one(), phone: one() });
+    S.sel = { sheet: id, page: "" }; say("new sheet on top, covering the screen. drag its red bars to size it.");
+  },
+  ax: function (b) { snap(); var k = sheet(S.sel.sheet), d = k[S.device], m = mg(d.m); d.ax = b.dataset.v; d.m = b.dataset.v === "x" ? { l: m.t, r: m.b, t: m.l, b: m.r } : { l: m.t, r: m.b, t: m.l, b: m.r }; d.pm = {}; },
+  star: function (b) { snap(); sheet(S.sel.sheet)[S.device].star = +b.dataset.v; },
+  pin: function (b) { snap(); sheet(S.sel.sheet).pin = b.dataset.v; },
+  swap: function () { snap(); var k = sheet(S.sel.sheet); k.pages.reverse(); },
+  edges0: function () { snap(); sheet(S.sel.sheet)[S.device].m = { l: 0, r: 0, t: 0, b: 0 }; },
+  pm0: function () { snap(); delete sheet(S.sel.sheet)[S.device].pm[S.sel.page]; },
+  ask: function (b) { S.confirm = b.dataset.v; },
+  no: function () { S.confirm = ""; },
+  "dissolve-yes": function () { snap(); var k = sheet(S.sel.sheet); k.pages.slice().forEach(function (id) { S.under.push(id); }); S.sheets.splice(S.sheets.indexOf(k), 1); S.sel = null; S.confirm = ""; },
+  "del-yes": function () { snap(); var id = S.sel.page; dropPage(id); delete S.pages[id]; S.under = S.under.filter(function (u) { return S.pages[u] && S.pages[u].parent !== id; }); S.sel = null; S.confirm = ""; },
+  "reset-yes": function () { snap(); var d = S.device, vw = S.view; S = clone(SAMT); S.device = d; S.view = vw; S.set = true; say("back to samt as it is live"); },
+  copy: function () {
+    var out = { sheets: S.sheets.map(function (k) { return { name: k.name, pages: k.pages.map(function (id) { return S.pages[id].name; }), pin: k.pin ? S.pages[k.pin].name : "", paper: k.paper, desktop: k.desk, phone: k.phone }; }), underneath: S.under.map(function (id) { return S.pages[id].name; }) };
+    S.copy = JSON.stringify(out, null, 1);
+    try { navigator.clipboard.writeText(S.copy).then(function () { say("layout copied"); }, function () { say("select the text below and copy it"); }); } catch (e) { say("select the text below and copy it"); }
+  }
+};
+document.addEventListener("click", function (e) {
+  if (EAT) { EAT = false; return; }
+  var b = e.target.closest("[data-do]");
+  if (!b) { if (e.target.id === "bd-map") { S.sel = null; say(""); draw(); } return; }
+  if (DO[b.dataset.do]) { DO[b.dataset.do](b); draw(); }
+});
+document.addEventListener("focusin", function (e) { if (e.target.dataset && e.target.dataset.set) snap(); });
+document.addEventListener("input", function (e) {
+  var f = e.target.dataset && e.target.dataset.set; if (!f) return;
+  if (f === "sheet-name") sheet(S.sel.sheet).name = e.target.value;
+  if (f === "page-name") S.pages[S.sel.page].name = e.target.value;
+  if (f === "paper") { sheet(S.sel.sheet).paper = +e.target.value; say("paper " + (+e.target.value === 100 ? "solid" : +e.target.value === 0 ? "thin tracing" : e.target.value + " of 100")); }
+  drawPath(); drawList(); drawMap(); save();
+});
+/* DRAGGING: red bars on the map, pages and sheets in the panel */
+function snapTo(val, dim) { var st = dim * 0.05; return Math.round(val / st) * st; }
+document.addEventListener("pointerdown", function (e) {
+  var hEl = e.target.closest("[data-h]"), dEl = e.target.closest("[data-drag]");
+  if (hEl && S.sel && S.sel.sheet) {
+    var p = hEl.dataset.h.split(":"), k = sheet(S.sel.sheet), d = k[S.device], g = geo(k);
+    var src = p[0] === "sheet" ? mg(d.m) : mg(d.pm[S.sel.page] || {});
+    snap();
+    DRAG = { type: "h", kind: p[0], side: p[1], x: e.clientX, y: e.clientY, start: src, t: T, k: k, g: g };
+    e.preventDefault(); return;
+  }
+  if (dEl) DRAG = { type: dEl.dataset.drag, id: dEl.dataset.pg || dEl.dataset.id, x: e.clientX, y: e.clientY, moved: false, name: dEl.dataset.drag === "page" ? S.pages[dEl.dataset.pg].name : sheet(dEl.dataset.id).name };
+});
+function target(e) {
+  var el = document.elementFromPoint(e.clientX, e.clientY); if (!el) return {};
+  var pg = el.closest(".bd-list [data-pg]"), row = el.closest(".bd-list [data-sheet]"), un = el.closest("[data-under]");
+  return { pg: pg, row: row, under: un };
+}
+document.addEventListener("pointermove", function (e) {
+  if (!DRAG) return;
+  if (DRAG.type === "h") {
+    var v = V(), side = DRAG.side, horiz = side === "l" || side === "r", dim = horiz ? v.w : v.h;
+    var dpx = (horiz ? e.clientX - DRAG.x : e.clientY - DRAG.y) / DRAG.t.s, sign = side === "l" || side === "t" ? 1 : -1;
+    var val = Math.max(0, snapTo(DRAG.start[side] + sign * dpx, dim)), opp = { l: "r", r: "l", t: "b", b: "t" }[side];
+    var d = DRAG.k[S.device], g = DRAG.g, along = (horiz && g.x) || (!horiz && !g.x), two = DRAG.k.pages.length > 1, m;
+    if (DRAG.kind === "sheet") {
+      m = mg(d.m);
+      var cap = along && two ? dim * 0.9 : dim * 0.9 - m[opp];
+      m[side] = Math.min(val, Math.max(0, cap)); d.m = m;
+      say(DRAG.k.name + " · " + { l: "left", r: "right", t: "top", b: "bottom" }[side] + " edge " + Math.round(m[side] / dim * 100) + "% in");
+    } else {
+      m = mg(d.pm[S.sel.page] || {});
+      var sl = null; g.slots.forEach(function (s) { if (s.id === S.sel.page) sl = s.slot; });
+      var room = (horiz ? sl.r - sl.l : sl.b - sl.t) - dim * 0.1 - m[opp];
+      m[side] = Math.min(val, Math.max(0, room)); d.pm[S.sel.page] = m;
+      say(S.pages[S.sel.page].name + " · " + { l: "left", r: "right", t: "top", b: "bottom" }[side] + " margin " + Math.round(m[side] / dim * 100) + "%");
+    }
+    drawMap(); e.preventDefault(); return;
+  }
+  if (!DRAG.moved && Math.abs(e.clientX - DRAG.x) + Math.abs(e.clientY - DRAG.y) < 8) return;
+  if (!DRAG.moved) { DRAG.moved = true; DRAG.ghost = document.createElement("div"); DRAG.ghost.className = "bd-ghost"; DRAG.ghost.textContent = DRAG.name; document.body.appendChild(DRAG.ghost); }
+  DRAG.ghost.style.left = e.clientX + "px"; DRAG.ghost.style.top = e.clientY + "px";
+  document.querySelectorAll(".is-drop").forEach(function (n) { n.classList.remove("is-drop"); });
+  var t = target(e);
+  if (DRAG.type === "page") { if (t.pg && t.pg.dataset.pg !== DRAG.id) t.pg.classList.add("is-drop"); else if (t.row) t.row.classList.add("is-drop"); else if (t.under) t.under.classList.add("is-drop"); }
+  else if (t.row && t.row.dataset.sheet !== DRAG.id) t.row.classList.add("is-drop");
+});
+function endDrag(e) {
+  if (!DRAG) return;
+  var d = DRAG; DRAG = null;
+  if (d.type === "h") { draw(); return; }
+  if (d.ghost) d.ghost.remove();
+  if (!d.moved) {
+    if (d.type === "page") { var k = sheetOf(d.id); if (S.pages[d.id].parent) return; S.sel = { sheet: k ? k.id : "", page: d.id }; S.confirm = ""; say(k ? k.name + " is in front" : ""); }
+    else { S.sel = { sheet: d.id, page: "" }; S.confirm = ""; say(sheet(d.id).name + " is in front"); }
+    EAT = true; setTimeout(function () { EAT = false; }, 0); draw(); return;
+  }
+  EAT = true; setTimeout(function () { EAT = false; }, 0);
+  var t = target(e);
+  if (d.type === "page") {
+    snap();
+    if (t.pg && t.pg.dataset.pg !== d.id && !S.pages[t.pg.dataset.pg].parent) { var tk = sheetOf(t.pg.dataset.pg); if (tk) movePage(d.id, { sheet: tk.id, at: t.pg.dataset.pg }); else movePage(d.id, { under: true }); }
+    else if (t.row) movePage(d.id, { sheet: t.row.dataset.sheet });
+    else if (t.under) movePage(d.id, { under: true });
+    else HIST.pop();
+    var nk = sheetOf(d.id); S.sel = S.pages[d.id] ? { sheet: nk ? nk.id : "", page: d.id } : null;
+  } else {
+    var from = S.sheets.indexOf(sheet(d.id)), to = -1;
+    if (t.row) { to = S.sheets.indexOf(sheet(t.row.dataset.sheet)); var r = t.row.getBoundingClientRect(); if (e.clientY > r.top + r.height / 2) to++; }
+    else if (t.under || e.target.closest && document.elementFromPoint(e.clientX, e.clientY) && document.elementFromPoint(e.clientX, e.clientY).closest(".bd-rule")) { to = S.sheets.length; say("sheets never go below the red line. it is now the lowest sheet."); }
+    if (to > -1) { snap(); var k2 = S.sheets.splice(from, 1)[0]; if (to > from) to--; S.sheets.splice(to, 0, k2); if (!t.under) say(k2.name + " is now sheet " + (to + 1) + " from the top"); }
+  }
+  draw();
+}
+document.addEventListener("pointerup", endDrag);
+document.addEventListener("pointercancel", function () { if (DRAG && DRAG.ghost) DRAG.ghost.remove(); if (DRAG && DRAG.type === "h") HIST.pop(); DRAG = null; draw(); });
+window.addEventListener("resize", function () { drawMap(); });
+S = load(); S.edit = null; S.confirm = ""; S.copy = "";
+draw();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawMap);
+</script>
+</body>
+</html>
