@@ -111,6 +111,10 @@ background: #e4e4e1;
 .bd-of-chip.is-red {
 color: var(--of-red);
 }
+.bd-of-chip.is-off {
+color: var(--of-mute);
+text-decoration: line-through;
+}
 .bd-of-chip.is-on,
 .bd-of-chip.is-on:hover,
 .bd-of-chip.is-main,
@@ -988,6 +992,16 @@ display: flex;
 flex-wrap: nowrap;
 gap: 6px;
 }
+.bd-of-chips.is-rail {
+max-width: calc(100vw - 110px);
+overflow-y: hidden;
+overflow-x: auto;
+scrollbar-width: none;
+-webkit-overflow-scrolling: touch;
+}
+.bd-of-chips.is-rail::-webkit-scrollbar {
+display: none;
+}
 .bd-of-f.is-grow .bd-of-chips {
 flex-wrap: wrap;
 max-width: 900px;
@@ -1032,6 +1046,42 @@ color: var(--of-card);
 font-size: 9px;
 }
 
+.bd-of-addr {
+display: flex;
+align-items: center;
+gap: 4px;
+color: var(--of-mute);
+}
+/* A CODE FIELD GROWS INTO A WRITING SHEET OVER THE MAP WHILE IT IS IN USE */
+.bd-of-code {
+width: 260px;
+height: 30px;
+padding: 6px 10px;
+border: 0;
+border-radius: var(--of-r);
+background: var(--of-track);
+font: 12px/1.45 "IBM Plex Mono", ui-monospace, Menlo, monospace;
+resize: none;
+outline: none;
+white-space: pre;
+overflow: hidden;
+-webkit-user-select: text;
+user-select: text;
+}
+.bd-of-code:focus {
+position: fixed;
+left: 14px;
+right: 18px;
+top: 16px;
+bottom: 160px;
+z-index: 40;
+width: auto;
+height: auto;
+padding: 16px 18px;
+background: var(--of-card);
+box-shadow: 0 0 0 1.5px var(--of-red);
+overflow: auto;
+}
 /* GATE */
 .bd-of-gate {
 grid-column: 1 / -1;

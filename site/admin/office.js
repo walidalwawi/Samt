@@ -8,7 +8,7 @@ EVERY POSITION COMES FROM THE ENGINE (sheetGeo); NOTHING IS ARRANGED BY HAND. WI
 THE VAULT: A CONTROL WALID ASKED TO REMOVE IS NEVER DELETED; site → Vault BRINGS IT BACK. */
 (function () {
 var E = null;
-var U = { r: 0, device: "", k: "", p: "", tab: "", stab: "type", blog: "", el: "", confirm: "", busy: "", ready: false, pop: false, say: "", back: {} };
+var U = { r: 0, device: "", k: "", p: "", tab: "", stab: "type", blog: "", el: "", item: -1, confirm: "", busy: "", ready: false, pop: false, say: "", back: {} };
 var $ = function (id) { return document.getElementById(id); };
 var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
 var KEY = "bd-gh-key";
@@ -22,14 +22,14 @@ var typeT = null;
 var ANIM = 0;
 
 /* WORDS */
-var NAMES = { text: "Text", image: "Image", gallery: "Images", embed: "Video", quote: "Quote", list: "List", library: "Library", posts: "Post cards", postinfo: "Post details", pager: "Arrows", sheetmenu: "Menu", indexlink: "Index link", menubtn: "Menu button", html: "Code", rule: "Line", link: "Link", toggle: "Fold-out list" };
+var NAMES = { text: "Text", image: "Image", gallery: "Images", embed: "Video", quote: "Quote", list: "List", library: "Library", posts: "Post cards", postinfo: "Post details", pager: "Arrows", sheetmenu: "Page links", indexlink: "Page link", menubtn: "Menu button", html: "Code", rule: "Line", link: "Link", toggle: "List" };
 var DECOS = [["", "None"], ["lined", "Lines"], ["grid", "Math"], ["dots", "Dots"], ["ruled", "Ruled"]];
 var COLORS = ["#ffffff", "#f6f3ec", "#ecebe8", "#f6d9dc", "#f6e9a8", "#dbe6f3", "#16140f"];
 var FONTS = ["Instrument Sans", "Inter", "Arial", "Helvetica Neue", "IBM Plex Sans", "IBM Plex Mono", "Courier Prime", "Space Mono", "DM Mono", "EB Garamond", "Cormorant Garamond", "Libre Caslon Text", "Playfair Display", "Noto Naskh Arabic"];
 var MOVES = [["slide", "Slide"], ["push", "Push"], ["drop", "Drop"], ["rise", "Rise"], ["cut", "Cut"]];
 var SIDES = [["left", "Left"], ["right", "Right"], ["top", "Up"], ["bottom", "Down"]];
 var HEADS = [["both", "Number + name"], ["name", "Name"], ["num", "Number"]];
-var VAULT = [["ax", "Pages lie ⇆ ⇅"], ["star", "Screen rests on"]];
+var VAULT = [["ax", "Pages lie ⇆ ⇅"], ["star", "Screen rests on"], ["fold", "+ Fold-out"]];
 
 /* THE ENGINE */
 function P() { return E.S.project; }
@@ -40,6 +40,8 @@ function sheet(id) { return K().filter(function (k) { return k.id === id; })[0] 
 function kIndex(k) { return K().indexOf(k); }
 function sheetOf(pid) { return K().filter(function (k) { return (k.pages || []).indexOf(pid) > -1; })[0] || null; }
 function posts(id) { return E.postsOf(id) || []; }
+/* A LIBRARY PAGE IS A PAGE HOLDING THE LIBRARY BLOCK (ITS BOOKS ARE MANAGED LIKE A BLOG'S POSTS) */
+function libEl(p) { return p && !p.parent ? (p.els || []).filter(function (e) { return e.type === "library"; })[0] || null : null; }
 function isBlog(p) { return !!p && !p.parent && (!!p.blog || (p.els || []).some(function (e) { return e.type === "posts"; })); }
 function isFrame(p) { return !!p && p.els.length > 0 && p.els.every(function (e) { return e.type === "sheetmenu" || e.type === "indexlink" || e.type === "menubtn"; }); }
 function nameOf(p) { if (!p) return ""; if (isFrame(p)) return p.els[0].type === "sheetmenu" ? "Menu" : "Index"; return p.title || "Untitled"; }
@@ -164,6 +166,8 @@ var el = $("bd-of-status");
 if (el) { var t = statusText(); if (el.textContent !== t) el.textContent = t; el.classList.toggle("is-draft", E.hasDraft()); el.classList.toggle("is-warn", !!E.S.statusWarn); }
 var pb = $("bd-of-pub");
 if (pb) pb.disabled = !E.hasDraft() || !!U.busy;
+var db = $("bd-of-disc");
+if (db) db.disabled = !E.hasDraft() || !!U.busy;
 }
 
 /* DRAW EVERYTHING: THE FRAME IS BUILT ONCE; AFTER THAT EVERY PART IS REDRAWN IN PLACE AND THE MAP (WITH ITS FRAMES) IS NEVER REBUILT, SO NOTHING RELOADS OR FLICKERS */
@@ -191,13 +195,20 @@ h += '<div class="bd-of-list" id="bd-of-list">' + listHTML() + "</div>";
 return h + '<div class="bd-of-foot"><button class="bd-of-chip' + (U.tab === "site" ? " is-on" : "") + '" data-do="tab" data-v="site">site</button></div>';
 }
 function headHTML() {
-return '<h1>MAP</h1><div class="bd-of-views"><div class="bd-of-seg"><button data-do="view" data-v="explode">Explode</button><button data-do="view" data-v="flat">Flat</button><button data-do="view" data-v="isolate">Isolate</button><button data-do="view" data-v="window">Window</button></div><input type="range" class="bd-of-rule" id="bd-of-rule" min="0" max="300" step="1" value="' + U.r + '" aria-label="Explode, flat, isolate, window"></div><button class="bd-of-eye' + (U.eye ? " is-on" : "") + '" data-do="eye" aria-pressed="' + !!U.eye + '" aria-label="Show the pages of every sheet in Flat and Isolate"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + '>Phone</button></div><span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + '</span><button class="bd-of-chip is-quiet" data-do="undo">Undo</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button>";
+return '<h1>MAP</h1><div class="bd-of-views"><div class="bd-of-seg"><button data-do="view" data-v="explode">Explode</button><button data-do="view" data-v="flat">Flat</button><button data-do="view" data-v="isolate">Isolate</button><button data-do="view" data-v="window">Window</button></div><input type="range" class="bd-of-rule" id="bd-of-rule" min="0" max="300" step="1" value="' + U.r + '" aria-label="Explode, flat, isolate, window"></div><button class="bd-of-eye' + (U.eye ? " is-on" : "") + '" data-do="eye" aria-pressed="' + !!U.eye + '" aria-label="Show the pages of every sheet in Flat and Isolate"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + '>Phone</button></div><span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + '</span><button class="bd-of-chip is-quiet" data-do="undo">Undo</button>' + (U.confirm === "discard" ? '<button class="bd-of-chip is-main" data-do="discard-yes">Discard</button><button class="bd-of-chip is-quiet" data-do="no-head">Keep</button>' : '<button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard"' + (E.hasDraft() ? "" : " disabled") + ">Discard</button>") + '<button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button>";
 }
 function drawList() { var n = $("bd-of-list"); if (n) { var k = n.scrollTop; n.innerHTML = listHTML(); n.scrollTop = k; } }
 function drawTabs() { var n = $("bd-of-tabs"); if (n) n.innerHTML = tabsHTML(); }
 function drawBar() { var n = $("bd-of-bar"); if (n) n.innerHTML = barHTML(); }
 
 /* LEFT: EVERY SHEET SMALL AT ITS TRUE SHAPE ON THE RED LINE */
+function stackOf(q) {
+var n;
+if (isBlog(q)) { n = posts(q.id).length; return { act: "posts", lab: n + (n === 1 ? " post" : " posts"), sel: U.tab === "posts" && U.blog === q.id ? " is-sel" : "" }; }
+var lb = libEl(q);
+if (lb) { n = (lb.props.items || []).length; return { act: "books", lab: n + (n === 1 ? " book" : " books"), sel: U.tab === "books" && U.p === q.id ? " is-sel" : "" }; }
+return null;
+}
 function listHTML() {
 var v = V(), m = (phone() ? 62 : 104) / v.w, sw = v.w * m, sh = v.h * m;
 var h = '<div class="bd-of-redline" aria-hidden="true"></div>';
@@ -211,22 +222,24 @@ var b = sl.box, q = sl.q;
 h += '<div class="bd-of-p' + (U.p === q.id ? " is-sel" : "") + '" data-drag="page" data-pg="' + q.id + '" style="left:' + ((b.l - g.rect.l) * m + 2).toFixed(1) + "px;top:" + ((b.t - g.rect.t) * m + 2).toFixed(1) + "px;width:" + Math.max(6, (b.r - b.l) * m - 6).toFixed(1) + "px;height:" + Math.max(6, (b.b - b.t) * m - 6).toFixed(1) + 'px">' + esc(nameOf(q)) + (isBlog(q) ? "<b>blog</b>" : "") + "</div>";
 });
 h += "</div>";
-/* A BLOG'S POSTS HANG STRAIGHT OFF THE BLOG PAGE: BELOW IT WHEN NOTHING LIES UNDER IT, ELSE BESIDE IT */
+/* A BLOG'S POSTS (A LIBRARY'S BOOKS) HANG STRAIGHT OFF ITS PAGE: BELOW IT WHEN NOTHING LIES UNDER IT, ELSE BESIDE IT */
 g.slots.forEach(function (sl) {
-if (!isBlog(sl.q)) return;
-var n = posts(sl.q.id).length, b = sl.box, sel = U.tab === "posts" && U.blog === sl.q.id ? " is-sel" : "", lab = n + (n === 1 ? " post" : " posts"), stH = sh * 0.62;
+var st = stackOf(sl.q);
+if (!st) return;
+var b = sl.box, sel = st.sel, lab = st.lab, stH = sh * 0.62;
 var bl = left + (b.l - g.rect.l) * m + 2, bw = Math.max(34, (b.r - b.l) * m - 6);
-if (b.b >= g.rect.b - 1) { h += '<button class="bd-of-stack' + sel + '" data-do="posts" data-v="' + sl.q.id + '" style="margin-left:' + bl.toFixed(1) + "px;width:" + bw.toFixed(1) + "px;height:" + stH.toFixed(1) + 'px">' + lab + "</button>"; return; }
+if (b.b >= g.rect.b - 1) { h += '<button class="bd-of-stack' + sel + '" data-do="' + st.act + '" data-v="' + sl.q.id + '" style="margin-left:' + bl.toFixed(1) + "px;width:" + bw.toFixed(1) + "px;height:" + stH.toFixed(1) + 'px">' + lab + "</button>"; return; }
 var sw2 = Math.min(bw, 84), onL = left >= sw2 + 26, top = (b.t - g.rect.t) * m + 2 + Math.max(0, ((b.b - b.t) * m - 6 - stH) / 2);
 var x = onL ? left - 18 - sw2 : left + w + 18;
-h += '<button class="bd-of-stack is-side' + (onL ? " is-l" : " is-r") + sel + '" data-do="posts" data-v="' + sl.q.id + '" style="left:' + x.toFixed(1) + "px;top:" + top.toFixed(1) + "px;width:" + sw2.toFixed(1) + "px;height:" + stH.toFixed(1) + 'px">' + lab + "</button>";
+h += '<button class="bd-of-stack is-side' + (onL ? " is-l" : " is-r") + sel + '" data-do="' + st.act + '" data-v="' + sl.q.id + '" style="left:' + x.toFixed(1) + "px;top:" + top.toFixed(1) + "px;width:" + sw2.toFixed(1) + "px;height:" + stH.toFixed(1) + 'px">' + lab + "</button>";
 });
 h += "</div></div>";
 });
 h += '<div class="bd-of-under" data-under="1">';
 under().forEach(function (q) {
 h += '<div class="bd-of-u' + (U.p === q.id ? " is-sel" : "") + '" data-drag="page" data-pg="' + q.id + '" style="width:' + sw.toFixed(1) + "px;height:" + sh.toFixed(1) + 'px">' + esc(nameOf(q)) + "</div>";
-if (isBlog(q)) h += '<button class="bd-of-stack" data-do="posts" data-v="' + q.id + '" style="width:' + sw.toFixed(1) + "px;height:" + (sh * 0.62).toFixed(1) + 'px">' + posts(q.id).length + " posts</button>";
+var st = stackOf(q);
+if (st) h += '<button class="bd-of-stack' + st.sel + '" data-do="' + st.act + '" data-v="' + q.id + '" style="width:' + sw.toFixed(1) + "px;height:" + (sh * 0.62).toFixed(1) + 'px">' + st.lab + "</button>";
 });
 return h + "</div>";
 }
@@ -498,6 +511,8 @@ h += '<div class="bd-of-mat"><button class="is-name' + (!U.p && !U.tab ? " is-on
 (k.pages || []).forEach(function (id) { var q = page(id); if (q) h += '<button data-do="page" data-v="' + id + '"' + (U.p === id && !U.tab ? ' class="is-on"' : "") + ">" + esc(nameOf(q)) + "</button>"; });
 h += "</div>";
 } else if (p && !(p.parent && blog && sheetOf(blog.id))) h += '<div class="bd-of-mat"><button class="is-name" data-do="desel">Underneath</button><button class="is-on">' + esc(p.parent ? p.h1 || p.title : nameOf(p)) + "</button></div>";
+var lq = p && libEl(p) ? p : null;
+if (lq) h += '<div class="bd-of-mat"><button class="is-name' + (U.tab === "books" ? " is-on" : "") + '" data-do="books" data-v="' + lq.id + '">Library</button><button data-do="books" data-v="' + lq.id + '"' + (U.tab === "books" ? ' class="is-on"' : "") + ">" + (libEl(lq).props.items || []).length + " books</button></div>";
 if (blog && sheetOf(blog.id)) h += '<div class="bd-of-mat"><button class="is-name' + (U.tab === "blog" ? " is-on" : "") + '" data-do="blogtab" data-v="' + blog.id + '">Blog</button><button data-do="posts" data-v="' + blog.id + '"' + (U.tab === "posts" ? ' class="is-on"' : "") + ">" + posts(blog.id).length + " posts</button>" + (p && p.parent ? '<button class="is-on">' + esc(p.h1 || p.title) + "</button>" : "") + "</div>";
 }
 return h + '<span class="bd-of-say' + (U.note && U.noteWarn ? " is-warn" : "") + '" id="bd-of-say">' + esc(sayText()) + "</span>";
@@ -537,6 +552,7 @@ var m = mode();
 if (U.tab === "site") return siteBar();
 if (U.tab === "posts") return postsBar();
 if (U.tab === "blog") return blogBar();
+if (U.tab === "books") return booksBar();
 if (m === "window") return windowBar();
 var p = page(U.p), k = selK();
 if (p) return p.parent ? postBar(p) : pageBar(p);
@@ -559,13 +575,22 @@ return R(a, h);
 function pageBar(p) {
 var k = sheetOf(p.id);
 var a = F(isFrame(p) ? "Strip" : "Page", txt("page.title", p.title || "", "Name")) + styleFields(pageLook(p, k)), h = lookState(k ? hasLook(p) : undefined);
-if (!isFrame(p)) h += F("Type", seg("type", isBlog(p) ? "blog" : "page", [["page", "Page"], ["blog", "Blog"]]));
+if (!isFrame(p)) h += F("Type", seg("type", isBlog(p) ? "blog" : libEl(p) ? "library" : "page", [["page", "Page"], ["blog", "Blog"], ["library", "Library"]]));
 h += F("Description", txt("page.desc", p.desc || "", "For Google and link previews", true));
+h += pageExtras(p);
+if (isBlog(p)) h += F("Arrows on its posts", seg("pflag", "postArrows=" + (p.postArrows === false ? 0 : 1), [["postArrows=0", "Off"], ["postArrows=1", "On"]])) + F("Post details on its posts", seg("pflag", "postInfo=" + (p.postInfo === false ? 0 : 1), [["postInfo=0", "Off"], ["postInfo=1", "On"]])) + F("Its title shows", seg("pset", "titleMode=" + (p.titleMode || ""), [["titleMode=", "As the site"]].concat(HEADS.map(function (x) { return ["titleMode=" + x[0], x[1]]; }))));
 var cpm = k ? curPM(geo(k), p.id) : null;
 if (cpm && (cpm.l || cpm.r || cpm.t || cpm.b)) h += F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="pm0">Clear margins</button>');
 var np = isBlog(p) ? posts(p.id).length : 0;
 h += F("&nbsp;", confirmBtn("del", isFrame(p) ? "Delete strip" : isBlog(p) ? (np ? "Delete blog and " + np + (np === 1 ? " post" : " posts") : "Delete blog") : "Delete page", "del-yes"));
 return R(a, h);
+}
+/* ADDRESS, TITLE AT THE TOP, IN THE MENU: THE SAME FOR EVERY PAGE AND POST */
+function pageExtras(p) {
+var h = "";
+if (p.slug !== "") h += F("Address", '<div class="bd-of-addr"><span>/</span>' + txt("page.slug", p.slug || "", "address") + "</div>");
+h += F("Title at the top", seg("pflag", "header=" + (p.header === false ? 0 : 1), [["header=0", "Off"], ["header=1", "On"]]));
+return h;
 }
 function postBar(p) {
 var sib = posts(p.parent), i = sib.indexOf(p);
@@ -574,6 +599,9 @@ h += F("Heading", txt("page.h1", p.h1 || "", p.title || "", true));
 h += F("Date", '<input type="date" class="bd-of-in" data-set="page.date" value="' + esc(p.date || "") + '">');
 var a = h; h = "";
 h += F("Short text", txt("page.excerpt", p.excerpt || "", "On the card", true));
+h += F("Featured", seg("feat", p.featured ? "1" : "0", [["0", "No"], ["1", "★ Yes"]]));
+h += F("Card image", chips(p.cover && (p.cover.assetId || p.cover.file) ? '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(p.cover, "edit")) + '" alt=""><button data-do="cover-del" aria-label="Remove the card image">✕</button></span>' : chip("cover-pick", null, "Own image")));
+h += pageExtras(p);
 h += F("Order", '<div class="bd-of-seg"><button data-do="post-move" data-v="-1"' + (i > 0 ? "" : " disabled") + '>↑</button><button data-do="post-move" data-v="1"' + (i < sib.length - 1 ? "" : " disabled") + ">↓</button></div>");
 h += F("&nbsp;", confirmBtn("del", "Delete post", "del-yes"));
 return R(a, h);
@@ -581,7 +609,21 @@ return R(a, h);
 function postsBar() {
 var b = page(U.blog);
 if (!b) return R();
-return R(F(esc(nameOf(b)) + " · posts", '<div class="bd-of-chips">' + posts(b.id).map(function (q) { return '<button class="bd-of-chip is-quiet' + (U.p === q.id ? " is-on" : "") + '" data-do="page" data-v="' + q.id + '">' + esc(q.h1 || q.title) + "</button>"; }).join("") + "</div>"), F("&nbsp;", '<button class="bd-of-chip is-red" data-do="add-post">+ post</button>'));
+return R(F(esc(nameOf(b)) + " · posts", '<div class="bd-of-chips is-rail">' + posts(b.id).map(function (q) { return '<button class="bd-of-chip is-quiet' + (U.p === q.id ? " is-on" : "") + '" data-do="page" data-v="' + q.id + '">' + esc(q.h1 || q.title) + "</button>"; }).join("") + "</div>"), F("&nbsp;", '<button class="bd-of-chip is-red" data-do="add-post">+ post</button>'));
+}
+function booksBar() {
+var q = page(U.p), e = libEl(q);
+if (!e) return R();
+var bks = e.props.items || [], b = bks[U.item], h = "";
+var a = F(esc(nameOf(q)) + " · books", rail(bks.map(function (x, i) { return '<button class="bd-of-chip ' + (i === U.item ? "is-on" : "is-quiet") + '" data-do="book" data-v="' + i + '">' + esc(x.title || "Untitled") + "</button>"; }).join("")));
+if (b) {
+h += F("Cover", chip("cover", null, b.assetId || b.src ? "Replace" : "Choose"));
+h += F("Title", txt("item.title", b.title || "", "Title")) + F("Author", txt("item.author", b.author || "", "Author")) + F("Link", txt("item.href", b.href || "", "https://", true)) + F("Topics", txt("item.topics", (b.topics || []).join(", "), "Art, Poetry"));
+h += F("Order", updown("item-move", U.item, bks.length)) + F("&nbsp;", chip("item-del", null, "Remove book", "is-quiet is-red"));
+}
+h += F("&nbsp;", chips(chip("pick", e.id, "+ Books") + chip("item-add", null, "+ Book")));
+h += F("Titles under covers", onoff("titles", e.props.titles, false)) + F("Topic filter", onoff("filters", e.props.filters, true));
+return R(a, h);
 }
 function blogBar() {
 var s = site(), a = s.postArrows || {}, go = s.postGo || {}, dev = phone() ? "phone" : "desktop";
@@ -610,25 +652,108 @@ return R(F("Sheets leave by", seg("move", L.trans || "slide", MOVES)) + F("Towar
 return R(F("Vault", '<div class="bd-of-chips">' + VAULT.map(function (x) { return '<button class="bd-of-chip' + (U.back[x[0]] ? " is-on" : " is-quiet") + '" data-do="vault" data-v="' + x[0] + '">' + esc(x[1]) + "</button>"; }).join("") + "</div>"));
 }
 function elOf(id) { var p = page(U.p); return p ? p.els.filter(function (x) { return x.id === id; })[0] : null; }
+function chip(act, v, label, cls) { return '<button class="bd-of-chip ' + (cls || "is-quiet") + '" data-do="' + act + '"' + (v != null ? ' data-v="' + esc(v) + '"' : "") + ">" + label + "</button>"; }
+/* A LONG ROW OF CHOICES (108 books) SCROLLS ON ITS OWN, SO THE TOOLS UNDER IT STAY IN VIEW */
+function rail(inner) { return '<div class="bd-of-chips is-rail">' + inner + "</div>"; }
+function chips(inner) { return '<div class="bd-of-chips">' + inner + "</div>"; }
+/* ON | OFF FOR ONE BLOCK PROP; dflt = WHAT A BLANK MEANS */
+function onoff(key, val, dflt) { var on = val == null || val === "" ? !!dflt : !!val && val !== "0"; return seg("prop", key + "=" + (on ? 1 : 0), [[key + "=0", "Off"], [key + "=1", "On"]]); }
+function updown(act, i, n) { return '<div class="bd-of-seg"><button data-do="' + act + '" data-v="-1"' + (i > 0 ? "" : " disabled") + ' aria-label="Move up">↑</button><button data-do="' + act + '" data-v="1"' + (i > -1 && i < n - 1 ? "" : " disabled") + ' aria-label="Move down">↓</button></div>'; }
+function count(i, n, word) { return '<span class="bd-of-tag is-ink">' + (i > -1 ? (i + 1) + " of " + n : n + " " + word) + "</span>"; }
+/* THE MENU OF THE SITE (the one the Sheet menu shows) */
+function menuIdx() {
+var ms = site().menus || [], sm = null;
+P().order.forEach(function (id) { var q = page(id); (q && q.els || []).forEach(function (e) { if (e.type === "sheetmenu" && !sm) sm = e; }); });
+var want = (sm && sm.props.menu) || (site().nav || {}).menu, i = ms.map(function (m) { return m.id; }).indexOf(want);
+return i > -1 ? i : 0;
+}
+/* PAGE LINKS: EVERY PAGE OF THE SITE AS A LINK, EACH ONE SHOWN OR SWITCHED OFF, IN AN ORDER OF ITS OWN (site.menus: a shown page is an item, a switched-off page is not) */
+function menuFields() {
+var m = (site().menus || [])[menuIdx()];
+if (!m) return "";
+var items = m.items || [], sel = U.mi || "";
+var lab = function (x) { var q = x.type === "page" ? page(x.page) : null; return esc(x.label || (q ? nameOf(q) : x.type === "heading" ? "Heading" : x.url || "Link")); };
+var off = P().order.map(page).filter(function (q) { return q && q.kind !== "pin" && !q.parent && !isFrame(q) && !items.some(function (x) { return x.type === "page" && x.page === q.id; }); });
+var h = F("Page links", chips(items.map(function (x, n) { return '<button class="bd-of-chip ' + (sel === "i:" + n ? "is-on" : "is-quiet") + '" data-do="mitem" data-v="i:' + n + '">' + lab(x) + "</button>"; }).join("") + off.map(function (q) { return '<button class="bd-of-chip ' + (sel === "p:" + q.id ? "is-on" : "is-quiet is-off") + '" data-do="mitem" data-v="p:' + q.id + '">' + esc(nameOf(q)) + "</button>"; }).join("")));
+var n = /^i:/.test(sel) ? +sel.slice(2) : -1, it = items[n];
+if (it) {
+if (it.type === "page") h += F("Shown", seg("mshow", "1", [["0", "Off"], ["1", "On"]]));
+if (it.type === "link") h += F("Address", txt("mitem.url", it.url || "", "https://"));
+h += F("Words", txt("mitem.label", it.label || "", it.type === "page" && page(it.page) ? nameOf(page(it.page)) : "Label"));
+h += F("Order", updown("mitem-move", n, items.length));
+if (it.type !== "page") h += F("&nbsp;", chip("mitem-del", null, "Remove", "is-quiet is-red"));
+} else if (/^p:/.test(sel) && page(sel.slice(2))) h += F("Shown", seg("mshow", "0", [["0", "Off"], ["1", "On"]]));
+h += F("&nbsp;", chip("mitem-add", "link", "+ Link"));
+return h;
+}
+function blockTools(e, p) {
+var t = e.type, pp = e.props, h = "";
+if (t === "text" || t === "quote") {
+if (U.linking) {
+var pages = P().order.map(page).filter(function (q) { return q && q.kind !== "pin" && !isFrame(q); });
+h += F("Link to", '<select class="bd-of-in" id="bd-of-lpg" aria-label="A page of the site"><option value="">A page…</option>' + pages.map(function (q) { return '<option value="/' + esc(q.slug || "") + '">' + esc((q.parent ? "↳ " : "") + nameOf(q)) + "</option>"; }).join("") + "</select>");
+h += F("Or an address", '<input type="text" class="bd-of-in is-wide" id="bd-of-lurl" value="' + esc(U.linkHref || "") + '" placeholder="https://">');
+h += F("&nbsp;", chips(chip("link-apply", null, "Link", "is-main") + (U.linkHref ? chip("link-del", null, "Unlink", "is-quiet is-red") : "") + chip("link-no", null, "Keep")));
+return h;
+}
+h += F("&nbsp;", '<div class="bd-of-seg"><button data-cmd="bold" aria-label="Bold"><b>B</b></button><button data-cmd="italic" aria-label="Italic"><i>I</i></button><button data-do="link" aria-label="Link">Link</button></div>');
+} else if (t === "image") {
+h += F("&nbsp;", chip("pick", e.id, "Replace")) + F("Caption", txt("el." + e.id + ".caption", pp.caption || "", "")) + F("Description", txt("el." + e.id + ".alt", pp.alt || "", "For people who cannot see it", true));
+} else if (t === "gallery") {
+h += F("&nbsp;", chip("pick", e.id, "Add images")) + F("&nbsp;", '<span class="bd-of-strip">' + (pp.items || []).map(function (it) { return '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(it, "edit")) + '" alt=""><button data-do="item-del-id" data-v="' + e.id + "|" + it.id + '" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>");
+} else if (t === "embed") {
+h += F("Video link", txt("el." + e.id + ".url", pp.url || "", "Vimeo or YouTube", true));
+} else if (t === "list") {
+var rows = pp.rows || [];
+h += F("Fold", seg("fold", "0", [["0", "Off"], ["1", "On"]])) + F("Row", count(U.item, rows.length, "rows")) + F("&nbsp;", updown("item-move", U.item, rows.length)) + F("&nbsp;", chips(chip("item-add", null, "+ Row") + (U.item > -1 ? chip("item-del", null, "Remove row", "is-quiet is-red") : "")));
+} else if (t === "toggle") {
+var its = pp.items || [];
+h += F("Fold", seg("fold", "1", [["0", "Off"], ["1", "On"]])) + F("Item", count(U.item, its.length, "items")) + F("&nbsp;", updown("item-move", U.item, its.length)) + F("&nbsp;", chips(chip("item-add", null, "+ Item") + (U.item > -1 ? chip("item-del", null, "Remove item", "is-quiet is-red") : ""))) + F("Starts", seg("prop", "open=" + (pp.open ? 1 : 0), [["open=0", "Closed"], ["open=1", "Open"]]));
+} else if (t === "library") {
+var bks = pp.items || [], b = bks[U.item];
+h += F("Book", count(b ? U.item : -1, bks.length, "books"));
+if (b) {
+h += F("Cover", chips(chip("cover", null, b.assetId || b.src ? "Replace" : "Choose")));
+h += F("Title", txt("item.title", b.title || "", "Title")) + F("Author", txt("item.author", b.author || "", "Author")) + F("Link", txt("item.href", b.href || "", "https://", true)) + F("Topics", txt("item.topics", (b.topics || []).join(", "), "Art, Poetry"));
+h += F("&nbsp;", updown("item-move", U.item, bks.length)) + F("&nbsp;", chip("item-del", null, "Remove book", "is-quiet is-red"));
+}
+h += F("&nbsp;", chips(chip("pick", e.id, "+ Books") + chip("item-add", null, "+ Book")));
+h += F("Titles under covers", onoff("titles", pp.titles, false)) + F("Topic filter", onoff("filters", pp.filters, true));
+} else if (t === "sheetmenu") {
+h += menuFields();
+} else if (t === "indexlink") {
+var mp = P().order.map(page).filter(function (q) { return q && (q.els || []).some(function (x) { return x.type === "sheetmenu"; }); })[0];
+h += F("Goes to", '<span class="bd-of-tag is-ink">' + esc(mp ? nameOf(mp) : "the page links") + "</span>") + F("Words", txt("el." + e.id + ".label", pp.label || "", "Index;")) + F("Blog name beside it", onoff("crumbs", pp.crumbs, true));
+} else if (t === "posts") {
+h += F("Cards", seg("prop", "layout=" + (pp.layout || "grid"), [["layout=grid", "Grid"], ["layout=masonry", "Columns"], ["layout=list", "List"]]));
+if (pp.layout !== "list") h += F("Across · " + (phone() ? "phone" : "desktop"), num("el." + e.id + "." + (phone() ? "colsM" : "cols"), phone() ? pp.colsM : pp.cols, phone() ? String(pp.cols || "") : ""));
+h += F("Featured on top", seg("prop", "featured=" + (pp.featured || "none"), [["featured=none", "None"], ["featured=first", "First"], ["featured=marked", "★ post"]]));
+h += F("Order", seg("prop", "sort=" + (pp.sort || "order"), [["sort=order", "As listed"], ["sort=newest", "Newest first"]]));
+h += F("Each card shows", chips([["showImage", "Image"], ["showTitle", "Title"], ["showDate", "Date"], ["showMeta", "Words"], ["showExcerpt", "Short text"]].map(function (x) { return '<button class="bd-of-chip ' + (pp[x[0]] ? "is-on" : "is-quiet") + '" data-do="propflip" data-v="' + x[0] + '">' + x[1] + "</button>"; }).join("")));
+} else if (t === "postinfo") {
+h += F("Back link", onoff("back", pp.back, true)) + (pp.back !== false ? F("Back link words", txt("el." + e.id + ".backLabel", pp.backLabel || "", "<")) : "");
+h += F("Shows", chips([["date", "Date", false], ["words", "Words", true], ["time", "Minutes", true]].map(function (x) { var on = pp[x[0]] == null ? x[2] : !!pp[x[0]]; return '<button class="bd-of-chip ' + (on ? "is-on" : "is-quiet") + '" data-do="propflip" data-v="' + x[0] + (x[2] ? "!" : "") + '">' + x[1] + "</button>"; }).join("")));
+}
+if (t === "image" && p.parent && (pp.assetId || pp.file)) {
+var card = !(p.cover && (p.cover.assetId || p.cover.file)) && E.postCover && E.postCover(p) === pp;
+h += F("Post card", card ? '<span class="bd-of-tag is-ink">★ Card image</span>' : chip("thumb", e.id, "☆ Use on the card"));
+}
+return h;
+}
 function windowBar() {
 var p = page(U.p);
 if (!p) return R();
 var e = elOf(U.el), base = p.parent ? postBar(p) : pageBar(p);
 if (!e) {
 if (isFrame(p)) return base;
-return R(base.a, F("Add", '<div class="bd-of-chips"><button class="bd-of-chip is-quiet" data-do="add-el" data-v="text">+ Text</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="image">+ Image</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="gallery">+ Images</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="embed">+ Video</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="quote">+ Quote</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="rule">+ Line</button></div>') + base.b);
+return R(base.a, F("Add", chips([["text", "+ Text"], ["image", "+ Image"], ["gallery", "+ Images"], ["embed", "+ Video"], ["quote", "+ Quote"], ["list", "+ List"]].concat(U.back.fold ? [["toggle", "+ Fold-out"]] : [], [["rule", "+ Line"], ["sheetmenu", "+ Page links"], ["indexlink", "+ Page link"]]).map(function (x) { return chip("add-el", x[0], x[1]); }).join(""))) + base.b);
 }
-var t = e.type, i = p.els.indexOf(e), h = F("Block", '<span class="bd-of-tag is-ink">' + esc(NAMES[t] || t) + "</span>");
-if (t === "text" || t === "quote") h += F("&nbsp;", '<div class="bd-of-seg"><button data-cmd="bold" aria-label="Bold"><b>B</b></button><button data-cmd="italic" aria-label="Italic"><i>I</i></button></div>');
-else if (t === "image") h += F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="pick" data-v="' + e.id + '">Replace</button>') + F("Caption", txt("el." + e.id + ".caption", e.props.caption || "", "")) + F("Description", txt("el." + e.id + ".alt", e.props.alt || "", "For people who cannot see it", true));
-else if (t === "gallery") h += F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="pick" data-v="' + e.id + '">Add images</button>') + F("&nbsp;", '<span class="bd-of-strip">' + (e.props.items || []).map(function (it) { return '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(it, "edit")) + '" alt=""><button data-do="item-del" data-v="' + e.id + "|" + it.id + '" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>");
-else if (t === "embed") h += F("Video link", txt("el." + e.id + ".url", e.props.url || "", "Vimeo or YouTube", true));
-h += F("&nbsp;", '<div class="bd-of-seg"><button data-do="el-move" data-v="-1"' + (i ? "" : " disabled") + ' aria-label="Move up">↑</button><button data-do="el-move" data-v="1"' + (i < p.els.length - 1 ? "" : " disabled") + ' aria-label="Move down">↓</button></div>');
+var i = p.els.indexOf(e), h = F("Block", '<span class="bd-of-tag is-ink">' + esc(NAMES[e.type] || e.type) + "</span>") + blockTools(e, p);
+h += F("&nbsp;", updown("el-move", i, p.els.length));
 h += F("&nbsp;", confirmBtn("el", "Remove", "el-del-yes"));
-h += F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="el-done">Done</button>');
+h += F("&nbsp;", chip("el-done", null, "Done"));
 return R(base.a, h);
 }
-
 /* ON THE WAY TO WINDOW (AND BACK) THE REAL PAGE IS ALREADY DRAWN IN THE SCREEN FRAME AND FADES IN AS THE MAP ZOOMS TO IT, SO THERE IS NO JUMP AT THE END */
 function winFade(box, t) {
 var wn = $("bd-of-win"), fr = $("bd-of-prev"), W = winAmt();
@@ -714,14 +839,23 @@ var keep = null;
 try { var fd = $("bd-of-prev").contentDocument; keep = []; fd.querySelectorAll(".bd-ly-content, .bd-ly-pane").forEach(function (x, i) { keep[i] = x.scrollTop; }); } catch (err) {}
 return keep;
 }
-function restage() { var fr = $("bd-of-prev"), p = page(U.p); if (fr && p) render(fr, p, scrolls()); drawBar(); }
+function restage() { var fr = $("bd-of-prev"), p = page(U.p); if (mode() === "window") { if (fr && p) render(fr, p, scrolls()); } else { drawList(); drawTabs(); drawMap(); } drawBar(); }
 function mark() {
 try {
 var fd = $("bd-of-prev").contentDocument;
 fd.querySelectorAll(".bd-of-on").forEach(function (n) { n.classList.remove("bd-of-on"); });
 var n = U.el && fd.querySelector(".bd-e-" + U.el);
+var e = elOf(U.el);
+if (n && e && e.type === "library" && U.item > -1 && e.props.items[U.item]) n = n.querySelector('.bd-lib-item[data-k="' + e.props.items[U.item].id + '"]') || n;
 if (n && !n.isContentEditable) n.classList.add("bd-of-on");
 } catch (err) {}
+}
+/* A CELL'S TEXT (a list cell, a fold-out item): CLEANED LIKE A TEXT BLOCK, WITHOUT THE PARAGRAPH AROUND IT */
+function cellHTML(h) { var c = E.cleanHTML ? E.cleanHTML(h) : h; var m = /^<p>([\s\S]*)<\/p>$/.exec(c); return m && m[1].indexOf("<p>") < 0 ? m[1] : c; }
+function editable(n, e, item, write) {
+n.setAttribute("contenteditable", "true");
+n.addEventListener("focus", function () { if (U.el !== e.id || U.item !== item()) { U.el = e.id; U.item = item(); U.confirm = ""; U.linking = false; drawBar(); mark(); } });
+n.addEventListener("input", function () { typed("text:" + e.id, function () { write(n.innerHTML); }); });
 }
 function hook() {
 var fr = $("bd-of-prev"), p = page(U.p), fd = null;
@@ -734,10 +868,25 @@ var n = fd.querySelector(".bd-e-" + e.id);
 if (!n) return;
 mine[e.id] = n;
 n.setAttribute("data-of", e.id);
-if (e.type === "text" || e.type === "quote") {
-n.setAttribute("contenteditable", "true");
-n.addEventListener("focus", function () { if (U.el !== e.id) { U.el = e.id; U.confirm = ""; drawBar(); mark(); } });
-n.addEventListener("input", function () { typed("text:" + e.id, function () { e.props.html = E.cleanHTML ? E.cleanHTML(n.innerHTML) : n.innerHTML; }); });
+var none = function () { return -1; };
+if (e.type === "text" || e.type === "quote") editable(n, e, none, function (h) { e.props.html = E.cleanHTML ? E.cleanHTML(h) : h; });
+else if (e.type === "list") {
+/* A LIST IS EDITED ON THE PAGE: ITS HEADING AND EVERY CELL ARE TYPED IN PLACE */
+n.classList.add("bd-of-can");
+var h2 = n.querySelector("h2");
+if (h2) editable(h2, e, none, function (h) { e.props.heading = cellHTML(h); });
+n.querySelectorAll("li").forEach(function (li, r) {
+li.querySelectorAll(":scope > span").forEach(function (sp, c) {
+editable(sp, e, function () { return r; }, function (h) { var row = e.props.rows[r]; if (row) row[c] = cellHTML(h); });
+});
+});
+} else if (e.type === "toggle") {
+/* A FOLD-OUT LIST OPENS IN THE OFFICE; ITS HEADING AND ITEMS ARE TYPED IN PLACE */
+n.classList.add("bd-of-can");
+var sm = n.querySelector("summary");
+if (sm) { editable(sm, e, none, function (h) { e.props.title = sm.textContent; }); sm.addEventListener("keydown", function (ev) { if (ev.key === " " || ev.key === "Enter") ev.stopPropagation(); }); }
+n.querySelectorAll("li").forEach(function (li, r) { editable(li, e, function () { return r; }, function (h) { e.props.items[r] = cellHTML(h); }); });
+if (U.el === e.id) n.open = true;
 } else n.classList.add("bd-of-can");
 });
 fd.defaultView.addEventListener("click", function (ev) {
@@ -747,8 +896,13 @@ var e = elOf(blk.getAttribute("data-of"));
 var auto = e && /^(posts|sheetmenu|indexlink|postinfo|pager|menubtn)$/.test(e.type);
 if (!(auto && a)) {
 if (a) ev.preventDefault();
-if (!blk.isContentEditable) { ev.preventDefault(); ev.stopPropagation(); }
-if (U.el !== blk.getAttribute("data-of")) { U.el = blk.getAttribute("data-of"); U.confirm = ""; drawBar(); mark(); }
+if (!t.isContentEditable) { ev.preventDefault(); ev.stopPropagation(); }
+if (t.closest("summary")) { ev.preventDefault(); blk.open = true; }
+var id = blk.getAttribute("data-of"), it = U.el === id ? U.item : -1;
+/* A TAPPED BOOK IS THE BOOK THE BAR EDITS */
+var bk = e && e.type === "library" && t.closest(".bd-lib-item");
+if (bk) it = (e.props.items || []).map(function (x) { return x.id; }).indexOf(bk.getAttribute("data-k"));
+if (U.el !== id || it !== U.item) { U.el = id; U.item = it; U.confirm = ""; U.linking = false; drawBar(); mark(); }
 return;
 }
 }
@@ -762,13 +916,15 @@ var q = P().order.map(page).filter(function (x) { return x && x.kind !== "pin" &
 if (q && q.id !== U.p) { pick(q.id); draw(); }
 return;
 }
-if (U.el) { U.el = ""; drawBar(); mark(); }
+if (U.el) { U.el = ""; U.item = -1; U.linking = false; drawBar(); mark(); }
 }, true);
 mark();
-if (U.focusNew && mine[U.focusNew]) {
-var n = mine[U.focusNew];
+var fx = U.focusNew && mine[U.focusNew] ? mine[U.focusNew] : null;
+if (fx && U.focusCell) fx = fx.querySelectorAll(U.focusCell)[U.focusAt || 0] || fx;
+if (fx) {
 U.focusNew = "";
-try { n.scrollIntoView({ block: "center" }); fr.contentWindow.focus(); n.focus(); var rg = fd.createRange(); rg.selectNodeContents(n); var sl = fd.defaultView.getSelection(); sl.removeAllRanges(); sl.addRange(rg); } catch (err) {}
+U.focusCell = "";
+try { fx.scrollIntoView({ block: "center" }); fr.contentWindow.focus(); fx.focus(); var rg = fd.createRange(); rg.selectNodeContents(fx); var sl = fd.defaultView.getSelection(); sl.removeAllRanges(); sl.addRange(rg); } catch (err) {}
 }
 }
 
@@ -787,6 +943,13 @@ if (id) {
 var taken = E.takenFiles(e.id);
 change(function () { e.props.assetId = id; e.props.file = E.uniqueFile(files[0].name, taken); e.props.w = size.w; e.props.h = size.h; if (!e.props.alt) e.props.alt = files[0].name.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " "); }, true);
 }
+} else if (e.type === "library" && U.replaceItem) {
+/* A NEW COVER FOR ONE BOOK */
+var bk = e.props.items.filter(function (x) { return x.id === U.replaceItem; })[0];
+U.replaceItem = "";
+var rs = await E.imageSize(files[0]);
+var rid = await E.storeImage(files[0]);
+if (bk && rid) { var tb = E.takenFiles(null); change(function () { bk.assetId = rid; bk.file = E.uniqueFile(files[0].name, tb); bk.w = rs.w; bk.h = rs.h; }, true); }
 } else {
 var add = [], tk = E.takenFiles(null);
 for (var i = 0; i < files.length; i++) {
@@ -796,7 +959,10 @@ var sz = await E.imageSize(files[i]);
 var gid = await E.storeImage(files[i]);
 if (!gid) continue;
 var n = (e.props.items || []).length + add.length;
-add.push({ id: E.uid(), assetId: gid, file: E.uniqueFile(files[i].name, tk), alt: files[i].name.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " "), caption: "", w: sz.w, h: sz.h, fx: (n * 8) % 60, fy: (n * 6) % 40, fw: 32 });
+var nm = files[i].name.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ");
+/* THE SAME SHAPES THE ENGINE WRITES: A BOOK FOR A LIBRARY, A PICTURE FOR A GALLERY */
+if (e.type === "library") add.push({ id: E.uid(), assetId: gid, file: E.uniqueFile(files[i].name, tk), title: nm, author: "", topics: [], href: "", w: sz.w, h: sz.h });
+else add.push({ id: E.uid(), assetId: gid, file: E.uniqueFile(files[i].name, tk), alt: nm, caption: "", w: sz.w, h: sz.h, fx: (n * 8) % 60, fy: n * 6, fw: 32 });
 tk[add[add.length - 1].file] = 1;
 }
 if (add.length) change(function () { e.props.items = (e.props.items || []).concat(add); }, true);
@@ -807,6 +973,21 @@ status();
 restage();
 }
 
+/* A POST'S OWN CARD IMAGE (post.cover), WRITTEN AS THE ENGINE WRITES IT */
+async function coverImage(pid, file) {
+var q = page(pid);
+if (!q) return;
+U.busy = "Uploading…";
+status();
+try {
+var sz = await E.imageSize(file), id = await E.storeImage(file);
+if (id) { var tk = E.takenFiles(null); if (q.cover && q.cover.file) delete tk[q.cover.file]; change(function () { q.cover = { assetId: id, file: E.uniqueFile("card-" + (q.slug || "post") + "-" + file.name, tk), w: sz.w, h: sz.h, alt: q.h1 || q.title || "" }; }, true); }
+} catch (err) { note("The image did not upload: " + (err && err.message || err)); }
+U.busy = "";
+status();
+draw();
+}
+
 /* SELECTION */
 function pick(pid) {
 var q = page(pid);
@@ -815,6 +996,8 @@ var k = sheetOf(pid);
 U.p = pid;
 U.k = k ? k.id : "";
 U.el = "";
+U.item = -1;
+U.linking = false;
 U.confirm = "";
 U.tab = "";
 E.S.pageId = pid;
@@ -888,6 +1071,18 @@ trade(k, at, pid);
 say(nameOf(page(pid)) + " and " + nameOf(page(at)) + " changed places");
 }
 
+function itemsOf(e) { if (!e) return null; if (e.type === "list") return e.props.rows = e.props.rows || []; if (e.type === "toggle" || e.type === "library") return e.props.items = e.props.items || []; return null; }
+function linkDo(fn) {
+var fr = $("bd-of-prev"), fd = null;
+try { fd = fr.contentDocument; } catch (err) {}
+if (!fd || !U.linkRange) { U.linking = false; return drawBar(); }
+var n = U.el && fd.querySelector(".bd-e-" + U.el), sl = fd.defaultView.getSelection();
+try { fr.contentWindow.focus(); if (n) n.focus(); sl.removeAllRanges(); sl.addRange(U.linkRange); fn(fd, sl); } catch (err) {}
+U.linking = false;
+U.linkRange = null;
+if (n) n.dispatchEvent(new Event("input", { bubbles: true }));
+drawBar();
+}
 /* A NEW BLOCK AT THE END OF THE PAGE (BEFORE ITS ARROWS), IN THE COLUMN OF THE BLOCK ABOVE IT */
 function addEl(p, v) {
 var d = E.elDefaults(v);
@@ -914,9 +1109,33 @@ sheet: function (v) { U.k = v; U.p = ""; U.el = ""; U.tab = ""; U.confirm = ""; 
 page: function (v) { pick(v); say(""); draw(); },
 desel: function () { U.k = ""; U.p = ""; U.el = ""; U.tab = ""; U.confirm = ""; say(""); draw(); },
 posts: function (v) { U.tab = "posts"; U.say = ""; U.blog = v; var b = page(v); if (b && !U.p) { U.k = sheetOf(v) ? sheetOf(v).id : ""; } draw(); },
+/* A LIBRARY'S BOOKS: LIKE A BLOG'S POSTS, A LIST IN THE BAR; THE BAR EDITS THE BOOK CHOSEN THERE (OR TAPPED ON THE PAGE IN WINDOW) */
+books: function (v) { var q = page(v), lb = libEl(q); if (!lb) return; pick(v); U.tab = "books"; U.el = lb.id; U.item = -1; U.say = ""; draw(); },
+book: function (v) { U.item = U.item === +v ? -1 : +v; drawBar(); mark(); },
 blogtab: function (v) { U.tab = U.tab === "blog" ? "" : "blog"; U.say = ""; U.blog = v; draw(); },
 undo: function () { E.doUndo(); U.confirm = ""; U.el = ""; say("Undone"); draw(); },
 ask: function (v) { U.confirm = v; drawBar(); },
+/* DISCARD: THROW AWAY EVERY CHANGE THAT IS NOT LIVE (the engine reloads the published site) */
+discard: function () { U.confirm = "discard"; $("bd-of-head").innerHTML = headHTML(); rulerSync(); },
+"no-head": function () { U.confirm = ""; $("bd-of-head").innerHTML = headHTML(); rulerSync(); },
+"discard-yes": function () {
+var was = E.S.project;
+U.confirm = "";
+U.busy = "Discarding…";
+E.discardDraft();
+var n = 0, t = setInterval(function () {
+if ((E.S.project && E.S.project !== was && !E.S.loading) || ++n > 100) {
+clearInterval(t);
+U.busy = "";
+U.el = ""; U.item = -1;
+if (U.p && !page(U.p)) U.p = "";
+if (U.k && !sheet(U.k)) U.k = "";
+var fr = $("bd-of-prev"); if (fr) fr.bdFor = "x";
+say("Back to what is live");
+draw();
+}
+}, 100);
+},
 no: function () { U.confirm = ""; drawBar(); },
 publish: async function () {
 if (U.busy) return;
@@ -995,12 +1214,18 @@ out: function (v) { var k = selK(); change(function () { k.out = v; if (v === "p
 type: function (v) {
 var p = page(U.p);
 if (!p) return;
-if (v === "page" && posts(p.id).length) { var n = posts(p.id).length; return say("Delete its " + n + (n === 1 ? " post" : " posts") + " first"); }
-/* A BLOG PAGE SHOWS ITS POSTS AS CARDS: TYPE → BLOG ADDS THE POST CARDS BLOCK WHEN THE PAGE HAS NONE; TYPE → PAGE TAKES IT AWAY AGAIN */
+var cur = isBlog(p) ? "blog" : libEl(p) ? "library" : "page";
+if (v === cur) return;
+if (cur === "blog" && posts(p.id).length) { var n = posts(p.id).length; return say("Delete its " + n + (n === 1 ? " post" : " posts") + " first"); }
+var lb = libEl(p);
+if (cur === "library" && lb && (lb.props.items || []).length) { var nb = lb.props.items.length; return say("Remove its " + nb + (nb === 1 ? " book" : " books") + " first"); }
+/* BLOG = THE PAGE SHOWS ITS POSTS AS CARDS (a Post cards block is added when there is none); LIBRARY = THE PAGE HOLDS THE BOOKS (a Library block); BACK TO PAGE TAKES THE EMPTY BLOCK AWAY AGAIN */
 change(function () {
-p.blog = v === "blog";
-if (v === "blog" && !p.els.some(function (e) { return e.type === "posts"; })) addEl(p, "posts");
-if (v === "page") p.els = p.els.filter(function (e) { return e.type !== "posts"; });
+if (cur === "blog") { p.blog = false; p.els = p.els.filter(function (e) { return e.type !== "posts"; }); }
+if (cur === "library") p.els = p.els.filter(function (e) { return e.type !== "library"; });
+if (v === "blog") { p.blog = true; if (!p.els.some(function (e) { return e.type === "posts"; })) addEl(p, "posts"); }
+if (v === "library" && !libEl(p)) addEl(p, "library");
+if (v !== "blog" && p.blog === false && cur !== "blog") delete p.blog;
 });
 if (mode() === "window") restage();
 },
@@ -1024,7 +1249,7 @@ vault: function (v) { U.back[v] = !U.back[v]; keepUI(); drawBar(); },
 "add-el": function (v, files) {
 var p = page(U.p);
 if (!p) return;
-if ((v === "image" || v === "gallery") && !files) { var f = $("bd-of-file"); f.multiple = v === "gallery"; f.bdEl = ""; f.bdNew = v; f.click(); return; }
+if ((v === "image" || v === "gallery") && !files) { var f = $("bd-of-file"); f.multiple = v === "gallery"; f.bdEl = ""; f.bdNew = v; f.bdCover = ""; f.click(); return; }
 E.snap();
 var el = addEl(p, v);
 E.changed();
@@ -1036,8 +1261,83 @@ restage();
 "el-move": function (v) { E.S.pageId = U.p; E.S.sel = U.el; E.moveEl(+v); E.S.sel = null; restage(); },
 "el-del-yes": function () { var p = page(U.p); var id = U.el; U.confirm = ""; U.el = ""; E.snap(); p.els = p.els.filter(function (x) { return x.id !== id; }); E.changed(); restage(); },
 "el-done": function () { U.el = ""; U.confirm = ""; drawBar(); mark(); try { $("bd-of-prev").contentDocument.activeElement.blur(); } catch (err) {} },
-"item-del": function (v) { var a = v.split("|"), e = elOf(a[0]); if (!e) return; E.snap(); e.props.items = e.props.items.filter(function (it) { return it.id !== a[1]; }); E.changed(); restage(); },
-pick: function (v) { var f = $("bd-of-file"), e = elOf(v); f.multiple = !!e && e.type === "gallery"; f.bdEl = v; f.bdNew = ""; f.click(); }
+"item-del-id": function (v) { var a = v.split("|"), e = elOf(a[0]); if (!e) return; E.snap(); e.props.items = e.props.items.filter(function (it) { return it.id !== a[1]; }); E.changed(); restage(); },
+pick: function (v) { var f = $("bd-of-file"), e = elOf(v); f.multiple = !!e && (e.type === "gallery" || e.type === "library"); f.bdEl = v; f.bdNew = ""; f.bdCover = ""; U.replaceItem = ""; f.click(); },
+/* A PAGE SWITCH THAT IS ON WHEN BLANK: OFF WRITES false, ON DELETES THE KEY */
+pflag: function (v) { var p = page(U.p); if (!p) return; var k = v.split("=")[0], on = v.split("=")[1] === "1"; change(function () { if (on) delete p[k]; else p[k] = false; }); if (mode() === "window") restage(); },
+pset: function (v) { var p = page(U.p); if (!p) return; var k = v.split("=")[0], x = v.slice(k.length + 1); change(function () { if (x) p[k] = x; else delete p[k]; }); if (mode() === "window") restage(); },
+inmenu: function (v) { var p = page(U.p), m = site().menus[menuIdx()]; if (!p || !m) return; change(function () { if (v === "1") { if (!m.items.some(function (x) { return x.type === "page" && x.page === p.id; })) m.items.push({ id: E.uid(), type: "page", page: p.id, label: "" }); } else m.items = m.items.filter(function (x) { return !(x.type === "page" && x.page === p.id); }); }); if (mode() === "window") restage(); },
+/* ONE FEATURED POST PER BLOG, AS THE ENGINE KEEPS IT */
+feat: function (v) { var p = page(U.p); if (!p || !p.parent) return; change(function () { posts(p.parent).forEach(function (x) { x.featured = false; }); p.featured = v === "1"; }); if (mode() === "window") restage(); },
+"cover-pick": function () { var f = $("bd-of-file"); f.multiple = false; f.bdEl = ""; f.bdNew = ""; f.bdCover = U.p; f.click(); },
+"cover-del": function () { var p = page(U.p); if (!p) return; change(function () { delete p.cover; }); if (mode() === "window") restage(); },
+/* A LIST WITH FOLD ON IS THE ENGINE'S FOLD-OUT LIST (toggle): THE BLOCK CHANGES TYPE AND KEEPS ITS WORDS; WHAT A FOLD-OUT CANNOT HOLD (the two columns) IS KEPT IN props.was AND COMES BACK WHEN FOLD GOES OFF AGAIN */
+fold: function (v) {
+var e = elOf(U.el);
+if (!e || (v === "1") === (e.type === "toggle")) return;
+var plain = function (h) { var d = document.createElement("div"); d.innerHTML = h || ""; return d.textContent.trim(); };
+var words = function (x) { return JSON.stringify(x.type === "toggle" ? [x.props.title || "", x.props.items || []] : [x.props.heading || "", x.props.rows || []]); };
+E.snap();
+var old = e.props, back = old.was && old.was.words === words(e) ? old.was : null, from = { type: e.type, props: Object.assign({}, old) };
+delete from.props.was;
+if (back) { e.type = back.type; e.props = back.props; }
+else if (v === "1") { e.type = "toggle"; e.props = Object.assign(E.elDefaults("toggle").props, { title: plain(old.heading), items: (old.rows || []).map(function (r) { return [r[0], r[1]].filter(function (x) { return x; }).join(" "); }), open: false }); }
+else { e.type = "list"; e.props = Object.assign(E.elDefaults("list").props, { heading: esc(old.title || ""), rows: (old.items || []).map(function (x) { return ["", x]; }) }); }
+if (!back) e.props.was = { type: from.type, props: from.props, words: words(e) };
+U.item = -1;
+E.changed();
+restage();
+},
+/* ONE PROP OF THE TAPPED BLOCK: "key=value" (1 / 0 = on / off); propflip turns a switch over ("key!" = on when blank) */
+prop: function (v) { var e = elOf(U.el); if (!e) return; var k = v.slice(0, v.indexOf("=")), x = v.slice(v.indexOf("=") + 1); E.snap(); e.props[k] = x === "1" ? true : x === "0" ? false : x; E.changed(); restage(); },
+propflip: function (v) { var e = elOf(U.el); if (!e) return; var dflt = /!$/.test(v), k = v.replace(/!$/, ""), on = e.props[k] == null ? dflt : !!e.props[k]; E.snap(); e.props[k] = !on; E.changed(); restage(); },
+/* THE ROWS OF A LIST, THE ITEMS OF A FOLD-OUT LIST, THE BOOKS OF A LIBRARY */
+"item-move": function (v) { var e = elOf(U.el), a = itemsOf(e), i = U.item, j = i + (+v); if (!a || i < 0 || j < 0 || j >= a.length) return; E.snap(); var x = a[i]; a[i] = a[j]; a[j] = x; U.item = j; E.changed(); restage(); },
+"item-add": function () {
+var e = elOf(U.el), a = itemsOf(e);
+if (!a) return;
+var at = U.item > -1 ? U.item + 1 : a.length;
+E.snap();
+if (e.type === "list") { a.splice(at, 0, ["", ""]); U.focusCell = "li > span"; U.focusAt = at * 2; }
+if (e.type === "toggle") { a.splice(at, 0, "New item"); U.focusCell = "li"; U.focusAt = at; }
+if (e.type === "library") a.splice(at, 0, { id: E.uid(), assetId: "", file: "", title: "Untitled", author: "", topics: [], href: "" });
+U.item = at;
+U.focusNew = e.type === "library" ? "" : e.id;
+E.changed();
+restage();
+},
+"item-del": function () { var e = elOf(U.el), a = itemsOf(e); if (!a || U.item < 0 || U.item >= a.length) return; E.snap(); a.splice(U.item, 1); U.item = Math.min(U.item, a.length - 1); E.changed(); restage(); },
+cover: function () { var e = elOf(U.el), b = e && itemsOf(e)[U.item]; if (!b) return; var f = $("bd-of-file"); f.multiple = false; f.bdEl = e.id; f.bdNew = ""; f.bdCover = ""; U.replaceItem = b.id; f.click(); },
+thumb: function (v) { var p = page(U.p); if (!p) return; E.snap(); p.thumb = v; delete p.cover; E.changed(); restage(); },
+/* MENU LINKS (site.menus, the menu the Sheet menu shows) */
+mitem: function (v) { U.mi = U.mi === v ? "" : v; drawBar(); },
+mshow: function (v) {
+var m = site().menus[menuIdx()], sel = U.mi || "";
+if (!m) return;
+if (v === "1" && /^p:/.test(sel)) { change(function () { m.items.push({ id: E.uid(), type: "page", page: sel.slice(2), label: "" }); }, true); U.mi = "i:" + (m.items.length - 1); }
+else if (v === "0" && /^i:/.test(sel)) { var it = m.items[+sel.slice(2)]; if (!it || it.type !== "page") return; change(function () { m.items.splice(+sel.slice(2), 1); }, true); U.mi = "p:" + it.page; }
+restage();
+},
+"mitem-move": function (v) { var m = site().menus[menuIdx()], i = /^i:/.test(U.mi || "") ? +U.mi.slice(2) : -1, j = i + (+v); if (!m || i < 0 || j < 0 || j >= m.items.length) return; E.snap(); var x = m.items[i]; m.items[i] = m.items[j]; m.items[j] = x; U.mi = "i:" + j; E.changed(); restage(); },
+"mitem-del": function () { var m = site().menus[menuIdx()], i = /^i:/.test(U.mi || "") ? +U.mi.slice(2) : -1; if (!m || i < 0) return; E.snap(); m.items.splice(i, 1); U.mi = ""; E.changed(); restage(); },
+"mitem-add": function () { var m = site().menus[menuIdx()]; if (!m) return; E.snap(); m.items.push({ id: E.uid(), type: "link", label: "Link", url: "https://", newTab: true }); U.mi = "i:" + (m.items.length - 1); E.changed(); restage(); },
+/* A LINK INSIDE TEXT: THE WORDS SELECTED ON THE PAGE ARE KEPT WHILE THE ADDRESS IS CHOSEN IN THE BAR */
+link: function () {
+var fd = null;
+try { fd = $("bd-of-prev").contentDocument; } catch (err) {}
+var sl = fd && fd.defaultView.getSelection();
+if (!sl || !sl.rangeCount) return say("Select some words first");
+var rg = sl.getRangeAt(0), host = rg.startContainer.nodeType === 1 ? rg.startContainer : rg.startContainer.parentNode, a = host.closest ? host.closest("a[href]") : null;
+if (rg.collapsed && !a) return say("Select some words first");
+U.linkRange = rg.cloneRange();
+U.linkA = a;
+U.linkHref = a ? a.getAttribute("href") : "";
+U.linking = true;
+drawBar();
+},
+"link-apply": function () { var url = ($("bd-of-lurl").value || "").trim(); if (!url) return say("Choose a page or type an address"); linkDo(function (fd) { fd.execCommand("createLink", false, url); }); },
+"link-del": function () { linkDo(function (fd, sl) { if (U.linkA) { var r = fd.createRange(); r.selectNodeContents(U.linkA); sl.removeAllRanges(); sl.addRange(r); } fd.execCommand("unlink"); }); },
+"link-no": function () { U.linking = false; drawBar(); },
 };
 document.addEventListener("click", function (ev) {
 if (EAT) { EAT = false; return; }
@@ -1054,15 +1354,23 @@ if (b.classList.contains("bd-of-mp") && b.getAttribute("data-k") !== U.k) return
 var f = DO[b.getAttribute("data-do")];
 if (f) f(b.getAttribute("data-v"));
 });
-document.addEventListener("mousedown", function (ev) { if (ev.target.closest("[data-cmd]")) ev.preventDefault(); });
+document.addEventListener("mousedown", function (ev) { if (ev.target.closest("[data-cmd], [data-do=link]")) ev.preventDefault(); });
 
 /* TYPING AND SLIDERS: SAVED QUIETLY, NOTHING IS REDRAWN UNDER THE FINGERS */
 function setPath(path, v) {
 var a = path.split("."), s = site(), p = page(U.p), k = selK();
 if (a[0] === "page" && p) {
 p[a[1]] = v;
-if (a[1] === "title" && !p.parent && p.slug !== "") p.slug = E.uniqueSlug(E.slugify(v) || "page", p.id);
-} else if (a[0] === "el") { var e = elOf(a[1]); if (e) e.props[a[2]] = v; }
+/* A LIVE ADDRESS NEVER CHANGES BY ITSELF: IT FOLLOWS THE NAME ONLY WHILE IT IS STILL THE ONE A NEW PAGE OR POST WAS GIVEN */
+if (a[1] === "title" && p.slug !== "" && /^(new-page|post|blog|page)(-\d+)?$/.test(p.slug || "")) p.slug = E.uniqueSlug(E.slugify(v) || "page", p.id);
+if (a[1] === "slug") p.slug = E.uniqueSlug(E.slugify(v) || E.slugify(p.title) || "page", p.id);
+} else if (a[0] === "el") { var e = elOf(a[1]); if (e) e.props[a[2]] = /^(cols|colsM)$/.test(a[2]) ? (v === "" ? "" : parseInt(v, 10) || 1) : v; }
+else if (a[0] === "item") { var ie = elOf(U.el), it = ie && itemsOf(ie)[U.item]; if (it) it[a[1]] = a[1] === "topics" ? v.split(",").map(function (x) { return x.trim(); }).filter(Boolean) : v; }
+else if (a[0] === "mitem") {
+var mm = site().menus[menuIdx()];
+var mn = /^i:/.test(U.mi || "") ? +U.mi.slice(2) : -1;
+if (mm && mm.items[mn]) mm.items[mn][a[1]] = v;
+}
 else if (a[0] === "sheet" && k) k[a[1]] = /^sliver/.test(a[1]) ? (v === "" ? "" : parseFloat(v) || 0) : v;
 else if (a[0] === "site") {
 if (a[1] === "dur") s.layers.dur = parseInt(v, 10) || 700;
@@ -1088,7 +1396,7 @@ document.addEventListener("input", function (ev) {
 var t = ev.target;
 if (!E) return;
 if (t.id === "bd-of-rule") { ANIM++; setR(+t.value); return; }
-if (!t.hasAttribute("data-set")) return;
+if (!t.hasAttribute("data-set") || t.tagName === "SELECT") return;
 var key = t.getAttribute("data-set");
 typed(key, function () { setPath(key, t.value); });
 if (/^(look\.|sheet\.name|page\.title|page\.h1)/.test(key)) { drawList(); if (mode() !== "window") drawMap(); var tb = $("bd-of-tabs"); if (tb && /name|title|h1/.test(key)) tb.innerHTML = tabsHTML(); }
@@ -1102,11 +1410,15 @@ else if (v > 200) animTo(v >= 250 ? 300 : 200);
 return;
 }
 if (t.hasAttribute("data-set") && /^look\.color|^color\./.test(t.getAttribute("data-set"))) { drawBar(); return; }
+/* A CHOICE FROM A LIST IS WRITTEN AT ONCE */
+if (t.tagName === "SELECT" && t.hasAttribute("data-set")) { E.snap(); setPath(t.getAttribute("data-set"), t.value); E.changed(); if (mode() === "window") restage(); else draw(); return; }
+if (t.id === "bd-of-lpg") { if (t.value) $("bd-of-lurl").value = t.value; return; }
 if (t.id !== "bd-of-file") return;
 var files = Array.prototype.slice.call(t.files || []), el = t.bdEl, make = t.bdNew;
 t.value = "";
 t.bdNew = "";
 if (!files.length) return;
+if (t.bdCover) { var cv = t.bdCover; t.bdCover = ""; return coverImage(cv, files[0]); }
 if (make) DO["add-el"](make, files);
 else addImages(el, files);
 });

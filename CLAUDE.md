@@ -335,3 +335,4 @@ Ask before assuming.
 - 30 Nov 22:20 (office v23): fix list 10 — Motion → Towards writes every sheet's edge, pinned ones too. office.html ?v=23.
 - 30 Nov 22:50 (office v24): frame built once and redrawn in parts (map never rebuilt), double-buffered sheet and Window frames, Window page fades in during the zoom, map names unclash, look state on line 2, no duplicate mat for posts. office.html ?v=24.
 - 30 Nov 23:00 (office v25): confirm pairs side by side, Block name field, 44px hit areas, phone list max 46vh. office.html ?v=25.
+- 30 Nov 23:50 (office v26): PHASE 5 (retire /admin) — List with Fold (toggle), Library as a page type with a books tab, Page links (sheet menu) and Page link (index link), post cards / post details settings, Link in text, Address, Title at the top, blog switches, Featured and card image, Discard; renaming no longer changes a live address. See HANDOVER RETIRING /admin. office.html ?v=26.
