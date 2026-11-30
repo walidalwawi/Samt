@@ -680,7 +680,7 @@
      "mt": "",
      "mb": "",
      "ml": "",
-     "mr": "15%",
+     "mr": "25%",
      "mtM": "0",
      "mbM": "0",
      "mlM": "0",
@@ -838,7 +838,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2
+  "pubDot": 0
  },
  "order": [
   "56ud3gky",

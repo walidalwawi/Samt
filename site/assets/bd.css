@@ -1,4 +1,4 @@
-/* PUBLISHED mx3pgwt7 */
+/* PUBLISHED mx3phjyq */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;1,400&family=Courier+Prime:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #8c8c8c;
+background: #000000;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -2752,7 +2752,7 @@ pointer-events: none;
 backdrop-filter: blur(11.2px);
 }
 .bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper {
-margin: 0px 15vw 0 calc(max(128px, var(--bd-pin-left, 0px)) + 0px);
+margin: 0px 25vw 0 calc(max(128px, var(--bd-pin-left, 0px)) + 0px);
 min-height: calc(100% - 0px - 0px);
 box-shadow: none;
 }
@@ -2788,7 +2788,7 @@ flex: none;
 height: auto;
 }
 .bd-ly-pane[data-page="b2lr3tkr"] > .bd-ly-paper {
-margin: 0px 15vw 0 calc(max(128px, var(--bd-pin-left, 0px)) + 0px);
+margin: 0px 25vw 0 calc(max(128px, var(--bd-pin-left, 0px)) + 0px);
 min-height: calc(100% - 0px - 0px);
 box-shadow: none;
 }
