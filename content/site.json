@@ -672,7 +672,7 @@
     "color": "#ffffff",
     "alpha": 90,
     "blur": 10,
-    "shadow": "soft",
+    "shadow": "none",
     "grain": 22,
     "nudge": 0,
     "dur": "",
@@ -838,7 +838,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1
+  "pubDot": 2
  },
  "order": [
   "56ud3gky",
@@ -969,7 +969,7 @@
     "mb": "",
     "mrM": "0",
     "mt": "",
-    "shadow": "soft"
+    "shadow": "none"
    },
    "mode": "card",
    "pattern": "none"
@@ -4579,9 +4579,10 @@
     "mlM": "0",
     "mrM": "0",
     "ml": "",
-    "mr": ""
+    "mr": "",
+    "shadow": "none"
    },
-   "mode": "sheet",
+   "mode": "card",
    "pattern": ""
   },
   "56ud3gky": {
@@ -4634,7 +4635,8 @@
    "box": {
     "mrM": "0",
     "mtM": "0",
-    "mbM": "0"
+    "mbM": "0",
+    "shadow": "none"
    },
    "ownLayout": false,
    "colset": {
@@ -4648,7 +4650,7 @@
     "gutter": 40,
     "gutterM": 24
    },
-   "mode": "sheet",
+   "mode": "card",
    "pattern": ""
   }
  }
