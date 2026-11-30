@@ -49,7 +49,7 @@ Walid's two sketches (30 Nov) are the spec. The model is those sketches made to 
 - below a red rule: the pink pages underneath (a blog's posts as one stack)
 - drag a sheet by its name up and down to restack. It can never go below the red rule.
 - drag a page onto another sheet (room = it joins; full = the two pages change places), or below the rule = it lies underneath
-- `settings` at the bottom: for the tapped sheet (name, side by side / one above the other, screen rests on, pinned page, swap, Paper slider, full screen, dissolve) and the tapped page (name, clear margins, edit, delete)
+- `settings` at the bottom: for the tapped sheet (name, side by side / one above the other, screen rests on, swap, Paper slider, full screen, dissolve) and the tapped page (name, clear margins, edit, delete)
 
 ### Right: the map, `flat | explode`, `desktop | phone`
 
@@ -69,7 +69,7 @@ Walid's two sketches (30 Nov) are the spec. The model is those sketches made to 
 | sheet margins `d.m` | `k.box.ml/mr/mt/mb` (+ `M` twins for phone; blank phone = desktop) — write through `layApply` → `layWrite` (kind "sheet"), the same path the full office's layout drawing uses |
 | page margins `d.pm` | `page.box.m*` (+ `M`), `layApply` kind "page" |
 | axis / star | `k.axis` / `k.axisM`, `k.main` / `k.mainM` (`sheetAx(k, phone)`, `sheetMain`, `layStar`) |
-| pin | `k.pin` / `k.pinM` (`sheetPin(k, phone)`; a pinned sheet is forced still and sorted to the top by `sheetPinOrder` — the model does not enforce this, the engine does) |
+| (no pin in the UI) | see NO PINNING below; the engine keeps `k.pin` / `k.pinM` inside and the office sets it by itself |
 | swap pages | page order in `k.pages`; phone only: `k.revM` |
 | restack | order of `site.sheets` (list order = z order) |
 | page ↔ sheet | `pageToSheet` / action `page-sheet`, and the Layers drag code (`layDrop`) for replace / add rules; two pages max (`sheetFull`) |
@@ -78,6 +78,16 @@ Walid's two sketches (30 Nov) are the spec. The model is those sketches made to 
 | every change | `E.snap()` before, `E.changed()` after; Undo = `E.doUndo()`; Publish = `E.publish()` |
 
 Rules the engine enforces that the UI must respect: a sheet holds at most two pages; the join always lies on a screen edge; posts never lie on a sheet; `sheetFix` cleans on every change. Let the engine say no, then tell Walid in one plain line.
+
+### NO PINNING (decided by Walid, 30 Nov 16:05)
+
+Walid never chooses a pinned page any more. Three rules replace it, none of them a setting:
+
+1. **A sheet slides until its far edge meets the screen edge, then stops.** If the sheet is shorter than two screens, part of the page the screen rested on stays in view (Samt: Menu stays beside About). The hidden page must be drawn the size it really shows (Samt About = 1088 wide, not 1280 squeezed by the pin).
+2. **A post opening pushes its own blog's sheet away.** (Already in the engine: `site.postGo`, `k.out`.) For any other page underneath: a sheet covering more than half the screen slides away, a smaller one stays. The model shows this as a plain line in the sheet's settings.
+3. **Pages underneath start beside whatever part of a staying sheet is on the screen.** (Engine: `sheetInsets`, `--bd-pin-*`.)
+
+First step is UI only: the office has no pin control and sets `k.pin` itself (a staying two-page sheet pins the page the screen rests on), so the live sites and the Safari-sensitive runtime do not change. Only later, with a way to test Safari, move rule 1 into the runtime and delete pin from the engine.
 
 ### Order of work
 

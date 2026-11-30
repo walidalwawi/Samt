@@ -584,7 +584,7 @@ function pBox(id, k) {
   if (!k) cls += " is-pink";
   if (k && k.pages[Math.min(d.star, k.pages.length - 1)] === id) cls += " is-star";
   if (S.sel && S.sel.page === id) cls += " is-sel";
-  return '<div class="' + cls + '" data-drag="page" data-pg="' + id + '">' + esc(p.name) + (k && k.pin === id ? "<small>pin</small>" : "") + "</div>";
+  return '<div class="' + cls + '" data-drag="page" data-pg="' + id + '">' + esc(p.name) + "</div>";
 }
 function drawList() {
   var h = '<div class="bd-redline"></div>';
@@ -617,9 +617,10 @@ function drawSet() {
     if (k.pages.length > 1) {
       h += '<div class="bd-f"><label>pages lie · ' + dev + "</label>" + seg("ax", d.ax, [["x", "side by side"], ["y", "one above the other"]]) + "</div>";
       h += '<div class="bd-f"><label>screen rests on · ' + dev + "</label>" + seg("star", Math.min(d.star, 1), k.pages.map(function (id, i) { return [i, S.pages[id].name]; })) + "</div>";
-      h += '<div class="bd-f"><label>pinned page (never leaves the screen)</label>' + seg("pin", k.pin || "", [["", "none"]].concat(k.pages.map(function (id) { return [id, S.pages[id].name]; }))) + "</div>";
       h += '<div class="bd-f"><button data-do="swap">swap the two pages</button></div>';
     }
+    var gr = geo(k).rect, vv = V(), on = Math.max(0, Math.min(gr.r, vv.w) - Math.max(gr.l, 0)) * Math.max(0, Math.min(gr.b, vv.h) - Math.max(gr.t, 0)) / (vv.w * vv.h);
+    h += '<div class="bd-f"><label>when a page underneath opens · ' + dev + "</label>" + (on > 0.5 ? "slides away (it covers " + Math.round(on * 100) + "% of the screen)" : "stays. pages underneath start beside it (it covers " + Math.round(on * 100) + "% of the screen)") + "</div>";
     h += '<div class="bd-f"><label>paper · thin tracing → solid</label><input type="range" min="0" max="100" step="5" data-set="paper" value="' + (k.paper | 0) + '"></div>';
     h += '<div class="bd-f"><button data-do="edges0">full screen (clear the sheet margins · ' + dev + ")</button></div>";
     h += '<div class="bd-f">' + (S.confirm === "dissolve" ? 'pages go underneath. <button class="is-red is-on" data-do="dissolve-yes">dissolve</button> <button data-do="no">keep</button>' : '<button class="is-red" data-do="ask" data-v="dissolve">dissolve sheet</button>') + "</div>";
