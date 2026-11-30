@@ -3349,7 +3349,18 @@ var key = x ? (first ? "l" : "r") : (first ? "t" : "b");
 var edge = x ? (first ? "right" : "left") : (first ? "bottom" : "top");
 var wc = BOX_VIEW ? (x ? BOX_VIEW.w : BOX_VIEW.h) + "px" : x ? "100vw" : "calc(var(--bd-vh, 1vh) * 100)";
 var M = boxLen(boxVal(k.box || {}, "m" + key, phone), key) || "0px";
-return { id: id, pi: pi, N: P.length, P: P, x: x, key: key, edge: edge, drawn: "max(0px, calc(" + wc + " - " + M + "))", len: "max(0px, min(max(calc(" + wc + " - " + M + "), var(--k-pl, 0px)), calc(" + wc + " - 48px)))" };
+var g = { id: id, pi: pi, N: P.length, P: P, x: x, key: key, edge: edge, drawn: "max(0px, calc(" + wc + " - " + M + "))", len: "max(0px, min(max(calc(" + wc + " - " + M + "), var(--k-pl, 0px)), calc(" + wc + " - 48px)))" };
+/* SIDE BY SIDE, PINNED LAST (30 Nov, Walid: no pin, the paper decides): THE SHEET SLIDES UNTIL THE OPENED PAGE'S FAR EDGE MEETS THE WINDOW'S EDGE, NO FURTHER.
+WHAT STAYS OF THE PINNED PAGE IS WHAT THE OPENED PAGE LEAVES FREE: THE SHEET'S MARGIN ON THE FAR SIDE PLUS THAT PAGE'S OWN MARGIN THERE.
+A PAGE AS WIDE AS THE WINDOW PUSHES THE PINNED PAGE OUT; NOTHING IS PADDED OR SQUEEZED. STACKED SHEETS (y) KEEP THE STRIP: A PAGE THERE IS AS LONG AS ITS TEXT. */
+if (x && pi === P.length - 1 && P.length === 2) {
+var far = boxLen(boxVal(k.box || {}, "ml", phone), "l") || "0px";
+var other = sheetPage(P[0]);
+var own = boxLen(boxVal((other && other.box) || {}, "ml", phone), "l") || "0px";
+g.auto = true;
+g.len = "max(0px, min(calc(" + far + " + " + own + "), " + wc + "))";
+}
+return g;
 }
 /* THE PINNED PAGE EITHER SLIDES TO THE WINDOW'S EDGE WHEN THE OTHER PAGE OPENS (DEFAULT) OR STAYS EXACTLY WHERE IT IS (A BAND THAT NEVER MOVES; THE OTHER PAGE SLIDES IN BESIDE IT) — PHONE CAN DIFFER */
 function sheetPinStay(k, phone) {
@@ -3402,7 +3413,7 @@ out.push(sel + pg(1) + "[data-own] {\nclip-path: inset(" + (g.x ? "0 0 0 " + g.l
 } else {
 var sh = "calc(var(--i) * -100% / var(--n) + clamp(-1, calc(var(--i) - " + g.pi + "), 1) * " + g.len + ")";
 out.push(sel + " .bd-ly-track.is-ax" + (phone ? "m" : "") + "-" + ax + " {\ntransform: translate3d(" + (g.x ? sh + ", 0, 0" : "0, " + sh + ", 0") + ");\n}");
-for (var pj = 0; pj < g.pi; pj++) out.push(sel + pg(pj) + " {\nbox-sizing: border-box;\npadding-" + (g.x ? "left" : "top") + ": " + g.len + ";\n}");
+if (!g.auto) for (var pj = 0; pj < g.pi; pj++) out.push(sel + pg(pj) + " {\nbox-sizing: border-box;\npadding-" + (g.x ? "left" : "top") + ": " + g.len + ";\n}");
 /* PINNED LAST: ALONG THE SHEET'S OWN AXIS THE OTHER PAGE ENDS EXACTLY WHERE THE PINNED PAGE BEGINS, SO THE PINNED PAGE ONLY FOLLOWS SIDEWAYS SCROLLING. FOLLOWING ALONG THE AXIS DRAGGED THE MENU UP OVER THE ABOUT TEXT ON A PHONE */
 var tl = g.x ? "translate3d(0, calc(var(--k-sy, 0px) * -1 * " + ff + "), 0)" : "translate3d(calc(var(--k-sx, 0px) * -1 * " + ff + "), 0, 0)";
 out.push(sel + pg(g.pi) + " {\ntransform: " + tl + ";\n}");
@@ -5748,7 +5759,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#e879f9";
+var BD_BUILD = "#b91c1c";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;

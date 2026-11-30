@@ -324,11 +324,8 @@ B = { l: B.l - 24, t: B.t - 24, r: B.r + 24, b: B.b + 24 };
 fr.style.width = Math.round(B.r - B.l) + "px";
 fr.style.height = Math.round(B.b - B.t) + "px";
 fr.style.transform = "translate(" + (t.ox + B.l * t.s).toFixed(1) + "px," + (t.oy + B.t * t.s).toFixed(1) + "px) scale(" + t.s.toFixed(4) + ")";
-/* THE ENGINE'S FLAT DRAWING IGNORES A PAGE'S OWN MARGINS: DRAW EACH PAPER INSIDE ITS MARGINS HERE, SO DRAGGING A PAGE EDGE SHOWS ON THE PAGE */
-var pmCSS = G.slots.map(function (sl) {
-var m = sl.pm, h = Math.max(0, (sl.slot.b - sl.slot.t) - m.t - m.b);
-return '#bd-spread .bd-ly-pane[data-page="' + sl.q.id + '"] > .bd-ly-paper{margin:' + m.t + "px " + m.r + "px " + m.b + "px " + m.l + "px !important;min-height:0 !important;height:" + h + "px !important;overflow:hidden !important}";
-}).join("");
+/* THE PAPER IS DRAWN AS THE ENGINE PUBLISHES IT: A PAGE'S OWN MARGINS ARE SPACE INSIDE THE PAPER (THE SHEET'S PAPER SHOWS THERE), NOT A SMALLER PAPER */
+var pmCSS = "";
 var key = k.id + "|" + U.device + "|" + (E.S.undo ? E.S.undo.length : 0) + "|" + JSON.stringify(k.box || {}) + "|" + JSON.stringify(G.rect) + "|" + pmCSS;
 if (fr.bdFor === key) return;
 fr.bdFor = key;
@@ -478,7 +475,8 @@ var k = sheetOf(p.id);
 var a = F(isFrame(p) ? "Strip" : "Page", txt("page.title", p.title || "", "Name")) + styleFields(pageLook(p, k), k ? ownLook(p) : undefined), h = "";
 if (!isFrame(p)) h += F("Type", seg("type", isBlog(p) ? "blog" : "page", [["page", "Page"], ["blog", "Blog"]]));
 h += F("Description", txt("page.desc", p.desc || "", "For Google and link previews", true));
-if (k && ["l", "r", "t", "b"].some(function (s) { return (p.box || {})["m" + s + (phone() ? "M" : "")]; })) h += F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="pm0">Clear margins</button>');
+var cpm = k ? curPM(geo(k), p.id) : null;
+if (cpm && (cpm.l || cpm.r || cpm.t || cpm.b)) h += F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="pm0">Clear margins</button>');
 if (!isFrame(p) && !isBlog(p)) h += F("&nbsp;", confirmBtn("del", "Delete page", "del-yes"));
 return R(a, h);
 }
@@ -837,7 +835,7 @@ type: function (v) { var p = page(U.p); change(function () { p.blog = v === "blo
 "look.deco": function (v) { change(function () { setLook("deco", v); }); },
 "look.edge": function (v) { change(function () { setLook("edge", v); }); },
 "look-reset": function () { var p = page(U.p); change(function () { var b = p.box || {}; p.mode = "sheet"; ["card", "cardA", "blur", "radius", "shadow", "rim"].forEach(function (x) { delete b[x]; }); p.pattern = ""; }); say("Back to the sheet’s look"); },
-pm0: function () { var p = page(U.p), M = phone() ? "M" : ""; change(function () { ["l", "r", "t", "b"].forEach(function (s) { if (p.box) delete p.box["m" + s + M]; }); }); },
+pm0: function () { var p = page(U.p), M = phone() ? "M" : "", k = sheetOf(p.id); change(function () { p.box = p.box || {}; ["l", "r", "t", "b"].forEach(function (s) { if (M) p.box["m" + s + M] = "0"; else delete p.box["m" + s]; }); }); },
 arrows: function (v) { var s = site(); change(function () { s.postArrows = Object.assign({}, s.postArrows || {}, { on: !!v }, v ? { look: v } : {}); }); },
 bloghead: function (v) { change(function () { site().blogHead = v; }); },
 posthead: function (v) { change(function () { site().postHead = v; }); },
@@ -987,6 +985,8 @@ m[side] = Math.min(val, Math.max(0, room));
 var p = page(U.p), M = phone() ? "M" : "";
 p.box = p.box || {};
 p.box["m" + side + M] = pct(m[side], side);
+/* A DESKTOP DRAG STAYS ON THE DESKTOP WHEN THE PHONE LAYS THE SHEET THE OTHER WAY (samt Cover: side by side on desktop, stacked on a phone) */
+if (!M && DRAG.k && E.sheetAx(DRAG.k, true) !== E.sheetAx(DRAG.k, false) && (p.box["m" + side + "M"] === "" || p.box["m" + side + "M"] == null)) p.box["m" + side + "M"] = "0";
 say(nameOf(p) + " · " + names[side] + " margin " + Math.round(m[side] / dim * 100) + "%");
 }
 drawMap();

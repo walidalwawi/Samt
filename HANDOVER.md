@@ -184,3 +184,9 @@ Checked by reading site/admin/office.js (v12) and driving it in headless Chrome 
 11. NOT TESTED AT ALL: Safari, touch drags (every drag was checked with a mouse in Chrome). Walid works only on iPad/iPhone Safari. Before saying anything works: ask him for a screenshot, or use ?bd-debug.
 
 HOW TO WORK WITH WALID FROM HERE: one change at a time; before building, say in one line what will change on the LIVE site; never call something done that was only seen in headless Chrome; when the engine and his rule disagree (pin), say so first instead of explaining the engine.
+
+### FIX LIST progress (30 Nov 20:45, Opus)
+- 1 DONE for side-by-side sheets (engine, grid.js, BD_BUILD #b91c1c): sheetPinGeo → g.auto when the pinned page is the LAST of two pages on an x sheet. The sheet slides only until the opened page's far edge meets the window: what stays of the pinned page = sheet ml + that page's own ml (len), no padding on the other pane. Samt desktop: About ml 0 → Menu is pushed off when About opens; About ml 15% → About fills 0–1088 and Menu stays at 1088–1280 (measured in the office Window). Stacked sheets (y: samt phone, walidalwawi Cover) are unchanged — there a page is as long as its text, so the strip stays. Pinned-FIRST on x is not done (no site uses it). k.pin still exists in the data and still marks the rest strip for the insets of the pages below.
+- 2 DONE: Isolate no longer shrinks the paper to the page margins (export never does: on a sheet a page's margins are space inside the paper). Text lies where it lies on the site.
+- 3 DONE in the office: a desktop page-margin drag writes "0" into the phone key when the phone lays the sheet the other way; Clear margins on Phone writes "0" (a blank would fall back to the desktop); the button shows whenever the page really has a margin on that device.
+- 4–11 still open.
