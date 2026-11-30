@@ -495,7 +495,8 @@ if (!isFrame(p)) h += F("Type", seg("type", isBlog(p) ? "blog" : "page", [["page
 h += F("Description", txt("page.desc", p.desc || "", "For Google and link previews", true));
 var cpm = k ? curPM(geo(k), p.id) : null;
 if (cpm && (cpm.l || cpm.r || cpm.t || cpm.b)) h += F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="pm0">Clear margins</button>');
-if (!isFrame(p) && !isBlog(p)) h += F("&nbsp;", confirmBtn("del", "Delete page", "del-yes"));
+var np = isBlog(p) ? posts(p.id).length : 0;
+h += F("&nbsp;", confirmBtn("del", isFrame(p) ? "Delete strip" : isBlog(p) ? (np ? "Delete blog and " + np + (np === 1 ? " post" : " posts") : "Delete blog") : "Delete page", "del-yes"));
 return R(a, h);
 }
 function postBar(p) {
@@ -771,6 +772,19 @@ k.pages[i] = pid;
 say(nameOf(page(pid)) + " and " + nameOf(page(at)) + " changed places");
 }
 
+/* A NEW BLOCK AT THE END OF THE PAGE (BEFORE ITS ARROWS), IN THE COLUMN OF THE BLOCK ABOVE IT */
+function addEl(p, v) {
+var d = E.elDefaults(v);
+var el = { id: E.uid(), type: v, d: { x: 0, y: E.bottomOf(p, "d") + (p.els.length ? 3 : 0), w: Math.min(d.w, site().cols), h: d.h }, m: null, props: d.props };
+if (v === "text") el.props.html = "<p>Write here.</p>";
+if (v === "quote") el.props.html = "<p>A quote.</p>";
+var at = p.els.length;
+while (at > 0 && p.els[at - 1].type === "pager") at--;
+if (E.nCols(p) > 1) el.col = at > 0 ? E.colOf(p.els[at - 1], p) : 1;
+p.els.splice(at, 0, el);
+return el;
+}
+
 /* TAPS */
 var DO = {
 key: function () { var v = ($("bd-of-key").value || "").trim(); if (!v) return; try { localStorage.setItem(KEY, v); } catch (err) {} location.reload(); },
@@ -834,19 +848,45 @@ draw();
 var p = page(U.p);
 if (!p) return;
 var parent = p.parent;
-if (sheetOf(p.id)) change(function () { offSheets(p.id); }, true);
-E.S.pageId = p.id;
-E.delPage();
+/* A BLOG GOES WITH ITS POSTS (NO POST IS LEFT WITHOUT ITS BLOG); UNDO BRINGS ALL OF THEM BACK */
+var ids = [p.id].concat(!parent && isBlog(p) ? posts(p.id).map(function (q) { return q.id; }) : []);
+var left = P().order.filter(function (id) { return ids.indexOf(id) < 0 && page(id) && page(id).kind !== "pin"; });
+if (!left.length) { U.confirm = ""; say("A site needs at least one page"); return drawBar(); }
+var wasHome = ids.some(function (id) { return page(id).slug === "" && page(id).kind !== "pin"; });
+change(function () {
+ids.forEach(function (id) {
+offSheets(id);
+var i = P().order.indexOf(id);
+if (i > -1) P().order.splice(i, 1);
+delete P().pages[id];
+});
+P().order.forEach(function (id) { var q = page(id); if (q) q.stack = (q.stack || []).filter(function (x) { return ids.indexOf(x) < 0; }); });
+if (wasHome && page(left[0])) page(left[0]).slug = "";
+E.S.pageId = left[0];
+E.S.sel = null;
+}, true);
 U.p = "";
+U.el = "";
 U.confirm = "";
-if (parent) { U.tab = "posts"; U.blog = parent; }
-draw();
+if (parent && page(parent)) { U.tab = "posts"; U.blog = parent; } else U.tab = "";
+if (mode() === "window") { draw(); animTo(100); } else draw();
 },
 "dissolve-yes": function () { var k = selK(); if (!k) return; change(function () { site().sheets = site().sheets.filter(function (x) { return x !== k; }); }, true); U.k = ""; U.confirm = ""; say("The sheet’s pages now lie underneath"); draw(); },
 star: function (v) { var k = selK(); change(function () { E.layWrite(kIndex(k), phone(), { star: +v }); }); },
 ax: function (v) { var k = selK(); change(function () { if (phone()) k.axisM = v; else k.axis = v; }); },
 out: function (v) { var k = selK(); change(function () { k.out = v; if (v === "posts" && !k.sliver) k.sliver = 36; }); },
-type: function (v) { var p = page(U.p); change(function () { p.blog = v === "blog"; }); },
+type: function (v) {
+var p = page(U.p);
+if (!p) return;
+if (v === "page" && posts(p.id).length) { var n = posts(p.id).length; return say("Delete its " + n + (n === 1 ? " post" : " posts") + " first"); }
+/* A BLOG PAGE SHOWS ITS POSTS AS CARDS: TYPE → BLOG ADDS THE POST CARDS BLOCK WHEN THE PAGE HAS NONE; TYPE → PAGE TAKES IT AWAY AGAIN */
+change(function () {
+p.blog = v === "blog";
+if (v === "blog" && !p.els.some(function (e) { return e.type === "posts"; })) addEl(p, "posts");
+if (v === "page") p.els = p.els.filter(function (e) { return e.type !== "posts"; });
+});
+if (mode() === "window") restage();
+},
 "look.color": function (v) { change(function () { setLook("color", v); }); },
 "look.deco": function (v) { change(function () { setLook("deco", v); }); },
 "look.edge": function (v) { change(function () { setLook("edge", v); }); },
@@ -868,15 +908,8 @@ vault: function (v) { U.back[v] = !U.back[v]; keepUI(); drawBar(); },
 var p = page(U.p);
 if (!p) return;
 if ((v === "image" || v === "gallery") && !files) { var f = $("bd-of-file"); f.multiple = v === "gallery"; f.bdEl = ""; f.bdNew = v; f.click(); return; }
-var d = E.elDefaults(v);
-var el = { id: E.uid(), type: v, d: { x: 0, y: E.bottomOf(p, "d") + (p.els.length ? 3 : 0), w: Math.min(d.w, site().cols), h: d.h }, m: null, props: d.props };
-if (v === "text") el.props.html = "<p>Write here.</p>";
-if (v === "quote") el.props.html = "<p>A quote.</p>";
-var at = p.els.length;
-while (at > 0 && p.els[at - 1].type === "pager") at--;
-if (E.nCols(p) > 1) el.col = at > 0 ? E.colOf(p.els[at - 1], p) : 1;
 E.snap();
-p.els.splice(at, 0, el);
+var el = addEl(p, v);
 E.changed();
 U.el = el.id;
 U.focusNew = el.id;

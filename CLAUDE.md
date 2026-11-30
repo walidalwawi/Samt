@@ -330,3 +330,4 @@ Ask before assuming.
 - 30 Nov 21:50 (office v18): fix list 5 — engine toasts and caught errors show in the reading line (red = failed), status shows the engine warning. office.html ?v=18.
 - 30 Nov 21:55 (office v19): fix list 6 — reading line clears on pointerup / pointercancel, Desktop|Phone, tabs and selection; results fade after 4 s. office.html ?v=19.
 - 30 Nov 22:00 (office v20): fix list 7 — a restack that sheetPinOrder would undo is refused with a reading-line note. office.html ?v=20.
+- 30 Nov 22:10 (office v21): fix list 8 — Delete strip / Delete blog and N posts with the in-bar confirm; Type → Blog adds a Post cards block, Type → Page removes it (refused while posts exist). office.html ?v=21.
