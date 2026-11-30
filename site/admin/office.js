@@ -1,9 +1,10 @@
-/* THE SIMPLE OFFICE (28 Nov) — A SMALL, PLAIN FRONT FOR THE SAME SITES.
-IT OWNS NO DATA AND NO ENGINE: THE FULL BACK OFFICE (admin.html) RUNS UNSEEN IN A FRAME AND DOES THE SAVING, THE PREVIEW AND THE PUBLISH.
-THREE SCREENS ONLY: PAGES · ONE PAGE · ONE SHEET. BLACK ON WHITE, NO COLOUR CODES. */
+/* THE SIMPLE OFFICE (28 Nov, v2 30 Nov) — A SMALL, PLAIN FRONT FOR THE SAME SITES.
+IT OWNS NO DATA AND NO ENGINE: THE FULL BACK OFFICE (admin.html) RUNS UNSEEN IN A FRAME AND DOES THE SAVING, THE DRAWING AND THE PUBLISH.
+v2 (Walid): HOME IS THE MAP — EVERY SHEET PULLED APART, TOP TO BOTTOM, WITH ITS REAL PAGES ON IT. TAP A PAGE AND IT COMES TO THE MIDDLE; YOU EDIT ON THE PAGE ITSELF.
+A PATH LINE ALWAYS SAYS WHERE YOU ARE: MAP › SHEET › PAGE. */
 (function () {
 var E = null;
-var U = { view: "pages", pageId: null, blogId: null, sheet: -1, see: false, device: "phone", confirm: "", busy: "", ready: false };
+var U = { view: "map", pageId: null, blogId: null, sheet: -1, device: "", sel: "", details: false, confirm: "", busy: "", ready: false };
 var $ = function (id) { return document.getElementById(id); };
 var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
 var KEY = "bd-gh-key";
@@ -32,7 +33,6 @@ E.snap();
 fn();
 E.changed();
 if (!quiet) draw();
-preview();
 }
 
 /* START: THE KEY, THEN THE ENGINE */
@@ -89,162 +89,316 @@ var pb = $("bd-of-pub");
 if (pb) pb.disabled = !E.hasDraft() || !!U.busy;
 }
 
+/* THE PATH LINE: WHERE YOU ARE, EVERY STEP TAPPABLE */
+function path() {
+var a = [["Map", "home", ""]];
+var p = U.view === "page" ? page(U.pageId) : U.view === "posts" ? page(U.blogId) : null;
+var k = U.view === "sheet" ? U.sheet : -1;
+var chain = [];
+if (p) {
+if (p.parent && page(p.parent)) chain.push(page(p.parent));
+chain.push(p);
+k = sheetOfPage(chain[0].id);
+}
+if (k > -1 && sheets()[k]) a.push(["Sheet " + (k + 1) + " · " + (sheets()[k].name || ""), "sheet", k]);
+else if (p) a.push(["Underneath", "home", ""]);
+chain.forEach(function (q, i) {
+var last = i === chain.length - 1;
+if (isBlog(q) && !(last && U.view === "page")) a.push([nameOf(q) + " · posts", "posts", q.id]);
+else a.push([(q.parent ? "Post · " : "Page · ") + (q.h1 || nameOf(q)), "page", q.id]);
+});
+return '<nav class="bd-of-path" aria-label="Where you are">' + a.map(function (x, i) {
+var last = i === a.length - 1;
+return (i ? '<span class="bd-of-sep" aria-hidden="true">›</span>' : "") + (last && i ? '<span class="bd-of-here">' + esc(x[0]) + "</span>" : '<button class="bd-of-step" data-do="' + x[1] + '" data-v="' + esc(x[2]) + '">' + esc(x[0]) + "</button>");
+}).join("") + "</nav>";
+}
+
 /* DRAW */
 function draw() {
 if (!U.ready) return;
+if (!U.device) U.device = window.innerWidth < 860 ? "phone" : "desk";
 var site = (window.BD_SITES || []).map(function (s) {
 var on = E.REPO && E.REPO.repo === s.repo;
 return '<button class="bd-of-tab' + (on ? " is-on" : "") + '" data-do="site" data-v="' + esc(s.repo) + '">' + esc(s.name) + "</button>";
 }).join("");
 var top = '<header class="bd-of-top"><div class="bd-of-sites">' + site + '</div><span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + '</span><button class="bd-of-btn" data-do="undo">Undo</button><button class="bd-of-btn is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button></header>";
-var body = U.view === "page" ? pageView() : U.view === "sheet" ? sheetView() : U.view === "posts" ? postsView() : pagesView();
-var see = '<section class="bd-of-see" id="bd-of-see"><div class="bd-of-seebar"><button class="bd-of-tab' + (U.device === "phone" ? " is-on" : "") + '" data-do="device" data-v="phone">Phone</button><button class="bd-of-tab' + (U.device === "desk" ? " is-on" : "") + '" data-do="device" data-v="desk">Desktop</button><button class="bd-of-btn bd-of-back" data-do="see">Back to editing</button></div><div class="bd-of-stage" id="bd-of-stage"><iframe id="bd-of-prev" title="How the page looks"></iframe></div></section>';
-var keep = $("bd-of-edit") ? $("bd-of-edit").scrollTop : 0;
-$("bd-of-app").className = "bd-of-app" + (U.see ? " is-see" : "");
-$("bd-of-app").innerHTML = top + '<main class="bd-of-edit" id="bd-of-edit">' + body + '<button class="bd-of-btn bd-of-seebtn" data-do="see">See the page</button><p class="bd-of-foot"><a href="/admin">Open the full office</a></p></main>' + see;
-$("bd-of-edit").scrollTop = keep;
-preview(true);
+var body = U.view === "page" ? pageView() : U.view === "sheet" ? sheetView() : U.view === "posts" ? postsView() : mapView();
+var keep = $("bd-of-main") ? $("bd-of-main").scrollTop : 0;
+var same = $("bd-of-app").getAttribute("data-view") === U.view;
+$("bd-of-app").className = "bd-of-app is-v-" + U.view;
+$("bd-of-app").setAttribute("data-view", U.view);
+$("bd-of-app").innerHTML = top + path() + '<main class="bd-of-main" id="bd-of-main">' + body + "</main>";
+if (same) $("bd-of-main").scrollTop = keep;
+if (U.view === "map") thumbs();
+if (U.view === "page") stage();
 }
-function row(label, sub, act, v, more) {
-return '<button class="bd-of-row" data-do="' + act + '" data-v="' + esc(v) + '"><span class="bd-of-rowname">' + esc(label) + '</span><span class="bd-of-rowsub">' + esc(sub || "") + '</span><span class="bd-of-chev" aria-hidden="true">›</span></button>' + (more || "");
+function row(label, sub, act, v) {
+return '<button class="bd-of-row" data-do="' + act + '" data-v="' + esc(v) + '"><span class="bd-of-rowname">' + esc(label) + '</span><span class="bd-of-rowsub">' + esc(sub || "") + '</span><span class="bd-of-chev" aria-hidden="true">›</span></button>';
 }
 function pageRow(p) {
 if (isBlog(p)) return row(nameOf(p), posts(p.id).length + " posts", "posts", p.id);
 return row(nameOf(p), isFrame(p) ? "automatic" : "", "page", p.id);
 }
 
-/* SCREEN 1: PAGES */
-function pagesView() {
-var h = '<h1 class="bd-of-h1">Pages</h1>';
+/* SCREEN 1: THE MAP — THE SHEETS PULLED APART, TOP TO BOTTOM */
+var AX = { rx: 56, rz: -36 };
+function plate(items, paper) {
+var small = window.innerWidth < 860;
+var tw = small ? 96 : window.innerWidth >= 1100 ? 190 : 150;
+var th = tw * 2;
+var gap = 10;
+var lab = 26;
+var cols = Math.min(2, Math.max(1, items.length));
+var rows = Math.max(1, Math.ceil(items.length / cols));
+var W = cols * tw + (cols - 1) * gap + 20;
+var H = rows * (th + lab) + (rows - 1) * gap + 20;
+var c = Math.cos(-AX.rz * Math.PI / 180);
+var sn = Math.sin(-AX.rz * Math.PI / 180);
+var bw = Math.ceil(W * c + H * sn);
+var bh = Math.ceil((W * sn + H * c) * Math.cos(AX.rx * Math.PI / 180));
+var cells = items.map(function (it) {
+if (it.stack) return '<button class="bd-of-cellp is-stack" data-do="posts" data-v="' + esc(it.id) + '" style="width:' + tw + "px;height:" + (th + lab) + 'px"><span class="bd-of-stackart" style="height:' + th + 'px"><i></i><i></i><i></i></span><span class="bd-of-cap">' + esc(it.name) + "</span></button>";
+return '<button class="bd-of-cellp' + (it.id === U.pageId ? " is-last" : "") + '" data-do="' + (it.blog ? "page" : "page") + '" data-v="' + esc(it.id) + '" style="width:' + tw + "px;height:" + (th + lab) + 'px" aria-label="Open ' + esc(it.name) + '"><span class="bd-of-shot" style="height:' + th + 'px"><iframe class="bd-of-thumbfr" data-page="' + esc(it.id) + '" tabindex="-1" aria-hidden="true" style="transform:scale(' + tw / 390 + ')"></iframe></span><span class="bd-of-cap">' + esc(it.name) + "</span></button>";
+}).join("");
+return '<div class="bd-of-platebox" style="width:' + bw + "px;height:" + bh + 'px"><div class="bd-of-plate" style="width:' + W + "px;height:" + H + "px;margin:" + (-H / 2) + "px 0 0 " + (-W / 2) + "px;grid-template-columns:repeat(" + cols + "," + tw + "px);background:" + paper + '">' + cells + "</div></div>";
+}
+function mapView() {
+var h = '<div class="bd-of-map">';
 var used = {};
-sheets().forEach(function (k, i) {
-h += '<div class="bd-of-group"><div class="bd-of-ghead"><span>Sheet · ' + esc(k.name || "Sheet") + '</span><button class="bd-of-link" data-do="sheet" data-v="' + i + '">Paper</button></div>';
-(k.pages || []).forEach(function (id) { if (page(id)) { used[id] = 1; h += pageRow(page(id)); } });
-h += "</div>";
+var ks = sheets();
+ks.forEach(function (k, i) {
+var items = (k.pages || []).filter(page).map(function (id) { used[id] = 1; return { id: id, name: nameOf(page(id)), blog: isBlog(page(id)) }; });
+var see = isNaN(parseFloat(k.alpha)) ? 45 : parseFloat(k.alpha);
+var paper = "rgba(255, 255, 255, " + (1 - see / 100 * 0.75).toFixed(2) + ")";
+var links = items.map(function (it) {
+var q = page(it.id);
+return '<button class="bd-of-step" data-do="page" data-v="' + esc(it.id) + '">' + esc(it.name) + "</button>" + (it.blog ? '<button class="bd-of-step is-sub" data-do="posts" data-v="' + esc(it.id) + '">' + posts(q.id).length + " posts</button>" : "");
+}).join("");
+h += '<section class="bd-of-layer"><div class="bd-of-tag"><span class="bd-of-kind">Sheet ' + (i + 1) + (i === 0 ? " · on top" : "") + '</span><strong class="bd-of-tname">' + esc(k.name || "Sheet") + "</strong>" + links + '<button class="bd-of-step is-sub" data-do="sheet" data-v="' + i + '">Paper</button></div>' + plate(items, paper) + "</section>";
 });
 var under = P().order.map(page).filter(function (p) { return p && !used[p.id] && !p.parent && p.kind !== "pin"; });
-h += '<div class="bd-of-group"><div class="bd-of-ghead"><span>Underneath · no sheet</span></div>' + under.map(pageRow).join("") + '<button class="bd-of-add" data-do="add-page">+ Page</button></div>';
-return h;
+var items = under.map(function (p) { return { id: p.id, name: nameOf(p), blog: isBlog(p) }; });
+P().order.map(page).filter(function (p) { return p && isBlog(p) && posts(p.id).length; }).forEach(function (b) { items.push({ stack: true, id: b.id, name: nameOf(b) + " · " + posts(b.id).length + " posts" }); });
+h += '<section class="bd-of-layer is-under"><div class="bd-of-tag"><span class="bd-of-kind">Underneath · no sheet</span><strong class="bd-of-tname">Pages and posts</strong>' + under.map(function (p) { return '<button class="bd-of-step" data-do="page" data-v="' + esc(p.id) + '">' + esc(nameOf(p)) + "</button>"; }).join("") + '<button class="bd-of-add" data-do="add-page">+ Page</button></div>' + (items.length ? plate(items, "rgba(255, 255, 255, 1)") : "") + "</section>";
+return h + '</div><p class="bd-of-foot"><a href="/admin">Open the full office</a></p>';
+}
+/* THE SMALL PAGES ON THE MAP: THE REAL PAGE, DRAWN ONCE, NO SCRIPT */
+var shotCSS = { at: "", css: "" };
+function thumbs() {
+var list = document.querySelectorAll(".bd-of-thumbfr");
+if (!list.length) return;
+var stamp = "";
+try { stamp = E.stateJSON ? String(E.stateJSON().length) + "|" + E.S.undo.length : String(Date.now()); } catch (err) { stamp = String(Date.now()); }
+if (shotCSS.at !== stamp) { shotCSS.css = E.exportCSS(); shotCSS.at = stamp; }
+var i = 0;
+var next = function () {
+var fr = list[i++];
+if (!fr || !fr.isConnected) return;
+var p = page(fr.getAttribute("data-page"));
+if (p) {
+try {
+var doc = E.exportLayered(p, p.title);
+var body = E.layerDoc(p, "view");
+fr.srcdoc = doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + shotCSS.css.replace(/<\/style/gi, "<\\/style") + "\nhtml::after{display:none}\n</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n</body>"; });
+} catch (err) {}
+}
+setTimeout(next, 60);
+};
+next();
 }
 
 /* SCREEN 1b: A BLOG'S POSTS */
 function postsView() {
 var b = page(U.blogId);
-if (!b) { U.view = "pages"; return pagesView(); }
+if (!b) { U.view = "map"; return mapView(); }
 var list = posts(b.id);
-var h = '<button class="bd-of-crumb" data-do="home">‹ Pages</button><h1 class="bd-of-h1">' + esc(nameOf(b)) + "</h1>";
-h += '<div class="bd-of-group"><div class="bd-of-ghead"><span>The blog page itself</span></div>' + row("Edit the blog page", "", "page", b.id) + "</div>";
+var h = '<div class="bd-of-col"><span class="bd-of-kind">Blog</span><h1 class="bd-of-h1">' + esc(nameOf(b)) + "</h1>";
+h += '<div class="bd-of-group">' + row("Open the blog page itself", "", "page", b.id) + "</div>";
 h += '<div class="bd-of-group"><div class="bd-of-ghead"><span>Posts · ' + list.length + "</span></div>";
 list.forEach(function (q, i) {
-h += '<div class="bd-of-rowwrap">' + row(q.h1 || q.title || "Untitled", "", "page", q.id) + '<span class="bd-of-ud"><button class="bd-of-mini" data-do="post-up" data-v="' + q.id + '"' + (i ? "" : " disabled") + ' aria-label="Move up">↑</button><button class="bd-of-mini" data-do="post-down" data-v="' + q.id + '"' + (i < list.length - 1 ? "" : " disabled") + ' aria-label="Move down">↓</button></span></div>';
+var im = E.postCover ? E.postCover(q) : null;
+var src = "";
+try { src = im && (im.file || im.assetId) ? E.imgSrc(im, "edit") : ""; } catch (err) {}
+h += '<div class="bd-of-rowwrap">' + (src ? '<img class="bd-of-thumb" src="' + esc(src) + '" alt="">' : '<span class="bd-of-thumb"></span>') + row(q.h1 || q.title || "Untitled", "", "page", q.id) + '<span class="bd-of-ud"><button class="bd-of-mini" data-do="post-up" data-v="' + q.id + '"' + (i ? "" : " disabled") + ' aria-label="Move up">↑</button><button class="bd-of-mini" data-do="post-down" data-v="' + q.id + '"' + (i < list.length - 1 ? "" : " disabled") + ' aria-label="Move down">↓</button></span></div>';
 });
-h += '<button class="bd-of-add" data-do="add-post">+ Post</button></div>';
+h += '<button class="bd-of-add" data-do="add-post">+ Post</button></div></div>';
 return h;
 }
 
-/* SCREEN 2: ONE PAGE */
+/* SCREEN 2: ONE PAGE, IN THE MIDDLE. YOU EDIT ON THE PAGE ITSELF; THE BAR BELOW IT ACTS ON WHAT YOU TAPPED */
 function field(label, html) { return '<label class="bd-of-field"><span class="bd-of-label">' + esc(label) + "</span>" + html + "</label>"; }
 function input(path, v, ph) { return '<input class="bd-of-in" data-set="' + path + '" value="' + esc(v) + '" placeholder="' + esc(ph || "") + '">'; }
-function blockView(p, e, i, n) {
-var t = e.type;
-var head = '<div class="bd-of-bhead"><span class="bd-of-bname">' + esc(NAMES[t] || t) + '</span><span class="bd-of-ud"><button class="bd-of-mini" data-do="el-up" data-v="' + e.id + '"' + (i ? "" : " disabled") + ' aria-label="Move up">↑</button><button class="bd-of-mini" data-do="el-down" data-v="' + e.id + '"' + (i < n - 1 ? "" : " disabled") + ' aria-label="Move down">↓</button>' + (U.confirm === "el:" + e.id ? '<button class="bd-of-mini is-warn" data-do="el-del-yes" data-v="' + e.id + '">Remove</button><button class="bd-of-mini" data-do="no">Keep</button>' : '<button class="bd-of-mini" data-do="ask" data-v="el:' + e.id + '" aria-label="Remove this block">✕</button>') + "</span></div>";
-var b = "";
-if (t === "text" || t === "quote") {
-b = '<div class="bd-of-tools"><button class="bd-of-mini" data-cmd="bold" aria-label="Bold"><b>B</b></button><button class="bd-of-mini" data-cmd="italic" aria-label="Italic"><i>I</i></button></div><div class="bd-of-text" contenteditable="true" data-text="' + e.id + '">' + (e.props.html || "") + "</div>";
-} else if (t === "image") {
-var src = e.props.file || e.props.assetId ? E.imgSrc(e.props, "edit") : "";
-b = (src ? '<img class="bd-of-thumb is-one" src="' + esc(src) + '" alt="">' : '<div class="bd-of-empty">No image yet</div>') + '<button class="bd-of-btn" data-do="pick" data-v="' + e.id + '">' + (src ? "Replace the image" : "Choose an image") + "</button>" + field("Caption", input("el." + e.id + ".caption", e.props.caption || "")) + field("Description for people who cannot see it", input("el." + e.id + ".alt", e.props.alt || ""));
-} else if (t === "gallery") {
-b = '<div class="bd-of-strip">' + (e.props.items || []).map(function (it) {
-return '<span class="bd-of-cell"><img class="bd-of-thumb" src="' + esc(E.imgSrc(it, "edit")) + '" alt=""><button class="bd-of-mini bd-of-x" data-do="item-del" data-v="' + e.id + "|" + it.id + '" aria-label="Remove this image">✕</button></span>';
-}).join("") + '</div><button class="bd-of-btn" data-do="pick" data-v="' + e.id + '">Add images</button>';
-} else if (t === "embed") {
-b = field("Video address (Vimeo or YouTube link)", input("el." + e.id + ".url", e.props.url || "", "https://vimeo.com/…")) + field("Name of the video", input("el." + e.id + ".title", e.props.title || ""));
-} else {
-b = '<p class="bd-of-note">' + esc(AUTO[t] || "Edit this in the full office.") + "</p>";
+function elOf(id) { var p = page(U.pageId); return p ? p.els.filter(function (x) { return x.id === id; })[0] : null; }
+function barHTML() {
+var p = page(U.pageId);
+if (!p) return "";
+var e = elOf(U.sel);
+if (!e) {
+if (isFrame(p)) return '<span class="bd-of-barnote">This strip works by itself. Its links follow your pages.</span>';
+return '<span class="bd-of-barnote">Tap anything on the page to change it, or add:</span><button class="bd-of-add" data-do="add-el" data-v="text">+ Text</button><button class="bd-of-add" data-do="add-el" data-v="image">+ Image</button><button class="bd-of-add" data-do="add-el" data-v="gallery">+ Images</button><button class="bd-of-add" data-do="add-el" data-v="embed">+ Video</button><button class="bd-of-btn bd-of-right" data-do="details">Page details</button>';
 }
-return '<div class="bd-of-block">' + head + b + "</div>";
+var t = e.type;
+var i = p.els.indexOf(e);
+var h = '<strong class="bd-of-barname">' + esc(NAMES[t] || t) + "</strong>";
+if (t === "text" || t === "quote") h += '<button class="bd-of-mini" data-cmd="bold" aria-label="Bold"><b>B</b></button><button class="bd-of-mini" data-cmd="italic" aria-label="Italic"><i>I</i></button><span class="bd-of-barnote">Type on the page.</span>';
+else if (t === "image") h += '<button class="bd-of-btn" data-do="pick" data-v="' + e.id + '">Replace</button><input class="bd-of-in is-bar" data-set="el.' + e.id + '.caption" value="' + esc(e.props.caption || "") + '" placeholder="Caption" aria-label="Caption"><input class="bd-of-in is-bar" data-set="el.' + e.id + '.alt" value="' + esc(e.props.alt || "") + '" placeholder="Describe the image" aria-label="Description for people who cannot see it">';
+else if (t === "gallery") h += '<button class="bd-of-btn" data-do="pick" data-v="' + e.id + '">Add images</button><span class="bd-of-strip">' + (e.props.items || []).map(function (it) { return '<span class="bd-of-cell"><img class="bd-of-thumb" src="' + esc(E.imgSrc(it, "edit")) + '" alt=""><button class="bd-of-mini bd-of-x" data-do="item-del" data-v="' + e.id + "|" + it.id + '" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>";
+else if (t === "embed") h += '<input class="bd-of-in is-bar is-wide" data-set="el.' + e.id + '.url" value="' + esc(e.props.url || "") + '" placeholder="Vimeo or YouTube link" aria-label="Video link">';
+else h += '<span class="bd-of-barnote">' + esc(AUTO[t] || "Edit this in the full office.") + "</span>";
+h += '<span class="bd-of-ud bd-of-right"><button class="bd-of-mini" data-do="el-up" data-v="' + e.id + '"' + (i ? "" : " disabled") + ' aria-label="Move up">↑</button><button class="bd-of-mini" data-do="el-down" data-v="' + e.id + '"' + (i < p.els.length - 1 ? "" : " disabled") + ' aria-label="Move down">↓</button>' + (U.confirm === "el:" + e.id ? '<button class="bd-of-mini is-warn" data-do="el-del-yes" data-v="' + e.id + '">Remove</button><button class="bd-of-mini" data-do="no">Keep</button>' : '<button class="bd-of-mini" data-do="ask" data-v="el:' + e.id + '">Remove</button>') + '<button class="bd-of-btn is-main" data-do="unsel">Done</button></span>';
+return h;
+}
+function bar() { var b = $("bd-of-bar"); if (b) b.innerHTML = barHTML(); }
+function detailsHTML(p) {
+var k = sheetOfPage(p.id);
+var canDel = !isFrame(p) && !isBlog(p) && k < 0;
+return '<div class="bd-of-sheetup"><div class="bd-of-bhead"><strong>Page details</strong><button class="bd-of-btn" data-do="details">Close</button></div>' + field("Name", input("page.title", p.title || "")) + (p.parent ? field("Heading on the card and the page", input("page.h1", p.h1 || "", p.title || "")) : "") + field("Short description (for Google and link previews)", input("page.desc", p.desc || "")) + (canDel ? '<div class="bd-of-danger">' + (U.confirm === "page" ? '<span>Delete this page for good?</span><button class="bd-of-btn is-warn" data-do="page-del-yes">Delete</button><button class="bd-of-btn" data-do="no">Keep</button>' : '<button class="bd-of-link" data-do="ask" data-v="page">Delete this page</button>') + "</div>" : "") + "</div>";
 }
 function pageView() {
 var p = page(U.pageId);
-if (!p) { U.view = "pages"; return pagesView(); }
-var blog = p.parent ? page(p.parent) : null;
-var back = blog ? '<button class="bd-of-crumb" data-do="posts" data-v="' + blog.id + '">‹ ' + esc(nameOf(blog)) + "</button>" : isBlog(p) ? '<button class="bd-of-crumb" data-do="posts" data-v="' + p.id + '">‹ ' + esc(nameOf(p)) + "</button>" : '<button class="bd-of-crumb" data-do="home">‹ Pages</button>';
-var k = sheetOfPage(p.id);
-var where = blog ? "A post in " + nameOf(blog) + ". It opens underneath the sheets." : k > -1 ? "Lies on the sheet " + (sheets()[k].name || "") + "." : "Lies underneath, on no sheet.";
-var h = back + '<h1 class="bd-of-h1">' + esc(nameOf(p)) + '</h1><p class="bd-of-note">' + esc(where) + "</p>";
-if (!isFrame(p)) {
-h += '<div class="bd-of-group">' + field("Name", input("page.title", p.title || "")) + (p.parent ? field("Heading on the card and the page", input("page.h1", p.h1 || "", p.title || "")) : "") + field("Short description (for Google and link previews)", input("page.desc", p.desc || "")) + "</div>";
-}
-h += '<div class="bd-of-ghead"><span>What is on this page</span></div>';
-p.els.forEach(function (e, i) { h += blockView(p, e, i, p.els.length); });
-if (!isFrame(p)) h += '<div class="bd-of-adds"><button class="bd-of-add" data-do="add-el" data-v="text">+ Text</button><button class="bd-of-add" data-do="add-el" data-v="image">+ Image</button><button class="bd-of-add" data-do="add-el" data-v="gallery">+ Images</button><button class="bd-of-add" data-do="add-el" data-v="embed">+ Video</button></div>';
-var canDel = !isFrame(p) && !isBlog(p) && k < 0;
-if (canDel) h += '<div class="bd-of-danger">' + (U.confirm === "page" ? '<span>Delete this page for good?</span><button class="bd-of-btn is-warn" data-do="page-del-yes">Delete</button><button class="bd-of-btn" data-do="no">Keep</button>' : '<button class="bd-of-link" data-do="ask" data-v="page">Delete this page</button>') + "</div>";
-return h;
+if (!p) { U.view = "map"; return mapView(); }
+return '<div class="bd-of-desk"><div class="bd-of-deskbar"><span class="bd-of-kind">' + (p.parent ? "Post" : isFrame(p) ? "Strip" : "Page") + '</span><strong class="bd-of-tname">' + esc(p.h1 || nameOf(p)) + '</strong><span class="bd-of-right"><button class="bd-of-tab' + (U.device === "phone" ? " is-on" : "") + '" data-do="device" data-v="phone">Phone</button><button class="bd-of-tab' + (U.device === "desk" ? " is-on" : "") + '" data-do="device" data-v="desk">Desktop</button></span></div><div class="bd-of-stage" id="bd-of-stage"><iframe id="bd-of-prev" title="The page. Tap it to edit."></iframe></div><div class="bd-of-bar" id="bd-of-bar">' + barHTML() + "</div>" + (U.details ? detailsHTML(p) : "") + "</div>";
 }
 
 /* SCREEN 3: ONE SHEET */
 function sheetView() {
 var k = sheets()[U.sheet];
-if (!k) { U.view = "pages"; return pagesView(); }
+if (!k) { U.view = "map"; return mapView(); }
 var pp = E.paperOf(k.alpha, k.blur, E.SHEET_DEFAULTS.alpha);
 var plain = /^#[0-9a-f]{6}$/i.test(String(k.color || ""));
-var h = '<button class="bd-of-crumb" data-do="home">‹ Pages</button><h1 class="bd-of-h1">Sheet · ' + esc(k.name || "") + '</h1><p class="bd-of-note">A sheet is one piece of paper that holds one or two pages.</p>';
+var h = '<div class="bd-of-col"><span class="bd-of-kind">Sheet ' + (U.sheet + 1) + '</span><h1 class="bd-of-h1">' + esc(k.name || "") + '</h1><p class="bd-of-note">A sheet is one piece of paper that holds one or two pages.</p>';
 h += '<div class="bd-of-group">' + field("Name", input("sheet.name", k.name || ""));
 h += '<label class="bd-of-field"><span class="bd-of-label">Paper</span><input class="bd-of-range" type="range" min="0" max="100" step="1" value="' + pp.thick + '" data-paper="1" aria-label="Paper, from thin tracing paper to solid"><span class="bd-of-ends"><span>Thin tracing paper</span><span>Solid paper</span></span></label>';
 h += plain ? field("Paper colour", '<input class="bd-of-color" type="color" data-set="sheet.color" value="' + esc(k.color) + '">') : '<p class="bd-of-note">This paper has a two-colour fade. Change it in the full office.</p>';
-h += '</div><div class="bd-of-ghead"><span>Pages on this sheet</span></div><div class="bd-of-group">' + (k.pages || []).map(function (id) { return page(id) ? pageRow(page(id)) : ""; }).join("") + "</div>";
+h += '</div><div class="bd-of-ghead"><span>Pages on this sheet</span></div><div class="bd-of-group">' + (k.pages || []).map(function (id) { return page(id) ? pageRow(page(id)) : ""; }).join("") + "</div></div>";
 return h;
 }
 
-/* THE PREVIEW: THE REAL PAGE, BUILT BY THE ENGINE */
-function previewPage() {
-if (U.view === "page" && page(U.pageId)) return page(U.pageId);
-if (U.view === "posts" && page(U.blogId)) return page(U.blogId);
-if (U.view === "sheet" && sheets()[U.sheet]) { var k = sheets()[U.sheet]; return page(k.main) || page((k.pages || [])[0]); }
-var home = P().order.map(page).filter(function (p) { return p && p.slug === "" && p.kind !== "pin"; })[0];
-return home || page(P().order[0]);
-}
-function preview(now) {
-clearTimeout(prevT);
-prevT = setTimeout(function () {
+/* THE PAGE IN THE MIDDLE: THE REAL PAGE, BUILT BY THE ENGINE, THEN MADE EDITABLE IN PLACE */
+function stage(keepScroll) {
 var fr = $("bd-of-prev");
-var p = previewPage();
+var p = page(U.pageId);
 if (!fr || !p) return;
-var stage = $("bd-of-stage");
-if (!stage.offsetWidth) return;
 try {
 var css = E.exportCSS();
 var js = E.exportJS();
 var doc = E.exportLayered(p, p.title + " — " + P().site.name);
 var body = E.layerDoc(p, "view");
-var keep = null;
-try {
-var fd = fr.contentDocument;
-if (fd && fr.bdPage === p.id) { keep = []; fd.querySelectorAll(".bd-ly-content, .bd-ly-pane").forEach(function (x, i) { keep[i] = x.scrollTop; }); }
-} catch (err) {}
-window.__bdOfKeep = keep;
+window.__bdOfKeep = keepScroll || null;
 var back = "<script>try{var k=parent.__bdOfKeep;if(k){document.querySelectorAll(\".bd-ly-content, .bd-ly-pane\").forEach(function(x,i){if(k[i])x.scrollTop=k[i];});}}catch(e){}<\/script>";
-fr.bdPage = p.id;
-fr.srcdoc = doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + "\n</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n" + back + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
+/* MAKE THE PAGE EDITABLE AS SOON AS IT IS THERE, NOT ONCE EVERY IMAGE HAS LOADED */
+var old = null;
+try { old = fr.contentDocument; } catch (err) {}
+clearInterval(fr.bdT);
+var tries = 0;
+fr.bdT = setInterval(function () {
+var fd = null;
+try { fd = fr.contentDocument; } catch (err) {}
+if (++tries > 400 || !fr.isConnected) return clearInterval(fr.bdT);
+if (!fd || fd === old || fd.readyState === "loading" || !fd.getElementById("bd-ly")) return;
+clearInterval(fr.bdT);
+hook();
+}, 50);
+fr.srcdoc = doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + "\nhtml::after{display:none}\n.bd-of-can{cursor:pointer}\n.bd-of-can:hover{outline:1px dashed rgba(0,0,0,0.35);outline-offset:6px}\n.bd-of-on{outline:2px solid #111111 !important;outline-offset:6px}\n[contenteditable]{cursor:text;-webkit-user-select:text;user-select:text}\n[contenteditable]:focus{outline:2px solid #111111;outline-offset:6px}\n</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n" + back + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
 } catch (err) {
-fr.srcdoc = "<p style=\"font:14px sans-serif;padding:20px\">The preview could not be drawn.</p>";
+fr.srcdoc = "<p style=\"font:14px sans-serif;padding:20px\">The page could not be drawn.</p>";
 }
 fit();
-}, now ? 30 : 500);
+}
+function scrolls() {
+var keep = null;
+try {
+var fd = $("bd-of-prev").contentDocument;
+keep = [];
+fd.querySelectorAll(".bd-ly-content, .bd-ly-pane").forEach(function (x, i) { keep[i] = x.scrollTop; });
+} catch (err) {}
+return keep;
+}
+function restage() { stage(scrolls()); bar(); }
+function mark() {
+try {
+var fd = $("bd-of-prev").contentDocument;
+fd.querySelectorAll(".bd-of-on").forEach(function (n) { n.classList.remove("bd-of-on"); });
+var n = U.sel && fd.querySelector(".bd-e-" + U.sel);
+if (n && !n.isContentEditable) n.classList.add("bd-of-on");
+} catch (err) {}
+}
+function hook() {
+var fr = $("bd-of-prev");
+var p = page(U.pageId);
+var fd = null;
+try { fd = fr.contentDocument; } catch (err) {}
+if (!fd || !p) return;
+var mine = {};
+p.els.forEach(function (e) {
+var n = fd.querySelector(".bd-e-" + e.id);
+if (!n) return;
+mine[e.id] = n;
+n.setAttribute("data-of", e.id);
+if (e.type === "text" || e.type === "quote") {
+n.setAttribute("contenteditable", "true");
+n.setAttribute("spellcheck", "true");
+n.addEventListener("focus", function () { if (U.sel !== e.id) { U.sel = e.id; U.confirm = ""; bar(); mark(); } });
+n.addEventListener("input", function () {
+typed("text:" + e.id, function () { e.props.html = E.cleanHTML ? E.cleanHTML(n.innerHTML) : n.innerHTML; });
+});
+} else n.classList.add("bd-of-can");
+});
+/* TAPS ON THE PAGE: A BLOCK OF THIS PAGE IS CHOSEN; A LINK TO ANOTHER PAGE OPENS THAT PAGE HERE */
+fd.defaultView.addEventListener("click", function (ev) {
+var t = ev.target;
+var blk = t.closest ? t.closest("[data-of]") : null;
+var a = t.closest ? t.closest("a[href]") : null;
+if (blk) {
+var e = elOf(blk.getAttribute("data-of"));
+var auto = e && (e.type === "posts" || e.type === "sheetmenu" || e.type === "indexlink" || e.type === "postinfo" || e.type === "pager" || e.type === "menubtn");
+if (!(auto && a)) {
+if (a) ev.preventDefault();
+if (!blk.isContentEditable) { ev.preventDefault(); ev.stopPropagation(); }
+if (U.sel !== blk.getAttribute("data-of")) { U.sel = blk.getAttribute("data-of"); U.confirm = ""; bar(); mark(); }
+return;
+}
+}
+if (a) {
+ev.preventDefault();
+ev.stopPropagation();
+var href = a.getAttribute("href") || "";
+if (/^https?:|^mailto:|^#/.test(href)) return;
+var slug = href.replace(/^\/+|\/+$/g, "").replace(/\.html$/, "");
+var q = P().order.map(page).filter(function (x) { return x && x.kind !== "pin" && (x.slug || "") === slug; })[0];
+if (q && q.id !== U.pageId) DO.page(q.id);
+return;
+}
+if (U.sel) { U.sel = ""; bar(); mark(); }
+}, true);
+mark();
+if (U.focusNew && mine[U.focusNew]) {
+var n = mine[U.focusNew];
+U.focusNew = "";
+try {
+n.scrollIntoView({ block: "center" });
+fr.contentWindow.focus();
+n.focus();
+var rg = fd.createRange();
+rg.selectNodeContents(n);
+var sl = fd.defaultView.getSelection();
+sl.removeAllRanges();
+sl.addRange(rg);
+} catch (err) {}
+}
 }
 function fit() {
 var fr = $("bd-of-prev");
 var st = $("bd-of-stage");
 if (!fr || !st || !st.offsetWidth) return;
-var w = U.device === "phone" ? 390 : 1280;
-var h = U.device === "phone" ? 780 : 800;
-var sc = Math.min(1, st.clientWidth / w, st.clientHeight / h);
+var cw = st.clientWidth;
+var ch = st.clientHeight;
+var w = U.device === "phone" ? Math.min(cw, 430) : Math.max(cw, 1100);
+var sc = Math.min(1, cw / w);
 fr.style.width = w + "px";
-fr.style.height = h + "px";
+fr.style.height = Math.round(ch / sc) + "px";
 fr.style.transform = "scale(" + sc + ")";
-fr.style.left = Math.max(0, (st.clientWidth - w * sc) / 2) + "px";
+fr.style.left = Math.max(0, Math.round((cw - w * sc) / 2)) + "px";
 }
 
 /* IMAGES */
@@ -285,7 +439,8 @@ if (add.length) change(function () { e.props.items = (e.props.items || []).conca
 }
 } catch (err) {}
 U.busy = "";
-draw();
+status();
+restage();
 }
 
 /* TAPS */
@@ -301,22 +456,23 @@ if (E.REPO && E.REPO.repo === v) return;
 try { E.saveNow && E.saveNow(); localStorage.setItem(SITE, v); } catch (err) {}
 location.reload();
 },
-home: function () { U.view = "pages"; U.confirm = ""; draw(); },
-page: function (v) { U.view = "page"; U.pageId = v; U.confirm = ""; E.S.pageId = v; E.S.sel = null; draw(); $("bd-of-edit").scrollTop = 0; },
-posts: function (v) { U.view = "posts"; U.blogId = v; U.confirm = ""; draw(); $("bd-of-edit").scrollTop = 0; },
-sheet: function (v) { U.view = "sheet"; U.sheet = +v; U.confirm = ""; draw(); $("bd-of-edit").scrollTop = 0; },
-see: function () { U.see = !U.see; draw(); },
-device: function (v) { U.device = v; draw(); },
-undo: function () { E.doUndo(); draw(); },
-ask: function (v) { U.confirm = v; draw(); },
-no: function () { U.confirm = ""; draw(); },
+home: function () { U.view = "map"; U.confirm = ""; U.sel = ""; U.details = false; draw(); },
+page: function (v) { U.view = "page"; U.pageId = v; U.confirm = ""; U.sel = ""; U.details = false; E.S.pageId = v; E.S.sel = null; draw(); },
+posts: function (v) { U.view = "posts"; U.blogId = v; U.confirm = ""; draw(); $("bd-of-main").scrollTop = 0; },
+sheet: function (v) { U.view = "sheet"; U.sheet = +v; U.confirm = ""; draw(); $("bd-of-main").scrollTop = 0; },
+device: function (v) { U.device = v; var k = scrolls(); draw(); stage(k); },
+details: function () { U.details = !U.details; U.confirm = ""; var k = scrolls(); draw(); stage(k); },
+unsel: function () { U.sel = ""; U.confirm = ""; bar(); mark(); try { $("bd-of-prev").contentDocument.activeElement.blur(); } catch (err) {} },
+undo: function () { var k = U.view === "page" ? scrolls() : null; E.doUndo(); draw(); if (k) stage(k); },
+ask: function (v) { U.confirm = v; if (U.view === "page" && v !== "page") bar(); else { var k = scrolls(); draw(); if (U.view === "page") stage(k); } },
+no: function () { U.confirm = ""; if (U.view === "page" && !U.details) bar(); else { var k = scrolls(); draw(); if (U.view === "page") stage(k); } },
 publish: async function () {
 if (U.busy) return;
 U.busy = "Publishing…";
 status();
 try { await E.publish(); } catch (err) {}
 U.busy = "";
-draw();
+status();
 },
 "add-page": function () {
 var last = P().order[P().order.length - 1];
@@ -342,12 +498,23 @@ var parent = p && p.parent;
 E.S.pageId = U.pageId;
 E.delPage();
 U.confirm = "";
+U.details = false;
+U.pageId = null;
 if (parent) { U.view = "posts"; U.blogId = parent; }
-else U.view = "pages";
+else U.view = "map";
 draw();
 },
-"add-el": function (v) {
+"add-el": function (v, files) {
 var p = page(U.pageId);
+/* AN IMAGE BLOCK IS ONLY MADE ONCE AN IMAGE IS CHOSEN, SO NO EMPTY BOX IS LEFT ON THE PAGE */
+if ((v === "image" || v === "gallery") && !files) {
+var f = $("bd-of-file");
+f.multiple = v === "gallery";
+f.bdEl = "";
+f.bdNew = v;
+f.click();
+return;
+}
 var d = E.elDefaults(v);
 var el = { id: E.uid(), type: v, d: { x: 0, y: E.bottomOf(p, "d") + (p.els.length ? 3 : 0), w: Math.min(d.w, P().site.cols), h: d.h }, m: null, props: d.props };
 if (v === "text") el.props.html = "<p>Write here.</p>";
@@ -355,36 +522,61 @@ if (v === "text") el.props.html = "<p>Write here.</p>";
 var at = p.els.length;
 while (at > 0 && p.els[at - 1].type === "pager") at--;
 if (E.nCols(p) > 1) el.col = at > 0 ? E.colOf(p.els[at - 1], p) : 1;
-change(function () { p.els.splice(at, 0, el); });
+E.snap();
+p.els.splice(at, 0, el);
+E.changed();
+U.sel = el.id;
+U.focusNew = el.id;
+if (files) return addImages(el.id, files);
+restage();
 },
-"el-up": function (v) { E.S.pageId = U.pageId; E.S.sel = v; E.moveEl(-1); E.S.sel = null; draw(); preview(); },
-"el-down": function (v) { E.S.pageId = U.pageId; E.S.sel = v; E.moveEl(1); E.S.sel = null; draw(); preview(); },
+"el-up": function (v) { E.S.pageId = U.pageId; E.S.sel = v; E.moveEl(-1); E.S.sel = null; restage(); },
+"el-down": function (v) { E.S.pageId = U.pageId; E.S.sel = v; E.moveEl(1); E.S.sel = null; restage(); },
 "el-del-yes": function (v) {
 var p = page(U.pageId);
 U.confirm = "";
-change(function () { p.els = p.els.filter(function (x) { return x.id !== v; }); });
+U.sel = "";
+E.snap();
+p.els = p.els.filter(function (x) { return x.id !== v; });
+E.changed();
+restage();
 },
 "item-del": function (v) {
 var a = v.split("|");
-var e = page(U.pageId).els.filter(function (x) { return x.id === a[0]; })[0];
-if (e) change(function () { e.props.items = e.props.items.filter(function (it) { return it.id !== a[1]; }); });
+var e = elOf(a[0]);
+if (!e) return;
+E.snap();
+e.props.items = e.props.items.filter(function (it) { return it.id !== a[1]; });
+E.changed();
+restage();
 },
 pick: function (v) {
 var f = $("bd-of-file");
-var e = page(U.pageId).els.filter(function (x) { return x.id === v; })[0];
+var e = elOf(v);
 f.multiple = !!e && e.type === "gallery";
 f.bdEl = v;
+f.bdNew = "";
 f.click();
 }
 };
 document.addEventListener("click", function (ev) {
 var c = ev.target.closest("[data-cmd]");
-if (c) { ev.preventDefault(); document.execCommand(c.getAttribute("data-cmd")); return; }
+if (c) {
+ev.preventDefault();
+try {
+var fd = $("bd-of-prev").contentDocument;
+fd.execCommand(c.getAttribute("data-cmd"));
+var n = U.sel && fd.querySelector(".bd-e-" + U.sel);
+if (n) n.dispatchEvent(new Event("input", { bubbles: true }));
+} catch (err) {}
+return;
+}
 var b = ev.target.closest("[data-do]");
 if (!b || b.disabled) return;
 var f = DO[b.getAttribute("data-do")];
 if (f) f(b.getAttribute("data-v"));
 });
+document.addEventListener("pointerdown", function (ev) { if (ev.target.closest("[data-cmd]")) ev.preventDefault(); });
 document.addEventListener("mousedown", function (ev) { if (ev.target.closest("[data-cmd]")) ev.preventDefault(); });
 
 /* TYPING: SAVED QUIETLY, THE SCREEN IS NOT REDRAWN UNDER THE FINGERS */
@@ -408,7 +600,13 @@ function typed(key, fn) {
 if (snapped !== key) { E.snap(); snapped = key; }
 fn();
 clearTimeout(typeT);
-typeT = setTimeout(function () { E.changed(); snapped = ""; status(); preview(); }, 450);
+typeT = setTimeout(function () {
+E.changed();
+snapped = "";
+status();
+/* A FIELD CHANGED SOMETHING THE PAGE SHOWS (CAPTION, VIDEO LINK): REDRAW THE PAGE, NOT WHILE TYPING ON IT */
+if (U.view === "page" && /^el\./.test(key)) stage(scrolls());
+}, key.indexOf("text:") === 0 ? 450 : 700);
 }
 document.addEventListener("input", function (ev) {
 var t = ev.target;
@@ -420,20 +618,20 @@ var n = E.paperNums(parseFloat(t.value) || 0);
 k.alpha = n.see;
 k.blur = n.blur;
 });
-else if (t.hasAttribute("data-text")) typed("text:" + t.getAttribute("data-text"), function () {
-var e = page(U.pageId).els.filter(function (x) { return x.id === t.getAttribute("data-text"); })[0];
-if (e) e.props.html = E.cleanHTML ? E.cleanHTML(t.innerHTML) : t.innerHTML;
-});
 });
 document.addEventListener("change", function (ev) {
 var t = ev.target;
 if (t.id !== "bd-of-file") return;
 var files = Array.prototype.slice.call(t.files || []);
 var el = t.bdEl;
+var make = t.bdNew;
 t.value = "";
-addImages(el, files);
+t.bdNew = "";
+if (!files.length) return;
+if (make) DO["add-el"](make, files);
+else addImages(el, files);
 });
 document.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && ev.target.id === "bd-of-key") DO.key(); });
-window.addEventListener("resize", fit);
+window.addEventListener("resize", function () { if (U.view === "page") fit(); });
 boot();
 })();
