@@ -84,10 +84,10 @@ Rules the engine enforces that the UI must respect: a sheet holds at most two pa
 Walid never chooses a pinned page any more. Three rules replace it, none of them a setting:
 
 1. **A sheet slides until its far edge meets the screen edge, then stops.** If the sheet is shorter than two screens, part of the page the screen rested on stays in view (Samt: Menu stays beside About). The hidden page must be drawn the size it really shows (Samt About = 1088 wide, not 1280 squeezed by the pin).
-2. **A post opening pushes its own blog's sheet away.** (Already in the engine: `site.postGo`, `k.out`.) For any other page underneath: a sheet covering more than half the screen slides away, a smaller one stays. The model shows this as a plain line in the sheet's settings.
-3. **Pages underneath start beside whatever part of a staying sheet is on the screen.** (Engine: `sheetInsets`, `--bd-pin-*`.)
+2. **A post opening pushes its own blog's sheet away.** (Already in the engine: `site.postGo`, `k.out`.) Every other sheet that is not the top sheet also slides away for a page underneath.
+3. **The very top sheet, if it holds no blog, stays, and everything under it starts beside it** — lower sheets and pages underneath alike (Walid, 30 Nov 16:23). This is what the engine's pinned sheet already does (`sheetPinOrder` keeps it on top, `sheetPinAbove`, `sheetInsets`, `--bd-pin-*`), so the office sets `k.pin` on exactly that sheet: top of the stack, no blog page on it. If Walid restacks, the pin follows the new top sheet. Edge to handle in plain words: a top sheet that covers the whole screen leaves no room under it.
 
-First step is UI only: the office has no pin control and sets `k.pin` itself (a staying two-page sheet pins the page the screen rests on), so the live sites and the Safari-sensitive runtime do not change. Only later, with a way to test Safari, move rule 1 into the runtime and delete pin from the engine.
+First step is UI only: the office has no pin control and sets `k.pin` itself (the top sheet, when it holds no blog, pins the page the screen rests on), so the live sites and the Safari-sensitive runtime do not change. Only later, with a way to test Safari, move rule 1 into the runtime and delete pin from the engine.
 
 ### Order of work
 

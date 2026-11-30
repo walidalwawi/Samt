@@ -619,8 +619,8 @@ function drawSet() {
       h += '<div class="bd-f"><label>screen rests on · ' + dev + "</label>" + seg("star", Math.min(d.star, 1), k.pages.map(function (id, i) { return [i, S.pages[id].name]; })) + "</div>";
       h += '<div class="bd-f"><button data-do="swap">swap the two pages</button></div>';
     }
-    var gr = geo(k).rect, vv = V(), on = Math.max(0, Math.min(gr.r, vv.w) - Math.max(gr.l, 0)) * Math.max(0, Math.min(gr.b, vv.h) - Math.max(gr.t, 0)) / (vv.w * vv.h);
-    h += '<div class="bd-f"><label>when a page underneath opens · ' + dev + "</label>" + (on > 0.5 ? "slides away (it covers " + Math.round(on * 100) + "% of the screen)" : "stays. pages underneath start beside it (it covers " + Math.round(on * 100) + "% of the screen)") + "</div>";
+    var topOne = S.sheets[0] === k, hasBlog = k.pages.some(function (id) { return S.pages[id].blog; });
+    h += '<div class="bd-f"><label>when a page underneath opens</label>' + (topOne && !hasBlog ? "stays. it is the top sheet, so everything under it starts beside it." : hasBlog ? "slides away when one of its posts opens." : "slides away.") + "</div>";
     h += '<div class="bd-f"><label>paper · thin tracing → solid</label><input type="range" min="0" max="100" step="5" data-set="paper" value="' + (k.paper | 0) + '"></div>';
     h += '<div class="bd-f"><button data-do="edges0">full screen (clear the sheet margins · ' + dev + ")</button></div>";
     h += '<div class="bd-f">' + (S.confirm === "dissolve" ? 'pages go underneath. <button class="is-red is-on" data-do="dissolve-yes">dissolve</button> <button data-do="no">keep</button>' : '<button class="is-red" data-do="ask" data-v="dissolve">dissolve sheet</button>') + "</div>";
