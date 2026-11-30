@@ -5,16 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Back office · sheets and map (working model)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* TOKENS */
 :root {
---bd-ink: #111111;
---bd-paper: #ffffff;
---bd-grey: #d4d4d4;
---bd-red: #e3241b;
---bd-pink: #f7b9c2;
---bd-mute: #777777;
+--bd-ground: #f3f1ef;
+--bd-card: #ffffff;
+--bd-ink: #1c1c1e;
+--bd-mute: #8e8e93;
+--bd-faint: #c9c8c6;
+--bd-line: #e4e2df;
+--bd-track: #e9e7e4;
+--bd-page: #e2e3e5;
+--bd-post: #9b9b9e;
+--bd-red: #e0312b;
+--bd-pink: #f1b3b6;
+--bd-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.05);
 }
 /* BASE */
 * {
@@ -26,378 +32,398 @@ margin: 0;
 height: 100%;
 }
 body {
-background: var(--bd-paper);
+background: var(--bd-ground);
 color: var(--bd-ink);
-font-family: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
-font-size: 17px;
-line-height: 1.15;
+font-family: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif;
+font-size: 14px;
+line-height: 1.3;
 -webkit-user-select: none;
 user-select: none;
 -webkit-tap-highlight-color: transparent;
 }
 button,
 input,
+select,
 textarea {
 font: inherit;
 color: inherit;
 }
 button {
-background: var(--bd-paper);
-border: 1.5px solid var(--bd-ink);
-border-radius: 0;
-padding: 4px 9px;
-min-height: 34px;
-cursor: pointer;
-}
-button.is-on {
-background: var(--bd-ink);
-color: var(--bd-paper);
-}
-button.is-red {
-border-color: var(--bd-red);
-color: var(--bd-red);
-}
-button.is-red.is-on {
-background: var(--bd-red);
-color: var(--bd-paper);
-}
-input[type=text] {
 border: 0;
-border-bottom: 1.5px solid var(--bd-ink);
-border-radius: 0;
-padding: 4px 0;
-width: 100%;
-background: transparent;
--webkit-user-select: text;
-user-select: text;
-}
-input[type=range] {
-width: 100%;
-accent-color: var(--bd-ink);
-}
-textarea {
-width: 100%;
-height: 120px;
-border: 1.5px solid var(--bd-ink);
-font-family: monospace;
-font-size: 11px;
--webkit-user-select: text;
-user-select: text;
+background: none;
+padding: 0;
+cursor: pointer;
 }
 /* FRAME */
 .bd-app {
 display: grid;
 grid-template-columns: 320px 1fr;
-grid-template-rows: auto 1fr;
 height: 100%;
 }
-.bd-top {
-grid-column: 1 / 3;
-display: flex;
-align-items: center;
-gap: 8px;
-padding: 6px 10px;
-border-bottom: 1.5px solid var(--bd-ink);
-}
-.bd-path {
-flex: 1;
-font-size: 19px;
-font-weight: 500;
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
-}
-.bd-path b {
-font-weight: 600;
-}
-.bd-path span {
-color: var(--bd-mute);
-}
-/* SHEETS PANEL */
+/* LEFT PANEL */
 .bd-side {
-border-right: 1.5px solid var(--bd-ink);
+position: relative;
 display: flex;
 flex-direction: column;
 min-height: 0;
+padding: 22px 0 18px;
 }
 .bd-add {
 display: flex;
 align-items: center;
 gap: 8px;
-padding: 10px;
-font-size: 22px;
+padding: 0 0 0 139px;
+height: 34px;
+}
+.bd-plus {
+width: 22px;
+font-size: 24px;
+font-weight: 400;
+line-height: 1;
+color: var(--bd-red);
+text-align: center;
+}
+.bd-chip {
+height: 32px;
+padding: 0 14px;
+border-radius: 9px;
+background: var(--bd-card);
+box-shadow: var(--bd-shadow);
+font-weight: 500;
+}
+.bd-chip:active {
+background: var(--bd-track);
+}
+.bd-chip.is-quiet {
+background: var(--bd-track);
+box-shadow: none;
+}
+.bd-chip.is-red {
+color: var(--bd-red);
+}
+.bd-chip.is-on {
+background: var(--bd-ink);
+color: var(--bd-card);
 }
 .bd-list {
 position: relative;
 flex: 1;
-overflow: auto;
-padding: 6px 0 20px;
+overflow-y: auto;
+overflow-x: hidden;
+padding: 14px 0 30px;
 }
 .bd-redline {
 position: absolute;
-left: 124px;
+left: 150px;
 top: 0;
 bottom: 0;
 width: 0;
-border-left: 2px solid var(--bd-red);
+border-left: 1.5px solid var(--bd-red);
 pointer-events: none;
+z-index: 2;
 }
 .bd-row {
 position: relative;
-margin: 0 0 22px;
+margin: 0 0 16px;
 }
-.bd-shname {
+.bd-cap {
 display: inline-block;
-margin-left: 124px;
-padding: 1px 6px 2px;
-border: 1.5px solid var(--bd-ink);
-border-bottom: 0;
-background: var(--bd-paper);
-font-weight: 600;
+padding: 2px 0 5px;
+font-size: 11px;
+font-weight: 500;
+color: var(--bd-mute);
 touch-action: none;
 cursor: grab;
 }
-.bd-row.is-sel .bd-shname {
-background: var(--bd-ink);
-color: var(--bd-paper);
+.bd-row.is-sel .bd-cap {
+color: var(--bd-ink);
 }
-.bd-shbox {
-display: inline-flex;
-gap: 4px;
-padding: 4px;
-border: 1.5px solid var(--bd-ink);
-background: var(--bd-paper);
+.bd-mini {
+position: relative;
+background: var(--bd-card);
+border: 1px solid var(--bd-ink);
+border-radius: 3px;
+touch-action: none;
+cursor: grab;
 }
-.bd-shbox.is-y {
-flex-direction: column;
+.bd-row.is-sel .bd-mini {
+box-shadow: 0 0 0 1.5px var(--bd-ink), var(--bd-shadow);
 }
-.bd-row.is-drop .bd-shbox {
-outline: 3px solid var(--bd-red);
+.bd-row.is-drop .bd-mini {
+box-shadow: 0 0 0 2.5px var(--bd-red);
 }
 .bd-p {
-position: relative;
-width: 104px;
-height: 46px;
-padding: 3px 5px;
-background: var(--bd-grey);
-border: 1.5px solid transparent;
+position: absolute;
+background: var(--bd-page);
+border: 1px solid var(--bd-ink);
+border-radius: 2px;
+padding: 2px 4px;
+font-size: 10px;
+line-height: 1.2;
 overflow: hidden;
 touch-action: none;
 cursor: grab;
-font-size: 15px;
-}
-.bd-p.is-star {
-border-color: var(--bd-red);
 }
 .bd-p.is-sel {
 background: var(--bd-ink);
-color: var(--bd-paper);
+color: var(--bd-card);
 }
 .bd-p.is-drop {
-outline: 3px solid var(--bd-red);
+box-shadow: 0 0 0 2.5px var(--bd-red);
 }
-.bd-p small {
+.bd-p b {
 position: absolute;
-right: 4px;
+left: 4px;
 bottom: 2px;
-font-size: 12px;
-color: var(--bd-red);
-}
-.bd-p.is-pink {
-background: var(--bd-pink);
-}
-.bd-p.is-pink.is-sel {
-background: var(--bd-ink);
-}
-.bd-p.is-stack {
-cursor: default;
-box-shadow: 4px 4px 0 var(--bd-paper), 4px 4px 0 1.5px var(--bd-pink);
-}
-.bd-rule {
-position: relative;
-border-top: 2px solid var(--bd-red);
-margin: 4px 0 10px;
-}
-.bd-rule span {
-position: absolute;
-left: 130px;
-top: 2px;
-font-size: 13px;
-color: var(--bd-red);
+font-weight: 600;
 }
 .bd-under {
-padding: 20px 0 30px 124px;
-min-height: 120px;
+padding: 4px 0 40px 150px;
+min-height: 110px;
 display: flex;
 flex-direction: column;
-gap: 8px;
+gap: 22px;
 align-items: flex-start;
 }
 .bd-under.is-drop {
-background: #fdeef0;
+background: rgba(224, 49, 43, 0.06);
+}
+.bd-u {
+position: relative;
+background: #d5d5d7;
+border-radius: 2px;
+padding: 3px 5px;
+font-size: 10px;
+overflow: hidden;
+touch-action: none;
+cursor: grab;
+}
+.bd-u.is-sel {
+background: var(--bd-ink);
+color: var(--bd-card);
+}
+.bd-stack {
+position: relative;
+background: var(--bd-post);
+border: 1px solid #6f6f72;
+border-radius: 2px;
+margin: 0 12px 10px 0;
+box-shadow: 5px 5px 0 -1px #b3b3b6, 5px 5px 0 0 #6f6f72, 10px 10px 0 -1px #c6c6c8, 10px 10px 0 0 #6f6f72;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 12px;
+font-weight: 600;
+}
+.bd-stack::before {
+content: "";
+position: absolute;
+left: 50%;
+bottom: 62%;
+height: 60%;
+border-left: 1px solid var(--bd-ink);
 }
 .bd-ghost {
 position: fixed;
 z-index: 99;
 pointer-events: none;
-padding: 4px 8px;
+padding: 5px 10px;
+border-radius: 8px;
 background: var(--bd-ink);
-color: var(--bd-paper);
-transform: translate(-50%, -130%);
+color: var(--bd-card);
+font-size: 12px;
+transform: translate(-50%, -140%);
 }
-.bd-setbtn {
-border-width: 1.5px 0 0;
-width: 100%;
-text-align: left;
-padding: 8px 10px;
-font-size: 19px;
+.bd-foot {
+padding: 0 0 0 118px;
 }
-.bd-set {
-border-top: 1.5px solid var(--bd-ink);
-padding: 10px;
-max-height: 55%;
-overflow: auto;
-}
-.bd-set h4 {
-margin: 0 0 6px;
-font-size: 15px;
-font-weight: 500;
-color: var(--bd-mute);
-}
-.bd-f {
-margin: 0 0 12px;
-}
-.bd-f label {
-display: block;
-font-size: 14px;
-color: var(--bd-mute);
-margin: 0 0 3px;
-}
-.bd-seg {
+.bd-pop {
+position: absolute;
+left: 16px;
+right: 16px;
+bottom: 62px;
+z-index: 5;
+background: var(--bd-card);
+border-radius: 14px;
+box-shadow: var(--bd-shadow), 0 0 0 1px var(--bd-line);
+padding: 14px;
 display: flex;
-flex-wrap: wrap;
-gap: 0;
+flex-direction: column;
+gap: 10px;
 }
-.bd-seg button {
-margin: 0 -1.5px -1.5px 0;
+.bd-pop textarea {
+width: 100%;
+height: 110px;
+border: 1px solid var(--bd-line);
+border-radius: 8px;
+font-family: ui-monospace, Menlo, monospace;
+font-size: 10px;
+-webkit-user-select: text;
+user-select: text;
 }
-/* MAP */
+/* RIGHT SIDE */
 .bd-main {
 display: flex;
 flex-direction: column;
 min-width: 0;
 min-height: 0;
+padding: 22px 22px 18px 6px;
+gap: 12px;
 }
-.bd-bar {
+.bd-head {
 display: flex;
-flex-wrap: wrap;
 align-items: center;
 gap: 12px;
-padding: 8px 10px;
+height: 34px;
 }
-.bd-say {
+.bd-head h1 {
+margin: 0;
+font-size: 12px;
+font-weight: 600;
+letter-spacing: 0.06em;
+color: var(--bd-red);
+}
+.bd-space {
 flex: 1;
-text-align: right;
-color: var(--bd-mute);
-font-size: 15px;
-min-width: 120px;
 }
+.bd-seg {
+display: inline-flex;
+background: var(--bd-track);
+border-radius: 10px;
+padding: 3px;
+}
+.bd-seg button {
+position: relative;
+height: 28px;
+padding: 0 13px;
+border-radius: 8px;
+font-weight: 500;
+color: var(--bd-mute);
+white-space: nowrap;
+}
+.bd-seg button.is-on {
+background: var(--bd-card);
+color: var(--bd-ink);
+box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.bd-head .bd-seg button.is-on::after {
+content: "";
+position: absolute;
+left: 50%;
+bottom: -9px;
+margin-left: -4px;
+border: 4px solid transparent;
+border-top-color: var(--bd-red);
+}
+/* MAP */
 .bd-map {
 position: relative;
 flex: 1;
 min-height: 0;
 overflow: hidden;
 touch-action: none;
+background: var(--bd-card);
+border-radius: 18px;
+box-shadow: var(--bd-shadow);
+}
+.bd-dot {
+position: absolute;
+width: 3px;
+height: 3px;
+margin: -1.5px 0 0 -1.5px;
+border-radius: 50%;
+background: var(--bd-faint);
+pointer-events: none;
 }
 .bd-mu {
 position: absolute;
 background: var(--bd-pink);
-padding: 5px 7px;
-font-size: 14px;
-overflow: hidden;
 }
 .bd-mu span {
 position: absolute;
-right: 6px;
-bottom: 4px;
-}
-.bd-mu.is-sel {
-outline: 2px solid var(--bd-ink);
+right: 8px;
+bottom: 6px;
+font-size: 11px;
+color: rgba(0, 0, 0, 0.5);
 }
 .bd-ms {
 position: absolute;
-border: 1.5px solid var(--bd-ink);
+border: 1px solid var(--bd-ink);
 }
 .bd-ms.is-sel {
-border-width: 2.5px;
+box-shadow: 0 0 0 1px var(--bd-ink), 0 10px 30px rgba(0, 0, 0, 0.1);
 }
 .bd-mp {
 position: absolute;
-padding: 3px 5px;
-font-size: 14px;
+border: 1px solid var(--bd-ink);
+padding: 5px 7px;
+font-size: 11px;
 overflow: hidden;
-white-space: nowrap;
 }
 .bd-mp.is-sel {
-outline: 2px solid var(--bd-red);
-outline-offset: -2px;
+box-shadow: inset 0 0 0 1.5px var(--bd-red);
+}
+.bd-mp em {
+display: block;
+font-style: normal;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+.bd-blk {
+margin: 6px 0 0;
+padding: 4px 6px;
+border-radius: 4px;
+background: rgba(255, 255, 255, 0.75);
+border: 1px dashed rgba(0, 0, 0, 0.3);
+font-size: 10px;
+white-space: nowrap;
+overflow: hidden;
 }
 .bd-mn {
 position: absolute;
-left: 3px;
-bottom: 2px;
-font-size: 13px;
+left: 5px;
+bottom: 3px;
+font-size: 10px;
 font-weight: 600;
+color: var(--bd-mute);
+pointer-events: none;
 }
 .bd-join {
 position: absolute;
-background: var(--bd-red);
+background: var(--bd-ink);
 pointer-events: none;
 }
 .bd-scr {
 position: absolute;
-border: 2.5px solid var(--bd-red);
+border: 2px solid var(--bd-red);
 pointer-events: none;
 }
 .bd-scr i {
 position: absolute;
-width: 16px;
+width: 18px;
 height: 0;
-border-top: 2.5px solid var(--bd-red);
+border-top: 1.5px solid var(--bd-red);
 }
 .bd-scr i:nth-child(1) {
-left: -15px;
-top: -8px;
+left: -10px;
+top: -1px;
 transform: rotate(45deg);
 }
 .bd-scr i:nth-child(2) {
-right: -15px;
-top: -8px;
+right: -10px;
+top: -1px;
 transform: rotate(-45deg);
 }
 .bd-scr i:nth-child(3) {
-left: -15px;
-bottom: -8px;
+left: -10px;
+bottom: -1px;
 transform: rotate(-45deg);
 }
 .bd-scr i:nth-child(4) {
-right: -15px;
-bottom: -8px;
+right: -10px;
+bottom: -1px;
 transform: rotate(45deg);
-}
-.bd-tags {
-position: absolute;
-display: flex;
-gap: 4px;
-white-space: nowrap;
-transform: translateY(-100%);
-padding-bottom: 16px;
-z-index: 3;
-}
-.bd-tags button {
-min-height: 28px;
-padding: 1px 7px;
-font-size: 15px;
 }
 .bd-h {
 position: absolute;
@@ -406,155 +432,252 @@ height: 44px;
 margin: -22px 0 0 -22px;
 touch-action: none;
 cursor: grab;
+z-index: 3;
 }
 .bd-h::after {
 content: "";
 position: absolute;
 left: 50%;
 top: 50%;
+border-radius: 4px;
 background: var(--bd-red);
 border: 1.5px solid var(--bd-red);
+box-shadow: 0 0 0 2px var(--bd-card);
 }
 .bd-h.is-v::after {
-width: 8px;
+width: 7px;
 height: 30px;
-margin: -15px 0 0 -4px;
+margin: -15px 0 0 -3.5px;
 }
 .bd-h.is-h::after {
 width: 30px;
-height: 8px;
-margin: -4px 0 0 -15px;
+height: 7px;
+margin: -3.5px 0 0 -15px;
 }
 .bd-h.is-page::after {
-background: var(--bd-paper);
+background: var(--bd-card);
 }
-/* EDIT */
-.bd-edit {
-position: absolute;
-inset: 0;
-background: var(--bd-paper);
+/* TABS UNDER THE MAP */
+.bd-tabs {
 display: flex;
-flex-direction: column;
 align-items: center;
-padding: 14px;
-gap: 12px;
-overflow: auto;
+gap: 20px;
+min-height: 26px;
+padding: 0 6px;
 }
-.bd-sheet-ed {
-border: 1.5px solid var(--bd-ink);
-width: min(100%, 520px);
+.bd-tabs button {
+padding: 3px 0;
+font-weight: 500;
+color: var(--bd-mute);
+border-bottom: 1.5px solid transparent;
+white-space: nowrap;
+}
+.bd-tabs button.is-on {
+color: var(--bd-ink);
+border-bottom-color: var(--bd-ink);
+}
+.bd-say {
 flex: 1;
-min-height: 300px;
-padding: 22px;
-background: var(--bd-grey);
+text-align: right;
+font-size: 12px;
+color: var(--bd-mute);
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
 }
-.bd-sheet-ed h2 {
-margin: 0 0 14px;
-font-weight: 600;
-font-size: 30px;
+/* TOOL BAR */
+.bd-bar {
+display: flex;
+flex-wrap: wrap;
+align-items: flex-end;
+gap: 12px 20px;
+min-height: 74px;
+padding: 12px 16px;
+background: var(--bd-card);
+border-radius: 14px;
+box-shadow: var(--bd-shadow);
 }
-.bd-sheet-ed p {
-margin: 0 0 12px;
-max-width: 34em;
+.bd-f label {
+display: block;
+margin: 0 0 5px;
+font-size: 11px;
+color: var(--bd-mute);
+}
+.bd-f input[type=text] {
+width: 150px;
+height: 34px;
+padding: 0 10px;
+border: 1px solid var(--bd-line);
+border-radius: 9px;
+background: var(--bd-card);
 -webkit-user-select: text;
 user-select: text;
+}
+.bd-f input[type=range] {
+display: block;
+width: 150px;
+height: 34px;
+margin: 0;
+accent-color: var(--bd-ink);
+}
+.bd-f select {
+height: 34px;
+padding: 0 8px;
+border: 1px solid var(--bd-line);
+border-radius: 9px;
+background: var(--bd-card);
+}
+.bd-sw {
+display: flex;
+align-items: center;
+gap: 6px;
+height: 34px;
+}
+.bd-sw button {
+width: 22px;
+height: 22px;
+border-radius: 50%;
+border: 1px solid rgba(0, 0, 0, 0.18);
+}
+.bd-sw button.is-on {
+box-shadow: 0 0 0 2px var(--bd-card), 0 0 0 3.5px var(--bd-ink);
+}
+.bd-sw .bd-chip {
+width: auto;
+height: 32px;
+border-radius: 9px;
+border: 0;
+}
+.bd-note {
+font-size: 12px;
+color: var(--bd-mute);
+max-width: 240px;
+padding: 0 0 8px;
+}
+.bd-hint {
+align-self: center;
+color: var(--bd-mute);
 }
 /* PHONE */
 @media (max-width: 760px) {
 .bd-app {
 grid-template-columns: 1fr;
-grid-template-rows: auto auto 1fr;
 height: auto;
 min-height: 100%;
 }
-.bd-top {
-grid-column: 1;
-}
 .bd-side {
-border-right: 0;
-border-bottom: 1.5px solid var(--bd-ink);
+padding: 14px 0 12px;
 }
 .bd-list {
-max-height: 300px;
+max-height: 320px;
 }
-.bd-set {
-max-height: none;
+.bd-main {
+padding: 6px 12px 16px;
+}
+.bd-head {
+flex-wrap: wrap;
+height: auto;
 }
 .bd-map {
-min-height: 440px;
+min-height: 420px;
+flex: none;
+height: 420px;
+}
+.bd-tabs {
+flex-wrap: wrap;
+gap: 6px 18px;
 }
 .bd-say {
 flex-basis: 100%;
 text-align: left;
 }
+.bd-sw {
+flex-wrap: wrap;
+height: auto;
+}
+.bd-f input[type=text],
+.bd-f input[type=range] {
+width: 130px;
+}
 }
 </style>
 </head>
 <body>
-<div class="bd-app" id="bd-app">
-<div class="bd-top">
-<div class="bd-path" id="bd-path"></div>
-<button data-do="undo">undo</button>
-</div>
+<div class="bd-app">
 <div class="bd-side">
-<div class="bd-add">+ <button data-do="add-page">page</button><button data-do="add-sheet">sheet</button></div>
+<div class="bd-add"><span class="bd-plus">+</span><button class="bd-chip" data-do="add-page">page</button><button class="bd-chip" data-do="add-sheet">sheet</button></div>
 <div class="bd-list" id="bd-list"></div>
-<button class="bd-setbtn" data-do="settings" id="bd-setbtn">settings</button>
-<div class="bd-set" id="bd-set" hidden></div>
+<div id="bd-pop"></div>
+<div class="bd-foot"><button class="bd-chip" data-do="site" id="bd-site">site</button></div>
 </div>
 <div class="bd-main">
-<div class="bd-bar">
-<div class="bd-seg"><button data-do="view" data-v="flat">flat</button><button data-do="view" data-v="explode">explode</button></div>
-<div class="bd-seg"><button data-do="device" data-v="desk">desktop</button><button data-do="device" data-v="phone">phone</button></div>
-<div class="bd-say" id="bd-say"></div>
+<div class="bd-head">
+<h1>MAP</h1>
+<div class="bd-seg"><button data-do="view" data-v="flat">Flat</button><button data-do="view" data-v="explode">Explode</button><button data-do="view" data-v="isolate">Isolate</button></div>
+<div class="bd-space"></div>
+<div class="bd-seg"><button data-do="device" data-v="desk">Desktop</button><button data-do="device" data-v="phone">Phone</button></div>
 </div>
 <div class="bd-map" id="bd-map"></div>
+<div class="bd-tabs" id="bd-tabs"></div>
+<div class="bd-bar" id="bd-bar"></div>
 </div>
 </div>
 <script>
 /* ============================================================
-   WORKING MODEL of the back office map (not wired to the sites).
-   Geometry follows the real engine (grid.js sheetGeo):
-   a sheet = 1 or 2 pages along an axis (x side by side, y stacked),
-   the STAR page is the one the screen rests on, the join between
-   two pages always lies on a screen edge, margins cut the sheet's
-   outer edges, each page can have its own margins inside its half.
-   Desktop and phone each have their own axis, star and margins.
+   WORKING MODEL of the back office (not wired to the sites).
+   Layout is Walid's own (30 Nov, IMG_9854-9856): sheets panel on
+   one red line at the left; MAP with Flat | Explode | Isolate and
+   Desktop | Phone; under the map the tabs "sheet · page 1 · page 2"
+   and ONE bar that changes with the tab and the view.
+   Geometry follows the real engine (grid.js sheetGeo): a sheet =
+   1 or 2 pages along an axis, the screen rests on the star page,
+   the join lies on a screen edge, margins cut the outer edges,
+   a page may have its own margins inside its half.
    ============================================================ */
 var WIN = { desk: { w: 1280, h: 800 }, phone: { w: 390, h: 780 } };
-var KEY = "bd-office-model-v1";
+var KEY = "bd-office-model-v2";
+var LX = 150;
+var COLORS = ["#ffffff", "#f4efe4", "#e9e9eb", "#f6d9dc", "#f6e9a8", "#dbe6f3", "#1c1c1e"];
+var FONTS = [["", "Site font"], ["Inter, sans-serif", "Sans"], ["Georgia, serif", "Serif"], ["ui-monospace, Menlo, monospace", "Mono"]];
+var DECOS = [["", "None"], ["lines", "Lines"], ["math", "Math"], ["dots", "Dots"]];
+var TOOLS = ["Text", "Image", "Images", "Video", "Quote", "Line"];
 var SAMT = {
-  site: "samt", device: "desk", view: "flat", sel: null, edit: null, set: false, n: 1,
+  site: "samt", device: "desk", view: "flat", sel: null, n: 1,
   pages: {
-    about: { name: "About" }, menu: { name: "Menu" }, journal: { name: "Journal", blog: true }, library: { name: "Library" },
-    p1: { name: "How To Deseed A Watermelon For Safe Consumption", parent: "journal" },
-    p2: { name: "Handala And The Freeze Point", parent: "journal" },
-    p3: { name: "Militant Improvisation", parent: "journal" },
-    p4: { name: "The Bourgeoi’rtist", parent: "journal" },
-    p5: { name: "Art In Times Of Crisis", parent: "journal" }
+    about: { name: "About", type: "page", style: {}, blocks: ["Text"] },
+    menu: { name: "Menu", type: "page", style: {}, blocks: [] },
+    journal: { name: "Journal", type: "blog", style: {}, blocks: [] },
+    library: { name: "Library", type: "page", style: {}, blocks: [] },
+    p1: { name: "How To Deseed A Watermelon For Safe Consumption", parent: "journal", style: {}, blocks: [] },
+    p2: { name: "Handala And The Freeze Point", parent: "journal", style: {}, blocks: [] },
+    p3: { name: "Militant Improvisation", parent: "journal", style: {}, blocks: [] },
+    p4: { name: "The Bourgeoi’rtist", parent: "journal", style: {}, blocks: [] },
+    p5: { name: "Art In Times Of Crisis", parent: "journal", style: {}, blocks: [] }
   },
   sheets: [
-    { id: "cover", name: "Cover", paper: 5, pin: "menu", pages: ["about", "menu"],
+    { id: "cover", name: "Cover", paper: 5, color: "#ffffff", font: "", deco: "", pages: ["about", "menu"],
       desk: { ax: "x", star: 1, m: { l: 0, r: 1088, t: 0, b: 0 }, pm: { about: { r: 64 } } },
       phone: { ax: "y", star: 1, m: { l: 0, r: 0, t: 0, b: 663 }, pm: {} } },
-    { id: "blogs", name: "Blogs", paper: 5, pin: "", pages: ["journal", "library"],
+    { id: "blogs", name: "Blogs", paper: 5, color: "#ffffff", font: "", deco: "", pages: ["journal", "library"],
       desk: { ax: "y", star: 0, m: { l: 0, r: 192, t: 0, b: 0 }, pm: { journal: { b: 80 }, library: { b: 120 } } },
       phone: { ax: "x", star: 1, m: { l: 0, r: 0, t: 0, b: 0 }, pm: { journal: { b: 78 }, library: { b: 117 } } } }
   ],
   under: ["p1", "p2", "p3", "p4", "p5"]
 };
-var S, HIST = [], T = null, DRAG = null, EAT = false;
+var S, HIST = [], T = null, DRAG = null, EAT = false, UI = { pop: false, confirm: "", copy: "" };
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
 function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.sheets && s.pages) return s; } catch (e) {} return clone(SAMT); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function snap() { HIST.push(JSON.stringify(S)); if (HIST.length > 60) HIST.shift(); }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 function $(id) { return document.getElementById(id); }
-function say(m) { $("bd-say").textContent = m || ""; }
+function say(m) { S.say = m || ""; var n = document.querySelector(".bd-say"); if (n) n.textContent = S.say; }
 function sheet(id) { for (var i = 0; i < S.sheets.length; i++) if (S.sheets[i].id === id) return S.sheets[i]; return null; }
 function sheetOf(pid) { for (var i = 0; i < S.sheets.length; i++) if (S.sheets[i].pages.indexOf(pid) > -1) return S.sheets[i]; return null; }
 function V() { return WIN[S.device]; }
 function mg(o) { return { l: o.l || 0, r: o.r || 0, t: o.t || 0, b: o.b || 0 }; }
+function selK() { return S.sel && S.sel.sheet ? sheet(S.sel.sheet) : null; }
+function selP() { return S.sel && S.sel.page && S.pages[S.sel.page] ? S.sel.page : ""; }
 /* GEOMETRY (same rules as the engine) */
 function geo(k) {
   var v = V(), d = k[S.device], n = k.pages.length, x = d.ax === "x", dim = x ? v.w : v.h, m = mg(d.m);
@@ -569,81 +692,60 @@ function geo(k) {
   return { rect: rect, slots: slots, x: x, dim: dim, star: star, join: n > 1 ? (1 - star) * dim : null };
 }
 function lift(i) { return S.view === "explode" ? (i + 1) * 0.2 * V().h : 0; }
-/* PATH */
-function drawPath() {
-  var h = "<b>" + esc(S.site) + "</b> <span>›</span> map";
-  if (S.sel && S.sel.sheet) { var k = sheet(S.sel.sheet); if (k) h += " <span>›</span> " + esc(k.name); }
-  if (S.sel && !S.sel.sheet && S.sel.page) h += " <span>›</span> underneath";
-  if (S.sel && S.sel.page && S.pages[S.sel.page]) h += " <span>›</span> " + esc(S.pages[S.sel.page].name);
-  if (S.edit) h += " <span>›</span> <b>editing</b>";
-  $("bd-path").innerHTML = h;
+/* LOOK: a page borrows its sheet's styling unless it has its own */
+function eff(pid, k, key) { var st = S.pages[pid].style || {}; if (st[key] !== undefined) return st[key]; return k ? k[key] : { paper: 100, color: "#ffffff", font: "", deco: "" }[key]; }
+function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return "rgba(" + (n >> 16) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a.toFixed(2) + ")"; }
+function dark(hex) { var n = parseInt(hex.slice(1), 16); return (n >> 16) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11 < 110; }
+function decoCSS(d, onDark) {
+  var c = onDark ? "rgba(255,255,255,.22)" : "rgba(0,0,0,.16)";
+  if (d === "lines") return "background-image:repeating-linear-gradient(0deg,transparent 0 11px," + c + " 11px 12px);";
+  if (d === "math") return "background-image:repeating-linear-gradient(0deg,transparent 0 11px," + c + " 11px 12px),repeating-linear-gradient(90deg,transparent 0 11px," + c + " 11px 12px);";
+  if (d === "dots") return "background-image:radial-gradient(" + c + " 1px,transparent 1.6px);background-size:12px 12px;";
+  return "";
 }
-/* SHEETS PANEL */
-function pBox(id, k) {
-  var p = S.pages[id], cls = "bd-p", d = k ? k[S.device] : null;
-  if (!k) cls += " is-pink";
-  if (k && k.pages[Math.min(d.star, k.pages.length - 1)] === id) cls += " is-star";
-  if (S.sel && S.sel.page === id) cls += " is-sel";
-  return '<div class="' + cls + '" data-drag="page" data-pg="' + id + '">' + esc(p.name) + "</div>";
-}
+function fill(color, paper, deco) { return "background-color:" + rgba(color, 0.16 + 0.84 * (paper | 0) / 100) + ";" + decoCSS(deco, dark(color)) + (dark(color) ? "color:#fff;" : ""); }
+/* LEFT PANEL: every sheet drawn small at its true shape on the red line */
 function drawList() {
-  var h = '<div class="bd-redline"></div>';
+  var v = V(), m = (S.device === "phone" ? 60 : 100) / v.w, h = '<div class="bd-redline"></div>', sw = v.w * m, sh = v.h * m;
   S.sheets.forEach(function (k) {
-    var d = k[S.device], x = d.ax === "x", star = Math.min(d.star, k.pages.length - 1);
-    var left = 124 - 5.5 - (x ? star * 108 : 0);
+    var g = geo(k), left = LX + g.rect.l * m, w = (g.rect.r - g.rect.l) * m, hh = (g.rect.b - g.rect.t) * m;
     h += '<div class="bd-row' + (S.sel && S.sel.sheet === k.id ? " is-sel" : "") + '" data-sheet="' + k.id + '">';
-    h += '<div class="bd-shname" data-drag="sheet" data-id="' + k.id + '">' + esc(k.name) + "</div><br>";
-    h += '<div class="bd-shbox' + (x ? "" : " is-y") + '" style="margin-left:' + left + 'px">' + k.pages.map(function (id) { return pBox(id, k); }).join("") + "</div></div>";
+    h += '<div class="bd-cap" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + (left < 20 ? Math.max(10, left) : left + 7).toFixed(1) + 'px">' + esc(k.name) + "</div>";
+    h += '<div class="bd-mini" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + left.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + hh.toFixed(1) + 'px">';
+    g.slots.forEach(function (sl) {
+      var p = S.pages[sl.id], b = sl.box;
+      h += '<div class="bd-p' + (S.sel && S.sel.page === sl.id ? " is-sel" : "") + '" data-drag="page" data-pg="' + sl.id + '" style="left:' + ((b.l - g.rect.l) * m + 3).toFixed(1) + "px;top:" + ((b.t - g.rect.t) * m + 3).toFixed(1) + "px;width:" + Math.max(6, (b.r - b.l) * m - 8).toFixed(1) + "px;height:" + Math.max(6, (b.b - b.t) * m - 8).toFixed(1) + 'px">' + esc(p.name) + (p.type === "blog" ? "<b>blog</b>" : "") + "</div>";
+    });
+    h += "</div></div>";
   });
-  h += '<div class="bd-rule"><span>underneath · sheets never go below this</span></div>';
   h += '<div class="bd-under" data-under="1">';
   var blogs = {};
   S.under.forEach(function (id) { var p = S.pages[id]; if (p.parent) (blogs[p.parent] = blogs[p.parent] || []).push(id); });
-  Object.keys(blogs).forEach(function (b) { h += '<div class="bd-p is-pink is-stack" data-do="stack" data-b="' + b + '">' + esc(S.pages[b] ? S.pages[b].name : "blog") + " posts · " + blogs[b].length + "</div>"; });
-  S.under.forEach(function (id) { if (!S.pages[id].parent) h += pBox(id, null); });
+  Object.keys(blogs).forEach(function (b) { h += '<div class="bd-stack" data-do="stack" style="width:' + sw + "px;height:" + sh + 'px">' + blogs[b].length + " p</div>"; });
+  S.under.forEach(function (id) { if (!S.pages[id].parent) h += '<div class="bd-u' + (S.sel && S.sel.page === id ? " is-sel" : "") + '" data-drag="page" data-pg="' + id + '" style="width:' + sw + "px;height:" + sh + 'px">' + esc(S.pages[id].name) + "</div>"; });
   h += "</div>";
   $("bd-list").innerHTML = h;
 }
-/* SETTINGS */
-function seg(act, cur, opts) { return '<div class="bd-seg">' + opts.map(function (o) { return '<button data-do="' + act + '" data-v="' + o[0] + '"' + (String(cur) === String(o[0]) ? ' class="is-on"' : "") + ">" + esc(o[1]) + "</button>"; }).join("") + "</div>"; }
-function drawSet() {
-  var el = $("bd-set"); el.hidden = !S.set; $("bd-setbtn").className = "bd-setbtn" + (S.set ? " is-on" : "");
-  if (!S.set) return;
-  var h = "", k = S.sel && S.sel.sheet ? sheet(S.sel.sheet) : null, pid = S.sel && S.sel.page, dev = S.device === "phone" ? "phone" : "desktop";
-  if (k) {
-    var d = k[S.device];
-    h += "<h4>sheet</h4>";
-    h += '<div class="bd-f"><label>name</label><input type="text" data-set="sheet-name" value="' + esc(k.name) + '"></div>';
-    if (k.pages.length > 1) {
-      h += '<div class="bd-f"><label>pages lie · ' + dev + "</label>" + seg("ax", d.ax, [["x", "side by side"], ["y", "one above the other"]]) + "</div>";
-      h += '<div class="bd-f"><label>screen rests on · ' + dev + "</label>" + seg("star", Math.min(d.star, 1), k.pages.map(function (id, i) { return [i, S.pages[id].name]; })) + "</div>";
-      h += '<div class="bd-f"><button data-do="swap">swap the two pages</button></div>';
-    }
-    var topOne = S.sheets[0] === k, hasBlog = k.pages.some(function (id) { return S.pages[id].blog; });
-    h += '<div class="bd-f"><label>when a page underneath opens</label>' + (topOne && !hasBlog ? "stays. it is the top sheet, so everything under it starts beside it." : hasBlog ? "slides away when one of its posts opens." : "slides away.") + "</div>";
-    h += '<div class="bd-f"><label>paper · thin tracing → solid</label><input type="range" min="0" max="100" step="5" data-set="paper" value="' + (k.paper | 0) + '"></div>';
-    h += '<div class="bd-f"><button data-do="edges0">full screen (clear the sheet margins · ' + dev + ")</button></div>";
-    h += '<div class="bd-f">' + (S.confirm === "dissolve" ? 'pages go underneath. <button class="is-red is-on" data-do="dissolve-yes">dissolve</button> <button data-do="no">keep</button>' : '<button class="is-red" data-do="ask" data-v="dissolve">dissolve sheet</button>') + "</div>";
-  }
-  if (pid && S.pages[pid]) {
-    h += "<h4>page</h4>";
-    h += '<div class="bd-f"><label>name</label><input type="text" data-set="page-name" value="' + esc(S.pages[pid].name) + '"></div>';
-    if (k) h += '<div class="bd-f"><button data-do="pm0">clear this page’s margins · ' + dev + "</button></div>";
-    h += '<div class="bd-f"><button data-do="edit" data-pg="' + pid + '">edit</button> ' + (S.confirm === "del" ? '<button class="is-red is-on" data-do="del-yes">delete page</button> <button data-do="no">keep</button>' : '<button class="is-red" data-do="ask" data-v="del">delete page</button>') + "</div>";
-  }
-  if (!k && !pid) h += '<div class="bd-f">tap a sheet or a page first. its settings show here.</div>';
-  h += "<h4>model</h4>";
-  h += '<div class="bd-f"><button data-do="copy">copy layout</button> ' + (S.confirm === "reset" ? '<button class="is-red is-on" data-do="reset-yes">reset</button> <button data-do="no">keep</button>' : '<button class="is-red" data-do="ask" data-v="reset">back to samt as it is live</button>') + "</div>";
-  if (S.copy) h += '<div class="bd-f"><textarea readonly id="bd-copy">' + esc(S.copy) + "</textarea></div>";
-  el.innerHTML = h;
+/* SITE POPOVER */
+function drawPop() {
+  $("bd-site").className = "bd-chip" + (UI.pop ? " is-on" : "");
+  if (!UI.pop) { $("bd-pop").innerHTML = ""; return; }
+  var h = '<div class="bd-pop"><div><b>' + esc(S.site) + '</b> · working model, nothing is saved to the site</div><div><button class="bd-chip is-quiet" data-do="undo">Undo</button> <button class="bd-chip is-quiet" data-do="copy">Copy layout</button></div>';
+  h += "<div>" + (UI.confirm === "reset" ? '<button class="bd-chip is-on" data-do="reset-yes">Reset</button> <button class="bd-chip is-quiet" data-do="no">Keep</button>' : '<button class="bd-chip is-quiet is-red" data-do="ask" data-v="reset">Back to samt as it is live</button>') + "</div>";
+  if (UI.copy) h += "<textarea readonly>" + esc(UI.copy) + "</textarea>";
+  $("bd-pop").innerHTML = h + "</div>";
 }
 /* MAP */
+function shown() {
+  if (S.view !== "isolate") return S.sheets.map(function (k, i) { return i; });
+  var k = selK() || S.sheets[0]; return k ? [S.sheets.indexOf(k)] : [];
+}
 function fit(box) {
   var v = V(), b = { l: 0, r: v.w, t: 0, b: v.h };
-  S.sheets.forEach(function (k, i) { var g = geo(k), dy = lift(i); b.l = Math.min(b.l, g.rect.l); b.r = Math.max(b.r, g.rect.r); b.t = Math.min(b.t, g.rect.t + dy); b.b = Math.max(b.b, g.rect.b + dy); });
-  var cw = box.clientWidth, ch = box.clientHeight, pad = 34, top = 104;
-  var s = Math.min((cw - pad * 2) / (b.r - b.l), (ch - top - pad) / (b.b - b.t));
-  return { s: s, ox: pad + (cw - pad * 2 - (b.r - b.l) * s) / 2 - b.l * s, oy: top + (ch - top - pad - (b.b - b.t) * s) / 2 - b.t * s };
+  shown().forEach(function (i) { var g = geo(S.sheets[i]), dy = lift(i); b.l = Math.min(b.l, g.rect.l); b.r = Math.max(b.r, g.rect.r); b.t = Math.min(b.t, g.rect.t + dy); b.b = Math.max(b.b, g.rect.b + dy); });
+  var cw = box.clientWidth, ch = box.clientHeight, pad = 44;
+  var s = Math.min((cw - pad * 2) / (b.r - b.l), (ch - pad * 2) / (b.b - b.t));
+  return { s: s, ox: pad + (cw - pad * 2 - (b.r - b.l) * s) / 2 - b.l * s, oy: pad + (ch - pad * 2 - (b.b - b.t) * s) / 2 - b.t * s };
 }
 function pos(r, t, dy, rel) {
   var l = t.ox + r.l * t.s, tp = t.oy + (r.t + (dy || 0)) * t.s;
@@ -657,51 +759,95 @@ function handles(r, t, dy, kind) {
   });
   return h;
 }
+function dots(box, t) {
+  /* the snapping grid: a dot every 10% of the screen, along the top and the right */
+  var v = V(), cw = box.clientWidth, ch = box.clientHeight, h = "", sx = v.w * 0.1 * t.s, sy = v.h * 0.1 * t.s, x, y;
+  for (x = t.ox - Math.floor(t.ox / sx) * sx; x < cw - 22; x += sx) h += '<i class="bd-dot" style="left:' + x.toFixed(1) + 'px;top:16px"></i>';
+  for (y = t.oy - Math.floor((t.oy - 30) / sy) * sy; y < ch - 10; y += sy) h += '<i class="bd-dot" style="left:' + (cw - 16) + "px;top:" + y.toFixed(1) + 'px"></i>';
+  return h;
+}
 function drawMap() {
-  var box = $("bd-map");
-  if (S.edit && S.pages[S.edit]) { box.innerHTML = editHTML(); return; }
-  var t = DRAG && DRAG.t ? DRAG.t : fit(box); T = t;
-  var v = V(), h = "", selK = S.sel && S.sel.sheet, top = "";
-  var un = S.under.map(function (id) { return S.pages[id].name; });
-  h += '<div class="bd-mu' + (S.sel && !S.sel.sheet && S.sel.page ? " is-sel" : "") + '" data-do="under" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + '"><span>underneath' + (un.length ? " · " + un.length + (un.length === 1 ? " page" : " pages") : "") + "</span></div>";
-  var order = S.sheets.map(function (k, i) { return i; }).reverse();
-  if (selK) order.sort(function (a, b) { return (S.sheets[a].id === selK) - (S.sheets[b].id === selK); });
+  var box = $("bd-map"), t = DRAG && DRAG.t ? DRAG.t : fit(box); T = t;
+  var v = V(), h = dots(box, t), sel = S.sel && S.sel.sheet, top = "", iso = S.view === "isolate";
+  if (!iso) h += '<div class="bd-mu" data-do="under" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + '"><span>underneath' + (S.under.length ? " · " + S.under.length : "") + "</span></div>";
+  var order = shown().reverse();
+  if (sel) order.sort(function (a, b) { return (S.sheets[a].id === sel) - (S.sheets[b].id === sel); });
   order.forEach(function (i) {
-    var k = S.sheets[i], g = geo(k), dy = lift(i), on = k.id === selK, a = 0.14 + 0.86 * (k.paper | 0) / 100;
+    var k = S.sheets[i], g = geo(k), dy = lift(i);
     var origin = { l: t.ox + g.rect.l * t.s, t: t.oy + (g.rect.t + dy) * t.s };
-    h += '<div class="bd-ms' + (on ? " is-sel" : "") + '" data-do="sheet" data-id="' + k.id + '" style="' + pos(g.rect, t, dy) + "background:rgba(255,255,255," + a.toFixed(2) + ')">';
+    h += '<div class="bd-ms' + (k.id === sel ? " is-sel" : "") + '" data-do="sheet" data-id="' + k.id + '" style="' + pos(g.rect, t, dy) + fill(k.color, k.paper, k.deco) + '">';
     g.slots.forEach(function (sl) {
-      h += '<div class="bd-mp' + (on && S.sel.page === sl.id ? " is-sel" : "") + '" data-do="sheet" data-id="' + k.id + '" data-pg="' + sl.id + '" style="' + pos(sl.box, t, dy, origin) + "background:rgba(205,205,205," + (0.4 + 0.6 * (k.paper | 0) / 100).toFixed(2) + ')">' + esc(S.pages[sl.id].name) + "</div>";
+      var p = S.pages[sl.id], own = p.style || {}, c = eff(sl.id, k, "color"), hasOwn = own.color !== undefined || own.paper !== undefined || own.deco !== undefined;
+      var look = hasOwn ? fill(c, eff(sl.id, k, "paper"), eff(sl.id, k, "deco")) : "background-color:" + (dark(c) ? "rgba(255,255,255,.14)" : "rgba(60,60,67,.12)") + ";";
+      h += '<div class="bd-mp' + (k.id === sel && S.sel.page === sl.id ? " is-sel" : "") + '" data-do="sheet" data-id="' + k.id + '" data-pg="' + sl.id + '" style="' + pos(sl.box, t, dy, origin) + look + "font-family:" + (eff(sl.id, k, "font") || "inherit") + '"><em>' + esc(p.name) + "</em>";
+      if (iso) (p.blocks || []).forEach(function (b) { h += '<div class="bd-blk">' + esc(b) + "</div>"; });
+      h += "</div>";
     });
     if (g.join !== null) {
-      var j = g.x ? { l: g.join, r: g.join, t: g.rect.t, b: g.rect.b } : { l: g.rect.l, r: g.rect.r, t: g.join, b: g.join };
-      var jx = t.ox + j.l * t.s - origin.l, jy = t.oy + (j.t + dy) * t.s - origin.t;
-      h += '<div class="bd-join" style="' + (g.x ? "left:" + (jx - 1.5).toFixed(1) + "px;top:-9px;width:2.5px;height:calc(100% + 18px)" : "top:" + (jy - 1.5).toFixed(1) + "px;left:-9px;height:2.5px;width:calc(100% + 18px)") + '"></div>';
+      var jx = t.ox + g.join * t.s - origin.l, jy = t.oy + (g.join + dy) * t.s - origin.t;
+      if (g.x ? (g.join > g.rect.l && g.join < g.rect.r) : (g.join > g.rect.t && g.join < g.rect.b)) h += '<div class="bd-join" style="' + (g.x ? "left:" + (jx - 1).toFixed(1) + "px;top:0;width:1px;height:100%" : "top:" + (jy - 1).toFixed(1) + "px;left:0;height:1px;width:100%") + '"></div>';
     }
-    if (!on) h += '<div class="bd-mn">' + esc(k.name) + "</div>";
+    if (k.id !== sel && !iso) h += '<div class="bd-mn">' + esc(k.name) + "</div>";
     h += "</div>";
-    if (on) {
-      var tx = Math.max(4, t.ox + g.rect.l * t.s), ty = Math.max(88, t.oy + (g.rect.t + dy) * t.s);
-      top += '<div class="bd-tags" style="left:' + tx.toFixed(1) + "px;top:" + (ty - 44).toFixed(1) + 'px"><button class="is-on" data-do="sheet" data-id="' + k.id + '">' + esc(k.name) + "</button></div>";
-      top += '<div class="bd-tags" style="left:' + tx.toFixed(1) + "px;top:" + ty.toFixed(1) + 'px">' + g.slots.map(function (sl) {
-        return '<button data-do="sheet" data-id="' + k.id + '" data-pg="' + sl.id + '"' + (S.sel.page === sl.id ? ' class="is-red is-on"' : "") + ">" + esc(S.pages[sl.id].name) + '</button><button class="is-red" data-do="edit" data-pg="' + sl.id + '">edit</button>';
-      }).join("&nbsp;") + "</div>";
-      top += handles(g.rect, t, dy, "sheet");
-      g.slots.forEach(function (sl) { if (S.sel.page === sl.id) top += handles(sl.box, t, dy, "page"); });
+    if (k.id === sel) {
+      if (S.sel.page) g.slots.forEach(function (sl) { if (S.sel.page === sl.id) top += handles(sl.box, t, dy, "page"); });
+      else top += handles(g.rect, t, dy, "sheet");
     }
   });
   h += '<div class="bd-scr" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + '"><i></i><i></i><i></i><i></i></div>';
-  if (S.sel && !S.sel.sheet && S.sel.page && S.pages[S.sel.page]) top += '<div class="bd-tags" style="left:' + t.ox.toFixed(1) + "px;top:" + Math.max(34, t.oy).toFixed(1) + 'px"><button class="is-on">underneath</button><button>' + esc(S.pages[S.sel.page].name) + '</button><button class="is-red" data-do="edit" data-pg="' + S.sel.page + '">edit</button></div>';
   box.innerHTML = h + top;
-  var cw = box.clientWidth;
-  box.querySelectorAll(".bd-tags").forEach(function (n) { var over = n.offsetLeft + n.offsetWidth + 4 - cw; if (over > 0) n.style.left = Math.max(4, n.offsetLeft - over) + "px"; });
 }
-function editHTML() {
-  var p = S.pages[S.edit], k = sheetOf(S.edit);
-  return '<div class="bd-edit"><div><button data-do="edit-close">← back to the map</button></div><div class="bd-sheet-ed"><h2>' + esc(p.name) + "</h2><p>" + (k ? "on the sheet “" + esc(k.name) + "”" : "a page underneath") + ".</p><p>in the real office this is the live page, in the middle of the screen. you type on the page itself, tap an image to replace it, and add blocks from a bar under it. that part already works at /office on both sites.</p><p>this model only covers the map and the sheets panel. nothing here is saved to the site.</p></div></div>";
+/* TABS + THE ONE BAR */
+function drawTabs() {
+  var k = selK() || (S.view === "isolate" ? S.sheets[0] : null), pid = selP(), h = "";
+  if (k) {
+    h += '<button data-do="sheet" data-id="' + k.id + '" data-pg=""' + (!pid ? ' class="is-on"' : "") + ">" + esc(k.name) + "</button>";
+    k.pages.forEach(function (id) { h += '<button data-do="sheet" data-id="' + k.id + '" data-pg="' + id + '"' + (pid === id ? ' class="is-on"' : "") + ">" + esc(S.pages[id].name) + "</button>"; });
+  } else if (pid) h += "<button>underneath</button>" + '<button class="is-on">' + esc(S.pages[pid].name) + "</button>";
+  $("bd-tabs").innerHTML = h + '<div class="bd-say">' + esc(S.say || "") + "</div>";
+}
+function seg(act, cur, opts) { return '<div class="bd-seg">' + opts.map(function (o) { return '<button data-do="' + act + '" data-v="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) ? ' class="is-on"' : "") + ">" + esc(o[1]) + "</button>"; }).join("") + "</div>"; }
+function F(label, inner) { return '<div class="bd-f"><label>' + label + "</label>" + inner + "</div>"; }
+function styleFields(get) {
+  var c = get("color"), h = "";
+  h += F("Thickness · tracing → solid", '<input type="range" min="0" max="100" step="5" data-set="paper" value="' + (get("paper") | 0) + '">');
+  h += F("Colour", '<div class="bd-sw">' + COLORS.map(function (x) { return '<button data-do="color" data-v="' + x + '" style="background:' + x + '"' + (c === x ? ' class="is-on"' : "") + "></button>"; }).join("") + "</div>");
+  h += F("Font", '<select data-set="font">' + FONTS.map(function (f) { return '<option value="' + esc(f[0]) + '"' + (get("font") === f[0] ? " selected" : "") + ">" + f[1] + "</option>"; }).join("") + "</select>");
+  h += F("Decoration", seg("deco", get("deco"), DECOS));
+  return h;
+}
+function drawBar() {
+  var k = selK() || (S.view === "isolate" ? S.sheets[0] : null), pid = selP(), h = "", dev = S.device === "phone" ? "phone" : "desktop";
+  if (S.view === "isolate") {
+    if (!k && !pid) h = '<div class="bd-hint">Add a sheet first.</div>';
+    else {
+      h += F(pid ? "Add to " + esc(S.pages[pid].name) : "Add to each page of " + esc(k.name), '<div class="bd-sw">' + TOOLS.map(function (x) { return '<button class="bd-chip is-quiet" data-do="tool" data-v="' + x + '">+ ' + x + "</button>"; }).join("") + "</div>");
+      var has = (pid ? [pid] : k.pages).some(function (id) { return (S.pages[id].blocks || []).length; });
+      if (has) h += F("&nbsp;", '<button class="bd-chip is-quiet" data-do="tool-undo">Remove last</button>');
+    }
+  } else if (pid) {
+    var p = S.pages[pid], own = Object.keys(p.style || {}).length;
+    h += F("Page name", '<input type="text" data-set="page-name" value="' + esc(p.name) + '">');
+    if (!p.parent) h += F("Type", seg("type", p.type || "page", [["page", "Page"], ["blog", "Blog"]]));
+    h += styleFields(function (key) { return eff(pid, k, key); });
+    if (k) h += own ? F("&nbsp;", '<button class="bd-chip is-quiet" data-do="style0">Reset to sheet styling</button>') : '<div class="bd-note">Borrows the sheet’s styling until you change something here.</div>';
+    if (k && Object.keys(k[S.device].pm[pid] || {}).length) h += F("&nbsp;", '<button class="bd-chip is-quiet" data-do="pm0">Clear margins</button>');
+    h += F("&nbsp;", UI.confirm === "del" ? '<button class="bd-chip is-on" data-do="del-yes">Delete</button> <button class="bd-chip is-quiet" data-do="no">Keep</button>' : '<button class="bd-chip is-quiet is-red" data-do="ask" data-v="del">Delete page</button>');
+  } else if (k) {
+    var d = k[S.device], topOne = S.sheets[0] === k, hasBlog = k.pages.some(function (id) { return S.pages[id].type === "blog"; });
+    h += F("Sheet name", '<input type="text" data-set="sheet-name" value="' + esc(k.name) + '">');
+    if (k.pages.length > 1) {
+      h += F("Pages lie · " + dev, seg("ax", d.ax, [["x", "Side by side"], ["y", "Stacked"]]));
+      h += F("Screen rests on · " + dev, seg("star", Math.min(d.star, 1), k.pages.map(function (id, i) { return [i, S.pages[id].name]; })));
+    }
+    h += styleFields(function (key) { return k[key]; });
+    h += '<div class="bd-note">' + (topOne && !hasBlog ? "Top sheet: it stays, and everything under it starts beside it." : hasBlog ? "Slides away when one of its posts opens." : "Slides away when a page underneath opens.") + "</div>";
+    h += F("&nbsp;", UI.confirm === "dissolve" ? '<button class="bd-chip is-on" data-do="dissolve-yes">Dissolve</button> <button class="bd-chip is-quiet" data-do="no">Keep</button>' : '<button class="bd-chip is-quiet is-red" data-do="ask" data-v="dissolve">Dissolve sheet</button>');
+  } else h = '<div class="bd-hint">Tap a sheet or a page. Its name, type, thickness, colour, font and decoration show here.</div>';
+  $("bd-bar").innerHTML = h;
 }
 function draw() {
-  drawPath(); drawList(); drawSet(); drawMap();
+  drawList(); drawPop(); drawMap(); drawTabs(); drawBar();
   document.querySelectorAll('[data-do="view"]').forEach(function (b) { b.className = b.dataset.v === S.view ? "is-on" : ""; });
   document.querySelectorAll('[data-do="device"]').forEach(function (b) { b.className = b.dataset.v === S.device ? "is-on" : ""; });
   save();
@@ -711,60 +857,73 @@ function dropPage(pid) {
   var k = sheetOf(pid);
   if (k) {
     k.pages.splice(k.pages.indexOf(pid), 1);
-    if (k.pin === pid) k.pin = "";
     ["desk", "phone"].forEach(function (dv) { delete k[dv].pm[pid]; k[dv].star = Math.max(0, Math.min(k[dv].star, k.pages.length - 1)); });
     if (!k.pages.length) S.sheets.splice(S.sheets.indexOf(k), 1);
   } else { var i = S.under.indexOf(pid); if (i > -1) S.under.splice(i, 1); }
 }
 function movePage(pid, to) {
-  /* to: { under } | { sheet, at page } */
   var from = sheetOf(pid);
   if (to.under) { if (!from) return; dropPage(pid); S.under.push(pid); say(S.pages[pid].name + " now lies underneath"); return; }
   var k = sheet(to.sheet); if (!k) return;
-  if (from === k) { if (to.at && to.at !== pid && k.pages.length === 2) { k.pages.reverse(); say("the two pages changed places"); } return; }
+  if (from === k) { if (to.at && to.at !== pid && k.pages.length === 2) { k.pages.reverse(); say("The two pages changed places"); } return; }
   if (k.pages.length < 2) { dropPage(pid); k.pages.push(pid); say(S.pages[pid].name + " added to " + k.name); return; }
-  if (!to.at) { say("a sheet holds two pages. drop it on the page it should replace."); return; }
-  /* full sheet: the two pages change places */
+  if (!to.at) { say("A sheet holds two pages. Drop it on the page it should replace."); return; }
   var i = k.pages.indexOf(to.at), other = to.at;
-  if (from) { var j = from.pages.indexOf(pid); from.pages[j] = other; if (from.pin === pid) from.pin = ""; ["desk", "phone"].forEach(function (dv) { delete from[dv].pm[pid]; }); }
+  if (from) { from.pages[from.pages.indexOf(pid)] = other; ["desk", "phone"].forEach(function (dv) { delete from[dv].pm[pid]; }); }
   else { S.under.splice(S.under.indexOf(pid), 1); S.under.push(other); }
-  k.pages[i] = pid; if (k.pin === other) k.pin = "";
+  k.pages[i] = pid;
   ["desk", "phone"].forEach(function (dv) { delete k[dv].pm[other]; });
   say(S.pages[pid].name + " and " + S.pages[other].name + " changed places");
 }
 function newId(p) { var id; do { id = p + (S.n++); } while (S.pages[id] || sheet(id)); return id; }
+function setStyle(key, val) {
+  var pid = selP(), k = selK();
+  if (pid) { var p = S.pages[pid]; p.style = p.style || {}; p.style[key] = val; }
+  else if (k) k[key] = val;
+}
 var DO = {
-  undo: function () { if (!HIST.length) { say("nothing to undo"); return; } var keep = { device: S.device, view: S.view, set: S.set }; S = JSON.parse(HIST.pop()); S.device = keep.device; S.view = keep.view; S.set = keep.set; S.edit = null; say("undone"); },
-  view: function (b) { S.view = b.dataset.v; },
+  undo: function () { if (!HIST.length) { say("Nothing to undo"); return; } var keep = { device: S.device, view: S.view }; S = JSON.parse(HIST.pop()); S.device = keep.device; S.view = keep.view; say("Undone"); },
+  view: function (b) { S.view = b.dataset.v; if (S.view === "isolate" && !selK() && S.sheets[0]) S.sel = { sheet: S.sheets[0].id, page: "" }; say(S.view === "isolate" ? "One sheet alone. Add what goes on its pages from the bar." : ""); },
   device: function (b) { S.device = b.dataset.v; },
-  settings: function () { S.set = !S.set; S.confirm = ""; S.copy = ""; },
-  sheet: function (b) { var same = S.sel && S.sel.sheet === b.dataset.id; S.sel = { sheet: b.dataset.id, page: b.dataset.pg || (same ? S.sel.page : "") || "" }; S.confirm = ""; say(sheet(b.dataset.id).name + " is in front. drag the red bars to resize. tap edit to open a page."); },
-  under: function () { S.sel = null; S.confirm = ""; say(""); },
-  stack: function (b) { say("posts open underneath. they are listed from their blog page."); },
-  edit: function (b) { S.edit = b.dataset.pg; },
-  "edit-close": function () { S.edit = null; },
-  "add-page": function () { snap(); var id = newId("page"); S.pages[id] = { name: "New page" }; S.under.push(id); S.sel = { sheet: "", page: id }; say("new page, underneath. drag it onto a sheet to lay it there."); },
-  "add-sheet": function () {
-    snap(); var pid = newId("page"), id = newId("sheet"); S.pages[pid] = { name: "New page" };
-    var one = function () { return { ax: "y", star: 0, m: { l: 0, r: 0, t: 0, b: 0 }, pm: {} }; };
-    S.sheets.unshift({ id: id, name: "Sheet " + (S.sheets.length + 1), paper: 100, pin: "", pages: [pid], desk: one(), phone: one() });
-    S.sel = { sheet: id, page: "" }; say("new sheet on top, covering the screen. drag its red bars to size it.");
+  site: function () { UI.pop = !UI.pop; UI.confirm = ""; UI.copy = ""; },
+  sheet: function (b) {
+    var same = S.sel && S.sel.sheet === b.dataset.id, pg = b.dataset.pg;
+    if (pg === undefined) pg = same ? S.sel.page : "";
+    if (pg && !same && b.classList.contains("bd-mp")) pg = "";
+    S.sel = { sheet: b.dataset.id, page: pg }; UI.confirm = "";
+    say(pg ? "Red bars: this page’s margins" : "Red bars: the sheet’s edges");
   },
-  ax: function (b) { snap(); var k = sheet(S.sel.sheet), d = k[S.device], m = mg(d.m); d.ax = b.dataset.v; d.m = b.dataset.v === "x" ? { l: m.t, r: m.b, t: m.l, b: m.r } : { l: m.t, r: m.b, t: m.l, b: m.r }; d.pm = {}; },
-  star: function (b) { snap(); sheet(S.sel.sheet)[S.device].star = +b.dataset.v; },
-  pin: function (b) { snap(); sheet(S.sel.sheet).pin = b.dataset.v; },
-  swap: function () { snap(); var k = sheet(S.sel.sheet); k.pages.reverse(); },
-  edges0: function () { snap(); sheet(S.sel.sheet)[S.device].m = { l: 0, r: 0, t: 0, b: 0 }; },
-  pm0: function () { snap(); delete sheet(S.sel.sheet)[S.device].pm[S.sel.page]; },
-  ask: function (b) { S.confirm = b.dataset.v; },
-  no: function () { S.confirm = ""; },
-  "dissolve-yes": function () { snap(); var k = sheet(S.sel.sheet); k.pages.slice().forEach(function (id) { S.under.push(id); }); S.sheets.splice(S.sheets.indexOf(k), 1); S.sel = null; S.confirm = ""; },
-  "del-yes": function () { snap(); var id = S.sel.page; dropPage(id); delete S.pages[id]; S.under = S.under.filter(function (u) { return S.pages[u] && S.pages[u].parent !== id; }); S.sel = null; S.confirm = ""; },
-  "reset-yes": function () { snap(); var d = S.device, vw = S.view; S = clone(SAMT); S.device = d; S.view = vw; S.set = true; say("back to samt as it is live"); },
+  under: function () { S.sel = null; UI.confirm = ""; say(""); },
+  stack: function () { say("Posts open underneath. They belong to their blog page."); },
+  "add-page": function () { snap(); var id = newId("page"); S.pages[id] = { name: "New page", type: "page", style: {}, blocks: [] }; S.under.push(id); S.sel = { sheet: "", page: id }; say("New page, underneath. Drag it onto a sheet to lay it there."); },
+  "add-sheet": function () {
+    snap(); var pid = newId("page"), id = newId("sheet"); S.pages[pid] = { name: "New page", type: "page", style: {}, blocks: [] };
+    var one = function () { return { ax: "y", star: 0, m: { l: 0, r: 0, t: 0, b: 0 }, pm: {} }; };
+    S.sheets.unshift({ id: id, name: "Sheet " + (S.sheets.length + 1), paper: 100, color: "#ffffff", font: "", deco: "", pages: [pid], desk: one(), phone: one() });
+    S.sel = { sheet: id, page: "" }; say("New sheet on top, covering the screen. Drag its red bars to size it.");
+  },
+  ax: function (b) { var d = selK()[S.device], m = mg(d.m); if (d.ax === b.dataset.v) return; snap(); d.ax = b.dataset.v; d.m = { l: m.t, r: m.b, t: m.l, b: m.r }; d.pm = {}; },
+  star: function (b) { snap(); selK()[S.device].star = +b.dataset.v; },
+  type: function (b) { snap(); S.pages[selP()].type = b.dataset.v; },
+  color: function (b) { snap(); setStyle("color", b.dataset.v); },
+  deco: function (b) { snap(); setStyle("deco", b.dataset.v); },
+  style0: function () { snap(); S.pages[selP()].style = {}; say("Borrows the sheet’s styling again"); },
+  pm0: function () { snap(); delete selK()[S.device].pm[selP()]; },
+  tool: function (b) {
+    snap(); var pid = selP(), k = selK() || S.sheets[0];
+    (pid ? [pid] : k.pages).forEach(function (id) { (S.pages[id].blocks = S.pages[id].blocks || []).push(b.dataset.v); });
+    say(b.dataset.v + " added to " + (pid ? S.pages[pid].name : "each page of " + k.name));
+  },
+  "tool-undo": function () { snap(); var pid = selP(), k = selK() || S.sheets[0]; (pid ? [pid] : k.pages).forEach(function (id) { (S.pages[id].blocks || []).pop(); }); },
+  ask: function (b) { UI.confirm = b.dataset.v; },
+  no: function () { UI.confirm = ""; },
+  "dissolve-yes": function () { snap(); var k = selK(); k.pages.forEach(function (id) { S.under.push(id); }); S.sheets.splice(S.sheets.indexOf(k), 1); S.sel = null; UI.confirm = ""; },
+  "del-yes": function () { snap(); var id = selP(); dropPage(id); delete S.pages[id]; S.under = S.under.filter(function (u) { return S.pages[u] && S.pages[u].parent !== id; }); S.sel = null; UI.confirm = ""; },
+  "reset-yes": function () { snap(); var d = S.device, vw = S.view; S = clone(SAMT); S.device = d; S.view = vw; UI.confirm = ""; say("Back to samt as it is live"); },
   copy: function () {
-    var out = { sheets: S.sheets.map(function (k) { return { name: k.name, pages: k.pages.map(function (id) { return S.pages[id].name; }), pin: k.pin ? S.pages[k.pin].name : "", paper: k.paper, desktop: k.desk, phone: k.phone }; }), underneath: S.under.map(function (id) { return S.pages[id].name; }) };
-    S.copy = JSON.stringify(out, null, 1);
-    try { navigator.clipboard.writeText(S.copy).then(function () { say("layout copied"); }, function () { say("select the text below and copy it"); }); } catch (e) { say("select the text below and copy it"); }
+    var out = { sheets: S.sheets.map(function (k) { return { name: k.name, paper: k.paper, color: k.color, font: k.font, decoration: k.deco, pages: k.pages.map(function (id) { var p = S.pages[id]; return { name: p.name, type: p.type, own: p.style, blocks: p.blocks }; }), desktop: k.desk, phone: k.phone }; }), underneath: S.under.map(function (id) { return S.pages[id].name; }) };
+    UI.copy = JSON.stringify(out, null, 1);
+    try { navigator.clipboard.writeText(UI.copy).then(function () { say("Layout copied"); }, function () { say("Select the text and copy it"); }); } catch (e) { say("Select the text and copy it"); }
   }
 };
 document.addEventListener("click", function (e) {
@@ -773,50 +932,49 @@ document.addEventListener("click", function (e) {
   if (!b) { if (e.target.id === "bd-map") { S.sel = null; say(""); draw(); } return; }
   if (DO[b.dataset.do]) { DO[b.dataset.do](b); draw(); }
 });
-document.addEventListener("focusin", function (e) { if (e.target.dataset && e.target.dataset.set) snap(); });
+document.addEventListener("focusin", function (e) { if (e.target.dataset && e.target.dataset.set && e.target.type === "text") snap(); });
+document.addEventListener("pointerdown", function (e) { if (e.target.dataset && e.target.dataset.set === "paper") snap(); }, true);
 document.addEventListener("input", function (e) {
   var f = e.target.dataset && e.target.dataset.set; if (!f) return;
-  if (f === "sheet-name") sheet(S.sel.sheet).name = e.target.value;
-  if (f === "page-name") S.pages[S.sel.page].name = e.target.value;
-  if (f === "paper") { sheet(S.sel.sheet).paper = +e.target.value; say("paper " + (+e.target.value === 100 ? "solid" : +e.target.value === 0 ? "thin tracing" : e.target.value + " of 100")); }
-  drawPath(); drawList(); drawMap(); save();
+  if (f === "sheet-name") selK().name = e.target.value;
+  if (f === "page-name") S.pages[selP()].name = e.target.value;
+  if (f === "paper") { setStyle("paper", +e.target.value); say(+e.target.value === 100 ? "Solid paper" : +e.target.value === 0 ? "Thin tracing paper" : "Tracing paper · " + e.target.value); }
+  if (f === "font") { snap(); setStyle("font", e.target.value); }
+  drawList(); drawMap(); save();
+  if (f === "font") { drawTabs(); drawBar(); }
+  else { var tabs = document.querySelectorAll(".bd-tabs button"), k = selK(); if (k && tabs.length) { tabs[0].textContent = k.name; k.pages.forEach(function (id, i) { if (tabs[i + 1]) tabs[i + 1].textContent = S.pages[id].name; }); } }
 });
-/* DRAGGING: red bars on the map, pages and sheets in the panel */
+/* DRAGGING: red bars on the map, pages and sheets in the left panel */
 function snapTo(val, dim) { var st = dim * 0.05; return Math.round(val / st) * st; }
 document.addEventListener("pointerdown", function (e) {
   var hEl = e.target.closest("[data-h]"), dEl = e.target.closest("[data-drag]");
-  if (hEl && S.sel && S.sel.sheet) {
-    var p = hEl.dataset.h.split(":"), k = sheet(S.sel.sheet), d = k[S.device], g = geo(k);
-    var src = p[0] === "sheet" ? mg(d.m) : mg(d.pm[S.sel.page] || {});
+  if (hEl && selK()) {
+    var p = hEl.dataset.h.split(":"), k = selK(), d = k[S.device];
     snap();
-    DRAG = { type: "h", kind: p[0], side: p[1], x: e.clientX, y: e.clientY, start: src, t: T, k: k, g: g };
+    DRAG = { type: "h", kind: p[0], side: p[1], x: e.clientX, y: e.clientY, start: p[0] === "sheet" ? mg(d.m) : mg(d.pm[S.sel.page] || {}), t: T, k: k, g: geo(k) };
     e.preventDefault(); return;
   }
   if (dEl) DRAG = { type: dEl.dataset.drag, id: dEl.dataset.pg || dEl.dataset.id, x: e.clientX, y: e.clientY, moved: false, name: dEl.dataset.drag === "page" ? S.pages[dEl.dataset.pg].name : sheet(dEl.dataset.id).name };
 });
 function target(e) {
   var el = document.elementFromPoint(e.clientX, e.clientY); if (!el) return {};
-  var pg = el.closest(".bd-list [data-pg]"), row = el.closest(".bd-list [data-sheet]"), un = el.closest("[data-under]");
-  return { pg: pg, row: row, under: un };
+  return { pg: el.closest(".bd-list [data-pg]"), row: el.closest(".bd-list [data-sheet]"), under: el.closest("[data-under]") };
 }
 document.addEventListener("pointermove", function (e) {
   if (!DRAG) return;
   if (DRAG.type === "h") {
-    var v = V(), side = DRAG.side, horiz = side === "l" || side === "r", dim = horiz ? v.w : v.h;
+    var v = V(), side = DRAG.side, horiz = side === "l" || side === "r", dim = horiz ? v.w : v.h, names = { l: "left", r: "right", t: "top", b: "bottom" };
     var dpx = (horiz ? e.clientX - DRAG.x : e.clientY - DRAG.y) / DRAG.t.s, sign = side === "l" || side === "t" ? 1 : -1;
     var val = Math.max(0, snapTo(DRAG.start[side] + sign * dpx, dim)), opp = { l: "r", r: "l", t: "b", b: "t" }[side];
     var d = DRAG.k[S.device], g = DRAG.g, along = (horiz && g.x) || (!horiz && !g.x), two = DRAG.k.pages.length > 1, m;
     if (DRAG.kind === "sheet") {
-      m = mg(d.m);
-      var cap = along && two ? dim * 0.9 : dim * 0.9 - m[opp];
-      m[side] = Math.min(val, Math.max(0, cap)); d.m = m;
-      say(DRAG.k.name + " · " + { l: "left", r: "right", t: "top", b: "bottom" }[side] + " edge " + Math.round(m[side] / dim * 100) + "% in");
+      m = mg(d.m); m[side] = Math.min(val, Math.max(0, along && two ? dim * 0.9 : dim * 0.9 - m[opp])); d.m = m;
+      say(DRAG.k.name + " · " + names[side] + " edge " + Math.round(m[side] / dim * 100) + "% in");
     } else {
       m = mg(d.pm[S.sel.page] || {});
       var sl = null; g.slots.forEach(function (s) { if (s.id === S.sel.page) sl = s.slot; });
-      var room = (horiz ? sl.r - sl.l : sl.b - sl.t) - dim * 0.1 - m[opp];
-      m[side] = Math.min(val, Math.max(0, room)); d.pm[S.sel.page] = m;
-      say(S.pages[S.sel.page].name + " · " + { l: "left", r: "right", t: "top", b: "bottom" }[side] + " margin " + Math.round(m[side] / dim * 100) + "%");
+      m[side] = Math.min(val, Math.max(0, (horiz ? sl.r - sl.l : sl.b - sl.t) - dim * 0.1 - m[opp])); d.pm[S.sel.page] = m;
+      say(S.pages[S.sel.page].name + " · " + names[side] + " margin " + Math.round(m[side] / dim * 100) + "%");
     }
     drawMap(); e.preventDefault(); return;
   }
@@ -833,24 +991,24 @@ function endDrag(e) {
   var d = DRAG; DRAG = null;
   if (d.type === "h") { draw(); return; }
   if (d.ghost) d.ghost.remove();
-  if (!d.moved) {
-    if (d.type === "page") { var k = sheetOf(d.id); if (S.pages[d.id].parent) return; S.sel = { sheet: k ? k.id : "", page: d.id }; S.confirm = ""; say(k ? k.name + " is in front" : ""); }
-    else { S.sel = { sheet: d.id, page: "" }; S.confirm = ""; say(sheet(d.id).name + " is in front"); }
-    EAT = true; setTimeout(function () { EAT = false; }, 0); draw(); return;
-  }
   EAT = true; setTimeout(function () { EAT = false; }, 0);
+  if (!d.moved) {
+    if (d.type === "page") { var k = sheetOf(d.id); S.sel = { sheet: k ? k.id : "", page: d.id }; }
+    else S.sel = { sheet: d.id, page: "" };
+    UI.confirm = ""; say(""); draw(); return;
+  }
   var t = target(e);
   if (d.type === "page") {
     snap();
-    if (t.pg && t.pg.dataset.pg !== d.id && !S.pages[t.pg.dataset.pg].parent) { var tk = sheetOf(t.pg.dataset.pg); if (tk) movePage(d.id, { sheet: tk.id, at: t.pg.dataset.pg }); else movePage(d.id, { under: true }); }
+    if (t.pg && t.pg.dataset.pg !== d.id) { var tk = sheetOf(t.pg.dataset.pg); if (tk) movePage(d.id, { sheet: tk.id, at: t.pg.dataset.pg }); else movePage(d.id, { under: true }); }
     else if (t.row) movePage(d.id, { sheet: t.row.dataset.sheet });
     else if (t.under) movePage(d.id, { under: true });
     else HIST.pop();
-    var nk = sheetOf(d.id); S.sel = S.pages[d.id] ? { sheet: nk ? nk.id : "", page: d.id } : null;
+    var nk = sheetOf(d.id); S.sel = { sheet: nk ? nk.id : "", page: d.id };
   } else {
     var from = S.sheets.indexOf(sheet(d.id)), to = -1;
     if (t.row) { to = S.sheets.indexOf(sheet(t.row.dataset.sheet)); var r = t.row.getBoundingClientRect(); if (e.clientY > r.top + r.height / 2) to++; }
-    else if (t.under || e.target.closest && document.elementFromPoint(e.clientX, e.clientY) && document.elementFromPoint(e.clientX, e.clientY).closest(".bd-rule")) { to = S.sheets.length; say("sheets never go below the red line. it is now the lowest sheet."); }
+    else if (t.under) { to = S.sheets.length; say("Sheets never go below the pages underneath. It is now the lowest sheet."); }
     if (to > -1) { snap(); var k2 = S.sheets.splice(from, 1)[0]; if (to > from) to--; S.sheets.splice(to, 0, k2); if (!t.under) say(k2.name + " is now sheet " + (to + 1) + " from the top"); }
   }
   draw();
@@ -858,7 +1016,7 @@ function endDrag(e) {
 document.addEventListener("pointerup", endDrag);
 document.addEventListener("pointercancel", function () { if (DRAG && DRAG.ghost) DRAG.ghost.remove(); if (DRAG && DRAG.type === "h") HIST.pop(); DRAG = null; draw(); });
 window.addEventListener("resize", function () { drawMap(); });
-S = load(); S.edit = null; S.confirm = ""; S.copy = "";
+S = load();
 draw();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawMap);
 </script>

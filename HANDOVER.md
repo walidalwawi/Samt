@@ -33,32 +33,28 @@ Always `git pull --rebase` before pushing art-site (Walid publishes from the bac
 
 Walid's two sketches (30 Nov) are the spec. The model is those sketches made to work. Open `design/office-model.html` in a browser and use it before writing anything.
 
-### His marks (keep exactly these, nothing else)
+### The layout is Walid's own (mockups IMG_9854, 9855, 9856, 30 Nov 17:53) — keep it exactly
 
-- thin black outline = a sheet
-- grey box = a page on a sheet (name written inside)
-- pink box = a page underneath
-- red = everything he controls or measures by: the screen frame (with diagonal corner ticks), the join between a sheet's two pages, the drag bars, the line in the sheets panel
-- condensed type, lower case, square corners, no shadows, no rounding, white ground
+Look: minimal and modern, like his reference (warm off-white ground, white rounded cards with a soft shadow, Inter, grey secondary text). Red is the only accent and only means "control / screen": the + sign, the line in the left panel, the screen frame with corner ticks, the little ▼ under the active view, the drag bars. Sheets = thin black outline. Pages = grey boxes. Underneath = pink screen. Posts = darker grey stack.
 
-### Left: the sheets panel
+**Left panel**
+- top: red `+` on the line, then `page` `sheet`
+- one red vertical line from the `+` to the `site` button = the screen's left edge
+- every sheet drawn small AT ITS TRUE SHAPE from `sheetGeo` (true widths, heights, margins, the off-screen page left of the line), in stack order; a blog page carries the word "blog" and a line down to its posts stack ("7 p"); plain pages underneath are grey screen-sized boxes on the line
+- drag a sheet (its name or its frame) to restack, never below the pages underneath; drag a page onto another sheet (room = joins, full = the two change places) or down = underneath
+- `site` at the bottom (in the model: undo, copy layout, reset)
 
-- top: `+ [page] [sheet]`
-- sheets listed top to bottom in stack order, each an outlined box holding its grey page boxes, laid side by side or one above the other as the sheet really is
-- ONE red vertical line = the screen's edge. A side-by-side sheet is placed so the page the screen rests on starts at the line (so About sits left of the line, off the screen). The page the screen rests on has a red outline.
-- below a red rule: the pink pages underneath (a blog's posts as one stack)
-- drag a sheet by its name up and down to restack. It can never go below the red rule.
-- drag a page onto another sheet (room = it joins; full = the two pages change places), or below the rule = it lies underneath
-- `settings` at the bottom: for the tapped sheet (name, side by side / one above the other, screen rests on, swap, Paper slider, full screen, dissolve) and the tapped page (name, clear margins, edit, delete)
+**Map** — header `MAP [Flat | Explode | Isolate]` left, `[Desktop | Phone]` right
+- dots along the top and right = the snapping grid (a dot every 10% of the screen; drags snap to 5%)
+- Flat = everything where it lies; Explode = top sheet +20% of the screen down, next +40% …, pink underneath stays on the screen; Isolate = ONE sheet alone with the screen frame, its pages showing what is on them
+- tap a sheet = selected (comes to the front, stays in the map). Tap a page inside it = that page. Sheet selected: solid red bars on the sheet's edges. Page selected: hollow red bars on that page's margins.
 
-### Right: the map, `flat | explode`, `desktop | phone`
+**Under the map** — tabs `sheet name · page 1 · page 2` (underlined = what the bar edits), a quiet status line at the right, then ONE bar:
+- sheet tab: name, pages lie (side by side | stacked), screen rests on, thickness (tracing → solid), colour, font, decoration (none | lines | math | dots), the automatic stays / slides-away line, dissolve
+- page tab: name, type (Page | Blog), the same styling. **A page always borrows its sheet's styling until something is changed on the page; then "Reset to sheet styling" appears.** Clear margins, delete.
+- in Isolate the bar becomes the tools: + Text / Image / Images / Video / Quote / Line, added to EACH page of the sheet (sheet tab) or to the selected page (page tab). In the real office these are the engine's blocks and the page is then edited on the page itself (`pageView()` in office.js already does that).
 
-- flat = everything where it really lies, at true scale, screen = red frame
-- explode = each sheet moved down by 20% of the screen, one more step per sheet from the top (top +20%, next +40% …), underneath stays on the screen
-- tap a sheet = it comes to the front, STAYS in the map. Above it: `[sheet name]`, then `[page name] [edit]` for each page.
-- only `[edit]` opens a page for editing
-- front sheet has four solid red bars (its edges). A tapped page has four hollow red bars (its own margins). Drag = resize, snaps to 5% of the screen.
-- a line of plain text top right says what just happened ("Cover · right edge 85% in")
+There are no [edit] labels above sheets any more; Isolate replaced them.
 
 ### How the model maps onto the engine
 
@@ -74,7 +70,10 @@ Walid's two sketches (30 Nov) are the spec. The model is those sketches made to 
 | restack | order of `site.sheets` (list order = z order) |
 | page ↔ sheet | `pageToSheet` / action `page-sheet`, and the Layers drag code (`layDrop`) for replace / add rules; two pages max (`sheetFull`) |
 | + page / + sheet | `addPage`, the Pages tab "+ Sheet" action |
-| Paper slider | `paperNums(t)` / `paperOf(see, blur)` → `k.alpha`, `k.blur` |
+| Thickness | `paperNums(t)` / `paperOf(see, blur)` → `k.alpha`, `k.blur` (page: `box.cardA`, `box.blur`) |
+| Colour / decoration / font | sheet `k.color`, `k.pattern`; page `box.card`, `page.pattern`; a page with none of its own = borrows (Inherit) |
+| Type Page / Blog | `page.blog` |
+| Isolate tools | the engine's blocks (`elDefaults`, add into `page.els`), as office.js `add-el` does |
 | every change | `E.snap()` before, `E.changed()` after; Undo = `E.doUndo()`; Publish = `E.publish()` |
 
 Rules the engine enforces that the UI must respect: a sheet holds at most two pages; the join always lies on a screen edge; posts never lie on a sheet; `sheetFix` cleans on every change. Let the engine say no, then tell Walid in one plain line.
@@ -91,10 +90,10 @@ First step is UI only: the office has no pin control and sets `k.pin` itself (th
 
 ### Order of work
 
-1. Replace `mapView()` in office.js with the model's two panes (sheets panel + map), reading from `E.sheetGeo`. Keep the path line, `[edit]` → the existing `pageView()`.
+1. Replace `mapView()` in office.js with the model's layout (left panel, map with three views, tabs, one bar), reading from `E.sheetGeo`. Isolate leads into the existing `pageView()` for typing on the page.
 2. Wire resize (red bars) through `layApply` / `layWrite`.
 3. Wire restack and page moves.
-4. Settings drawer.
+4. The bar: sheet and page styling with borrow / reset, then the Isolate tools.
 5. Test in headless Chrome on both sites, desktop + phone size, including Publish against the stub. Then tell Walid what cannot be tested here (Safari).
 
 ## Tools (in /home/claude/audit — rebuild them if the workspace is new; tests/ in the repos has copies)
