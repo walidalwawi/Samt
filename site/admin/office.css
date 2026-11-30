@@ -1140,6 +1140,11 @@ flex: none;
 .bd-of-hold {
 position: relative;
 }
+.bd-of-stack.is-below {
+position: absolute;
+z-index: 3;
+margin: 0;
+}
 .bd-of-stack.is-side {
 position: absolute;
 z-index: 3;

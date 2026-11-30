@@ -223,16 +223,20 @@ h += '<div class="bd-of-p' + (U.p === q.id ? " is-sel" : "") + '" data-drag="pag
 });
 h += "</div>";
 /* A BLOG'S POSTS (A LIBRARY'S BOOKS) HANG STRAIGHT OFF ITS PAGE: BELOW IT WHEN NOTHING LIES UNDER IT, ELSE BESIDE IT */
+var under1 = false;
 g.slots.forEach(function (sl) {
 var st = stackOf(sl.q);
 if (!st) return;
 var b = sl.box, sel = st.sel, lab = st.lab, stH = sh * 0.62;
 var bl = left + (b.l - g.rect.l) * m + 2, bw = Math.max(34, (b.r - b.l) * m - 6);
-if (b.b >= g.rect.b - 1) { h += '<button class="bd-of-stack' + sel + '" data-do="' + st.act + '" data-v="' + sl.q.id + '" style="margin-left:' + bl.toFixed(1) + "px;width:" + bw.toFixed(1) + "px;height:" + stH.toFixed(1) + 'px">' + lab + "</button>"; return; }
+/* BELOW THE PAGE WHEN NO OTHER PAGE OF THE SHEET LIES UNDER IT */
+var free = !g.slots.some(function (o) { return o !== sl && o.box.t >= b.b - 1 && o.box.l < b.r - 1 && o.box.r > b.l + 1; });
+if (free) { under1 = true; h += '<button class="bd-of-stack is-below' + sel + '" data-do="' + st.act + '" data-v="' + sl.q.id + '" style="left:' + bl.toFixed(1) + "px;top:" + (Math.max(10, hh) + 22).toFixed(1) + "px;width:" + bw.toFixed(1) + "px;height:" + stH.toFixed(1) + 'px">' + lab + "</button>"; return; }
 var sw2 = Math.min(bw, 84), onL = left >= sw2 + 26, top = (b.t - g.rect.t) * m + 2 + Math.max(0, ((b.b - b.t) * m - 6 - stH) / 2);
 var x = onL ? left - 18 - sw2 : left + w + 18;
 h += '<button class="bd-of-stack is-side' + (onL ? " is-l" : " is-r") + sel + '" data-do="' + st.act + '" data-v="' + sl.q.id + '" style="left:' + x.toFixed(1) + "px;top:" + top.toFixed(1) + "px;width:" + sw2.toFixed(1) + "px;height:" + stH.toFixed(1) + 'px">' + lab + "</button>";
 });
+if (under1) h += '<div class="bd-of-stackroom" style="height:' + (sh * 0.62 + 32).toFixed(1) + 'px"></div>';
 h += "</div></div>";
 });
 h += '<div class="bd-of-under" data-under="1">';
