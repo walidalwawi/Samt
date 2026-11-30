@@ -651,7 +651,7 @@
    },
    {
     "id": "glg17d2m",
-    "name": "Blogs",
+    "name": "Reading",
     "pages": [
      "fji5ongj",
      "b2lr3tkr"
@@ -662,7 +662,7 @@
     "rest": "still",
     "peek": 200,
     "peekM": 52,
-    "sliver": 44,
+    "sliver": 45,
     "sliverM": 14,
     "axis": "y",
     "covers": "all",
@@ -703,10 +703,7 @@
     "mainM": "b2lr3tkr",
     "axisM": "x",
     "rim": {
-     "sides": "trbl",
-     "size": 100,
-     "gap": 50,
-     "shape": ""
+     "sides": "trbl"
     }
    }
   ],
@@ -841,7 +838,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0
+  "pubDot": 1
  },
  "order": [
   "56ud3gky",
@@ -971,11 +968,11 @@
     "mr": "",
     "mb": "",
     "mrM": "0",
-    "mt": ""
+    "mt": "",
+    "shadow": "soft"
    },
-   "mode": "sheet",
-   "postArrows": true,
-   "pattern": ""
+   "mode": "card",
+   "pattern": "none"
   },
   "aj2hm4y8": {
    "id": "aj2hm4y8",

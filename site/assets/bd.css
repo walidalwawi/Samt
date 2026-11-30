@@ -1,4 +1,4 @@
-/* PUBLISHED mx3k84ku */
+/* PUBLISHED mx3mveu0 */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;1,400&family=Courier+Prime:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #000000;
+background: #ffffff;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -2405,7 +2405,7 @@ right: 0px;
 bottom: 0px;
 left: 0px;
 --k-peek: 200px;
---k-sliver: calc(44px + max(192px, var(--bd-pin-left, 0px)));
+--k-sliver: calc(45px + max(192px, var(--bd-pin-left, 0px)));
 --k-strip: 0px;
 --k-nudge: 0px;
 box-shadow: none;
@@ -2732,6 +2732,26 @@ padding-top: var(--bd-wt);
 padding-right: var(--bd-wr);
 padding-bottom: var(--bd-wb);
 padding-left: var(--bd-wl);
+box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
+}
+.bd-ly-pane[data-page="fji5ongj"] {
+overflow: hidden;
+}
+.bd-ly-pane[data-page="fji5ongj"]::after {
+display: none;
+}
+.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper {
+height: calc(100% - 0px - 0px);
+overflow-y: auto;
+background-attachment: scroll;
+scrollbar-width: none;
+}
+.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper::-webkit-scrollbar {
+display: none;
+}
+.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper > .bd-panel {
+flex: none;
+height: auto;
 }
 .bd-ly-pane[data-page="b2lr3tkr"] > .bd-ly-paper {
 margin: 0px 15vw 0 calc(max(192px, var(--bd-pin-left, 0px)) + 0px);
@@ -3654,6 +3674,7 @@ clip-path: inset(-60px -60px 0 -60px);
 --pm-b: 0px;
 margin-left: 0px;
 margin-right: 0px;
+flex-basis: calc(100% / var(--n));
 }
 .bd-ly-pane[data-page="nsye72w3"] > .bd-ly-paper > .bd-panel {
 margin-top: 0px;
@@ -3701,6 +3722,25 @@ padding-right: var(--bd-wr);
 padding-bottom: var(--bd-wb);
 padding-left: var(--bd-wl);
 width: auto;
+}
+.bd-ly-pane[data-page="fji5ongj"] {
+overflow: hidden;
+}
+.bd-ly-pane[data-page="fji5ongj"]::after {
+display: none;
+}
+.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper {
+height: calc(100% - 0px - 0px);
+overflow-y: auto;
+background-attachment: scroll;
+scrollbar-width: none;
+}
+.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper::-webkit-scrollbar {
+display: none;
+}
+.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper > .bd-panel {
+flex: none;
+height: auto;
 }
 .bd-ly-pane[data-page="b2lr3tkr"] > .bd-ly-paper {
 margin: calc(max(273px, var(--bd-pin-top, 0px)) + 0px) 0px 0 0px;
