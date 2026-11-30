@@ -261,15 +261,10 @@ function view(box) {
 var v = V(), gb = gridBox(), t = fitTo(box, gb, 40), fk = focusK();
 var I = isoAmt(), W = winAmt();
 if (I > 0 && fk) {
-/* ISOLATE KEEPS THE CANVAS ALONG THE SHEET'S OWN AXIS: A VERTICAL SHEET KEEPS THE FULL HEIGHT OF THE 2 × 2 GRID, A HORIZONTAL ONE ITS FULL WIDTH; IT IS ONLY CENTRED ON THE OTHER AXIS */
-var G = geo(fk), r = G.rect, cw = box.clientWidth, ch = box.clientHeight, ti;
-if (G.ax === "y") {
-var sy = (ch - 80) / Math.max(1, gb.b - gb.t), l0 = Math.min(0, r.l), r0 = Math.max(v.w, r.r);
-ti = { s: sy, oy: 40 - gb.t * sy, ox: (cw - (r0 - l0) * sy) / 2 - l0 * sy };
-} else {
-var sx = (cw - 80) / Math.max(1, gb.r - gb.l), t0 = Math.min(0, r.t), b0 = Math.max(v.h, r.b);
-ti = { s: sx, ox: 40 - gb.l * sx, oy: (ch - (b0 - t0) * sx) / 2 - t0 * sx };
-}
+/* ISOLATE KEEPS THE CANVAS: THE 2 × 2 GRID STAYS WHOLE AND IN PLACE WITH ITS BORDER SHOWING. A VERTICAL SHEET SETS THE SCALE BY THE GRID'S FULL HEIGHT, A HORIZONTAL ONE BY ITS FULL WIDTH (NEVER SO LARGE THAT THE BORDER LEAVES THE MAP) */
+var G = geo(fk), cw = box.clientWidth, ch = box.clientHeight, gw = Math.max(1, gb.r - gb.l), gh = Math.max(1, gb.b - gb.t);
+var si = G.ax === "y" ? Math.min((ch - 80) / gh, (cw - 16) / gw) : Math.min((cw - 80) / gw, (ch - 16) / gh);
+var ti = { s: si, ox: (cw - gw * si) / 2 - gb.l * si, oy: (ch - gh * si) / 2 - gb.t * si };
 t = lerp(t, ti, I);
 }
 if (W > 0) t = lerp(t, fitTo(box, { l: 0, r: v.w, t: 0, b: v.h }, 34), W);
@@ -409,7 +404,7 @@ else if (!U.p) { top += handles(g.rect, t, "sheet") + sizeTag(g.rect, t, dy); to
 var frame = '<div class="bd-of-scr' + (I > 0 ? " is-plain" : "") + '" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + (W > 0 ? "box-shadow:0 0 0 9999px rgba(255,255,255," + (W * 0.92).toFixed(2) + ");" : "") + '"><i></i><i></i><i></i><i></i></div>';
 h += ZL(gap * (K().length + 1)) + frame + ZE;
 if (Ex > 0) h = '<div class="bd-of-stage3" style="transform:translateY(' + (gap * (K().length + 1) * 0.23 * Ex).toFixed(1) + "px) scale(" + (1 - 0.44 * Ex).toFixed(3) + ") rotateX(" + (56 * Ex).toFixed(1) + "deg) rotateZ(" + (-38 * Ex).toFixed(1) + 'deg)">' + h + "</div>";
-else h = dots(box, t) + (I > 0 ? "" : gridHTML(t)) + h;
+else h = dots(box, t) + gridHTML(t) + h;
 $("bd-of-draw").innerHTML = h + top;
 realPages(box, t, fk);
 }

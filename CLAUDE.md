@@ -325,3 +325,4 @@ Ask before assuming.
 - 30 Nov 20:45 (office v13 + engine #b91c1c): fix list items 1–3 (see HANDOVER.md progress). grid.js cache-bust v=1796130000 in admin.html (both repos, BD_HOST untouched). office.html ?v=13.
 - 30 Nov 20:55 (office v14): the one-window triangle rides in the grid ruler (top row for side-by-side sheets, right column for stacked), never on the paper. office.html ?v=14.
 - 30 Nov 21:05 (office v15): Isolate keeps the canvas along the sheet own axis: a vertical sheet keeps the full height of the 2 × 2 grid, a horizontal one its full width; only centred on the other axis (view()). office.html ?v=15.
+- 30 Nov 21:15 (office v16): Isolate keeps the whole 2 × 2 canvas in place with its border showing (scale from the grid full height for a vertical sheet, full width for a horizontal one); only the other sheets go. office.html ?v=16.
