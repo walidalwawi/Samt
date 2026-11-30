@@ -271,19 +271,22 @@ return "-webkit-mask:" + m + ";mask:" + m + ";";
 function solidOf(see) { var a = parseFloat(see); if (isNaN(a)) a = E.SHEET_DEFAULTS.alpha; return 1 - Math.max(0, Math.min(100, a)) / 100; }
 function fillCSS(c, see, deco) { var col = /^#[0-9a-f]{6}$/i.test(String(c || "")) ? c : "#ffffff"; return "background-color:" + rgba(col, 0.14 + 0.86 * solidOf(see)) + ";" + decoCSS(deco, dark(col)) + (dark(col) ? "color:#fff;" : ""); }
 /* LOOK OF A SHEET AND OF A PAGE: A PAGE BORROWS ITS SHEET'S LOOK UNTIL IT HAS ITS OWN (a Card page) */
-function sheetLook(k) { return { thick: E.paperOf(k.alpha, k.blur, E.SHEET_DEFAULTS.alpha).thick, color: k.color || "#ffffff", deco: k.pattern || "", edge: (k.rim || {}).shape === "stamp" ? "stamp" : "", see: k.alpha }; }
+/* EDGE OF A SHEET OR A CARD: ITS CUT (stamp) OR THIN LINE (rim), CORNERS AND SHADOW, AS THE ENGINE STORES THEM */
+function edgeOf(o) { var r = o.rim || {}; return { edge: r.shape === "stamp" ? "stamp" : "", line: r.shape === "line", lineColor: r.color || "", lineSize: r.size, radius: o.radius, shadow: o.shadow || "none", shadowSize: o.shadowSize, shadowA: o.shadowA }; }
+function sheetLook(k) { return Object.assign(edgeOf(k), { thick: E.paperOf(k.alpha, k.blur, E.SHEET_DEFAULTS.alpha).thick, color: k.color || "#ffffff", deco: k.pattern || "", see: k.alpha, card: false }); }
 function ownLook(p) { return E.pageMode(p) === "card"; }
 /* A PAGE HAS ITS OWN LOOK WHEN IT IS A CARD, OR WHEN IT ONLY CHANGED ITS DECORATION (THAT LIES ON THE SHEET'S PAPER, NO CARD NEEDED) */
 function hasLook(p) { return ownLook(p) || !!p.pattern; }
 function pageLook(p, k) {
-var b = p.box || {}, inh = k ? sheetLook(k) : { thick: 100, color: "#ffffff", deco: "", edge: "", see: 0 }, card = ownLook(p);
-return {
+var b = p.box || {}, inh = k ? sheetLook(k) : Object.assign(edgeOf({}), { thick: 100, color: "#ffffff", deco: "", see: 0 }), card = ownLook(p);
+/* A PAGE THAT IS NOT A CARD SHOWS ITS SHEET'S EDGE (BORROWED); A CARD SHOWS ITS OWN */
+return Object.assign(card ? edgeOf(b) : edgeOf(k || {}), {
 thick: card ? E.paperOf(b.cardA, b.blur, 0).thick : inh.thick,
 color: card && b.card && b.card !== "none" ? b.card : inh.color,
 deco: p.pattern ? (p.pattern === "none" ? "" : p.pattern) : inh.deco,
-edge: card ? ((b.rim || {}).shape === "stamp" ? "stamp" : "") : inh.edge,
-see: card ? (b.cardA === "" || b.cardA == null ? 0 : b.cardA) : inh.see
-};
+see: card ? (b.cardA === "" || b.cardA == null ? 0 : b.cardA) : inh.see,
+card: card
+});
 }
 
 /* THE MAP */
@@ -535,8 +538,21 @@ var h = "";
 h += F("Thickness", '<div class="bd-of-range"><input type="range" min="0" max="100" step="5" data-set="look.thick" value="' + look.thick + '" aria-label="Thickness, tracing to solid"><span>tracing</span><span>solid</span></div>');
 h += F("Colour", swatches("look.color", look.color));
 h += F("Decoration", seg("look.deco", look.deco, DECOS));
-h += F("Edge", seg("look.edge", look.edge, [["", "Straight"], ["stamp", "Stamp"]]));
+h += edgeFields(look);
 return h;
+}
+/* EDGE: ONE GROUP ON THE STYLING LINE. FOUR CHOICES (Shape · Line · Corners · Shadow); THE CHOSEN ONE SHOWS ITS FEW FIELDS BESIDE IT. A CHOICE THAT HOLDS A VALUE CARRIES A SMALL DOT */
+var ETABS = [["shape", "Shape"], ["line", "Line"], ["corners", "Corners"], ["shadow", "Shadow"]];
+function edgeFields(l) {
+var t = U.etab || "shape", sh = l.shadow === "soft" ? "soft" : l.shadow === "none" ? "none" : "";
+var has = { shape: l.edge === "stamp", line: l.line, corners: parseFloat(l.radius) > 0, shadow: l.shadow !== "none" };
+var h = '<div class="bd-of-seg">' + ETABS.map(function (x) { return '<button data-do="etab" data-v="' + x[0] + '" class="' + (t === x[0] ? "is-on" : "") + (has[x[0]] ? " has-v" : "") + '">' + x[1] + "</button>"; }).join("") + "</div>";
+var sub = "";
+if (t === "shape") sub = seg("look.edge", l.edge, [["", "Straight"], ["stamp", "Stamp"]]);
+if (t === "line") sub = seg("look.line", l.line ? "1" : "0", [["0", "Off"], ["1", "On"]]) + (l.line ? '<input type="color" class="bd-of-pick" data-set="look.lineColor" value="' + (/^#[0-9a-f]{6}$/i.test(l.lineColor) ? l.lineColor : "#111111") + '" aria-label="Line colour">' + num("look.lineSize", l.lineSize, "1 px") : "");
+if (t === "corners") sub = num("look.radius", l.radius, "0 px");
+if (t === "shadow") sub = seg("look.shadow", sh, [["none", "None"], ["soft", "Soft"]]) + (l.shadow !== "none" ? num("look.shadowSize", l.shadowSize, (l.card ? 50 : 28) + " px") + num("look.shadowA", l.shadowA, (l.card ? 12 : 16) + " %") : "");
+return F("Edge", '<div class="bd-of-edge">' + h + sub + "</div>");
 }
 /* ON THE TOOLS LINE: WHETHER A PAGE ON A SHEET BORROWS THE SHEET'S LOOK, OR THE WAY BACK TO IT */
 function lookState(own) {
@@ -573,6 +589,7 @@ if (blogs.length) {
 h += F("When a post opens", seg("out", k.out === "posts" || k.out === "peek" ? "posts" : "hide", [["hide", "Away"], ["posts", "Leaves a strip"]]));
 if (k.out === "posts" || k.out === "peek") h += F("Strip · " + dev, num(phone() ? "sheet.sliverM" : "sheet.sliver", phone() ? k.sliverM : k.sliver, phone() ? String(k.sliver || "") : "px"));
 }
+h += padFields("kbox", k.box || {});
 h += F("&nbsp;", confirmBtn("dissolve", "Dissolve", "dissolve-yes"));
 return R(a, h);
 }
@@ -583,11 +600,39 @@ if (!isFrame(p)) h += F("Type", seg("type", isBlog(p) ? "blog" : libEl(p) ? "lib
 h += F("Description", txt("page.desc", p.desc || "", "For Google and link previews", true));
 h += pageExtras(p);
 if (isBlog(p)) h += F("Arrows on its posts", seg("pflag", "postArrows=" + (p.postArrows === false ? 0 : 1), [["postArrows=0", "Off"], ["postArrows=1", "On"]])) + F("Post details on its posts", seg("pflag", "postInfo=" + (p.postInfo === false ? 0 : 1), [["postInfo=0", "Off"], ["postInfo=1", "On"]])) + F("Its title shows", seg("pset", "titleMode=" + (p.titleMode || ""), [["titleMode=", "As the site"]].concat(HEADS.map(function (x) { return ["titleMode=" + x[0], x[1]]; }))));
+h += padFields("pbox", p.box || {}) + pageCols(p);
 var cpm = k ? curPM(geo(k), p.id) : null;
 if (cpm && (cpm.l || cpm.r || cpm.t || cpm.b)) h += F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="pm0">Clear margins</button>');
 var np = isBlog(p) ? posts(p.id).length : 0;
 h += F("&nbsp;", confirmBtn("del", isFrame(p) ? "Delete strip" : isBlog(p) ? (np ? "Delete blog and " + np + (np === 1 ? " post" : " posts") : "Delete blog") : "Delete page", "del-yes"));
 return R(a, h);
+}
+/* COLUMNS: THE SITE'S (site.layout) OR A PAGE'S OWN (page.ownLayout + page.colset), AS THE ENGINE'S "Columns & grid" WRITES THEM */
+function colsOf(who) { if (who === "site") return site().layout; var p = page(U.p); return p && p.ownLayout ? p.colset : null; }
+function colsCtl(who, L) {
+var h = "", ph = phone();
+if (!ph) {
+h += F("Columns · desktop", seg("cols-n", who + "|" + L.cols, [1, 2, 3].map(function (n) { return [who + "|" + n, String(n)]; })));
+if (L.cols === 1) h += F("Sits", seg("cols-al", who + "|" + (L.align || "center"), [[who + "|center", "Centred"], [who + "|spread", "Full width"]]));
+else h += F("Widths", '<select class="bd-of-in" data-set="col.' + who + '.spans" aria-label="Column widths">' + E.SPAN_PRESETS[L.cols].map(function (sp) { var v = sp.join("-"); return '<option value="' + v + '"' + (L.spans.join("-") === v ? " selected" : "") + ">" + sp.join(" · ") + "</option>"; }).join("") + "</select>") + F("Gap", num("col." + who + ".gutter", L.gutter, "px"));
+} else if (L.cols < 2) h += F("Columns · phone", '<span class="bd-of-tag is-ink">1</span>');
+else h += F("Columns · phone", seg("cols-m", who + "|" + (L.colsM || 1), [[who + "|1", "1"], [who + "|2", "2"]])) + (L.colsM === 2 ? F("Gap · phone", num("col." + who + ".gutterM", L.gutterM, "px")) : "");
+return h;
+}
+function pageCols(p) {
+if (isFrame(p) || !E.isMaster(p)) return "";
+var own = !!p.ownLayout, L = E.lay(p), n = phone() ? (L.cols > 1 ? L.colsM || 1 : 1) : L.cols;
+var by = p.parent && site().postLayout ? "Posts" : "Site";
+var h = F("Columns", seg("cols-own", own ? "own" : "site", [["site", by + " · " + n], ["own", "Own"]]));
+return h + (own && p.colset ? colsCtl("page", p.colset) : "");
+}
+/* PADDING: SPACE INSIDE THE PAGE (page.box pt/pr/pb/pl: a number = px, 10% = of the window) OR INSIDE THE SHEET'S PAPER (sheet box p*, px); ON A PHONE A BLANK FOLLOWS THE DESKTOP */
+function padFields(root, b) {
+var ph = phone(), M = ph ? "M" : "";
+return F("Padding · " + (ph ? "phone" : "desktop"), '<div class="bd-of-pad">' + [["t", "↑", "Top"], ["r", "→", "Right"], ["b", "↓", "Bottom"], ["l", "←", "Left"]].map(function (x) {
+var key = "p" + x[0] + M, dv = b["p" + x[0]];
+return '<input type="text" inputmode="decimal" class="bd-of-in is-pad" data-set="' + root + "." + key + '" value="' + esc(b[key] == null ? "" : b[key]) + '" placeholder="' + esc(ph && dv != null && dv !== "" ? dv : x[1]) + '" aria-label="' + x[2] + ' padding">';
+}).join("") + "</div>");
 }
 /* ADDRESS, TITLE AT THE TOP, IN THE MENU: THE SAME FOR EVERY PAGE AND POST */
 function pageExtras(p) {
@@ -606,6 +651,7 @@ h += F("Short text", txt("page.excerpt", p.excerpt || "", "On the card", true));
 h += F("Featured", seg("feat", p.featured ? "1" : "0", [["0", "No"], ["1", "★ Yes"]]));
 h += F("Card image", chips(p.cover && (p.cover.assetId || p.cover.file) ? '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(p.cover, "edit")) + '" alt=""><button data-do="cover-del" aria-label="Remove the card image">✕</button></span>' : chip("cover-pick", null, "Own image")));
 h += pageExtras(p);
+h += padFields("pbox", p.box || {}) + pageCols(p);
 h += F("Order", '<div class="bd-of-seg"><button data-do="post-move" data-v="-1"' + (i > 0 ? "" : " disabled") + '>↑</button><button data-do="post-move" data-v="1"' + (i < sib.length - 1 ? "" : " disabled") + ">↓</button></div>");
 h += F("&nbsp;", confirmBtn("del", "Delete post", "del-yes"));
 return R(a, h);
@@ -647,7 +693,7 @@ var dl = '<datalist id="bd-of-fonts">' + FONTS.map(function (f) { return '<optio
 return R(F("Font A", '<input type="text" class="bd-of-in" list="bd-of-fonts" data-set="site.sans" value="' + esc(s.sans || "") + '">' + dl) + F("Font B", '<input type="text" class="bd-of-in" list="bd-of-fonts" data-set="site.mono" value="' + esc(s.mono || "") + '">'), F("Text in", seg("font.body", b.font || "sans", [["sans", "A"], ["mono", "B"]])) + F("Text size · " + dev, num(phone() ? "style.body.sizeM" : "style.body.size", phone() ? b.sizeM : b.size, phone() ? String(b.size || "") : "")) + F("Headings in", seg("font.heading", hd.font || "sans", [["sans", "A"], ["mono", "B"]])) + F("Heading size · " + dev, num(phone() ? "style.heading.sizeM" : "style.heading.size", phone() ? hd.sizeM : hd.size, phone() ? String(hd.size || "") : "")));
 }
 if (U.stab === "colours") return R(F("Page", '<input type="color" class="bd-of-pick is-big" data-set="color.page" value="' + esc(c.page || "#ffffff") + '">') + F("Text", '<input type="color" class="bd-of-pick is-big" data-set="color.ink" value="' + esc(c.ink || "#111111") + '">') + F("Lines", '<input type="color" class="bd-of-pick is-big" data-set="color.rule" value="' + esc(c.rule || "#111111") + '">'));
-if (U.stab === "frame") return R(F("Page title at the top", seg("flag.header", s.header ? "on" : "", [["", "Off"], ["on", "On"]])) + F("Tap images to zoom", seg("flag.zoom", s.zoom ? "on" : "", [["", "Off"], ["on", "On"]])), F("Space around the content", num("site.pad", s.pad, "px")) + F("Space on top", num("site.mt", s.mt, "px")) + F("Space below", num("site.mb", s.mb, "px")));
+if (U.stab === "frame") return R(F("Page title at the top", seg("flag.header", s.header ? "on" : "", [["", "Off"], ["on", "On"]])) + F("Tap images to zoom", seg("flag.zoom", s.zoom ? "on" : "", [["", "Off"], ["on", "On"]])), F("Space around the content", num("site.pad", s.pad, "px")) + F("Space on top", num("site.mt", s.mt, "px")) + F("Space below", num("site.mb", s.mb, "px")) + colsCtl("site", s.layout));
 if (U.stab === "motion") {
 var edges = K().map(function (k) { return phone() ? k.edgeM || k.edge : k.edge; });
 var same = edges.every(function (e) { return e === edges[0]; }) ? edges[0] : "";
@@ -704,6 +750,11 @@ h += F("&nbsp;", '<div class="bd-of-seg"><button data-cmd="bold" aria-label="Bol
 } else if (t === "image") {
 h += F("&nbsp;", chip("pick", e.id, "Replace")) + F("Caption", txt("el." + e.id + ".caption", pp.caption || "", "")) + F("Description", txt("el." + e.id + ".alt", pp.alt || "", "For people who cannot see it", true));
 } else if (t === "gallery") {
+var gl = pp.layout || "grid", dv = phone() ? "phone" : "desktop", gM = phone() ? "M" : "";
+var gn = function (lab, key) { return F(lab + " · " + dv, num("el." + e.id + "." + key + gM, pp[key + gM], gM ? String(pp[key] == null ? "" : pp[key]) : "")); };
+h += F("Layout", seg("prop", "layout=" + gl, [["layout=grid", "Grid"], ["layout=columns", "Columns"], ["layout=justify", "Rows"], ["layout=free", "Free"], ["layout=slides", "Slides"]]));
+if (gl === "grid" || gl === "columns") h += gn("Across", "cols") + gn("Gap", "gutter");
+if (gl === "justify") h += gn("Row height", "rowH") + gn("Gap", "gutter");
 h += F("&nbsp;", chip("pick", e.id, "Add images")) + F("&nbsp;", '<span class="bd-of-strip">' + (pp.items || []).map(function (it) { return '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(it, "edit")) + '" alt=""><button data-do="item-del-id" data-v="' + e.id + "|" + it.id + '" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>");
 } else if (t === "embed") {
 h += F("Video link", txt("el." + e.id + ".url", pp.url || "", "Vimeo or YouTube", true));
@@ -1010,20 +1061,34 @@ E.S.sel = null;
 
 /* WRITING THE LOOK: ONLY THE ONE KEY THAT WAS CHANGED IS WRITTEN; NOTHING IS COPIED FROM THE SHEET.
 DECORATION LIES ON THE SHEET'S PAPER AS IT IS. COLOUR, THICKNESS AND EDGE NEED A CARD (the engine paints a page's own paper only as a card). */
+/* THE EDGE: A SHAPE (stamp) AND A THIN LINE ARE ONE FIELD IN THE ENGINE (rim.shape), SO ONE REPLACES THE OTHER; A NEW SHAPE DROPS THE OLD SHAPE'S SIZE (a stamp's hole size is not a line's width). CORNERS, SHADOW AND ITS NUMBERS ARE PLAIN KEYS */
+function edgeSet(o, key, val) {
+var r = o.rim || {}, cur = r.shape || "";
+var shape = function (x) { if (x === cur) return; var n = Object.assign({}, r); delete n.size; delete n.gap; if (x) n.shape = x; else delete n.shape; o.rim = n; };
+var numv = function (v) { var n = parseFloat(v); return v === "" || v == null || isNaN(n) ? null : n; };
+if (key === "edge") { if (val === "stamp") { if (cur === "line") say("The stamp replaces the line"); shape("stamp"); } else if (cur === "stamp") shape(""); }
+if (key === "line") { if (val === "1") { if (cur === "stamp") say("The line replaces the stamp"); shape("line"); } else if (cur === "line") shape(""); }
+if (key === "lineColor") o.rim = Object.assign({}, r, { color: val });
+if (key === "lineSize") { var ls = numv(val), nr = Object.assign({}, r); if (ls == null) delete nr.size; else nr.size = ls; o.rim = nr; }
+if (key === "radius" || key === "shadowSize" || key === "shadowA") { var nv = numv(val); if (nv == null) delete o[key]; else o[key] = nv; }
+if (key === "shadow") o.shadow = val;
+}
+var EDGE_KEYS = ["edge", "line", "lineColor", "lineSize", "radius", "shadow", "shadowSize", "shadowA"];
 function setLook(key, val) {
 var p = page(U.p), k = p ? sheetOf(p.id) : selK();
 if (p) {
 var b = p.box = p.box || {};
 if (key === "deco") { p.pattern = val || "none"; return; }
+/* COLOUR, THICKNESS AND EVERY EDGE SETTING NEED A CARD: THE ENGINE PAINTS A PAGE'S OWN PAPER, CORNERS AND SHADOW ONLY ON A CARD (which scrolls on its own) */
 if (k && !ownLook(p)) p.mode = "card";
 if (key === "thick") { var n = E.paperNums(val); b.cardA = n.see; b.blur = n.blur; }
 if (key === "color") b.card = val;
-if (key === "edge") b.rim = Object.assign({ sides: "trbl", size: 100, gap: 50 }, b.rim || {}, { shape: val });
+if (EDGE_KEYS.indexOf(key) > -1) edgeSet(b, key, val);
 } else if (k) {
 if (key === "thick") { var m = E.paperNums(val); k.alpha = m.see; k.blur = m.blur; }
 if (key === "color") k.color = val;
 if (key === "deco") k.pattern = val;
-if (key === "edge") k.rim = Object.assign({ sides: "trbl", size: 100, gap: 50 }, k.rim || {}, { shape: val });
+if (EDGE_KEYS.indexOf(key) > -1) edgeSet(k, key, val);
 }
 }
 
@@ -1236,7 +1301,15 @@ if (mode() === "window") restage();
 "look.color": function (v) { change(function () { setLook("color", v); }); },
 "look.deco": function (v) { change(function () { setLook("deco", v); }); },
 "look.edge": function (v) { change(function () { setLook("edge", v); }); },
-"look-reset": function () { var p = page(U.p); change(function () { var b = p.box || {}; delete p.mode; ["card", "cardA", "blur", "radius", "shadow", "rim"].forEach(function (x) { delete b[x]; }); delete p.pattern; if (E.pageMode(p) !== "sheet") p.mode = "sheet"; }); say("Back to the sheet’s look"); },
+"look.line": function (v) { change(function () { setLook("line", v); }); },
+"look.shadow": function (v) { change(function () { setLook("shadow", v); }); },
+etab: function (v) { U.etab = v; drawBar(); },
+/* COLUMNS (data-v "who|value"): THE ENGINE'S OWN RULES — A NEW COUNT TAKES ITS FIRST WIDTHS, ONE COLUMN IS ONE ON A PHONE TOO */
+"cols-own": function (v) { var p = page(U.p); if (!p || (v === "own") === !!p.ownLayout) return; change(function () { p.ownLayout = v === "own"; if (p.ownLayout && !p.colset) p.colset = E.fixLayout(JSON.parse(JSON.stringify(E.lay(p)))); }, true); restage(); },
+"cols-n": function (v) { var a = v.split("|"), L = colsOf(a[0]), n = +a[1]; if (!L || L.cols === n) return; change(function () { L.cols = n; L.spans = E.SPAN_PRESETS[n][0].slice(); if (n === 1) L.colsM = 1; }, true); restage(); },
+"cols-m": function (v) { var a = v.split("|"), L = colsOf(a[0]); if (!L) return; change(function () { L.colsM = +a[1]; }, true); restage(); },
+"cols-al": function (v) { var a = v.split("|"), L = colsOf(a[0]); if (!L) return; change(function () { L.align = a[1]; }, true); restage(); },
+"look-reset": function () { var p = page(U.p); change(function () { var b = p.box || {}; delete p.mode; ["card", "cardA", "blur", "radius", "shadow", "shadowSize", "shadowA", "rim"].forEach(function (x) { delete b[x]; }); delete p.pattern; if (E.pageMode(p) !== "sheet") p.mode = "sheet"; }); say("Back to the sheet’s look"); },
 pm0: function () { var p = page(U.p), M = phone() ? "M" : "", k = sheetOf(p.id); change(function () { p.box = p.box || {}; ["l", "r", "t", "b"].forEach(function (s) { if (M) p.box["m" + s + M] = "0"; else delete p.box["m" + s]; }); }); },
 arrows: function (v) { var s = site(); change(function () { s.postArrows = Object.assign({}, s.postArrows || {}, { on: !!v }, v ? { look: v } : {}); }); },
 bloghead: function (v) { change(function () { site().blogHead = v; }); },
@@ -1368,7 +1441,12 @@ p[a[1]] = v;
 /* A LIVE ADDRESS NEVER CHANGES BY ITSELF: IT FOLLOWS THE NAME ONLY WHILE IT IS STILL THE ONE A NEW PAGE OR POST WAS GIVEN */
 if (a[1] === "title" && p.slug !== "" && /^(new-page|post|blog|page)(-\d+)?$/.test(p.slug || "")) p.slug = E.uniqueSlug(E.slugify(v) || "page", p.id);
 if (a[1] === "slug") p.slug = E.uniqueSlug(E.slugify(v) || E.slugify(p.title) || "page", p.id);
-} else if (a[0] === "el") { var e = elOf(a[1]); if (e) e.props[a[2]] = /^(cols|colsM)$/.test(a[2]) ? (v === "" ? "" : parseInt(v, 10) || 1) : v; }
+} else if (a[0] === "el") {
+var e = elOf(a[1]);
+/* NUMBERS: A BLANK PHONE VALUE FOLLOWS THE DESKTOP; A BLANK DESKTOP VALUE IS NOT WRITTEN */
+if (e && /^(cols|colsM|gutter|gutterM|rowH|rowHM)$/.test(a[2])) { var ni = parseInt(v, 10); if (v === "") { if (/M$/.test(a[2])) e.props[a[2]] = ""; } else if (!isNaN(ni)) e.props[a[2]] = /^cols/.test(a[2]) ? Math.max(1, ni) : Math.max(0, ni); }
+else if (e) e.props[a[2]] = v;
+}
 else if (a[0] === "item") { var ie = elOf(U.el), it = ie && itemsOf(ie)[U.item]; if (it) it[a[1]] = a[1] === "topics" ? v.split(",").map(function (x) { return x.trim(); }).filter(Boolean) : v; }
 else if (a[0] === "mitem") {
 var mm = site().menus[menuIdx()];
@@ -1383,6 +1461,9 @@ else s[a[1]] = /^(pad|mt|mb)$/.test(a[1]) ? parseFloat(v) || 0 : v;
 else if (a[0] === "style") { var st = s.styles[a[1]]; if (st) st[a[2]] = v === "" ? "" : parseFloat(v) || 0; }
 else if (a[0] === "color") { s.colors = s.colors || {}; s.colors[a[1]] = v; }
 else if (a[0] === "look") setLook(a[1], a[1] === "thick" ? parseFloat(v) || 0 : v);
+else if (a[0] === "pbox" && p) { p.box = p.box || {}; var pv = String(v).trim(); if (pv === "") delete p.box[a[1]]; else p.box[a[1]] = pv; }
+else if (a[0] === "kbox" && k) { k.box = k.box || {}; var kv = String(v).trim(), kn = parseFloat(kv); if (kv === "" || isNaN(kn)) delete k.box[a[1]]; else k.box[a[1]] = String(kn); }
+else if (a[0] === "col") { var L = colsOf(a[1]); if (L && a[2] === "gutter" || L && a[2] === "gutterM") { var gn = parseInt(v, 10); if (!isNaN(gn)) L[a[2]] = Math.max(0, gn); } if (L && a[2] === "spans") L.spans = String(v).split("-").map(Number); }
 }
 var snapped = "";
 function typed(key, fn) {
@@ -1413,7 +1494,8 @@ if (stop !== undefined) animTo(stop);
 else if (v > 200) animTo(v >= 250 ? 300 : 200);
 return;
 }
-if (t.hasAttribute("data-set") && /^look\.color|^color\./.test(t.getAttribute("data-set"))) { drawBar(); return; }
+/* A LOOK FIELD THAT WAS TYPED IN (corners, shadow, line) IS DRAWN AGAIN WHEN THE FINGER LEAVES IT: A PAGE MAY HAVE BECOME A CARD */
+if (t.hasAttribute("data-set") && /^look\.|^color\./.test(t.getAttribute("data-set"))) { afterTap(drawBar); return; }
 /* A CHOICE FROM A LIST IS WRITTEN AT ONCE */
 if (t.tagName === "SELECT" && t.hasAttribute("data-set")) { E.snap(); setPath(t.getAttribute("data-set"), t.value); E.changed(); if (mode() === "window") restage(); else draw(); return; }
 if (t.id === "bd-of-lpg") { if (t.value) $("bd-of-lurl").value = t.value; return; }
@@ -1427,6 +1509,13 @@ if (make) DO["add-el"](make, files);
 else addImages(el, files);
 });
 document.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && ev.target.id === "bd-of-key") DO.key(); });
+/* A FIELD LEFT BY TAPPING A BUTTON: THE BAR IS DRAWN AGAIN ONLY AFTER THAT TAP HAS DONE ITS WORK (redrawing under the finger would swallow the tap) */
+var PTR = false, PEND = null;
+function afterTap(fn) { if (PTR) PEND = fn; else setTimeout(fn, 0); }
+document.addEventListener("pointerdown", function () { PTR = true; }, true);
+var ptrUp = function () { PTR = false; if (PEND) { var f = PEND; PEND = null; setTimeout(f, 120); } };
+document.addEventListener("pointerup", ptrUp, true);
+document.addEventListener("pointercancel", ptrUp, true);
 
 /* DRAGGING: THE RED BARS ON THE MAP, PAGES AND SHEETS IN THE LEFT PANEL */
 function snapTo(val, dim) { var st = dim * 0.05; return Math.round(val / st) * st; }

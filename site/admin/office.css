@@ -1136,6 +1136,38 @@ min-width: max-content;
 .bd-of-line > .bd-of-f.is-wide {
 flex: none;
 }
+/* EDGE GROUP AND PADDING: SMALL FIELDS SIDE BY SIDE IN ONE BAR FIELD */
+.bd-of-edge,
+.bd-of-pad {
+display: flex;
+align-items: center;
+gap: 8px;
+height: 30px;
+}
+.bd-of-pad {
+gap: 4px;
+}
+.bd-of-in.is-pad {
+width: 48px;
+padding: 0 6px;
+text-align: center;
+}
+.bd-of-edge .bd-of-in.is-num {
+width: 64px;
+}
+.bd-of-seg button.has-v::before {
+content: "";
+position: absolute;
+top: 4px;
+right: 4px;
+width: 4px;
+height: 4px;
+border-radius: 50%;
+background: var(--of-red);
+}
+.bd-of-seg button.is-on.has-v::before {
+background: var(--of-redsoft);
+}
 /* POSTS HANGING BESIDE THEIR BLOG PAGE */
 .bd-of-hold {
 position: relative;
