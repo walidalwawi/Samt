@@ -30,10 +30,10 @@ async def run():
                 await ctx.route(f'https://{hh}/**',lambda r:r.fulfill(status=200,body=''))
             pg=await ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
             await pg.goto(f'http://127.0.0.1:{PORT}/office'); await pg.wait_for_selector('.bd-of-map',timeout=40000); await pg.wait_for_timeout(1500)
-            await pg.wait_for_timeout(3500); await pg.screenshot(path=f'o3_{SITE}_{tag}_a.png')
+            await pg.wait_for_timeout(1200); await pg.screenshot(path=f'o3_{SITE}_{tag}_a.png'); await pg.evaluate("document.getElementById('bd-of-main').scrollTop=600"); await pg.wait_for_timeout(200); await pg.screenshot(path=f'o3_{SITE}_{tag}_a2.png'); await pg.evaluate("document.getElementById('bd-of-main').scrollTop=0")
             other='desk' if m else 'phone'
-            await pg.click(f'.bd-of-mapbar [data-v={other}]'); await pg.wait_for_timeout(3500); await pg.screenshot(path=f'o3_{SITE}_{tag}_b.png')
-            await pg.click('.bd-of-hit >> nth=0', force=True); await pg.wait_for_timeout(1500); print(tag,'opened',await pg.evaluate("document.querySelector('.bd-of-path').textContent"))
+            await pg.click(f'.bd-of-mapbar [data-v={other}]'); await pg.wait_for_timeout(1200); await pg.screenshot(path=f'o3_{SITE}_{tag}_b.png')
+            await pg.click('.bd-of-pg >> nth=0'); await pg.wait_for_timeout(1500); print(tag,'opened',await pg.evaluate("document.querySelector('.bd-of-path').textContent"))
             print(tag,'errors',errs[:5]); await ctx.close()
         await b.close()
 asyncio.run(run())

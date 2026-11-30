@@ -140,90 +140,85 @@ if (isBlog(p)) return row(nameOf(p), posts(p.id).length + " posts", "posts", p.i
 return row(nameOf(p), isFrame(p) ? "automatic" : "", "page", p.id);
 }
 
-/* SCREEN 1: THE MAP — THE SHEETS PULLED APART, TOP TO BOTTOM, EACH DRAWN WHERE IT REALLY LIES.
-v3 (Walid, 30 Nov: "very not accurate"): NOTHING IS ARRANGED BY HAND ANY MORE. EVERY LAYER IS THE ENGINE'S OWN FLAT DRAWING OF THAT SHEET (spreadDoc: real page positions from sheetGeo, real pages, the window frame), AND ALL LAYERS SHARE ONE GROUND, SO THE WINDOW FRAMES LINE UP ONE ABOVE THE OTHER. A PAGE THAT IS OUTSIDE THE WINDOW AT REST IS DRAWN OUTSIDE IT. */
-var AX = { rx: 56, rz: -36 };
+/* SCREEN 1: THE MAP — A FLAT PLAN, DRAWN THE WAY WALID DRAWS IT (30 Nov, his sketch IMG_9844):
+BLACK OUTLINE = ONE SHEET · BLUE BOX = ONE PAGE · RED LINE = WHERE A SHEET'S TWO PAGES JOIN · GREEN DOTS = THE CORNERS OF THE SCREEN.
+LEFT: THE PIECES PULLED APART, TOP SHEET FIRST, EACH KEPT IN ITS TRUE LEFT-RIGHT PLACE. RIGHT: THE SAME PIECES TOGETHER, AS THEY LIE.
+NO TILT, NO TINY PAGES, NOTHING ARRANGED BY HAND: EVERY NUMBER COMES FROM THE ENGINE (sheetGeo), UNCHANGED. */
 function uni(a, r) { return r ? { l: Math.min(a.l, r.l), t: Math.min(a.t, r.t), r: Math.max(a.r, r.r), b: Math.max(a.b, r.b) } : a; }
-/* THE MAP SHOWS THE SITE AS IT OPENS: THE SHEET THAT HOLDS THE HOME PAGE IS DRAWN ON THAT PAGE, WHATEVER PAGE ITS OWN DRAWING LAST RESTED ON */
-function atHome(fn) {
-var home = P().order.map(page).filter(function (p) { return p && p.slug === "" && p.kind !== "pin"; })[0];
-var k = home ? sheets()[sheetOfPage(home.id)] : null;
-if (!k) return fn();
-var a = k.main;
-var b = k.mainM;
-k.main = home.id;
-k.mainM = home.id;
-try { return fn(); } finally { k.main = a; k.mainM = b; }
-}
-function ground(phone) {
-var G = atHome(function () { return sheets().map(function (k, i) { return E.sheetGeo(i, phone); }); });
-var v = E.gridView(phone);
-var all = { l: 0, t: 0, r: v.w, b: v.h };
-G.forEach(function (g) { all = uni(all, g.rect); });
-var pad = 24;
-var Bn = G.map(function (g) { var x = uni(all, g.ghost); return { l: x.l - pad, t: x.t - pad, r: x.r + pad, b: x.b + pad }; });
-var B = { l: all.l - pad, t: all.t - pad, r: all.r + pad, b: all.b + pad };
-Bn.forEach(function (x) { B = uni(B, x); });
-return { G: G, v: v, Bn: Bn, B: B };
-}
 function mapView() {
 var phone = U.device === "phone";
 var small = window.innerWidth < 860;
-var gr = ground(phone);
-var B = gr.B;
-var W = B.r - B.l;
-var H = B.b - B.t;
-var c = Math.cos(-AX.rz * Math.PI / 180);
-var sn = Math.sin(-AX.rz * Math.PI / 180);
-var avail = Math.min(window.innerWidth, 1180) - (small ? 24 : 300);
-var s = Math.min(0.36, avail / (W * c + H * sn), (small ? 300 : 460) / ((W * sn + H * c) * Math.cos(AX.rx * Math.PI / 180)));
-var bw = Math.ceil((W * c + H * sn) * s);
-var bh = Math.ceil((W * sn + H * c) * Math.cos(AX.rx * Math.PI / 180) * s);
-var gap = small ? bh + 8 : Math.max(210, Math.round(bh * 0.55));
-var box = function (r) { return "left:" + ((r.l - B.l) * s).toFixed(1) + "px;top:" + ((r.t - B.t) * s).toFixed(1) + "px;width:" + ((r.r - r.l) * s).toFixed(1) + "px;height:" + ((r.b - r.t) * s).toFixed(1) + "px;"; };
-var plane = function (inner) { return '<div class="bd-of-platebox" style="width:' + bw + "px;height:" + bh + 'px"><div class="bd-of-plane" style="width:' + (W * s).toFixed(1) + "px;height:" + (H * s).toFixed(1) + "px;margin:" + (-H * s / 2).toFixed(1) + "px 0 0 " + (-W * s / 2).toFixed(1) + 'px">' + inner + "</div></div>"; };
-var h = '<div class="bd-of-map"><div class="bd-of-mapbar"><span class="bd-of-barnote">The sheets as they lie on a</span><button class="bd-of-tab' + (phone ? " is-on" : "") + '" data-do="device" data-v="phone">Phone</button><button class="bd-of-tab' + (!phone ? " is-on" : "") + '" data-do="device" data-v="desk">Desktop</button><span class="bd-of-barnote">The dashed frame is the screen.</span></div>';
-var used = {};
 var ks = sheets();
-ks.forEach(function (k, i) {
-var g = gr.G[i];
-var bn = gr.Bn[i];
-(k.pages || []).forEach(function (id) { used[id] = 1; });
-var inner = '<iframe class="bd-of-spread" data-n="' + i + '" tabindex="-1" aria-hidden="true" style="left:' + ((bn.l - B.l) * s).toFixed(1) + "px;top:" + ((bn.t - B.t) * s).toFixed(1) + "px;width:" + Math.round(bn.r - bn.l) + "px;height:" + Math.round(bn.b - bn.t) + "px;transform:scale(" + s.toFixed(4) + ')"></iframe>';
-g.slots.forEach(function (sl) {
-var q = sl.q;
-var inWin = sl.i === g.star;
-inner += '<button class="bd-of-hit' + (q.id === U.pageId ? " is-last" : "") + '" data-do="' + (isBlog(q) ? "page" : "page") + '" data-v="' + esc(q.id) + '" style="' + box(sl.slot) + '" aria-label="Open ' + esc(nameOf(q)) + (inWin ? ", on the screen at rest" : ", outside the screen at rest") + '"></button>';
-});
-var links = g.slots.map(function (sl) {
-var q = sl.q;
-return '<button class="bd-of-step" data-do="page" data-v="' + esc(q.id) + '">' + esc(nameOf(q)) + '<small>' + (sl.i === g.star ? "on the screen" : "off the screen until opened") + "</small></button>" + (isBlog(q) ? '<button class="bd-of-step is-sub" data-do="posts" data-v="' + esc(q.id) + '">' + posts(q.id).length + " posts</button>" : "");
-}).join("");
-h += '<section class="bd-of-layer" style="' + (small ? "" : "height:" + gap + "px;") + "z-index:" + (50 - i) + '"><div class="bd-of-tag"><span class="bd-of-kind">Sheet ' + (i + 1) + (i === 0 ? " · on top" : "") + '</span><strong class="bd-of-tname">' + esc(k.name || "Sheet") + "</strong>" + links + '<button class="bd-of-step is-sub" data-do="sheet" data-v="' + i + '">Paper</button></div>' + plane(inner) + "</section>";
-});
+var G = ks.map(function (k, i) { return E.sheetGeo(i, phone); });
+var v = E.gridView(phone);
+var win = { l: 0, t: 0, r: v.w, b: v.h };
+var all = win;
+G.forEach(function (g) { all = uni(all, g.rect); });
+var used = {};
+ks.forEach(function (k) { (k.pages || []).forEach(function (id) { used[id] = 1; }); });
 var under = P().order.map(page).filter(function (p) { return p && !used[p.id] && !p.parent && p.kind !== "pin"; });
 var blogs = P().order.map(page).filter(function (p) { return p && isBlog(p) && posts(p.id).length; });
-var tiles = blogs.map(function (b) { return '<button class="bd-of-tile is-stack" data-do="posts" data-v="' + esc(b.id) + '">' + esc(nameOf(b)) + " posts · " + posts(b.id).length + "</button>"; }).join("") + under.map(function (p) { return '<button class="bd-of-tile" data-do="page" data-v="' + esc(p.id) + '">' + esc(nameOf(p)) + "</button>"; }).join("");
-var win = { l: 0, t: 0, r: gr.v.w, b: gr.v.h };
-h += '<section class="bd-of-layer is-under" style="' + (small ? "" : "height:" + bh + "px;") + 'z-index:1"><div class="bd-of-tag"><span class="bd-of-kind">Underneath · no sheet</span><strong class="bd-of-tname">One page at a time</strong>' + blogs.map(function (b) { return '<button class="bd-of-step" data-do="posts" data-v="' + esc(b.id) + '">' + esc(nameOf(b)) + " posts · " + posts(b.id).length + "</button>"; }).join("") + under.map(function (p) { return '<button class="bd-of-step" data-do="page" data-v="' + esc(p.id) + '">' + esc(nameOf(p)) + "</button>"; }).join("") + '<button class="bd-of-add" data-do="add-page">+ Page</button></div>' + plane('<div class="bd-of-ground" style="' + box(win) + '">' + tiles + "</div>") + "</section>";
+/* PULLED APART: EACH LAYER KEEPS ITS x, AND TAKES THE NEXT FREE BAND DOWN THE DRAWING */
+var gapR = v.h * 0.16;
+var labR = v.h * 0.09;
+var cur = 0;
+var layers = G.map(function (g, i) {
+var o = { g: g, i: i, rect: g.rect, dy: cur + labR - g.rect.t };
+cur += labR + (g.rect.b - g.rect.t) + gapR;
+return o;
+});
+var uy = cur + labR;
+var totalH = uy + v.h;
+var W = all.r - all.l;
+var colW = small ? window.innerWidth - 32 : Math.min(560, (Math.min(window.innerWidth, 1240) - 96) / 2);
+var s = Math.max(0.08, Math.min(colW / W, window.innerHeight * 1.5 / totalH, 0.6));
+var labAt = function (l) { return px(0).replace("0.0", String(Math.max(0, Math.min((l - all.l) * s, W * s - 230)).toFixed(1))); };
+var ins = Math.min(v.w, v.h) * 0.07;
+var px = function (n) { return (n * s).toFixed(1) + "px"; };
+var at = function (r, dx, dy) { return "left:" + px(r.l - all.l + (dx || 0)) + ";top:" + px(r.t + (dy || 0)) + ";width:" + px(r.r - r.l) + ";height:" + px(r.b - r.t) + ";"; };
+var pageBox = function (sl, dy, top) {
+var q = sl.q;
+var r = { l: sl.slot.l + ins, t: sl.slot.t + ins, r: sl.slot.r - ins, b: sl.slot.b - ins };
+if (r.b - r.t < ins) r = { l: sl.slot.l + ins, t: sl.slot.t + (sl.slot.b - sl.slot.t) * 0.2, r: sl.slot.r - ins, b: sl.slot.b - (sl.slot.b - sl.slot.t) * 0.2 };
+return '<button class="bd-of-pg' + (q.id === U.pageId ? " is-last" : "") + (top ? " is-over" : "") + '" data-do="page" data-v="' + esc(q.id) + '" style="' + at(r, 0, dy) + '"><span>' + esc(nameOf(q)) + "</span></button>";
+};
+var joins = function (g, dy) {
+var out = "";
+for (var j = 0; j < g.slots.length - 1; j++) {
+var a = g.slots[j].slot;
+var over = v.h * 0.05;
+if (g.ax === "x") out += '<i class="bd-of-join is-v" style="left:' + px(a.r - all.l) + ";top:" + px(g.rect.t + dy - over) + ";height:" + px(g.rect.b - g.rect.t + over * 2) + '"></i>';
+else out += '<i class="bd-of-join is-h" style="top:' + px(a.b + dy) + ";left:" + px(g.rect.l - all.l - over) + ";width:" + px(g.rect.r - g.rect.l + over * 2) + '"></i>';
+}
+return out;
+};
+var underInner = blogs.map(function (b) { return '<button class="bd-of-tile is-stack" data-do="posts" data-v="' + esc(b.id) + '">' + esc(nameOf(b)) + " posts · " + posts(b.id).length + "</button>"; }).join("") + under.map(function (p) { return '<button class="bd-of-tile" data-do="page" data-v="' + esc(p.id) + '">' + esc(nameOf(p)) + "</button>"; }).join("") + '<button class="bd-of-tile is-new" data-do="add-page">+ Page</button>';
+/* LEFT: PULLED APART */
+var A = "";
+layers.forEach(function (L) {
+var k = L.g.k;
+A += '<div class="bd-of-lab" style="left:' + labAt(L.rect.l) + ";top:" + px(L.rect.t + L.dy - labR) + ";height:" + px(labR) + '"><span class="bd-of-kind">Sheet ' + (L.i + 1) + " · " + esc(k.name || "") + '</span><button class="bd-of-link" data-do="sheet" data-v="' + L.i + '">Paper</button></div>';
+A += '<div class="bd-of-sheet" style="' + at(L.rect, 0, L.dy) + '"></div>';
+L.g.slots.forEach(function (sl) { A += pageBox(sl, L.dy, false); });
+A += joins(L.g, L.dy);
+});
+A += '<div class="bd-of-lab" style="left:' + labAt(0) + ";top:" + px(uy - labR) + ";height:" + px(labR) + '"><span class="bd-of-kind">Underneath</span></div>';
+A += '<div class="bd-of-under" style="' + at(win, 0, uy) + '">' + underInner + "</div>";
+/* RIGHT: TOGETHER */
+var oy = -all.t;
+var B = '<div class="bd-of-under is-flat" style="' + at(win, 0, oy) + '"></div>';
+for (var n = G.length - 1; n >= 0; n--) {
+B += '<div class="bd-of-sheet" style="' + at(G[n].rect, 0, oy) + '"></div>';
+G[n].slots.forEach(function (sl) { B += pageBox(sl, oy, true); });
+B += joins(G[n], oy);
+}
+[[win.l, win.t], [win.r, win.t], [win.l, win.b], [win.r, win.b]].forEach(function (c) { B += '<i class="bd-of-dot" style="left:' + px(c[0] - all.l) + ";top:" + px(c[1] + oy) + '"></i>'; });
+var h = '<div class="bd-of-map"><div class="bd-of-mapbar"><span class="bd-of-barnote">Layout on a</span><button class="bd-of-tab' + (phone ? " is-on" : "") + '" data-do="device" data-v="phone">Phone</button><button class="bd-of-tab' + (!phone ? " is-on" : "") + '" data-do="device" data-v="desk">Desktop</button></div>';
+h += '<div class="bd-of-plans"><figure class="bd-of-plan"><figcaption>Pulled apart · top sheet first</figcaption><div class="bd-of-draw" style="width:' + px(W) + ";height:" + px(totalH) + '">' + A + "</div></figure>";
+h += '<figure class="bd-of-plan"><figcaption>Together · as they lie</figcaption><div class="bd-of-draw" style="width:' + px(W) + ";height:" + px(all.b - all.t) + '">' + B + '</div><ul class="bd-of-key"><li><i class="bd-of-k1"></i>a sheet</li><li><i class="bd-of-k2"></i>a page</li><li><i class="bd-of-k3"></i>where two pages join</li><li><i class="bd-of-k4"></i>the corners of the screen</li></ul></figure></div>';
 return h + '</div><p class="bd-of-foot"><a href="/admin">Open the full office</a></p>';
 }
-/* FILL EACH LAYER WITH THE ENGINE'S FLAT DRAWING OF THAT SHEET */
-function thumbs() {
-var list = document.querySelectorAll(".bd-of-spread");
-var phone = U.device === "phone";
-var i = 0;
-var next = function () {
-var fr = list[i++];
-if (!fr || !fr.isConnected) return;
-try {
-var doc = atHome(function () { return E.spreadDoc(+fr.getAttribute("data-n"), phone); });
-fr.srcdoc = doc.replace(/background:\s*#cfcdc6/g, "background: transparent").replace("</head>", "<style>\nhtml::after{display:none}\n.bd-sp-ghost{display:none !important}\n.bd-sp-tap{pointer-events:none}\n.bd-sp-win{border:6px dashed #111111 !important;background:none !important;box-shadow:none !important}\n.bd-sp-win span{display:none}\n#bd-spread .bd-sp-sheet{box-shadow:0 0 0 3px #111111 !important}\n</style>\n</head>").replace(/<script>[\s\S]*?<\/script>/g, "");
-} catch (err) {}
-setTimeout(next, 80);
-};
-next();
-}
+function thumbs() {}
 
 /* SCREEN 1b: A BLOG'S POSTS */
 function postsView() {
