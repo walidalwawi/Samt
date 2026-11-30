@@ -140,69 +140,87 @@ if (isBlog(p)) return row(nameOf(p), posts(p.id).length + " posts", "posts", p.i
 return row(nameOf(p), isFrame(p) ? "automatic" : "", "page", p.id);
 }
 
-/* SCREEN 1: THE MAP — THE SHEETS PULLED APART, TOP TO BOTTOM */
+/* SCREEN 1: THE MAP — THE SHEETS PULLED APART, TOP TO BOTTOM, EACH DRAWN WHERE IT REALLY LIES.
+v3 (Walid, 30 Nov: "very not accurate"): NOTHING IS ARRANGED BY HAND ANY MORE. EVERY LAYER IS THE ENGINE'S OWN FLAT DRAWING OF THAT SHEET (spreadDoc: real page positions from sheetGeo, real pages, the window frame), AND ALL LAYERS SHARE ONE GROUND, SO THE WINDOW FRAMES LINE UP ONE ABOVE THE OTHER. A PAGE THAT IS OUTSIDE THE WINDOW AT REST IS DRAWN OUTSIDE IT. */
 var AX = { rx: 56, rz: -36 };
-function plate(items, paper) {
-var small = window.innerWidth < 860;
-var tw = small ? 96 : window.innerWidth >= 1100 ? 190 : 150;
-var th = tw * 2;
-var gap = 10;
-var lab = 26;
-var cols = Math.min(2, Math.max(1, items.length));
-var rows = Math.max(1, Math.ceil(items.length / cols));
-var W = cols * tw + (cols - 1) * gap + 20;
-var H = rows * (th + lab) + (rows - 1) * gap + 20;
-var c = Math.cos(-AX.rz * Math.PI / 180);
-var sn = Math.sin(-AX.rz * Math.PI / 180);
-var bw = Math.ceil(W * c + H * sn);
-var bh = Math.ceil((W * sn + H * c) * Math.cos(AX.rx * Math.PI / 180));
-var cells = items.map(function (it) {
-if (it.stack) return '<button class="bd-of-cellp is-stack" data-do="posts" data-v="' + esc(it.id) + '" style="width:' + tw + "px;height:" + (th + lab) + 'px"><span class="bd-of-stackart" style="height:' + th + 'px"><i></i><i></i><i></i></span><span class="bd-of-cap">' + esc(it.name) + "</span></button>";
-return '<button class="bd-of-cellp' + (it.id === U.pageId ? " is-last" : "") + '" data-do="' + (it.blog ? "page" : "page") + '" data-v="' + esc(it.id) + '" style="width:' + tw + "px;height:" + (th + lab) + 'px" aria-label="Open ' + esc(it.name) + '"><span class="bd-of-shot" style="height:' + th + 'px"><iframe class="bd-of-thumbfr" data-page="' + esc(it.id) + '" tabindex="-1" aria-hidden="true" style="transform:scale(' + tw / 390 + ')"></iframe></span><span class="bd-of-cap">' + esc(it.name) + "</span></button>";
-}).join("");
-return '<div class="bd-of-platebox" style="width:' + bw + "px;height:" + bh + 'px"><div class="bd-of-plate" style="width:' + W + "px;height:" + H + "px;margin:" + (-H / 2) + "px 0 0 " + (-W / 2) + "px;grid-template-columns:repeat(" + cols + "," + tw + "px);background:" + paper + '">' + cells + "</div></div>";
+function uni(a, r) { return r ? { l: Math.min(a.l, r.l), t: Math.min(a.t, r.t), r: Math.max(a.r, r.r), b: Math.max(a.b, r.b) } : a; }
+/* THE MAP SHOWS THE SITE AS IT OPENS: THE SHEET THAT HOLDS THE HOME PAGE IS DRAWN ON THAT PAGE, WHATEVER PAGE ITS OWN DRAWING LAST RESTED ON */
+function atHome(fn) {
+var home = P().order.map(page).filter(function (p) { return p && p.slug === "" && p.kind !== "pin"; })[0];
+var k = home ? sheets()[sheetOfPage(home.id)] : null;
+if (!k) return fn();
+var a = k.main;
+var b = k.mainM;
+k.main = home.id;
+k.mainM = home.id;
+try { return fn(); } finally { k.main = a; k.mainM = b; }
+}
+function ground(phone) {
+var G = atHome(function () { return sheets().map(function (k, i) { return E.sheetGeo(i, phone); }); });
+var v = E.gridView(phone);
+var all = { l: 0, t: 0, r: v.w, b: v.h };
+G.forEach(function (g) { all = uni(all, g.rect); });
+var pad = 24;
+var Bn = G.map(function (g) { var x = uni(all, g.ghost); return { l: x.l - pad, t: x.t - pad, r: x.r + pad, b: x.b + pad }; });
+var B = { l: all.l - pad, t: all.t - pad, r: all.r + pad, b: all.b + pad };
+Bn.forEach(function (x) { B = uni(B, x); });
+return { G: G, v: v, Bn: Bn, B: B };
 }
 function mapView() {
-var h = '<div class="bd-of-map">';
+var phone = U.device === "phone";
+var small = window.innerWidth < 860;
+var gr = ground(phone);
+var B = gr.B;
+var W = B.r - B.l;
+var H = B.b - B.t;
+var c = Math.cos(-AX.rz * Math.PI / 180);
+var sn = Math.sin(-AX.rz * Math.PI / 180);
+var avail = Math.min(window.innerWidth, 1180) - (small ? 24 : 300);
+var s = Math.min(0.36, avail / (W * c + H * sn), (small ? 300 : 460) / ((W * sn + H * c) * Math.cos(AX.rx * Math.PI / 180)));
+var bw = Math.ceil((W * c + H * sn) * s);
+var bh = Math.ceil((W * sn + H * c) * Math.cos(AX.rx * Math.PI / 180) * s);
+var gap = small ? bh + 8 : Math.max(210, Math.round(bh * 0.55));
+var box = function (r) { return "left:" + ((r.l - B.l) * s).toFixed(1) + "px;top:" + ((r.t - B.t) * s).toFixed(1) + "px;width:" + ((r.r - r.l) * s).toFixed(1) + "px;height:" + ((r.b - r.t) * s).toFixed(1) + "px;"; };
+var plane = function (inner) { return '<div class="bd-of-platebox" style="width:' + bw + "px;height:" + bh + 'px"><div class="bd-of-plane" style="width:' + (W * s).toFixed(1) + "px;height:" + (H * s).toFixed(1) + "px;margin:" + (-H * s / 2).toFixed(1) + "px 0 0 " + (-W * s / 2).toFixed(1) + 'px">' + inner + "</div></div>"; };
+var h = '<div class="bd-of-map"><div class="bd-of-mapbar"><span class="bd-of-barnote">The sheets as they lie on a</span><button class="bd-of-tab' + (phone ? " is-on" : "") + '" data-do="device" data-v="phone">Phone</button><button class="bd-of-tab' + (!phone ? " is-on" : "") + '" data-do="device" data-v="desk">Desktop</button><span class="bd-of-barnote">The dashed frame is the screen.</span></div>';
 var used = {};
 var ks = sheets();
 ks.forEach(function (k, i) {
-var items = (k.pages || []).filter(page).map(function (id) { used[id] = 1; return { id: id, name: nameOf(page(id)), blog: isBlog(page(id)) }; });
-var see = isNaN(parseFloat(k.alpha)) ? 45 : parseFloat(k.alpha);
-var paper = "rgba(255, 255, 255, " + (1 - see / 100 * 0.75).toFixed(2) + ")";
-var links = items.map(function (it) {
-var q = page(it.id);
-return '<button class="bd-of-step" data-do="page" data-v="' + esc(it.id) + '">' + esc(it.name) + "</button>" + (it.blog ? '<button class="bd-of-step is-sub" data-do="posts" data-v="' + esc(it.id) + '">' + posts(q.id).length + " posts</button>" : "");
+var g = gr.G[i];
+var bn = gr.Bn[i];
+(k.pages || []).forEach(function (id) { used[id] = 1; });
+var inner = '<iframe class="bd-of-spread" data-n="' + i + '" tabindex="-1" aria-hidden="true" style="left:' + ((bn.l - B.l) * s).toFixed(1) + "px;top:" + ((bn.t - B.t) * s).toFixed(1) + "px;width:" + Math.round(bn.r - bn.l) + "px;height:" + Math.round(bn.b - bn.t) + "px;transform:scale(" + s.toFixed(4) + ')"></iframe>';
+g.slots.forEach(function (sl) {
+var q = sl.q;
+var inWin = sl.i === g.star;
+inner += '<button class="bd-of-hit' + (q.id === U.pageId ? " is-last" : "") + '" data-do="' + (isBlog(q) ? "page" : "page") + '" data-v="' + esc(q.id) + '" style="' + box(sl.slot) + '" aria-label="Open ' + esc(nameOf(q)) + (inWin ? ", on the screen at rest" : ", outside the screen at rest") + '"></button>';
+});
+var links = g.slots.map(function (sl) {
+var q = sl.q;
+return '<button class="bd-of-step" data-do="page" data-v="' + esc(q.id) + '">' + esc(nameOf(q)) + '<small>' + (sl.i === g.star ? "on the screen" : "off the screen until opened") + "</small></button>" + (isBlog(q) ? '<button class="bd-of-step is-sub" data-do="posts" data-v="' + esc(q.id) + '">' + posts(q.id).length + " posts</button>" : "");
 }).join("");
-h += '<section class="bd-of-layer"><div class="bd-of-tag"><span class="bd-of-kind">Sheet ' + (i + 1) + (i === 0 ? " · on top" : "") + '</span><strong class="bd-of-tname">' + esc(k.name || "Sheet") + "</strong>" + links + '<button class="bd-of-step is-sub" data-do="sheet" data-v="' + i + '">Paper</button></div>' + plate(items, paper) + "</section>";
+h += '<section class="bd-of-layer" style="' + (small ? "" : "height:" + gap + "px;") + "z-index:" + (50 - i) + '"><div class="bd-of-tag"><span class="bd-of-kind">Sheet ' + (i + 1) + (i === 0 ? " · on top" : "") + '</span><strong class="bd-of-tname">' + esc(k.name || "Sheet") + "</strong>" + links + '<button class="bd-of-step is-sub" data-do="sheet" data-v="' + i + '">Paper</button></div>' + plane(inner) + "</section>";
 });
 var under = P().order.map(page).filter(function (p) { return p && !used[p.id] && !p.parent && p.kind !== "pin"; });
-var items = under.map(function (p) { return { id: p.id, name: nameOf(p), blog: isBlog(p) }; });
-P().order.map(page).filter(function (p) { return p && isBlog(p) && posts(p.id).length; }).forEach(function (b) { items.push({ stack: true, id: b.id, name: nameOf(b) + " · " + posts(b.id).length + " posts" }); });
-h += '<section class="bd-of-layer is-under"><div class="bd-of-tag"><span class="bd-of-kind">Underneath · no sheet</span><strong class="bd-of-tname">Pages and posts</strong>' + under.map(function (p) { return '<button class="bd-of-step" data-do="page" data-v="' + esc(p.id) + '">' + esc(nameOf(p)) + "</button>"; }).join("") + '<button class="bd-of-add" data-do="add-page">+ Page</button></div>' + (items.length ? plate(items, "rgba(255, 255, 255, 1)") : "") + "</section>";
+var blogs = P().order.map(page).filter(function (p) { return p && isBlog(p) && posts(p.id).length; });
+var tiles = blogs.map(function (b) { return '<button class="bd-of-tile is-stack" data-do="posts" data-v="' + esc(b.id) + '">' + esc(nameOf(b)) + " posts · " + posts(b.id).length + "</button>"; }).join("") + under.map(function (p) { return '<button class="bd-of-tile" data-do="page" data-v="' + esc(p.id) + '">' + esc(nameOf(p)) + "</button>"; }).join("");
+var win = { l: 0, t: 0, r: gr.v.w, b: gr.v.h };
+h += '<section class="bd-of-layer is-under" style="' + (small ? "" : "height:" + bh + "px;") + 'z-index:1"><div class="bd-of-tag"><span class="bd-of-kind">Underneath · no sheet</span><strong class="bd-of-tname">One page at a time</strong>' + blogs.map(function (b) { return '<button class="bd-of-step" data-do="posts" data-v="' + esc(b.id) + '">' + esc(nameOf(b)) + " posts · " + posts(b.id).length + "</button>"; }).join("") + under.map(function (p) { return '<button class="bd-of-step" data-do="page" data-v="' + esc(p.id) + '">' + esc(nameOf(p)) + "</button>"; }).join("") + '<button class="bd-of-add" data-do="add-page">+ Page</button></div>' + plane('<div class="bd-of-ground" style="' + box(win) + '">' + tiles + "</div>") + "</section>";
 return h + '</div><p class="bd-of-foot"><a href="/admin">Open the full office</a></p>';
 }
-/* THE SMALL PAGES ON THE MAP: THE REAL PAGE, DRAWN ONCE, NO SCRIPT */
-var shotCSS = { at: "", css: "" };
+/* FILL EACH LAYER WITH THE ENGINE'S FLAT DRAWING OF THAT SHEET */
 function thumbs() {
-var list = document.querySelectorAll(".bd-of-thumbfr");
-if (!list.length) return;
-var stamp = "";
-try { stamp = E.stateJSON ? String(E.stateJSON().length) + "|" + E.S.undo.length : String(Date.now()); } catch (err) { stamp = String(Date.now()); }
-if (shotCSS.at !== stamp) { shotCSS.css = E.exportCSS(); shotCSS.at = stamp; }
+var list = document.querySelectorAll(".bd-of-spread");
+var phone = U.device === "phone";
 var i = 0;
 var next = function () {
 var fr = list[i++];
 if (!fr || !fr.isConnected) return;
-var p = page(fr.getAttribute("data-page"));
-if (p) {
 try {
-var doc = E.exportLayered(p, p.title);
-var body = E.layerDoc(p, "view");
-fr.srcdoc = doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + shotCSS.css.replace(/<\/style/gi, "<\\/style") + "\nhtml::after{display:none}\n</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n</body>"; });
+var doc = atHome(function () { return E.spreadDoc(+fr.getAttribute("data-n"), phone); });
+fr.srcdoc = doc.replace(/background:\s*#cfcdc6/g, "background: transparent").replace("</head>", "<style>\nhtml::after{display:none}\n.bd-sp-ghost{display:none !important}\n.bd-sp-tap{pointer-events:none}\n.bd-sp-win{border:6px dashed #111111 !important;background:none !important;box-shadow:none !important}\n.bd-sp-win span{display:none}\n#bd-spread .bd-sp-sheet{box-shadow:0 0 0 3px #111111 !important}\n</style>\n</head>").replace(/<script>[\s\S]*?<\/script>/g, "");
 } catch (err) {}
-}
-setTimeout(next, 60);
+setTimeout(next, 80);
 };
 next();
 }
