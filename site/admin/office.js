@@ -1057,7 +1057,15 @@ pick(d.id);
 var all = site().sheets, from = all.indexOf(sheet(d.id)), to = -1;
 if (t.row) { to = all.indexOf(sheet(t.row.getAttribute("data-sheet"))); var r = t.row.getBoundingClientRect(); if (ev.clientY > r.top + r.height / 2) to++; }
 else if (t.under) to = all.length;
-if (to > -1 && from > -1) change(function () { var k2 = all.splice(from, 1)[0]; if (to > from) to--; all.splice(to, 0, k2); say((k2.name || "Sheet") + " is now sheet " + (to + 1) + " from the top"); }, true);
+if (to > -1 && from > -1) {
+var mv = all.slice(), k2 = mv.splice(from, 1)[0];
+if (to > from) to--;
+mv.splice(to, 0, k2);
+/* THE ENGINE KEEPS A SHEET WITH A PINNED PAGE ON TOP OF THE STACK (sheetPinOrder): AN ORDER IT WOULD UNDO IS NOT WRITTEN */
+var low = mv.filter(function (k) { return !k.pin; })[0], bad = low && mv.slice(mv.indexOf(low)).filter(function (k) { return k.pin; })[0];
+if (bad) say((bad.name || "Sheet") + " always lies on top");
+else if (mv.some(function (k, i) { return k !== all[i]; })) change(function () { all.splice.apply(all, [0, all.length].concat(mv)); say((k2.name || "Sheet") + " is now sheet " + (to + 1) + " from the top"); }, true);
+}
 }
 draw();
 }
