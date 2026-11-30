@@ -525,7 +525,7 @@ if (own === false) return F("&nbsp;", '<span class="bd-of-tag">sheet’s look</s
 if (own === true) return F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="look-reset">Back to the sheet’s look</button>');
 return "";
 }
-function confirmBtn(key, label, yes) { return U.confirm === key ? '<button class="bd-of-chip is-main" data-do="' + yes + '">' + label + '</button><button class="bd-of-chip is-quiet" data-do="no">Keep</button>' : '<button class="bd-of-chip is-quiet is-red" data-do="ask" data-v="' + key + '">' + label + "</button>"; }
+function confirmBtn(key, label, yes) { return '<div class="bd-of-chips">' + (U.confirm === key ? '<button class="bd-of-chip is-main" data-do="' + yes + '">' + label + '</button><button class="bd-of-chip is-quiet" data-do="no">Keep</button>' : '<button class="bd-of-chip is-quiet is-red" data-do="ask" data-v="' + key + '">' + label + "</button>") + "</div>"; }
 /* THE BAR: LINE 1 = THE PAGE OR SHEET STYLING, LINE 2 = TOOLS AND SUBTOOLS */
 function R(a, b) { return { a: a || "", b: b || "" }; }
 function barHTML() {
@@ -618,13 +618,14 @@ if (!e) {
 if (isFrame(p)) return base;
 return R(base.a, F("Add", '<div class="bd-of-chips"><button class="bd-of-chip is-quiet" data-do="add-el" data-v="text">+ Text</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="image">+ Image</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="gallery">+ Images</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="embed">+ Video</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="quote">+ Quote</button><button class="bd-of-chip is-quiet" data-do="add-el" data-v="rule">+ Line</button></div>') + base.b);
 }
-var t = e.type, i = p.els.indexOf(e), h = F(NAMES[t] || t, "");
+var t = e.type, i = p.els.indexOf(e), h = F("Block", '<span class="bd-of-tag is-ink">' + esc(NAMES[t] || t) + "</span>");
 if (t === "text" || t === "quote") h += F("&nbsp;", '<div class="bd-of-seg"><button data-cmd="bold" aria-label="Bold"><b>B</b></button><button data-cmd="italic" aria-label="Italic"><i>I</i></button></div>');
 else if (t === "image") h += F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="pick" data-v="' + e.id + '">Replace</button>') + F("Caption", txt("el." + e.id + ".caption", e.props.caption || "", "")) + F("Description", txt("el." + e.id + ".alt", e.props.alt || "", "For people who cannot see it", true));
 else if (t === "gallery") h += F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="pick" data-v="' + e.id + '">Add images</button>') + F("&nbsp;", '<span class="bd-of-strip">' + (e.props.items || []).map(function (it) { return '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(it, "edit")) + '" alt=""><button data-do="item-del" data-v="' + e.id + "|" + it.id + '" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>");
 else if (t === "embed") h += F("Video link", txt("el." + e.id + ".url", e.props.url || "", "Vimeo or YouTube", true));
 h += F("&nbsp;", '<div class="bd-of-seg"><button data-do="el-move" data-v="-1"' + (i ? "" : " disabled") + ' aria-label="Move up">↑</button><button data-do="el-move" data-v="1"' + (i < p.els.length - 1 ? "" : " disabled") + ' aria-label="Move down">↓</button></div>');
-h += F("&nbsp;", confirmBtn("el", "Remove", "el-del-yes") + '<button class="bd-of-chip" data-do="el-done">Done</button>');
+h += F("&nbsp;", confirmBtn("el", "Remove", "el-del-yes"));
+h += F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="el-done">Done</button>');
 return R(base.a, h);
 }
 
@@ -945,7 +946,8 @@ site().sheets.unshift(k);
 U.k = k.id;
 U.p = "";
 }, true);
-say("New sheet on top");
+var at = K().map(function (x) { return x.id; }).indexOf(U.k);
+say(at > 0 ? "New sheet, " + (at + 1) + " from the top" : "New sheet on top");
 draw();
 },
 "add-post": function () {
