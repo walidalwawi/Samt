@@ -229,7 +229,19 @@ display: flex;
 align-items: center;
 gap: 6px;
 height: 34px;
-padding: 0 0 0 46px;
+padding: 0 0 0 106.75px;
+}
+/* SITE BUTTON: CENTRED UNDER THE END OF THE RED LINE */
+.bd-of-foot {
+position: relative;
+height: 34px;
+margin: 4px 0 0;
+}
+.bd-of-foot .bd-of-chip {
+position: absolute;
+left: 116.75px;
+top: 0;
+transform: translateX(-50%);
 }
 .bd-of-plus {
 width: 20px;
