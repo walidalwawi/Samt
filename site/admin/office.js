@@ -237,11 +237,17 @@ function fillCSS(c, see, deco) { var col = /^#[0-9a-f]{6}$/i.test(String(c || ""
 /* LOOK OF A SHEET AND OF A PAGE: A PAGE BORROWS ITS SHEET'S LOOK UNTIL IT HAS ITS OWN (a Card page) */
 function sheetLook(k) { return { thick: E.paperOf(k.alpha, k.blur, E.SHEET_DEFAULTS.alpha).thick, color: k.color || "#ffffff", deco: k.pattern || "", edge: (k.rim || {}).shape === "stamp" ? "stamp" : "", see: k.alpha }; }
 function ownLook(p) { return E.pageMode(p) === "card"; }
+/* A PAGE HAS ITS OWN LOOK WHEN IT IS A CARD, OR WHEN IT ONLY CHANGED ITS DECORATION (THAT LIES ON THE SHEET'S PAPER, NO CARD NEEDED) */
+function hasLook(p) { return ownLook(p) || !!p.pattern; }
 function pageLook(p, k) {
-var b = p.box || {};
-if (!ownLook(p)) return k ? sheetLook(k) : { thick: 100, color: "#ffffff", deco: "", edge: "", see: 0 };
-var inh = k ? sheetLook(k) : { color: "#ffffff", deco: "", see: 0 };
-return { thick: E.paperOf(b.cardA, b.blur, 0).thick, color: b.card || inh.color, deco: p.pattern && p.pattern !== "none" ? p.pattern : p.pattern === "none" ? "" : inh.deco, edge: (b.rim || {}).shape === "stamp" ? "stamp" : "", see: b.cardA === "" || b.cardA == null ? 0 : b.cardA };
+var b = p.box || {}, inh = k ? sheetLook(k) : { thick: 100, color: "#ffffff", deco: "", edge: "", see: 0 }, card = ownLook(p);
+return {
+thick: card ? E.paperOf(b.cardA, b.blur, 0).thick : inh.thick,
+color: card && b.card && b.card !== "none" ? b.card : inh.color,
+deco: p.pattern ? (p.pattern === "none" ? "" : p.pattern) : inh.deco,
+edge: card ? ((b.rim || {}).shape === "stamp" ? "stamp" : "") : inh.edge,
+see: card ? (b.cardA === "" || b.cardA == null ? 0 : b.cardA) : inh.see
+};
 }
 
 /* THE MAP */
@@ -477,7 +483,7 @@ return R(a, h);
 }
 function pageBar(p) {
 var k = sheetOf(p.id);
-var a = F(isFrame(p) ? "Strip" : "Page", txt("page.title", p.title || "", "Name")) + styleFields(pageLook(p, k), k ? ownLook(p) : undefined), h = "";
+var a = F(isFrame(p) ? "Strip" : "Page", txt("page.title", p.title || "", "Name")) + styleFields(pageLook(p, k), k ? hasLook(p) : undefined), h = "";
 if (!isFrame(p)) h += F("Type", seg("type", isBlog(p) ? "blog" : "page", [["page", "Page"], ["blog", "Blog"]]));
 h += F("Description", txt("page.desc", p.desc || "", "For Google and link previews", true));
 var cpm = k ? curPM(geo(k), p.id) : null;
@@ -702,19 +708,16 @@ E.S.pageId = pid;
 E.S.sel = null;
 }
 
-/* WRITING THE LOOK: A SHEET, OR A PAGE (WHICH THEN HAS ITS OWN, A CARD) */
+/* WRITING THE LOOK: ONLY THE ONE KEY THAT WAS CHANGED IS WRITTEN; NOTHING IS COPIED FROM THE SHEET.
+DECORATION LIES ON THE SHEET'S PAPER AS IT IS. COLOUR, THICKNESS AND EDGE NEED A CARD (the engine paints a page's own paper only as a card). */
 function setLook(key, val) {
 var p = page(U.p), k = p ? sheetOf(p.id) : selK();
 if (p) {
 var b = p.box = p.box || {};
-if (!ownLook(p)) {
-var inh = k ? sheetLook(k) : null;
-p.mode = "card";
-if (inh) { b.card = inh.color; b.cardA = k.alpha; b.blur = k.blur; if (!p.pattern && k.pattern) p.pattern = k.pattern; if (inh.edge && !(b.rim || {}).shape) b.rim = Object.assign({}, k.rim); }
-}
+if (key === "deco") { p.pattern = val || "none"; return; }
+if (k && !ownLook(p)) p.mode = "card";
 if (key === "thick") { var n = E.paperNums(val); b.cardA = n.see; b.blur = n.blur; }
 if (key === "color") b.card = val;
-if (key === "deco") p.pattern = val || "none";
 if (key === "edge") b.rim = Object.assign({ sides: "trbl", size: 100, gap: 50 }, b.rim || {}, { shape: val });
 } else if (k) {
 if (key === "thick") { var m = E.paperNums(val); k.alpha = m.see; k.blur = m.blur; }
@@ -839,7 +842,7 @@ type: function (v) { var p = page(U.p); change(function () { p.blog = v === "blo
 "look.color": function (v) { change(function () { setLook("color", v); }); },
 "look.deco": function (v) { change(function () { setLook("deco", v); }); },
 "look.edge": function (v) { change(function () { setLook("edge", v); }); },
-"look-reset": function () { var p = page(U.p); change(function () { var b = p.box || {}; p.mode = "sheet"; ["card", "cardA", "blur", "radius", "shadow", "rim"].forEach(function (x) { delete b[x]; }); p.pattern = ""; }); say("Back to the sheet’s look"); },
+"look-reset": function () { var p = page(U.p); change(function () { var b = p.box || {}; delete p.mode; ["card", "cardA", "blur", "radius", "shadow", "rim"].forEach(function (x) { delete b[x]; }); delete p.pattern; if (E.pageMode(p) !== "sheet") p.mode = "sheet"; }); say("Back to the sheet’s look"); },
 pm0: function () { var p = page(U.p), M = phone() ? "M" : "", k = sheetOf(p.id); change(function () { p.box = p.box || {}; ["l", "r", "t", "b"].forEach(function (s) { if (M) p.box["m" + s + M] = "0"; else delete p.box["m" + s]; }); }); },
 arrows: function (v) { var s = site(); change(function () { s.postArrows = Object.assign({}, s.postArrows || {}, { on: !!v }, v ? { look: v } : {}); }); },
 bloghead: function (v) { change(function () { site().blogHead = v; }); },
