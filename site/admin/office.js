@@ -296,12 +296,11 @@ var st = g.ax === "x" ? "left:" + (t.ox + p * t.s).toFixed(1) + "px;top:" + (t.o
 return '<div class="bd-of-guide ' + (g.ax === "x" ? "is-v" : "is-h") + (hit ? " is-hit" : "") + '" style="' + st + '"></div>';
 }
 function layers(box) {
-if (!$("bd-of-draw")) box.innerHTML = '<div class="bd-of-iso" id="bd-of-isow"><iframe id="bd-of-iso" title="The sheet with its pages" tabindex="-1"></iframe></div><div class="bd-of-win" id="bd-of-win"><iframe id="bd-of-prev" title="The page. Tap it to edit."></iframe></div><div class="bd-of-scr is-plain" id="bd-of-winf"></div><div class="bd-of-draw" id="bd-of-draw"></div>';
+if (!$("bd-of-draw")) box.innerHTML = '<div class="bd-of-iso" id="bd-of-isow"></div><div class="bd-of-win" id="bd-of-win"><iframe id="bd-of-prev" title="The page. Tap it to edit."></iframe></div><div class="bd-of-scr is-plain" id="bd-of-winf"></div><div class="bd-of-draw" id="bd-of-draw"></div>';
 }
-/* ISOLATE: THE ENGINE'S OWN FLAT DRAWING OF THE SHEET (spreadDoc: the real pages at real px), PLACED UNDER THE MAP'S LINES AND BARS */
-function isoDoc(box, t, k) {
-var fr = $("bd-of-iso"), w = $("bd-of-isow");
-if (!fr || !k) return;
+/* THE REAL PAGES: EVERY SHEET'S OWN FLAT DRAWING FROM THE ENGINE (spreadDoc: the real pages at real px), ONE FRAME PER SHEET,
+STACKED IN SHEET ORDER UNDER THE MAP'S LINES AND BARS. SHOWN IN FLAT AND ISOLATE; THEY FADE OUT AS THE MAP EXPLODES, AND THE OTHER SHEETS FADE AS ONE IS ISOLATED. */
+function sheetDoc(k, fr, t) {
 var n = kIndex(k), G = E.sheetGeo(n, phone()), v = V(), B = { l: 0, t: 0, r: v.w, b: v.h };
 var U2 = function (r) { if (r) B = { l: Math.min(B.l, r.l), t: Math.min(B.t, r.t), r: Math.max(B.r, r.r), b: Math.max(B.b, r.b) }; };
 U2(G.rect); U2(G.ghost);
@@ -310,13 +309,12 @@ B = { l: B.l - 24, t: B.t - 24, r: B.r + 24, b: B.b + 24 };
 fr.style.width = Math.round(B.r - B.l) + "px";
 fr.style.height = Math.round(B.b - B.t) + "px";
 fr.style.transform = "translate(" + (t.ox + B.l * t.s).toFixed(1) + "px," + (t.oy + B.t * t.s).toFixed(1) + "px) scale(" + t.s.toFixed(4) + ")";
-w.style.opacity = Math.max(0, Math.min(1, (isoAmt() - 0.5) * 2)).toFixed(2);
 /* THE ENGINE'S FLAT DRAWING IGNORES A PAGE'S OWN MARGINS: DRAW EACH PAPER INSIDE ITS MARGINS HERE, SO DRAGGING A PAGE EDGE SHOWS ON THE PAGE */
 var pmCSS = G.slots.map(function (sl) {
 var m = sl.pm, h = Math.max(0, (sl.slot.b - sl.slot.t) - m.t - m.b);
 return '#bd-spread .bd-ly-pane[data-page="' + sl.q.id + '"] > .bd-ly-paper{margin:' + m.t + "px " + m.r + "px " + m.b + "px " + m.l + "px !important;min-height:0 !important;height:" + h + "px !important;overflow:hidden !important}";
 }).join("");
-var key = k.id + "|" + U.device + "|" + (E.S.undo ? E.S.undo.length : 0) + "|" + JSON.stringify(k.box || {}) + "|" + pmCSS;
+var key = k.id + "|" + U.device + "|" + (E.S.undo ? E.S.undo.length : 0) + "|" + JSON.stringify(k.box || {}) + "|" + JSON.stringify(G.rect) + "|" + pmCSS;
 if (fr.bdFor === key) return;
 fr.bdFor = key;
 try {
@@ -325,12 +323,29 @@ doc = doc.replace("</head>", "<style>html,body,#bd-spread{background:transparent
 fr.srcdoc = doc;
 } catch (err) {}
 }
+function realPages(box, t, fk) {
+var w = $("bd-of-isow");
+if (!w) return;
+var Ex = exAmt(), I = isoAmt(), all = Math.max(0, 1 - Ex * 4);
+var ids = {};
+K().forEach(function (k, i) {
+ids[k.id] = 1;
+var fr = w.querySelector('iframe[data-k="' + k.id + '"]');
+if (!fr) { fr = document.createElement("iframe"); fr.setAttribute("data-k", k.id); fr.tabIndex = -1; fr.title = k.name || "Sheet"; w.appendChild(fr); }
+fr.style.zIndex = String(K().length - i);
+var on = fk && k.id === fk.id;
+var op = all * (on ? 1 : 1 - I);
+fr.style.opacity = op.toFixed(2);
+if (op > 0.01) sheetDoc(k, fr, t);
+});
+Array.prototype.slice.call(w.querySelectorAll("iframe")).forEach(function (f) { if (!ids[f.getAttribute("data-k")]) f.remove(); });
+}
 function drawMap() {
 var box = $("bd-of-map");
 if (!box) return;
 layers(box);
 box.classList.toggle("is-win", mode() === "window");
-box.classList.toggle("is-iso", isoAmt() > 0.5 && mode() !== "window");
+box.classList.toggle("is-iso", exAmt() < 0.25 && mode() !== "window");
 if (mode() === "window") return stage();
 var t = DRAG && DRAG.t ? DRAG.t : view(box);
 T = t;
@@ -373,7 +388,7 @@ h += ZL(gap * (K().length + 1)) + frame + ZE;
 if (Ex > 0) h = '<div class="bd-of-stage3" style="transform:translateY(' + (gap * (K().length + 1) * 0.23 * Ex).toFixed(1) + "px) scale(" + (1 - 0.44 * Ex).toFixed(3) + ") rotateX(" + (56 * Ex).toFixed(1) + "deg) rotateZ(" + (-38 * Ex).toFixed(1) + 'deg)">' + h + "</div>";
 else h = dots(box, t) + (I > 0 ? "" : gridHTML(t)) + h;
 $("bd-of-draw").innerHTML = h + top;
-if (isoAmt() > 0.5 && fk) isoDoc(box, t, fk); else $("bd-of-isow").style.opacity = "0";
+realPages(box, t, fk);
 }
 
 /* THE MAT UNDER THE MAP: WHERE YOU ARE, AND WHAT THE BAR EDITS */
