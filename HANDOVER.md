@@ -33,6 +33,8 @@ Always `git pull --rebase` before pushing art-site (Walid publishes from the bac
 2. `/office` — the simple office (`site/office.html`, `site/admin/office.js`, `office.css`, v4). Owns no data: loads `/admin.html` in an unseen frame and drives the engine (`E = frame.contentWindow`). Has: path line, a flat map, posts list, editing on the real page, a sheet screen with the Paper slider, Undo, Publish.
 3. THE MODEL — `design/office-model.html` in both repos, also published as an artifact for Walid. Self-contained, not connected to any site. This is the agreed design for the map and the sheets panel. **The next job is to build this model into `/office`.**
 
+## DONE 30 Nov evening: the model is built into /office (v5) — see CLAUDE.md "THE OFFICE v5". Next: Walid's feedback on it, Safari / finger testing, and the remaining items in the table below that still say "suggested place".
+
 ## START HERE (30 Nov 18:20) — Walid has said: start building this into the back office of both sites
 
 **The model's source of truth is the artifact, not the repo copy.** Read it with the artifact tools: https://claude.ai/artifact/WogQgv3y5495TwW9WJuqJi (slug f15d8557-0d0d-4042-aa88-6818b0d63893). `design/office-model.html` in the repos is OLDER: it lacks what Walid asked for in artifact comments on 30 Nov 18:00-18:17:
