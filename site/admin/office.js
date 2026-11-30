@@ -596,7 +596,7 @@ if ((k.pages || []).length > 1 && U.back.star) h += F("Screen rests on · " + de
 if ((k.pages || []).length > 1 && U.back.ax) h += F("Pages · " + dev, seg("ax", E.sheetAx(k, phone()), [["x", "⇆"], ["y", "⇅"]]));
 var blogs = (k.pages || []).map(page).filter(isBlog);
 if (blogs.length) {
-h += F("When a post opens", seg("out", k.out === "posts" || k.out === "peek" ? "posts" : "hide", [["hide", "Away"], ["posts", "Leaves a strip"]]));
+h += F("When a post opens", seg("out", k.out === "posts" || k.out === "peek" ? "posts" : "hide", [["hide", "Away"], ["posts", "Leaves its edge showing"]]));
 if (k.out === "posts" || k.out === "peek") h += F("Strip · " + dev, num(phone() ? "sheet.sliverM" : "sheet.sliver", phone() ? k.sliverM : k.sliver, phone() ? String(k.sliver || "") : "px"));
 }
 h += padFields("kbox", k.box || {});
@@ -605,7 +605,7 @@ return R(a, h);
 }
 function pageBar(p) {
 var k = sheetOf(p.id);
-var a = F(isFrame(p) ? "Strip" : "Page", txt("page.title", p.title || "", "Name")) + styleFields(pageLook(p, k)), h = lookState(k ? hasLook(p) : undefined);
+var a = F("Page", txt("page.title", p.title || "", "Name")) + styleFields(pageLook(p, k)), h = lookState(k ? hasLook(p) : undefined);
 if (!isFrame(p)) h += F("Type", seg("type", isBlog(p) ? "blog" : libEl(p) ? "library" : "page", [["page", "Page"], ["blog", "Blog"], ["library", "Library"]]));
 h += F("Description", txt("page.desc", p.desc || "", "For Google and link previews", true));
 h += pageExtras(p);
@@ -614,7 +614,7 @@ h += padFields("pbox", p.box || {}) + pageCols(p);
 var cpm = k ? curPM(geo(k), p.id) : null;
 if (cpm && (cpm.l || cpm.r || cpm.t || cpm.b)) h += F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="pm0">Clear margins</button>');
 var np = isBlog(p) ? posts(p.id).length : 0;
-h += F("&nbsp;", confirmBtn("del", isFrame(p) ? "Delete strip" : isBlog(p) ? (np ? "Delete blog and " + np + (np === 1 ? " post" : " posts") : "Delete blog") : "Delete page", "del-yes"));
+h += F("&nbsp;", confirmBtn("del", isBlog(p) ? (np ? "Delete blog and " + np + (np === 1 ? " post" : " posts") : "Delete blog") : "Delete page", "del-yes"));
 return R(a, h);
 }
 /* COLUMNS: THE SITE'S (site.layout) OR A PAGE'S OWN (page.ownLayout + page.colset), AS THE ENGINE'S "Columns & grid" WRITES THEM */
