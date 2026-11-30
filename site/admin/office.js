@@ -55,7 +55,7 @@ fn();
 E.changed();
 if (!quiet) draw();
 }
-function say(m) { U.say = m || ""; var n = $("bd-of-say"); if (n) n.textContent = U.say; }
+function say(m) { U.say = m || ""; var n = $("bd-of-say"); if (n) n.textContent = U.say || (E ? sizeNow() : ""); }
 function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye })); } catch (err) {} }
 
 /* THE RULER: 0 EXPLODE · 100 FLAT · 200 ISOLATE · 300 WINDOW */
@@ -284,6 +284,16 @@ function gridHTML(t) {
 var g = gridBox(), v = V(), x = g.l < 0 ? 0 : v.w, y = g.t < 0 ? 0 : v.h;
 return '<div class="bd-of-grid" style="' + pos(g, t) + '"></div><div class="bd-of-gl is-v" style="left:' + (t.ox + x * t.s).toFixed(1) + "px;top:" + (t.oy + g.t * t.s).toFixed(1) + "px;height:" + ((g.b - g.t) * t.s).toFixed(1) + 'px"></div><div class="bd-of-gl is-h" style="top:' + (t.oy + y * t.s).toFixed(1) + "px;left:" + (t.ox + g.l * t.s).toFixed(1) + "px;width:" + ((g.r - g.l) * t.s).toFixed(1) + 'px"></div>';
 }
+/* SIZE: WIDTH × HEIGHT OF THE SELECTED SHEET OR PAGE, IN % OF THE WINDOW */
+function sizeOf(r) { var v = V(); return Math.round((r.r - r.l) / v.w * 100) + " × " + Math.round((r.b - r.t) / v.h * 100) + "%"; }
+function sizeTag(r, t, dy) { return '<div class="bd-of-size" style="left:' + (t.ox + r.r * t.s).toFixed(1) + "px;top:" + (t.oy + (r.b + (dy || 0)) * t.s).toFixed(1) + 'px">' + sizeOf(r) + "</div>"; }
+function sizeNow() {
+var k = selK() || (U.p ? sheetOf(U.p) : null); if (!k) return "";
+var g = geo(k), out = "";
+if (U.p) g.slots.forEach(function (sl) { if (sl.q.id === U.p) out = nameOf(sl.q) + " · " + sizeOf(sl.box); });
+else out = (k.name || "Sheet") + " · " + sizeOf(g.rect);
+return out;
+}
 /* WHERE THE SHEET WOULD END FOR BOTH ITS PAGES TOGETHER TO BE ONE WINDOW LONG: A SMALL RED TRIANGLE */
 function guide(k, g, t) {
 if (g.N < 2) return "";
@@ -380,8 +390,8 @@ if (g.ax === "x" ? j > g.rect.l && j < g.rect.r : j > g.rect.t && j < g.rect.b) 
 }
 h += '<div class="bd-of-mn" style="opacity:' + names + '">' + esc(k.name || "") + "</div></div>" + ZE;
 if (Ex === 0 && W === 0 && k.id === sel) {
-if (U.p && (k.pages || []).indexOf(U.p) > -1) g.slots.forEach(function (sl) { if (sl.q.id === U.p) top += handles(sl.box, t, "page"); });
-else if (!U.p) { top += handles(g.rect, t, "sheet"); top += guide(k, g, t); }
+if (U.p && (k.pages || []).indexOf(U.p) > -1) g.slots.forEach(function (sl) { if (sl.q.id === U.p) top += handles(sl.box, t, "page") + sizeTag(sl.box, t, dy); });
+else if (!U.p) { top += handles(g.rect, t, "sheet") + sizeTag(g.rect, t, dy); top += guide(k, g, t); }
 }
 });
 var frame = '<div class="bd-of-scr' + (I > 0 ? " is-plain" : "") + '" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + (W > 0 ? "box-shadow:0 0 0 9999px rgba(255,255,255," + (W * 0.92).toFixed(2) + ");" : "") + '"><i></i><i></i><i></i><i></i></div>';
@@ -406,7 +416,7 @@ h += "</div>";
 } else if (p) h += '<div class="bd-of-mat"><button class="is-name" data-do="desel">Underneath</button><button class="is-on">' + esc(p.parent ? p.h1 || p.title : nameOf(p)) + "</button></div>";
 if (blog && sheetOf(blog.id)) h += '<div class="bd-of-mat"><button class="is-name' + (U.tab === "blog" ? " is-on" : "") + '" data-do="blogtab" data-v="' + blog.id + '">Blog</button><button data-do="posts" data-v="' + blog.id + '"' + (U.tab === "posts" ? ' class="is-on"' : "") + ">" + posts(blog.id).length + " posts</button>" + (p && p.parent ? '<button class="is-on">' + esc(p.h1 || p.title) + "</button>" : "") + "</div>";
 }
-return h + '<span class="bd-of-say" id="bd-of-say">' + esc(U.say) + "</span>";
+return h + '<span class="bd-of-say" id="bd-of-say">' + esc(U.say || sizeNow()) + "</span>";
 }
 
 /* THE ONE BAR */
