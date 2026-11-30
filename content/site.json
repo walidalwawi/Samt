@@ -605,9 +605,9 @@
     "covers": "all",
     "coverPages": [],
     "color": "#ffffff",
-    "alpha": 90,
-    "blur": 10,
-    "shadow": "none",
+    "alpha": 67,
+    "blur": 15,
+    "shadow": "soft",
     "grain": 22,
     "nudge": 0,
     "dur": "",
@@ -640,14 +640,12 @@
     "axisM": "y",
     "rim": {
      "sides": "b",
-     "size": 100,
-     "gap": 50,
-     "shape": "",
-     "color": "#005cd8",
+     "color": "#000000",
      "at": ""
     },
     "shadowSize": 10,
-    "shadowA": 15
+    "shadowA": 15,
+    "revM": false
    },
    {
     "id": "glg17d2m",
@@ -838,7 +836,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2
+  "pubDot": 0
  },
  "order": [
   "56ud3gky",
@@ -968,11 +966,8 @@
     "mr": "",
     "mb": "",
     "mrM": "0",
-    "mt": "",
-    "shadow": "none"
-   },
-   "mode": "card",
-   "pattern": "none"
+    "mt": ""
+   }
   },
   "aj2hm4y8": {
    "id": "aj2hm4y8",
@@ -4579,11 +4574,8 @@
     "mlM": "0",
     "mrM": "0",
     "ml": "",
-    "mr": "",
-    "shadow": "none"
-   },
-   "mode": "card",
-   "pattern": ""
+    "mr": ""
+   }
   },
   "56ud3gky": {
    "id": "56ud3gky",
@@ -4636,8 +4628,10 @@
     "mrM": "0",
     "mtM": "0",
     "mbM": "0",
-    "shadow": "none",
-    "mr": ""
+    "mr": "",
+    "mt": "",
+    "ml": "",
+    "mlM": "0"
    },
    "ownLayout": false,
    "colset": {
@@ -4650,9 +4644,7 @@
     "colsM": 1,
     "gutter": 40,
     "gutterM": 24
-   },
-   "mode": "card",
-   "pattern": ""
+   }
   }
  }
 }
