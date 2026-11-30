@@ -333,3 +333,4 @@ Ask before assuming.
 - 30 Nov 22:10 (office v21): fix list 8 — Delete strip / Delete blog and N posts with the in-bar confirm; Type → Blog adds a Post cards block, Type → Page removes it (refused while posts exist). office.html ?v=21.
 - 30 Nov 22:15 (office v22): fix list 9 — offSheets / swapInto clean k.pin / pinM / main / mainM / restPage / revM. office.html ?v=22.
 - 30 Nov 22:20 (office v23): fix list 10 — Motion → Towards writes every sheet's edge, pinned ones too. office.html ?v=23.
+- 30 Nov 22:50 (office v24): frame built once and redrawn in parts (map never rebuilt), double-buffered sheet and Window frames, Window page fades in during the zoom, map names unclash, look state on line 2, no duplicate mat for posts. office.html ?v=24.

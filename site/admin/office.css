@@ -749,6 +749,7 @@ inset: 0;
 }
 .bd-of-iso {
 position: absolute;
+z-index: 0;
 inset: 0;
 pointer-events: none;
 overflow: hidden;
@@ -791,6 +792,7 @@ display: none;
 /* WINDOW: THE REAL PAGE INSIDE A PLAIN RED FRAME */
 .bd-of-win {
 position: absolute;
+z-index: 0;
 overflow: hidden;
 background: var(--of-card);
 }
@@ -1072,7 +1074,7 @@ pointer-events: none;
 .bd-of-line {
 display: flex;
 align-items: flex-end;
-gap: 22px;
+gap: 18px;
 height: 48px;
 min-width: max-content;
 }
