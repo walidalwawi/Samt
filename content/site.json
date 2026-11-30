@@ -605,14 +605,14 @@
     "covers": "all",
     "coverPages": [],
     "color": "#ffffff",
-    "alpha": 67,
-    "blur": 15,
+    "alpha": 5,
+    "blur": 24,
     "shadow": "soft",
     "grain": 22,
     "nudge": 0,
     "dur": "",
     "box": {
-     "ml": "15%",
+     "ml": "10%",
      "mr": "90%",
      "mt": "",
      "mb": "",
@@ -621,7 +621,7 @@
      "mlM": "0",
      "mrM": "0"
     },
-    "pattern": "",
+    "pattern": "lined",
     "patColor": "#000000",
     "patSize": 28,
     "patAlpha": 14,
@@ -669,7 +669,7 @@
     ],
     "color": "#ffffff",
     "alpha": 90,
-    "blur": 10,
+    "blur": 3,
     "shadow": "none",
     "grain": 22,
     "nudge": 0,
@@ -836,7 +836,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0
+  "pubDot": 1
  },
  "order": [
   "56ud3gky",
@@ -4365,9 +4365,13 @@
     "mr": "0",
     "mt": "",
     "mb": "",
-    "ml": ""
+    "ml": "",
+    "card": "#ffffff",
+    "cardA": 81,
+    "blur": 8
    },
-   "blog": false
+   "blog": false,
+   "mode": "card"
   },
   "nsye72w3": {
    "id": "nsye72w3",

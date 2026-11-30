@@ -1,4 +1,4 @@
-/* PUBLISHED mx3s1zcp */
+/* PUBLISHED mx3visp5 */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;1,400&family=Courier+Prime:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #000000;
+background: #ffffff;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -2412,7 +2412,7 @@ box-shadow: none;
 z-index: 2;
 }
 #bd-ly .bd-ly-k[data-k="menu"] .bd-ly-track.is-ax-x {
-transform: translate3d(calc(var(--i) * -100% / var(--n) + clamp(-1, calc(var(--i) - 1), 1) * max(0px, min(calc(15vw + 0px + max(0px, calc(var(--k-pl, 0px) - 15vw - 0px))), 100vw))), 0, 0);
+transform: translate3d(calc(var(--i) * -100% / var(--n) + clamp(-1, calc(var(--i) - 1), 1) * max(0px, min(calc(10vw + 0px + max(0px, calc(var(--k-pl, 0px) - 10vw - 0px))), 100vw))), 0, 0);
 }
 #bd-ly .bd-ly-k[data-k="menu"] .bd-ly-pane[data-page="56ud3gky"] {
 transform: translate3d(0, calc(var(--k-sy, 0px) * -1 * max(calc(clamp(-1, calc(var(--i) - 1), 1) * clamp(-1, calc(var(--i) - 1), 1)), var(--k-hold, 0))), 0);
@@ -2663,8 +2663,8 @@ left: 0;
 width: 100%;
 height: 100%;
 pointer-events: none;
--webkit-backdrop-filter: blur(15.8px);
-backdrop-filter: blur(15.8px);
+-webkit-backdrop-filter: blur(24.5px);
+backdrop-filter: blur(24.5px);
 }
 .bd-ly-pane[data-page="nsye72w3"] > .bd-ly-paper {
 margin: 0px 0 0 0;
@@ -2674,12 +2674,12 @@ clip-path: inset(-60px 0 -60px -60px);
 }
 .bd-ly-pane[data-page="nsye72w3"] {
 --pm-b: 0px;
-margin-left: calc(15vw + max(0px, calc(var(--k-pl, 0px) - 15vw - 0px)));
+margin-left: calc(10vw + max(0px, calc(var(--k-pl, 0px) - 10vw - 0px)));
 margin-right: 0px;
-flex-basis: calc(100% / var(--n) - calc(15vw + max(0px, calc(var(--k-pl, 0px) - 15vw - 0px))) - 0px);
+flex-basis: calc(100% / var(--n) - calc(10vw + max(0px, calc(var(--k-pl, 0px) - 10vw - 0px))) - 0px);
 }
 .bd-ly-pane[data-page="nsye72w3"] > .bd-ly-paper {
-background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 0.2 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>") 0 0 / 160px 160px repeat local, rgba(255, 255, 255, 0.33);
+background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 0.2 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>") 0 0 / 160px 160px repeat local, repeating-linear-gradient(180deg, transparent 0, transparent 27px, rgba(0, 0, 0, 0.14) 27px, rgba(0, 0, 0, 0.14) 28px) local, rgba(255, 255, 255, 0.95);
 }
 .bd-ly-pane[data-page="nsye72w3"] > .bd-ly-paper > .bd-panel {
 padding-top: var(--bd-wt);
@@ -2697,7 +2697,7 @@ clip-path: inset(-60px -60px -60px 0);
 --pm-b: 0px;
 }
 .bd-ly-pane[data-page="56ud3gky"] > .bd-ly-paper {
-background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 0.2 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>") 0 0 / 160px 160px repeat local, rgba(255, 255, 255, 0.33);
+background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 0.2 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>") 0 0 / 160px 160px repeat local, repeating-linear-gradient(180deg, transparent 0, transparent 27px, rgba(0, 0, 0, 0.14) 27px, rgba(0, 0, 0, 0.14) 28px) local, rgba(255, 255, 255, 0.95);
 }
 .bd-ly-pane[data-page="56ud3gky"] > .bd-ly-paper > .bd-panel {
 padding-top: var(--bd-wt);
@@ -2712,8 +2712,8 @@ left: 0;
 width: 100%;
 height: 100%;
 pointer-events: none;
--webkit-backdrop-filter: blur(11.2px);
-backdrop-filter: blur(11.2px);
+-webkit-backdrop-filter: blur(5.8px);
+backdrop-filter: blur(5.8px);
 }
 .bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper {
 margin: 0px 15vw 0 calc(max(128px, var(--bd-pin-left, 0px)) + 0px);
@@ -2750,6 +2750,28 @@ padding-right: var(--bd-wr);
 padding-bottom: var(--bd-wb);
 padding-left: var(--bd-wl);
 width: auto;
+background: rgba(255, 255, 255, 0.19);
+-webkit-backdrop-filter: blur(8px);
+backdrop-filter: blur(8px);
+}
+.bd-ly-pane[data-page="b2lr3tkr"] {
+overflow: hidden;
+}
+.bd-ly-pane[data-page="b2lr3tkr"]::after {
+display: none;
+}
+.bd-ly-pane[data-page="b2lr3tkr"] > .bd-ly-paper {
+height: calc(100% - 0px - 0px);
+overflow-y: auto;
+background-attachment: scroll;
+scrollbar-width: none;
+}
+.bd-ly-pane[data-page="b2lr3tkr"] > .bd-ly-paper::-webkit-scrollbar {
+display: none;
+}
+.bd-ly-pane[data-page="b2lr3tkr"] > .bd-ly-paper > .bd-panel {
+flex: none;
+height: auto;
 }
 .is-t-unfold .bd-ly-art.is-enter {
 transform-origin: 50% 0;
@@ -3723,6 +3745,25 @@ padding-right: var(--bd-wr);
 padding-bottom: var(--bd-wb);
 padding-left: var(--bd-wl);
 width: auto;
+}
+.bd-ly-pane[data-page="b2lr3tkr"] {
+overflow: hidden;
+}
+.bd-ly-pane[data-page="b2lr3tkr"]::after {
+display: none;
+}
+.bd-ly-pane[data-page="b2lr3tkr"] > .bd-ly-paper {
+height: calc(100% - 0px - 0px);
+overflow-y: auto;
+background-attachment: scroll;
+scrollbar-width: none;
+}
+.bd-ly-pane[data-page="b2lr3tkr"] > .bd-ly-paper::-webkit-scrollbar {
+display: none;
+}
+.bd-ly-pane[data-page="b2lr3tkr"] > .bd-ly-paper > .bd-panel {
+flex: none;
+height: auto;
 }
 /* CUSTOM */
 .bd-e-lb31qsc3 {
