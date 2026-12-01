@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 38,
+ "next": 39,
  "items": [
   {
    "n": 1,
@@ -1090,6 +1090,34 @@
    "status": "done",
    "reply": "Back pages are very light grey with fine hatching, on the map and in the timeline.",
    "doneAt": "2026-12-01T11:36:18.954983+00:00"
+  },
+  {
+   "n": 38,
+   "text": "Instead of border make it one dot to left or eye and one dot to right of eye",
+   "site": "samt",
+   "view": "window",
+   "device": "desktop",
+   "path": "Cover › About › [Menu]",
+   "area": "map bar",
+   "el": {
+    "tag": "BUTTON",
+    "text": "Cover",
+    "do": "st",
+    "v": "cover-view",
+    "cls": "",
+    "field": ""
+   },
+   "anchor": "#bd-of-head",
+   "px": 34.2,
+   "py": 40.1,
+   "where": "samt · window · desktop · Cover › About › [Menu] · map bar · Cover",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "54",
+   "at": "2026-12-01T11:40:50.105Z",
+   "status": "open",
+   "reply": ""
   }
  ]
 }
