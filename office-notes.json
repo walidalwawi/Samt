@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 21,
+ "next": 22,
  "items": [
   {
    "n": 1,
@@ -583,6 +583,34 @@
    "vh": 1106,
    "office": "39",
    "at": "2026-12-01T08:58:42.433Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 21,
+   "text": "You removed the slider we should bring it back but as a triangle pointing up below the buttons but slightly over lapping with the lower edge that i can slide between buttoins",
+   "site": "samt",
+   "view": "explode",
+   "device": "desktop",
+   "path": "Site",
+   "area": "map",
+   "el": {
+    "tag": "DIV",
+    "text": "underneath Journal Library Reading About Menu Cover Cover",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-draw",
+    "field": ""
+   },
+   "anchor": "#bd-of-map",
+   "px": 16.1,
+   "py": 0.1,
+   "where": "samt · explode · desktop · Site · map · underneath Journal Library Reading About",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "39",
+   "at": "2026-12-01T09:00:04.513Z",
    "status": "open",
    "reply": ""
   }
