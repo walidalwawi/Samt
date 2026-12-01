@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 24,
+ "next": 25,
  "items": [
   {
    "n": 1,
@@ -672,6 +672,34 @@
    "vh": 1106,
    "office": "40",
    "at": "2026-12-01T09:08:12.308Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 24,
+   "text": "Only show this is click the site botton on top",
+   "site": "walidalwawi",
+   "view": "isolate",
+   "device": "desktop",
+   "path": "Portfolio › [Art] › Blog › 12 posts",
+   "area": "tools",
+   "el": {
+    "tag": "BUTTON",
+    "text": "Switch to Samt samt.co",
+    "do": "site-go",
+    "v": "samt",
+    "cls": "bd-of-siteopt",
+    "field": ""
+   },
+   "anchor": "#bd-of-tools",
+   "px": 68.2,
+   "py": 96.2,
+   "where": "walidalwawi · isolate · desktop · Portfolio › [Art] › Blog › 12 posts · tools · Switch to Samt samt.co",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "40",
+   "at": "2026-12-01T09:09:14.373Z",
    "status": "open",
    "reply": ""
   }
