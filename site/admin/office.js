@@ -193,10 +193,11 @@ var cur = (window.BD_SITES || []).filter(function (s) { return E.REPO && E.REPO.
 var sites = (window.BD_SITES || []).map(function (s) { return '<button class="bd-of-siteopt' + (cur.repo === s.repo ? " is-on" : "") + '" data-do="site-go" data-v="' + esc(s.repo) + '">' + esc(s.name) + '<span>' + esc(s.domain) + "</span></button>"; }).join("");
 var h = '<div class="bd-of-brand"><button class="bd-of-switch" data-do="switch" aria-expanded="' + U.pop + '"><strong>' + esc(cur.name) + "</strong><span>" + esc(cur.domain || "") + '</span><i aria-hidden="true">⌃⌄</i></button>' + (U.pop ? '<div class="bd-of-sites">' + sites + "</div>" : "") + "</div>";
 h += '<div class="bd-of-list" id="bd-of-list">' + listHTML() + "</div>";
-return h + '<div class="bd-of-foot"><button class="bd-of-chip' + (U.tab === "site" ? " is-on" : "") + '" data-do="tab" data-v="site">site</button></div>';
+if (U.confirm === "home") return h + '<div class="bd-of-foot is-ask"><button class="bd-of-chip is-main" data-do="home-yes">Open the site like this</button><button class="bd-of-chip is-quiet" data-do="home-no">Cancel</button></div>';
+return h + '<div class="bd-of-foot"><button class="bd-of-chip' + (U.tab === "site" ? " is-on" : "") + '" data-do="tab" data-v="site">site</button><button class="bd-of-chip is-quiet bd-of-homeb" data-do="home-ask">home</button></div>';
 }
 function headHTML() {
-return '<div class="bd-of-views"><div class="bd-of-seg"><button data-do="view" data-v="explode">Explode</button><button data-do="view" data-v="flat">Flat</button><button data-do="view" data-v="isolate">Isolate</button><button data-do="view" data-v="window">Window</button></div><input type="range" class="bd-of-rule" id="bd-of-rule" min="0" max="300" step="1" value="' + U.r + '" aria-label="Explode, flat, isolate, window"></div><div class="bd-of-seg bd-of-eyes"><button class="bd-of-eye' + (U.eye ? " is-on" : "") + '" data-do="eye" aria-pressed="' + !!U.eye + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' + (U.eye ? "" : '<path d="M4 4l16 16"/>') + '</svg>Real pages</button></div><span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + '>Phone</button></div>';
+return '<div class="bd-of-views"><div class="bd-of-seg"><button data-do="view" data-v="explode">Explode</button><button data-do="view" data-v="flat">Flat</button><button data-do="view" data-v="isolate">Isolate</button><button data-do="view" data-v="window">Window</button></div><input type="range" class="bd-of-rule" id="bd-of-rule" min="0" max="300" step="1" value="' + U.r + '" aria-label="Explode, flat, isolate, window"></div><div class="bd-of-seg bd-of-eyes"><button class="bd-of-eye' + (U.eye ? " is-on" : "") + '" data-do="eye" aria-pressed="' + !!U.eye + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' + (U.eye ? "" : '<path d="M4 4l16 16"/>') + '</svg>Real pages</button></div><div class="bd-of-seg"><button class="bd-of-homev' + (U.homev ? " is-on" : "") + '" data-do="homev" aria-pressed="' + !!U.homev + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</button></div><span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + '>Phone</button></div>';
 }
 /* LIVE / UNDO / DISCARD / PUBLISH: THE ROW ON TOP OF THE TOOLS PANEL */
 function actsHTML() {
@@ -970,9 +971,31 @@ var key = p.id + "|" + U.device + "|" + (E.S.undo ? E.S.undo.length : 0) + "|" +
 if (fr.bdFor !== key && !(nx && nx.bdFor === key)) render(fr, p);
 }
 /* WINDOW: THE REAL PAGE AT THE REAL WINDOW SIZE, EDITED ON THE PAGE ITSELF */
+function homeId() { var h = ""; try { h = E.sheetHome(); } catch (err) {} return page(h) ? h : U.p; }
+/* HOME STATE: WHICH PAGE THE SITE OPENS ON AND WHICH PAGE EVERY SHEET RESTS ON, READ FROM THE REAL PAGE IN WINDOW (the page you are on, if Window is not open) */
+function frameState() {
+var fd = null, out = { focus: U.p, k: {} };
+if (mode() !== "window") return out;
+try { fd = $("bd-of-prev").contentDocument; } catch (err) {}
+var ly = fd && fd.getElementById("bd-ly");
+if (!ly) return out;
+var w = fd.defaultView, vw = w.innerWidth, vh = w.innerHeight;
+if (ly.getAttribute("data-focus")) out.focus = ly.getAttribute("data-focus");
+fd.querySelectorAll(".bd-ly-k[data-k]").forEach(function (el) {
+if (/\bis-st-(hidden|tuck)\b/.test(el.className)) return;
+var best = "", most = 0;
+el.querySelectorAll(".bd-ly-pane[data-page]").forEach(function (pn) {
+var r = pn.getBoundingClientRect(), a = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+if (a > most) { most = a; best = pn.getAttribute("data-page"); }
+});
+if (best) out.k[el.getAttribute("data-k")] = best;
+});
+return out;
+}
 function stage() {
 var box = $("bd-of-map");
-var p = page(U.p);
+var p = page(U.homev ? homeId() : U.p);
+box.classList.toggle("is-home", !!U.homev);
 if (!box || !p) return;
 var v = V();
 var s = Math.min((box.clientWidth - 68) / v.w, (box.clientHeight - 68) / v.h);
@@ -1120,6 +1143,7 @@ var q = P().order.map(page).filter(function (x) { return x && x.kind !== "pin" &
 /* REAL PAGES ON: THE SITE MOVES ITSELF (SHEETS SLIDE AS ON THE WEBSITE); THE OFFICE FOLLOWS WITHOUT REDRAWING THE FRAME */
 var w = fd.defaultView, u = "";
 try { u = new URL(href, "https://office.invalid/").href; } catch (err) {}
+if (U.homev && u && w.bdLayerOpen && w.bdLayerOpen(u)) return;
 if (q && q.id !== U.p && U.eye && u && w.bdLayerOpen && w.bdLayerOpen(u)) {
 fr.bdFor = q.id + "|" + U.device + "|" + (E.S.undo ? E.S.undo.length : 0) + "|" + (P().__v || 0);
 pick(q.id); draw();
@@ -1135,7 +1159,7 @@ if (!fd.bdClick && window.MutationObserver) {
 var ly = fd.getElementById("bd-ly");
 if (ly) new MutationObserver(function () {
 var id = ly.getAttribute("data-focus");
-if (!U.eye || mode() !== "window" || !id || id === U.p || !page(id) || $("bd-of-prev") !== fr) return;
+if (!U.eye || U.homev || mode() !== "window" || !id || id === U.p || !page(id) || $("bd-of-prev") !== fr) return;
 fr.bdFor = id + "|" + U.device + "|" + (E.S.undo ? E.S.undo.length : 0) + "|" + (P().__v || 0);
 pick(id); draw();
 }).observe(ly, { attributes: true, attributeFilter: ["data-focus"] });
@@ -1338,7 +1362,27 @@ var DO = {
 key: function () { var v = ($("bd-of-key").value || "").trim(); if (!v) return; try { localStorage.setItem(KEY, v); } catch (err) {} location.reload(); },
 "switch": function () { U.pop = !U.pop; draw(); },
 "site-go": function (v) { if (E.REPO && E.REPO.repo === v) { U.pop = false; return draw(); } try { E.saveNow && E.saveNow(); localStorage.setItem(SITE, v); } catch (err) {} location.reload(); },
-view: function (v) { U.tab = U.tab === "site" ? "site" : ""; animTo({ explode: 0, flat: 100, isolate: 200, window: 300 }[v]); },
+homev: function () { U.homev = !U.homev; U.confirm = ""; if (U.homev && !U.eye) U.eye = true; keepUI(); heads(); if (mode() === "window") { var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); } else animTo(300); },
+"home-ask": function () { U.confirm = "home"; $("bd-of-side").innerHTML = sideHTML(); fitLabels(); },
+"home-no": function () { U.confirm = ""; $("bd-of-side").innerHTML = sideHTML(); fitLabels(); },
+"home-yes": function () {
+var st = frameState(), hid = st.focus, ph = phone(), was = homeId();
+U.confirm = "";
+var pinK = K().filter(function (k) { return k.pin === hid || k.pinM === hid; })[0];
+if (!page(hid) || pinK) { $("bd-of-side").innerHTML = sideHTML(); if (pinK) note("Open a page first · " + nameOf(page(hid)) + " always shows, it cannot be home"); return; }
+change(function () {
+site().home = hid;
+K().forEach(function (k) {
+var ids = k.pages || [], pid = st.k[k.id] || (ids.indexOf(hid) > -1 ? hid : "");
+if (!pid || ids.indexOf(pid) < 0) return;
+if (ph) k.mainM = pid; else k.main = pid;
+});
+});
+var fr = $("bd-of-prev"); if (fr) fr.bdFor = "";
+note("Home saved · the site opens on " + nameOf(page(hid)) + (ph ? " (phone)" : ""), false);
+draw();
+},
+view: function (v) { U.homev = false; U.tab = U.tab === "site" ? "site" : ""; animTo({ explode: 0, flat: 100, isolate: 200, window: 300 }[v]); },
 device: function (v) { U.device = v; U.say = ""; keepUI(); draw(); },
 tab: function (v) { U.tab = U.tab === v ? "" : v; U.confirm = ""; U.say = ""; draw(); },
 stab: function (v) { U.stab = v; drawTabs(); drawBar(); },

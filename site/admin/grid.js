@@ -3470,10 +3470,17 @@ var used = sheetUsed();
 return S.project.order.map(function (id) { return S.project.pages[id]; }).filter(function (q) { return q && q.kind !== "pin" && used.indexOf(q.id) < 0; });
 }
 /* THE PAGE "/" OPENS ON: THE FIRST PAGE OF THE FIRST SHEET THAT LIES OPEN */
+/* HOME STATE (1 Dec, Walid): site.home = the page the website opens on, chosen in the office (with every sheet resting on its ★ page as it was when he chose it); blank = the first page of the first open sheet as before */
+function homeFixed() {
+var h = S.project && S.project.site && S.project.site.home, q = h && S.project.pages[h];
+return q && q.kind !== "pin" && !q.parent ? h : "";
+}
 function sheetHome() {
-return sheetHomeSheet() || (sheetContent()[0] || {}).id || "";
+return homeFixed() || sheetHomeSheet() || (sheetContent()[0] || {}).id || "";
 }
 function sheetHomeSheet() {
+var hf = homeFixed();
+if (hf && sheetOf(hf)) return hf;
 var K = sheetList();
 for (var n = 0; n < K.length; n++) {
 if (K[n].rest !== "open" && K[n].rest !== "still") continue;
@@ -5822,7 +5829,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#4338ca";
+var BD_BUILD = "#b45309";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;
@@ -7452,7 +7459,7 @@ var site = p && p.site;
 if (!site || !site.layers || !site.layers.on || !site.sheets || !site.sheets.length) return;
 var keep = S.project;
 S.project = p;
-var id = sheetHomeSheet();
+var id = homeFixed() || sheetHomeSheet();
 S.project = keep;
 var q = id && p.pages[id];
 if (!q || q.slug === "" || q.kind === "pin" || q.parent) return;

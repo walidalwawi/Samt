@@ -1404,6 +1404,54 @@ background: transparent !important;
 .bd-of-map.is-live .bd-of-mp.is-sel {
 box-shadow: inset 0 0 0 1.5px var(--of-red);
 }
+/* HOME BUTTON BESIDE SITE · ITS QUESTION SITS IN THE SAME PLACE */
+.bd-of-foot .bd-of-homeb {
+left: 150px;
+transform: none;
+}
+.bd-of-foot.is-ask {
+display: flex;
+justify-content: center;
+gap: 14px;
+height: auto;
+padding: 0 8px;
+}
+.bd-of-foot.is-ask .bd-of-chip {
+position: relative;
+left: auto;
+transform: none;
+}
+/* HOME VIEW: THE SITE AS IT OPENS, ZOOMED OUT LIKE A FOLDED ZINE · PAGES STACKED UNDER IT, A SOFT FOLD DOWN THE MIDDLE */
+.bd-of-homev svg {
+margin-right: 6px;
+vertical-align: -3px;
+}
+.bd-of-map.is-home {
+background: var(--of-ground);
+}
+.bd-of-map.is-home .bd-of-win {
+transform: scale(0.74);
+border-radius: 2px;
+box-shadow: 3px 3px 0 #fbfbfa, 4px 4px 0 var(--of-line), 7px 7px 0 #fbfbfa, 8px 8px 0 var(--of-line), 0 30px 60px rgba(0, 0, 0, 0.22), 0 8px 18px rgba(0, 0, 0, 0.12);
+transition: transform 0.34s var(--of-ease), box-shadow 0.34s var(--of-ease);
+overflow: hidden;
+}
+.bd-of-map.is-home .bd-of-win::after {
+content: "";
+position: absolute;
+z-index: 2;
+top: 0;
+bottom: 0;
+left: 50%;
+width: 60px;
+margin-left: -30px;
+pointer-events: none;
+background: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.05) 46%, rgba(0, 0, 0, 0.12) 50%, rgba(255, 255, 255, 0.25) 51%, rgba(0, 0, 0, 0.04) 56%, rgba(0, 0, 0, 0) 100%);
+}
+.bd-of-map.is-home #bd-of-winf {
+display: none;
+}
+
 @media (max-width: 760px) {
 .bd-of-app {
 grid-template-columns: minmax(0, 1fr);
