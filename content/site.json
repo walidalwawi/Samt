@@ -538,6 +538,12 @@
       "type": "page",
       "page": "nsye72w3",
       "label": ""
+     },
+     {
+      "id": "ba1x246g",
+      "type": "page",
+      "page": "co7ol2c0",
+      "label": ""
      }
     ]
    }
@@ -832,7 +838,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -4748,13 +4754,13 @@
     "rim": {
      "shape": "line"
     },
-    "mt": "80",
-    "mb": "80",
-    "ml": "80",
-    "mr": "80"
+    "ml": "40%",
+    "mr": "30%",
+    "mt": "35%",
+    "mb": "20%"
    },
    "pattern": "dots",
-   "ownLayout": true,
+   "ownLayout": false,
    "colset": {
     "cols": 2,
     "align": "spread",

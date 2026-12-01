@@ -452,6 +452,16 @@ content.querySelectorAll(".bd-ly-art.is-shown").forEach(function (x) { x.classLi
 a.classList.add("is-shown");
 content.scrollTop = 0;
 }
+} else {
+/* A BLOG SHEET NEVER COMES IN ALONE: ITS STACK OF POSTS LIES BEHIND IT. COMING BACK FROM ONE OF ITS OWN POSTS, THAT POST STAYS UNDER IT; FROM ANYWHERE ELSE, ITS FEATURED POST (or its first) IS PUT UNDER IT */
+var kin = content.querySelectorAll('.bd-ly-art[data-parent="' + f.id + '"]');
+var on = content.querySelector(".bd-ly-art.is-shown");
+if (kin.length && !(on && on.getAttribute("data-parent") === f.id)) {
+var b = content.querySelector('.bd-ly-art[data-parent="' + f.id + '"][data-feat]') || kin[0];
+if (on) on.classList.remove("is-shown");
+b.classList.add("is-shown");
+content.scrollTop = 0;
+}
 }
 var next = bdSheetPlan(model, f, cur);
 /* SCROLL A PANE TO y OVER ONE SLIDE, ON THE SAME EASE-OUT AS THE PAPER */
@@ -666,7 +676,8 @@ bdLayers(document, !!window.BD_PREVIEW);
 /* DATA */
 var BD_DATA = {"site":"Samt","menu":false,"groups":[{"label":"","items":[{"title":"Journal","slug":""},
 {"title":"Library","slug":"library"},
-{"title":"About","slug":"about"}]}],"pager":false,"nav":{"icon":"text","label":"ص مت","openLabel":"×","corner":"right","headings":false,"accordion":true,"current":"arrow","title":"hide"},"sections":[],"pages":[{"section":"","slug":"menu","num":"","title":"Menu"},
+{"title":"About","slug":"about"},
+{"title":"FISH BIRD","slug":"f"}]}],"pager":false,"nav":{"icon":"text","label":"ص مت","openLabel":"×","corner":"right","headings":false,"accordion":true,"current":"arrow","title":"hide"},"sections":[],"pages":[{"section":"","slug":"menu","num":"","title":"Menu"},
 {"section":"","slug":"how-to-deseed-a-watermelon","num":"","title":"How To Deseed A Watermelon For Safe Consumption"},
 {"section":"","slug":"","num":"","title":"Journal"},
 {"section":"","slug":"handala-and-the-freeze-point","num":"","title":"Handala And The Freeze Point"},
