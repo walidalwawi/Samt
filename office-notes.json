@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 43,
+ "next": 44,
  "items": [
   {
    "n": 1,
@@ -1231,6 +1231,34 @@
    "vh": 1106,
    "office": "76",
    "at": "2026-12-01T19:11:30.295Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 43,
+   "text": "If i select a page in a sheet here .. the whole sheet is blue as well but the selcted page maybe slightly darker ?",
+   "site": "samt",
+   "view": "explode",
+   "device": "desktop_windows",
+   "path": "",
+   "area": "map",
+   "el": {
+    "tag": "DIV",
+    "text": "JOURNAL",
+    "do": "page",
+    "v": "fji5ongj",
+    "cls": "bd-of-mp is-sel",
+    "field": ""
+   },
+   "anchor": "#bd-of-map",
+   "px": 55.2,
+   "py": 53.7,
+   "where": "samt · explode · desktop_windows · map · JOURNAL",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "76",
+   "at": "2026-12-01T19:13:33.463Z",
    "status": "open",
    "reply": ""
   }
