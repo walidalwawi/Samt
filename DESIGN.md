@@ -37,6 +37,8 @@ Rules Walid set. Each one comes from something he said or showed. Read this befo
   Why: "please do the outline with editing and viewing around the window, I love it".
 
 - The map ruler is faint dashes, never dots: one every 5% of the window, longer every 25%, faint red on each window edge. It is there in every view except the cover, and it measures what that view shows (it zooms with the view).
+- Explode is looking (blue). Flat and Isolate are editing: what is selected gets a low red wash (not in Window, which has its frame).
+- Back pages (underneath) are very light grey with fine hatching, on the map and in the timeline.
 
 ## Fields
 

@@ -240,7 +240,7 @@ return ["explode", "flat", "isolate", "win-edit"][Math.round(U.r / 100)];
 }
 function vbtn(s) { return document.querySelector('#bd-of-vseg [data-v="' + s + '"]'); }
 function vxs() { var r = $("bd-of-vrail"); if (!r) return []; var l = r.getBoundingClientRect().left; return VST.map(function (s) { var b = vbtn(s).getBoundingClientRect(); return b.left + b.width / 2 - l; }); }
-function vgeo(s) { var sp = VSPAN[s] || [s], a = vbtn(sp[0]).getBoundingClientRect(), z = vbtn(sp[sp.length - 1]).getBoundingClientRect(), g = $("bd-of-vseg").getBoundingClientRect(); return { l: a.left - g.left, w: z.right - a.left, c: s === "win-view" || s === "cover-view" ? VBLUE : VRED }; }
+function vgeo(s) { var sp = VSPAN[s] || [s], a = vbtn(sp[0]).getBoundingClientRect(), z = vbtn(sp[sp.length - 1]).getBoundingClientRect(), g = $("bd-of-vseg").getBoundingClientRect(); return { l: a.left - g.left, w: z.right - a.left, c: s === "explode" || s === "win-view" || s === "cover-view" ? VBLUE : VRED }; }
 function vrgb(c) { return "rgb(" + c.map(Math.round).join(",") + ")"; }
 /* DRAW THE FILL AND THE TRIANGLE AT A POINT x ALONG THE RULER (between two stops: size and colour blended) */
 function vdraw(x) {

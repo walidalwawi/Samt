@@ -2369,6 +2369,28 @@ border-radius: 0 0 8px 8px;
 .bd-of-main > .bd-of-head.is-home {
 border-radius: 8px;
 }
+/* EXPLODE IS LOOKING (note 35): FILL AND TRIANGLE BLUE, SET IN vgeo */
+/* WHAT IS BEING EDITED IN FLAT AND ISOLATE GETS A LOW RED WASH (note 36); NOT IN WINDOW, WHICH HAS ITS FRAME */
+.bd-of-map.is-iso .bd-of-ms.is-sel::after {
+background: rgba(224, 49, 43, 0.08);
+}
+.bd-of-map.is-iso .bd-of-mp.is-sel,
+.bd-of-map.is-live .bd-of-mp.is-sel {
+background-color: rgba(224, 49, 43, 0.08);
+}
+/* BACK PAGES (underneath): VERY LIGHT GREY, HATCHED, ON THE MAP AND IN THE TIMELINE (note 37) */
+.bd-of-map .bd-of-mu,
+.bd-of-map.is-iso .bd-of-mu {
+background-color: #f4f4f5 !important;
+background-image: repeating-linear-gradient(135deg, rgba(20, 20, 20, 0.08) 0 1px, transparent 1px 7px) !important;
+}
+.bd-of-u {
+background-color: #f4f4f5;
+background-image: repeating-linear-gradient(135deg, rgba(20, 20, 20, 0.08) 0 1px, transparent 1px 6px);
+}
+.bd-of-u.is-sel {
+background-image: none;
+}
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,
