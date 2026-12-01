@@ -1028,8 +1028,9 @@
    "vh": 1106,
    "office": "52",
    "at": "2026-12-01T11:32:03.885Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Explode is now blue (fill and triangle): looking.",
+   "doneAt": "2026-12-01T11:36:18.954968+00:00"
   },
   {
    "n": 36,
@@ -1056,9 +1057,10 @@
    "vh": 1106,
    "office": "52",
    "at": "2026-12-01T11:32:36.193Z",
-   "status": "open",
-   "reply": "",
-   "edited": "2026-12-01T11:33:45.130Z"
+   "status": "done",
+   "reply": "The selected sheet or page now has a low red wash in Flat and Isolate; Window keeps its frame.",
+   "edited": "2026-12-01T11:33:45.130Z",
+   "doneAt": "2026-12-01T11:36:18.954980+00:00"
   },
   {
    "n": 37,
@@ -1085,8 +1087,9 @@
    "vh": 1106,
    "office": "52",
    "at": "2026-12-01T11:33:52.163Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Back pages are very light grey with fine hatching, on the map and in the timeline.",
+   "doneAt": "2026-12-01T11:36:18.954983+00:00"
   }
  ]
 }
