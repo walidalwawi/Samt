@@ -119,7 +119,7 @@ if (p < 1) requestAnimationFrame(step);
 function boot() {
 var key = "";
 try { key = localStorage.getItem(KEY) || ""; } catch (err) {}
-try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); if (u.device) U.device = u.device; if (u.back) U.back = u.back; U.eye = !!u.eye; U.pen = !!u.pen; } catch (err) {}
+try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); if (u.device) U.device = u.device; if (u.back) U.back = u.back; U.eye = !!u.eye; U.pen = !u.eye; } catch (err) {}
 if (!key) return gate("");
 $("bd-of-app").innerHTML = '<p class="bd-of-wait">Opening your site…</p>';
 var fr = document.createElement("iframe");
@@ -228,7 +228,7 @@ var st = '<span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + "
 if (U.confirm === "discard") return st + '<span class="bd-of-btns"><button class="bd-of-chip is-main" data-do="discard-yes">Discard changes</button><button class="bd-of-chip is-quiet" data-do="no-head">Keep</button></span>';
 return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard"' + (E.hasDraft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
 }
-function heads() { $("bd-of-head").innerHTML = headHTML(); var a = $("bd-of-acts"); if (a) a.innerHTML = actsHTML(); if (window.bdNtBtn) window.bdNtBtn(); }
+function heads() { $("bd-of-head").innerHTML = headHTML(); $("bd-of-head").classList.toggle("is-eye", !!U.eye); var a = $("bd-of-acts"); if (a) a.innerHTML = actsHTML(); if (window.bdNtBtn) window.bdNtBtn(); }
 function drawList() { var n = $("bd-of-list"); if (n) { var k = n.scrollTop; n.innerHTML = listHTML(); n.scrollTop = k; fitLabels(); } }
 function drawTabs() { var n = $("bd-of-tabs"); if (n) n.innerHTML = U.pop ? "" : tabsHTML(); }
 function drawBar() { var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; n.innerHTML = U.pop ? sitePanelHTML(curSite()) : barHTML(); if (U.pop) n.scrollTop = k; } drawTabs(); drawSite(); }
@@ -427,7 +427,7 @@ var st = g.ax === "x" ? "left:" + (t.ox + p * t.s).toFixed(1) + "px;top:30px" : 
 return '<div class="bd-of-guide ' + (g.ax === "x" ? "is-v" : "is-h") + (hit ? " is-hit" : "") + '" style="' + st + '"></div>';
 }
 function layers(box) {
-if (!$("bd-of-draw")) box.innerHTML = '<div class="bd-of-iso" id="bd-of-isow"></div><div class="bd-of-win" id="bd-of-win"><iframe id="bd-of-prev" title="The page. Tap it to edit."></iframe></div><div class="bd-of-scr is-plain" id="bd-of-winf"></div><div class="bd-of-draw" id="bd-of-draw"></div>';
+if (!$("bd-of-draw")) box.innerHTML = '<div class="bd-of-iso" id="bd-of-isow"></div><div class="bd-of-win" id="bd-of-win"><iframe id="bd-of-prev" title="The page. Tap it to edit."></iframe><div class="bd-of-tags" id="bd-of-tags" aria-hidden="true"></div></div><div class="bd-of-scr is-plain" id="bd-of-winf"></div><div class="bd-of-draw" id="bd-of-draw"></div>';
 }
 /* THE REAL PAGES: EVERY SHEET'S OWN FLAT DRAWING FROM THE ENGINE (spreadDoc: the real pages at real px), ONE FRAME PER SHEET,
 STACKED IN SHEET ORDER UNDER THE MAP'S LINES AND BARS. SHOWN IN FLAT AND ISOLATE; THEY FADE OUT AS THE MAP EXPLODES, AND THE OTHER SHEETS FADE AS ONE IS ISOLATED. */
@@ -575,6 +575,7 @@ var box = $("bd-of-map");
 if (!box) return;
 layers(box);
 box.classList.toggle("is-win", mode() === "window");
+box.classList.toggle("is-eye", !!U.eye && mode() === "window");
 box.classList.toggle("is-home", !!U.homev && mode() === "window");
 box.classList.toggle("is-iso", exAmt() < 0.25 && mode() !== "window");
 box.classList.remove("is-live");
@@ -1090,7 +1091,7 @@ doc = E.exportLayered(p, p.title + " — " + site().name);
 var body = E.layerDoc(p, "view");
 window.__bdOfKeep = keep || null;
 var back = "<script>try{var k=parent.__bdOfKeep;if(k){document.querySelectorAll(\".bd-ly-content, .bd-ly-pane\").forEach(function(x,i){if(k[i])x.scrollTop=k[i];});}}catch(e){}<\/script>";
-doc = doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + "\nhtml::after{display:none}\nhtml.bd-of-still *,html.bd-of-still *::before,html.bd-of-still *::after{transition:none !important;animation:none !important}\n.bd-of-can{cursor:pointer}\n.bd-of-on{outline:2px solid #e0312b !important;outline-offset:6px}\n[contenteditable]{cursor:text;-webkit-user-select:text;user-select:text}\n[contenteditable]:focus{outline:1.5px solid #e0312b;outline-offset:6px}\n</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n" + back + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
+doc = doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + "\nhtml::after{display:none}\nhtml.bd-of-still *,html.bd-of-still *::before,html.bd-of-still *::after{transition:none !important;animation:none !important}\n.bd-of-can{cursor:pointer}\n[contenteditable]{cursor:text;-webkit-user-select:text;user-select:text;outline:none}\n</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n" + back + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
 } catch (err) {
 doc = "<p style=\"font:14px sans-serif;padding:20px\">The page could not be drawn: " + esc(err && err.message || err) + "</p>";
 note("The page could not be drawn: " + (err && err.message || err));
@@ -1144,6 +1145,27 @@ if (n && e && e.type === "library" && U.item > -1 && e.props.items[U.item]) n = 
 if (n && !n.isContentEditable) n.classList.add("bd-of-on");
 } catch (err) {}
 }
+/* PEN IN WINDOW (Walid, note 22): EVERY BLOCK OF THE PAGE HAS A FAINT ORANGE FRAME WITH ITS KIND'S ICON; THE TAPPED ONE IS SOLID. DRAWN OVER THE FRAME, NEVER INSIDE THE PAGE (so nothing of it can be saved into the text) */
+var TAG_ICON = { text: "T", quote: "\u201C", image: "\u25A3", gallery: "\u25A6", video: "\u25B6", list: "\u2261", toggle: "\u25BE", rule: "\u2014", posts: "\u25A4", postinfo: "i", pager: "\u21C6", library: "\u25A5", link: "\u2197", indexlink: "\u2197", sheetmenu: "\u2630", html: "</>", menubtn: "\u2630" };
+function tagsDraw() {
+var t = $("bd-of-tags");
+if (!t) return;
+var fr = $("bd-of-prev"), fd = null;
+if (mode() !== "window" || !U.pen || U.homev || !fr) { if (t.bdH) { t.innerHTML = ""; t.bdH = ""; } return; }
+try { fd = fr.contentDocument; } catch (err) {}
+if (!fd || !fd.body) return;
+var s = fr.getBoundingClientRect().width / (fr.offsetWidth || 1), w = fd.defaultView, vw = w.innerWidth, vh = w.innerHeight, h = "";
+fd.querySelectorAll("[data-of]").forEach(function (n) {
+var e = elOf(n.getAttribute("data-of"));
+if (!e) return;
+var r = n.getBoundingClientRect();
+if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return;
+var l = Math.max(0, r.left), tp = Math.max(0, r.top), rt = Math.min(vw, r.right), b = Math.min(vh, r.bottom);
+h += '<div class="bd-of-otag' + (U.el === e.id ? " is-on" : "") + '" style="left:' + (l * s).toFixed(1) + "px;top:" + (tp * s).toFixed(1) + "px;width:" + ((rt - l) * s).toFixed(1) + "px;height:" + ((b - tp) * s).toFixed(1) + 'px"><i>' + esc(TAG_ICON[e.type] || "\u25A1") + "</i></div>";
+});
+if (h !== t.bdH) { t.innerHTML = h; t.bdH = h; }
+}
+setInterval(tagsDraw, 250);
 /* A CELL'S TEXT (a list cell, a fold-out item): CLEANED LIKE A TEXT BLOCK, WITHOUT THE PARAGRAPH AROUND IT */
 function cellHTML(h) { var c = E.cleanHTML ? E.cleanHTML(h) : h; var m = /^<p>([\s\S]*)<\/p>$/.exec(c); return m && m[1].indexOf("<p>") < 0 ? m[1] : c; }
 function editable(n, e, item, write) {
@@ -1632,8 +1654,8 @@ postgo: function (v) { var s = site(); change(function () { s.postGo = Object.as
 "flag.zoom": function (v) { change(function () { site().zoom = v === "on"; }); },
 move: function (v) { change(function () { site().layers.trans = v; K().forEach(function (k) { k.lv = ""; }); }); },
 toward: function (v) { change(function () { K().forEach(function (k) { if (phone()) k.edgeM = v; else k.edge = v; }); }); },
-eye: function () { U.eye = !U.eye; if (U.eye && U.pen) { U.pen = false; U.el = ""; U.item = -1; var w0 = $("bd-of-isow"); if (w0) w0.innerHTML = ""; drawBar(); } keepUI(); $("bd-of-head").innerHTML = headHTML(); rulerSync(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); },
-pen: function () { U.pen = !U.pen; if (U.pen) U.eye = false; if (!U.pen) { U.el = ""; U.item = -1; } keepUI(); $("bd-of-head").innerHTML = headHTML(); rulerSync(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; var w = $("bd-of-isow"); if (w) w.innerHTML = ""; drawMap(); drawBar(); },
+eye: function () { if (U.eye) return; U.eye = true; if (U.pen) { U.pen = false; U.el = ""; U.item = -1; var w0 = $("bd-of-isow"); if (w0) w0.innerHTML = ""; drawBar(); } keepUI(); heads(); rulerSync(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); },
+pen: function () { if (U.pen) return; U.pen = true; U.eye = false; keepUI(); heads(); rulerSync(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; var w = $("bd-of-isow"); if (w) w.innerHTML = ""; drawMap(); drawBar(); },
 vault: function (v) { U.back[v] = !U.back[v]; keepUI(); drawBar(); },
 "add-el": function (v, files) {
 var p = page(U.p);

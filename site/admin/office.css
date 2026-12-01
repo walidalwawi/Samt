@@ -1833,6 +1833,60 @@ background: var(--of-red);
 clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
+/* EYE · PEN = TWO TABS JOINED TO THE WINDOW BUTTON. PEN (default) = RED; EYE = BLUE, AND THE WINDOW'S FRAME TURNS BLUE */
+.bd-of-app.is-window .bd-of-views > .bd-of-seg {
+border-top-right-radius: 0;
+border-bottom-right-radius: 0;
+}
+.bd-of-app.is-window .bd-of-views + .bd-of-eyes {
+margin-left: -10px;
+border-top-left-radius: 0;
+border-bottom-left-radius: 0;
+}
+.bd-of-head.is-eye [data-do=view][data-v=window].is-on,
+.bd-of-head.is-eye .bd-of-eye.is-on {
+background: #2d6be4;
+color: #fff;
+}
+.bd-of-map.is-eye #bd-of-winf,
+.bd-of-map.is-eye #bd-of-winf i {
+border-color: #2d6be4;
+}
+/* PEN: FAINT ORANGE FRAMES WITH THE BLOCK'S ICON OVER THE PAGE, THE TAPPED ONE SOLID (taps pass through to the page) */
+.bd-of-otags {
+position: absolute;
+inset: 0;
+z-index: 3;
+pointer-events: none;
+}
+.bd-of-otag {
+position: absolute;
+box-sizing: border-box;
+pointer-events: none;
+border: 1px solid rgba(224, 49, 43, 0.22);
+}
+.bd-of-otag i {
+position: absolute;
+left: -1px;
+top: -1px;
+min-width: 16px;
+height: 16px;
+padding: 0 4px;
+border-radius: 0 0 4px 0;
+background: rgba(224, 49, 43, 0.14);
+color: var(--of-red);
+font: 600 10px/16px Inter, system-ui, sans-serif;
+font-style: normal;
+text-align: center;
+}
+.bd-of-otag.is-on {
+border: 1.5px solid var(--of-red);
+}
+.bd-of-otag.is-on i {
+background: var(--of-red);
+color: #fff;
+}
+
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,
