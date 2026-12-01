@@ -367,7 +367,7 @@ var open = fk && fk.id === k.id && !U.pop, n = (k.pages || []).filter(page).leng
 h += "<li>" + tnode(esc(k.name || "Sheet"), "sheet", k.id, open && skOn() && !U.tab, open ? "is-open" : "", open || !n ? "" : "+ " + n) + (open ? "<ul>" + (k.pages || []).map(pg).join("") + "</ul>" : "") + "</li>";
 });
 var un = under(), uo = !U.pop && !fk && !!top;
-if (un.length) h += "<li>" + tnode("Underneath", "desel", null, false, uo ? "is-open" : "", uo ? "" : "+ " + un.length) + (uo ? "<ul>" + un.map(function (q) { return pg(q.id); }).join("") + "</ul>" : "") + "</li>";
+if (un.length) h += "<li>" + tnode("Underneath", "under", null, false, uo ? "is-open" : "", uo ? "" : "+ " + un.length) + (uo ? "<ul>" + un.map(function (q) { return pg(q.id); }).join("") + "</ul>" : "") + "</li>";
 return h + "</ul></li></ul>";
 }
 function drawBar() { var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; n.innerHTML = U.pop ? sitePanelHTML(curSite()) : barHTML(); if (U.pop) n.scrollTop = k; } drawTabs(); drawSite(); }
@@ -1886,6 +1886,8 @@ desel: function () { U.k = ""; U.p = ""; U.el = ""; U.tab = ""; U.confirm = ""; 
 /* A BLOG'S POSTS: the blog page and its sheet are chosen with them (Walid: the stack and its blog sheet / page light up, never another sheet) */
 posts: function (v) { if (page(v)) pick(v); U.tab = "posts"; U.say = ""; U.blog = v; draw(); },
 /* A LIBRARY'S BOOKS: LIKE A BLOG'S POSTS, A LIST IN THE BAR; THE BAR EDITS THE BOOK CHOSEN THERE (OR TAPPED ON THE PAGE IN WINDOW) */
+/* "UNDERNEATH" IN THE TREE OPENS LIKE A SHEET: ITS FIRST PAGE (or the one already chosen there) comes up and its pages show under it */
+under: function () { var un = under(), cur = page(U.p); var q = cur && !sheetOf(cur.id) && !cur.parent ? cur : un[0]; if (!q) return; pick(q.id); U.tab = ""; U.say = ""; draw(); },
 books: function (v) { var q = page(v), lb = libEl(q); if (!lb) return; pick(v); U.tab = "books"; U.el = lb.id; U.item = -1; U.say = ""; draw(); },
 book: function (v) { U.item = U.item === +v ? -1 : +v; drawBar(); mark(); },
 blogtab: function (v) { U.tab = U.tab === "blog" ? "" : "blog"; U.say = ""; U.blog = v; draw(); },
@@ -2173,7 +2175,7 @@ if (b.classList.contains("bd-of-mp") && b.getAttribute("data-k") !== U.k) return
 var f = DO[b.getAttribute("data-do")];
 if (f) f(b.getAttribute("data-v"));
 /* Walid: a sheet goes to Flat, a page (or its posts / books) to Isolate; Explode stays */
-if (f && b.closest(".bd-of-tree") && /^(sheet|page|posts|books)$/.test(b.getAttribute("data-do")) && stNow() !== "explode") { var want = b.getAttribute("data-do") === "sheet" ? "flat" : "isolate"; if (stNow() !== want) { stGo(want); heads(); } }
+if (f && b.closest(".bd-of-tree") && /^(sheet|page|posts|books|under)$/.test(b.getAttribute("data-do")) && stNow() !== "explode") { var want = b.getAttribute("data-do") === "sheet" ? "flat" : "isolate"; if (stNow() !== want) { stGo(want); heads(); } }
 });
 document.addEventListener("mousedown", function (ev) { if (ev.target.closest("[data-cmd], [data-do=link]")) ev.preventDefault(); });
 
