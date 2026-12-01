@@ -970,8 +970,9 @@
    "vh": 1106,
    "office": "49",
    "at": "2026-12-01T11:08:05.572Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "The site button and the tools are now one card, no gap.",
+   "doneAt": "2026-12-01T11:11:41.182519Z"
   },
   {
    "n": 34,
@@ -998,8 +999,9 @@
    "vh": 1106,
    "office": "49",
    "at": "2026-12-01T11:08:24.795Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "In the cover the view bar now has all four corners rounded.",
+   "doneAt": "2026-12-01T11:11:41.182532Z"
   }
  ]
 }
