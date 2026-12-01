@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 18,
+ "next": 19,
  "items": [
   {
    "n": 1,
@@ -499,6 +499,34 @@
    "vh": 1106,
    "office": "39",
    "at": "2026-12-01T08:56:46.010Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 18,
+   "text": "These buttons go under the time line ans how the hell do ship a button that can be half out of window like notes when there is a number what kind of recklessness is this",
+   "site": "samt",
+   "view": "explode",
+   "device": "desktop",
+   "path": "Site",
+   "area": "top of tools",
+   "el": {
+    "tag": "SPAN",
+    "text": "1 Discard Publish",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-btns",
+    "field": ""
+   },
+   "anchor": "#bd-of-acts",
+   "px": 45.4,
+   "py": 63.4,
+   "where": "samt · explode · desktop · Site · top of tools · 1 Discard Publish",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "39",
+   "at": "2026-12-01T08:57:30.372Z",
    "status": "open",
    "reply": ""
   }
