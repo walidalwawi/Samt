@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 49,
+ "next": 50,
  "items": [
   {
    "n": 1,
@@ -1371,6 +1371,34 @@
    "vh": 1106,
    "office": "76",
    "at": "2026-12-01T19:19:45.768Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 49,
+   "text": "This is blue not gray",
+   "site": "samt",
+   "view": "explode",
+   "device": "desktop_windows",
+   "path": "",
+   "area": "map bar",
+   "el": {
+    "tag": "BUTTON",
+    "text": "Explode",
+    "do": "st",
+    "v": "explode",
+    "cls": "is-on",
+    "field": ""
+   },
+   "anchor": "#bd-of-head",
+   "px": 6.3,
+   "py": 40.9,
+   "where": "samt · explode · desktop_windows · map bar · Explode",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "76",
+   "at": "2026-12-01T19:20:33.829Z",
    "status": "open",
    "reply": ""
   }
