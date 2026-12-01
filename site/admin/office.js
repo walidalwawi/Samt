@@ -228,10 +228,10 @@ function drawBar() { var n = $("bd-of-bar"); if (n) n.innerHTML = barHTML(); dra
 function stackOf(q) {
 var n;
 if (isBlog(q)) { n = posts(q.id).length; return { act: "posts", lab: n + (n === 1 ? " post" : " posts"), sel: U.tab === "posts" && U.blog === q.id ? " is-sel" : "" }; }
-var lb = libEl(q);
-if (lb) { n = (lb.props.items || []).length; return { act: "books", lab: n + (n === 1 ? " book" : " books"), sel: U.tab === "books" && U.p === q.id ? " is-sel" : "" }; }
+/* A LIBRARY OPENS NO PAGES, SO IT HAS NO STACK: ITS BOOK COUNT IS WRITTEN IN ITS OWN BOX (bookMark) */
 return null;
 }
+function bookMark(q) { var lb = libEl(q); if (!lb) return ""; var n = (lb.props.items || []).length; return "<b>" + n + (n === 1 ? " book" : " books") + "</b>"; }
 function listHTML() {
 var v = V(), m = (phone() ? 62 : 104) / v.w, sw = v.w * m, sh = v.h * m;
 var h = '<div class="bd-of-redline" aria-hidden="true"></div>';
@@ -244,7 +244,7 @@ h += '<div class="bd-of-cap" data-drag="sheet" data-id="' + k.id + '" style="mar
 h += '<div class="bd-of-hold"><div class="bd-of-mat" aria-hidden="true" style="left:' + (LX + mt.l * m).toFixed(1) + "px;top:0;width:" + ((mt.r - mt.l) * m).toFixed(1) + "px;height:" + ((mt.b - mt.t) * m).toFixed(1) + 'px"></div><div class="bd-of-mini" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + left.toFixed(1) + "px;margin-top:" + off.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + Math.max(10, hh).toFixed(1) + "px;margin-bottom:" + Math.max(0, (mt.b - g.rect.b) * m).toFixed(1) + 'px">';
 g.slots.forEach(function (sl) {
 var b = sl.box, q = sl.q;
-h += '<div class="bd-of-p' + (U.p === q.id ? " is-sel" : "") + '" data-drag="page" data-pg="' + q.id + '" style="left:' + ((b.l - g.rect.l) * m + 2).toFixed(1) + "px;top:" + ((b.t - g.rect.t) * m + 2).toFixed(1) + "px;width:" + Math.max(6, (b.r - b.l) * m - 6).toFixed(1) + "px;height:" + Math.max(6, (b.b - b.t) * m - 6).toFixed(1) + 'px"><span class="bd-of-pl">' + esc(nameOf(q)) + (isBlog(q) ? "<b>blog</b>" : "") + "</span></div>";
+h += '<div class="bd-of-p' + (U.p === q.id ? " is-sel" : "") + '" data-drag="page" data-pg="' + q.id + '" style="left:' + ((b.l - g.rect.l) * m + 2).toFixed(1) + "px;top:" + ((b.t - g.rect.t) * m + 2).toFixed(1) + "px;width:" + Math.max(6, (b.r - b.l) * m - 6).toFixed(1) + "px;height:" + Math.max(6, (b.b - b.t) * m - 6).toFixed(1) + 'px"><span class="bd-of-pl">' + esc(nameOf(q)) + (isBlog(q) ? "<b>blog</b>" : bookMark(q)) + "</span></div>";
 });
 h += "</div>";
 /* A BLOG'S POSTS (A LIBRARY'S BOOKS) HANG STRAIGHT OFF ITS PAGE: BELOW IT WHEN NOTHING LIES UNDER IT, ELSE BESIDE IT */
@@ -266,7 +266,7 @@ h += "</div></div>";
 });
 h += '<div class="bd-of-under" data-under="1">';
 under().forEach(function (q) {
-h += '<div class="bd-of-u' + (U.p === q.id ? " is-sel" : "") + '" data-drag="page" data-pg="' + q.id + '" style="width:' + sw.toFixed(1) + "px;height:" + sh.toFixed(1) + 'px">' + esc(nameOf(q)) + "</div>";
+h += '<div class="bd-of-u' + (U.p === q.id ? " is-sel" : "") + '" data-drag="page" data-pg="' + q.id + '" style="width:' + sw.toFixed(1) + "px;height:" + sh.toFixed(1) + 'px">' + esc(nameOf(q)) + (bookMark(q) ? '<span class="bd-of-pl">' + bookMark(q) + "</span>" : "") + "</div>";
 var st = stackOf(q);
 if (st) h += '<button class="bd-of-stack' + st.sel + '" data-do="' + st.act + '" data-v="' + q.id + '" style="width:58px;height:22px">' + st.lab + "</button>";
 });
