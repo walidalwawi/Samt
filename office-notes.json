@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 35,
+ "next": 36,
  "items": [
   {
    "n": 1,
@@ -1002,6 +1002,34 @@
    "status": "done",
    "reply": "In the cover the view bar now has all four corners rounded.",
    "doneAt": "2026-12-01T11:11:41.182532Z"
+  },
+  {
+   "n": 35,
+   "text": "This is looking so it should be blue and blue triangle",
+   "site": "walidalwawi",
+   "view": "explode",
+   "device": "desktop",
+   "path": "[Comment] › Commentary › Blog › 6 posts",
+   "area": "map bar",
+   "el": {
+    "tag": "BUTTON",
+    "text": "Explode",
+    "do": "st",
+    "v": "explode",
+    "cls": "is-on",
+    "field": ""
+   },
+   "anchor": "#bd-of-head",
+   "px": 6.1,
+   "py": 47.9,
+   "where": "walidalwawi · explode · desktop · [Comment] › Commentary › Blog › 6 posts · map bar · Explode",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "52",
+   "at": "2026-12-01T11:32:03.885Z",
+   "status": "open",
+   "reply": ""
   }
  ]
 }
