@@ -383,6 +383,22 @@ background: var(--of-red);
 color: var(--of-redsoft);
 }
 .bd-of-p.is-drop,
+/* DROPPING A PAGE ABOVE OR BELOW A PAGE UNDERNEATH: A LINE ON THAT EDGE */
+.bd-of-u.is-drop-t {
+box-shadow: 0 -3px 0 0 var(--of-red);
+}
+.bd-of-u.is-drop-b {
+box-shadow: 0 3px 0 0 var(--of-red);
+}
+/* WHAT CAN BE DRAGGED IS NEVER SELECTED AS TEXT OR HELD FOR A CALLOUT (iPad long press) */
+.bd-of-cap,
+.bd-of-mini,
+.bd-of-p,
+.bd-of-u {
+-webkit-user-select: none;
+user-select: none;
+-webkit-touch-callout: none;
+}
 .bd-of-u.is-drop {
 box-shadow: 0 0 0 2.5px var(--of-red);
 }
