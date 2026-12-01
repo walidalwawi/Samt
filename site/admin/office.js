@@ -103,6 +103,8 @@ var from = U.r;
 var t0 = performance.now();
 var id = ++ANIM;
 if (from === to) return setR(to);
+/* REDUCED MOTION (iOS setting): THE VIEW CHANGES AT ONCE */
+if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return setR(to);
 (function step(now) {
 if (id !== ANIM) return;
 var p = Math.min(1, (now - t0) / 340);
@@ -201,7 +203,10 @@ return '<div class="bd-of-views"><div class="bd-of-seg"><button data-do="view" d
 }
 /* LIVE / UNDO / DISCARD / PUBLISH: THE ROW ON TOP OF THE TOOLS PANEL */
 function actsHTML() {
-return '<span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + '</span><button class="bd-of-chip is-quiet" data-do="undo">Undo</button>' + (U.confirm === "discard" ? '<button class="bd-of-chip is-main" data-do="discard-yes">Discard</button><button class="bd-of-chip is-quiet" data-do="no-head">Keep</button>' : '<button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard"' + (E.hasDraft() ? "" : " disabled") + ">Discard</button>") + '<button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button>";
+/* ASKING TO DISCARD: ONLY THE QUESTION'S TWO ANSWERS SHOW, SO PUBLISH (ALSO RED) NEVER SITS BESIDE IT */
+var st = '<span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + "</span>";
+if (U.confirm === "discard") return st + '<span class="bd-of-btns"><button class="bd-of-chip is-main" data-do="discard-yes">Discard changes</button><button class="bd-of-chip is-quiet" data-do="no-head">Keep</button></span>';
+return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet" data-do="undo">Undo</button><button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard"' + (E.hasDraft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
 }
 function heads() { $("bd-of-head").innerHTML = headHTML(); $("bd-of-acts").innerHTML = actsHTML(); }
 function drawList() { var n = $("bd-of-list"); if (n) { var k = n.scrollTop; n.innerHTML = listHTML(); n.scrollTop = k; fitLabels(); } }
@@ -624,6 +629,7 @@ placed.push(r);
 }
 
 /* THE PATH (top of the tools panel): WHERE YOU ARE, AS ONE ROW OF CHIPS — Sheet › its pages › Blog · posts › Post › Block (Library · books), or Site › its tabs. THE CHIP OF WHAT THE PANEL EDITS IS RED */
+var PLUS = '<span class="bd-of-plus" aria-hidden="true">+</span>';
 var SEP = '<i class="bd-of-sep" aria-hidden="true">›</i>';
 function crumb(label, act, v, on, cls) { return '<button class="bd-of-cr' + (on ? " is-on" : "") + (cls ? " " + cls : "") + '"' + (act ? ' data-do="' + act + '"' : "") + (v != null ? ' data-v="' + esc(v) + '"' : "") + ">" + label + "</button>"; }
 /* THE › SITS AT THE START OF THE GROUP IT LEADS TO, SO A PATH THAT WRAPS STARTS ITS NEW LINE WITH IT */
@@ -796,7 +802,7 @@ var q = page(U.p), e = libEl(q);
 if (!e) return B();
 var bks = e.props.items || [], b = bks[U.item], r = B();
 r.content = F("Books", rail(bks.map(function (x, i) { return '<button class="bd-of-chip ' + (i === U.item ? "is-on" : "is-quiet") + '" data-do="book" data-v="' + i + '">' + esc(x.title || "Untitled") + "</button>"; }).join("")));
-r.content += F("&nbsp;", chips(chip("pick", e.id, "+ Books") + chip("item-add", null, "+ Book")));
+r.content += F("&nbsp;", chips(chip("item-add", null, PLUS + "book") + chip("pick", e.id, PLUS + "books from pictures")));
 if (b) {
 r.content += F("Cover", chip("cover", null, b.assetId || b.src ? "Replace" : "Choose"));
 r.details = F("Title", txt("item.title", b.title || "", "Title")) + F("Author", txt("item.author", b.author || "", "Author")) + F("Link", txt("item.href", b.href || "", "https://", true)) + F("Topics", txt("item.topics", (b.topics || []).join(", "), "Art, Poetry")) + F("Order", updown("item-move", U.item, bks.length));
@@ -866,7 +872,7 @@ h += F("Words", txt("mitem.label", it.label || "", it.type === "page" && page(it
 h += F("Order", updown("mitem-move", n, items.length));
 if (it.type !== "page") h += F("&nbsp;", chip("mitem-del", null, "Remove", "is-quiet is-red"));
 } else if (/^p:/.test(sel) && page(sel.slice(2))) h += F("Shown", seg("mshow", "0", [["0", "Off"], ["1", "On"]]));
-h += F("&nbsp;", chip("mitem-add", "link", "+ Link"));
+h += F("&nbsp;", chip("mitem-add", "link", PLUS + "link"));
 return h;
 }
 /* THE TAPPED BLOCK, SORTED LIKE EVERYTHING ELSE: { layout, behave, content, details } */
@@ -896,11 +902,11 @@ r.content += F("Video link", txt("el." + e.id + ".url", pp.url || "", "Vimeo or 
 } else if (t === "list") {
 var rows = pp.rows || [];
 r.behave += F("Fold", seg("fold", "0", [["0", "Off"], ["1", "On"]]));
-r.content += F("Row", count(U.item, rows.length, "rows")) + F("&nbsp;", updown("item-move", U.item, rows.length)) + F("&nbsp;", chips(chip("item-add", null, "+ Row") + (U.item > -1 ? chip("item-del", null, "Remove row", "is-quiet is-red") : "")));
+r.content += F("Row", count(U.item, rows.length, "rows")) + F("&nbsp;", updown("item-move", U.item, rows.length)) + F("&nbsp;", chips(chip("item-add", null, PLUS + "row") + (U.item > -1 ? chip("item-del", null, "Remove row", "is-quiet is-red") : "")));
 } else if (t === "toggle") {
 var its = pp.items || [];
 r.behave += F("Fold", seg("fold", "1", [["0", "Off"], ["1", "On"]])) + F("Starts", seg("prop", "open=" + (pp.open ? 1 : 0), [["open=0", "Closed"], ["open=1", "Open"]]));
-r.content += F("Item", count(U.item, its.length, "items")) + F("&nbsp;", updown("item-move", U.item, its.length)) + F("&nbsp;", chips(chip("item-add", null, "+ Item") + (U.item > -1 ? chip("item-del", null, "Remove item", "is-quiet is-red") : "")));
+r.content += F("Item", count(U.item, its.length, "items")) + F("&nbsp;", updown("item-move", U.item, its.length)) + F("&nbsp;", chips(chip("item-add", null, PLUS + "item") + (U.item > -1 ? chip("item-del", null, "Remove item", "is-quiet is-red") : "")));
 } else if (t === "library") {
 var bks = pp.items || [], b = bks[U.item];
 r.content += F("Book", count(b ? U.item : -1, bks.length, "books"));
@@ -909,7 +915,7 @@ r.content += F("Cover", chips(chip("cover", null, b.assetId || b.src ? "Replace"
 r.details += F("Title", txt("item.title", b.title || "", "Title")) + F("Author", txt("item.author", b.author || "", "Author")) + F("Link", txt("item.href", b.href || "", "https://", true)) + F("Topics", txt("item.topics", (b.topics || []).join(", "), "Art, Poetry"));
 r.content += F("&nbsp;", updown("item-move", U.item, bks.length)) + F("&nbsp;", chip("item-del", null, "Remove book", "is-quiet is-red"));
 }
-r.content += F("&nbsp;", chips(chip("pick", e.id, "+ Books") + chip("item-add", null, "+ Book")));
+r.content += F("&nbsp;", chips(chip("item-add", null, PLUS + "book") + chip("pick", e.id, PLUS + "books from pictures")));
 r.behave += F("Titles under covers", onoff("titles", pp.titles, false)) + F("Topic filter", onoff("filters", pp.filters, true));
 } else if (t === "sheetmenu") {
 r.content += menuFields();
