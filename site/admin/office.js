@@ -2143,6 +2143,8 @@ if (b.disabled) return;
 if (b.classList.contains("bd-of-mp") && b.getAttribute("data-k") !== U.k) return DO.sheet(b.getAttribute("data-k"));
 var f = DO[b.getAttribute("data-do")];
 if (f) f(b.getAttribute("data-v"));
+/* A TAP IN THE TREE BRINGS ITS SHEET UP ON ITS OWN: from Flat, Window or the cover the map goes to Isolate; Explode stays (Walid) */
+if (f && b.closest(".bd-of-tree") && /^(sheet|page|posts|books)$/.test(b.getAttribute("data-do")) && !/^(explode|isolate)$/.test(stNow())) { stGo("isolate"); heads(); }
 });
 document.addEventListener("mousedown", function (ev) { if (ev.target.closest("[data-cmd], [data-do=link]")) ev.preventDefault(); });
 
