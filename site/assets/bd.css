@@ -1,4 +1,4 @@
-/* PUBLISHED mx553hle */
+/* PUBLISHED mx556ioj */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=DM+Mono:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #000000;
+background: #ffffff;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -2725,7 +2725,7 @@ background: #ffffff;
 }
 .bd-ly-art[data-id="k2b6e868"] > .bd-panel {
 padding-left: calc(128px + max(0px, calc(var(--bd-pin-left, 0px) - 128px)) + var(--bd-wl));
-background: rgba(255, 255, 255, 1);
+background: transparent;
 box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
 }
 .bd-ly-art[data-id="ap7jj2t4"] > .bd-panel {
