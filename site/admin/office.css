@@ -3574,6 +3574,15 @@ height: 6px;
 background: var(--of-mute);
 }
 
+/* A LOOSE PAGE ON THE MAP: ITS BOX ON THE SCREEN, DRAGGED BY ITS FOUR BARS */
+.bd-of-lbox {
+position: absolute;
+box-sizing: border-box;
+border: 1.5px solid var(--of-red);
+background: color-mix(in srgb, var(--of-red) 8%, transparent);
+pointer-events: none;
+}
+
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,

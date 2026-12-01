@@ -563,6 +563,19 @@ var l = t.ox + r.l * t.s, tp = t.oy + (r.t + (dy || 0)) * t.s;
 if (rel) { l -= rel.l; tp -= rel.t; }
 return "left:" + l.toFixed(1) + "px;top:" + tp.toFixed(1) + "px;width:" + Math.max(0, (r.r - r.l) * t.s).toFixed(1) + "px;height:" + Math.max(0, (r.b - r.t) * t.s).toFixed(1) + "px;";
 }
+function loosePage() { var p = page(U.p); return p && !p.parent && !sheetOf(p.id) && !isFrame(p) ? p : null; }
+/* A LOOSE PAGE'S MARGINS IN WINDOW PX (a number = px, n% = of the window; a blank phone value follows the desktop) */
+function looseM(p) {
+var b = p.box || {}, v = V(), M = phone() ? "M" : "", o = {};
+["l", "r", "t", "b"].forEach(function (sd) {
+var raw = b["m" + sd + M];
+if (raw == null || raw === "") raw = b["m" + sd];
+var n = parseFloat(raw) || 0, dim = sd === "l" || sd === "r" ? v.w : v.h;
+o[sd] = /%\s*$/.test(String(raw || "")) ? n / 100 * dim : n;
+});
+return o;
+}
+function looseBox(p) { var v = V(), m = looseM(p); return { l: m.l, r: v.w - m.r, t: m.t, b: v.h - m.b }; }
 function handles(r, t, kind) {
 var cx = t.ox + (r.l + r.r) / 2 * t.s, cy = t.oy + (r.t + r.b) / 2 * t.s, h = "";
 [["l", t.ox + r.l * t.s, cy, "is-v"], ["r", t.ox + r.r * t.s, cy, "is-v"], ["t", cx, t.oy + r.t * t.s, "is-h"], ["b", cx, t.oy + r.b * t.s, "is-h"]].forEach(function (a) {
@@ -889,6 +902,9 @@ if (!skOn() && (k.pages || []).indexOf(U.p) > -1) g.slots.forEach(function (sl) 
 else if (skOn()) { top += handles(g.rect, t, "sheet") + sizeTag(g.rect, t, dy); top += guide(k, g, t); }
 }
 });
+/* A LOOSE PAGE (Walid, 2 Dec): its box on the screen, the four bars drag its margins, like a page on a sheet */
+var lp = Ex === 0 && W === 0 && !U.tab ? loosePage() : null;
+if (lp) { var lb = looseBox(lp); top += '<div class="bd-of-lbox" style="' + pos(lb, t) + '"></div>' + handles(lb, t, "loose") + sizeTag(lb, t, 0); }
 var frame = '<div class="bd-of-scr' + (I > 0 ? " is-plain" : "") + '" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + (W > 0 ? "box-shadow:0 0 0 9999px rgba(255,255,255," + (W * 0.92).toFixed(2) + ");" : "") + '"><i></i><i></i><i></i><i></i>' + ((I > 0 || (D && Ex > 0)) && W === 0 ? '<b class="bd-of-scrl">Screen</b>' : "") + "</div>";
 h += ZL(zTop) + frame + (D && Ex > 0 ? GC({ l: 0, r: v.w, t: 0, b: v.h }, "t") : "") + ZE;
 if (Ex > 0 && D) h = '<div class="bd-of-stage3" style="transform:translate(' + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) scale(" + (1 + (sc - 1) * ro).toFixed(4) + ") rotateX(" + (58 * ro).toFixed(2) + "deg) rotateZ(" + (-45 * ro).toFixed(2) + 'deg)">' + h + "</div>";
@@ -2462,6 +2478,12 @@ function snapTo(val, dim) { var st = dim * 0.05; return Math.round(val / st) * s
 document.addEventListener("pointerdown", function (ev) {
 if (!E) return;
 var hEl = ev.target.closest("[data-h]"), dEl = ev.target.closest("[data-drag]");
+if (hEl && hEl.getAttribute("data-h").indexOf("loose:") === 0 && loosePage()) {
+var lv = V(), lm = looseM(loosePage());
+DRAG = { type: "h", kind: "loose", side: hEl.getAttribute("data-h").split(":")[1], x: ev.clientX, y: ev.clientY, t: T, k: null, g: { ax: "y", N: 1 }, start: { l: lm.l, r: lm.r, t: lm.t, b: lm.b, slot: { l: 0, r: lv.w, t: 0, b: lv.h } }, first: true };
+ev.preventDefault();
+return;
+}
 if (hEl && selK()) {
 var a = hEl.getAttribute("data-h").split(":"), k = selK(), g = geo(k);
 DRAG = { type: "h", kind: a[0], side: a[1], x: ev.clientX, y: ev.clientY, t: T, k: k, g: g, start: a[0] === "sheet" ? curEdges(g) : curPM(g, U.p), first: true };

@@ -3505,8 +3505,9 @@ if (q) return q.id;
 return "";
 }
 /* WHAT LIES UNDERNEATH BEFORE ANYTHING IS OPENED: THE FEATURED POST OF A BLOG ON A SHEET */
-function sheetFeatured() {
-var blog = null;
+/* WHAT LIES UNDER THE SHEETS WHEN A PAGE ON A SHEET IS OPEN: A BLOG PAGE ALWAYS HAS ITS OWN STACK OF POSTS BEHIND IT (Walid, 2 Dec), ITS FEATURED POST ON TOP (or its first) */
+function sheetFeatured(focus) {
+var blog = focus && focus.blog && postsOf(focus.id).length ? focus : null;
 sheetList().forEach(function (k) {
 sheetPanes(k).forEach(function (q) {
 if (!blog && q.blog) blog = q;
@@ -3624,14 +3625,14 @@ var Ls = s.layers;
 var K = sheetList();
 var f = sheetFocus(page);
 var plan = bdSheetPlan(sheetModel(), f, null);
-var shown = f.k < 0 ? f.id : sheetFeatured();
+var shown = f.k < 0 ? f.id : sheetFeatured(S.project.pages[f.id]);
 var keep = S.layerFocus;
 var keepB = S.layerBack;
 S.layerFocus = f.id;
 S.layerBack = "";
 plan.forEach(function (pl, n) { if (!S.layerBack && pl.st === "tuck") S.layerBack = (sheetModel()[n].panes || [])[pl.i] || ""; });
 var arts = sheetContent().map(function (q) {
-return '<article class="bd-ly-art' + (q.id === shown ? " is-shown" : "") + '" data-id="' + q.id + '" data-slug="' + esc(q.slug) + '" data-title="' + esc(q.title) + '"' + (q.parent ? ' data-parent="' + q.parent + '"' : "") + (q.trans ? ' data-trans="' + esc(layerTrans(q)) + '"' : "") + (parseInt(q.transDur, 10) > 0 ? ' data-dur="' + parseInt(q.transDur, 10) + '"' : "") + ">\n" + layerBody(q, ctx) + "\n</article>";
+return '<article class="bd-ly-art' + (q.id === shown ? " is-shown" : "") + '" data-id="' + q.id + '" data-slug="' + esc(q.slug) + '" data-title="' + esc(q.title) + '"' + (q.parent ? ' data-parent="' + q.parent + '"' : "") + (q.parent && q.featured ? " data-feat" : "") + (q.trans ? ' data-trans="' + esc(layerTrans(q)) + '"' : "") + (parseInt(q.transDur, 10) > 0 ? ' data-dur="' + parseInt(q.transDur, 10) + '"' : "") + ">\n" + layerBody(q, ctx) + "\n</article>";
 }).join("\n");
 var sheets = K.map(function (k, n) {
 var pl = plan[n];
@@ -4660,6 +4661,16 @@ var a = art(f.id);
 if (!a.classList.contains("is-shown")) {
 content.querySelectorAll(".bd-ly-art.is-shown").forEach(function (x) { x.classList.remove("is-shown"); });
 a.classList.add("is-shown");
+content.scrollTop = 0;
+}
+} else {
+/* A BLOG SHEET NEVER COMES IN ALONE: ITS STACK OF POSTS LIES BEHIND IT. COMING BACK FROM ONE OF ITS OWN POSTS, THAT POST STAYS UNDER IT; FROM ANYWHERE ELSE, ITS FEATURED POST (or its first) IS PUT UNDER IT */
+var kin = content.querySelectorAll('.bd-ly-art[data-parent="' + f.id + '"]');
+var on = content.querySelector(".bd-ly-art.is-shown");
+if (kin.length && !(on && on.getAttribute("data-parent") === f.id)) {
+var b = content.querySelector('.bd-ly-art[data-parent="' + f.id + '"][data-feat]') || kin[0];
+if (on) on.classList.remove("is-shown");
+b.classList.add("is-shown");
 content.scrollTop = 0;
 }
 }
@@ -5848,7 +5859,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#0891b2";
+var BD_BUILD = "#9d174d";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;
