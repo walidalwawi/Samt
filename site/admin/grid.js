@@ -5843,7 +5843,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#0f766e";
+var BD_BUILD = "#be123c";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;
@@ -7387,6 +7387,14 @@ var q = p.pages[id];
 if (q) { delete q.trans; delete q.transDur; }
 });
 site.sheets.forEach(function (k) { if (k && k.lv && !okT(k.lv)) k.lv = ""; });
+/* ONE PIN ON THE WHOLE SITE (Walid, 1 Dec): THE FIRST SHEET THAT HOLDS ONE KEEPS IT */
+var pinSeen = false;
+site.sheets.forEach(function (k) {
+if (!k) return;
+var has = !!k.pin || (!!k.pinM && k.pinM !== "none");
+if (has && pinSeen) { k.pin = ""; delete k.pinM; }
+if (has) pinSeen = true;
+});
 site.sheets.forEach(function (k) {
 if (!k) return;
 k.pages = (k.pages || []).filter(function (id, i, a) { var q = p.pages[id]; return q && q.kind !== "pin" && a.indexOf(id) === i; });
@@ -7408,6 +7416,14 @@ delete q.indep;
 delete q.trans;
 delete q.transDur;
 });
+/* NO PEEK, NO EDGE (Walid, 1 Dec): A SHEET THAT STEPS ASIDE ALWAYS SLIDES FULLY AWAY */
+k.out = "hide";
+delete k.sliver;
+delete k.sliverM;
+/* A PINNED SHEET ALWAYS RESTS ON ITS PINNED PAGE */
+if (k.pin) k.main = k.pin;
+var pinPh = k.pinM ? (k.pinM === "none" ? "" : k.pinM) : k.pin;
+if (pinPh && k.pages.indexOf(pinPh) > -1 && k.pages.length > 1) k.mainM = pinPh;
 if (k.restPage && k.pages.indexOf(k.restPage) < 0) k.restPage = "";
 if (k.main && k.pages.indexOf(k.main) < 0) k.main = "";
 if (k.mainM && k.pages.indexOf(k.mainM) < 0) k.mainM = "";
@@ -8286,7 +8302,7 @@ return pages.length > 1 ? '<button class="bd-ed-pinpill' + (on ? " is-on" : "") 
 var h = skin("Details", SK.det, field("Name", input(P + "name", k.name || "")));
 h += skin("Layout", SK.lay, two(seg(P + (S.mode === "phone" ? "axisM" : "axis"), sheetAx(k, S.mode === "phone"), [["y", "Vertical"], ["x", "Horizontal"]]), '<div class="bd-ed-pins">' + pins + "</div>") + sheetLayoutHTML(n, true));
 h += skin("Style", SK.sty, ovrNote("sheet", k, n) + blendNote() + paperHTML(P, "alpha", "blur", k.alpha, k.blur, SHEET_DEFAULTS.alpha) + '<span class="bd-ed-label">Colour</span>' + fillIn("", P + "color", k.color, "#E4E1DA") + '<span class="bd-ed-label">Decoration</span>' + patThumbs(P + "pattern", k.pattern || "") + numIn("Grain %", P + "grain", k.grain || "", "blank", 0) + (k.pattern ? row(field("Lines", '<input type="color" class="bd-ed-input" data-bind="' + P + 'patColor" value="' + esc(k.patColor || "#000000") + '">'), numIn("Spacing px", P + "patSize", k.patSize), numIn("Strength %", P + "patAlpha", k.patAlpha)) : "") + numIn("Corners", P + "radius", k.radius == null ? "" : k.radius, "blank") + rimPanel(P, k, false));
-if (!sheetPin(k) && !sheetPin(k, true)) h += skin("When a page underneath opens", SK.lay, sheetAwayHTML(k, P));
+
 h += inhDelBar("sheet", n, '<button class="bd-ed-btn is-danger" data-act="sheet-del" data-i="' + n + '">' + I.trash + "Dissolve</button>");
 return h;
 }

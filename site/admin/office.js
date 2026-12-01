@@ -907,8 +907,6 @@ r.layout = padFields("kbox", k.box || {});
 if ((k.pages || []).length > 1 && U.back.ax) r.layout += F("Pages · " + dev, seg("ax", E.sheetAx(k, phone()), [["x", "⇆"], ["y", "⇅"]]));
 if ((k.pages || []).length > 1 && U.back.star) r.layout += F("Screen rests on · " + dev, seg("star", E.layStar(k, phone()), (k.pages || []).map(function (id, i) { return [i, nameOf(page(id))]; })));
 if ((k.pages || []).map(page).filter(isBlog).length) {
-r.behave = F("When a post opens", seg("out", k.out === "posts" || k.out === "peek" ? "posts" : "hide", [["hide", "Away"], ["posts", "Leaves its edge showing"]]));
-if (k.out === "posts" || k.out === "peek") r.behave += F("Strip · " + dev, num(phone() ? "sheet.sliverM" : "sheet.sliver", phone() ? k.sliverM : k.sliver, phone() ? String(k.sliver || "") : "px"));
 }
 r.end = confirmBtn("dissolve", "Dissolve", "dissolve-yes");
 return r;
@@ -919,6 +917,8 @@ r.style = styleFields(pageLook(p, k)) + lookState(k ? hasLook(p) : undefined);
 r.layout = padFields("pbox", p.box || {}) + pageCols(p);
 var cpm = k ? curPM(geo(k), p.id) : null;
 if (cpm && (cpm.l || cpm.r || cpm.t || cpm.b)) r.layout += F("Margins", '<button class="bd-of-chip is-quiet" data-do="pm0">Clear margins</button>');
+/* PIN (Walid, 1 Dec): ONE PAGE ON THE WHOLE SITE MAY ALWAYS STAY ON SCREEN; ITS SHEET SLIDES AWAY AROUND IT */
+if (k && !p.parent && (k.pages || []).length === 2) r.behave += F("Always on screen", seg("pin", E.sheetPin(k) === p.id ? "1" : "0", [["0", "Off"], ["1", "On"]]));
 if (!isFrame(p)) r.behave += F("Type", seg("type", isBlog(p) ? "blog" : libEl(p) ? "library" : "page", [["page", "Page"], ["blog", "Blog"], ["library", "Library"]]));
 r.behave += headField(p);
 if (isBlog(p)) r.behave += F("Arrows on its posts", seg("pflag", "postArrows=" + (p.postArrows === false ? 0 : 1), [["postArrows=0", "Off"], ["postArrows=1", "On"]])) + F("Post details on its posts", seg("pflag", "postInfo=" + (p.postInfo === false ? 0 : 1), [["postInfo=0", "Off"], ["postInfo=1", "On"]])) + F("Its title shows", seg("pset", "titleMode=" + (p.titleMode || ""), [["titleMode=", "As the site"]].concat(HEADS.map(function (x) { return ["titleMode=" + x[0], x[1]]; }))));
@@ -1637,6 +1637,17 @@ homev: function () { U.homev = !U.homev; U.homeEdit = false; U.confirm = ""; kee
 st: function (v) { var cur = stNow(); if (v === cur && v === "cover-edit") v = "cover-view"; else if (v === cur && v === "win-view") v = "win-edit"; stGo(v); heads(); },
 "home-edit": function () { U.homeEdit = true; heads(); },
 "home-no": function () { U.homeEdit = false; heads(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); },
+pin: function (v) {
+var p = page(U.p), k = p ? sheetOf(p.id) : null;
+if (!k) return;
+var was = K().filter(function (x) { return x !== k && E.sheetPin(x); })[0];
+change(function () {
+K().forEach(function (x) { x.pin = ""; delete x.pinM; });
+if (v === "1") { k.pin = p.id; k.rest = "still"; k.main = p.id; k.mainM = p.id; }
+});
+if (v === "1" && was) note(nameOf(p) + " is now the one page always on screen · " + (was.name || "the other sheet") + " lets go of its page", false);
+if (mode() === "window") restage(); else draw();
+},
 "home-yes": function () {
 var st = frameState(), hid = st.focus, ph = phone(), was = homeId();
 U.confirm = "";
@@ -1647,7 +1658,7 @@ change(function () {
 site().home = hid;
 K().forEach(function (k) {
 var ids = k.pages || [], pid = st.k[k.id] || (ids.indexOf(hid) > -1 ? hid : "");
-if (!pid || ids.indexOf(pid) < 0) return;
+if (!pid || ids.indexOf(pid) < 0 || E.sheetPin(k, ph)) return;
 if (ph) k.mainM = pid; else k.main = pid;
 });
 });

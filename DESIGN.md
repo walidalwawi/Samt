@@ -93,3 +93,7 @@ Rules Walid set. Each one comes from something he said or showed. Read this befo
   Why: Walid's own words (notes 2, 3).
 - **No instruction or help text anywhere in the office.** A control explains itself or it is wrong.
   Why: *inferred* — Walid asked for it in chat.
+
+## Sheets (Walid, 1 Dec)
+- No peeks and no edges: a sheet that steps aside always slides fully away.
+- Only one page on the whole site may be pinned ("Always on screen"). A pinned sheet always rests on its pinned page; the cover only chooses where the site opens.
