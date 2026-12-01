@@ -673,8 +673,9 @@
    "vh": 1106,
    "office": "40",
    "at": "2026-12-01T09:08:12.308Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v42). One rule now: posts hang across the sheet. Vertical sheet → beside the blog page. Sideways sheet → below it.",
+   "doneAt": "2026-12-01T09:14:24.133531+00:00"
   },
   {
    "n": 24,
@@ -701,8 +702,9 @@
    "vh": 1106,
    "office": "40",
    "at": "2026-12-01T09:09:14.373Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v42). \"Switch to …\" only shows when you tap the site button on top.",
+   "doneAt": "2026-12-01T09:14:24.133544+00:00"
   }
  ]
 }
