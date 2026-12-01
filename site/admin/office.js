@@ -410,7 +410,9 @@ var js = E.exportJS();
 var doc = E.exportLayered(p, p.title + " — " + site().name);
 var body = E.layerDoc(p, "view");
 var only = "\nhtml::after{display:none}\n#bd-ly-bar,.bd-ly-bar{display:none !important}\n.bd-ly-content > *{visibility:hidden !important}\n.bd-ly-k:not([data-k=\"" + k.id + "\"]){visibility:hidden !important}\n.bd-ly-k[data-k=\"" + k.id + "\"] .bd-ly-pane:not([data-page=\"" + p.id + "\"]){visibility:hidden !important}\n";
-return doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + only + "</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
+doc = doc.replace(/<html([^>]*)>/i, function (m, at) { return U.eye ? m : /class="/.test(at) ? m.replace(/class="/, 'class="bd-wire ') : "<html" + at + ' class="bd-wire">'; });
+only += "\n" + WIRE_CSS + "\n";
+return doc.replace(/<\/body>/i, "<script>" + WIRE_JS + "<\/script>\n</body>").replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + only + "</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
 }
 function isoPlace(f, sl, t) {
 var v = V(), o = f.bdOff;
@@ -467,11 +469,12 @@ function realPages(box, t, fk) {
 var w = $("bd-of-isow");
 if (!w) return;
 /* EYE OFF: only the isolated sheet shows its pages. EYE ON: every sheet shows its pages, in Flat and in Isolate */
-var Ex = exAmt(), I = isoAmt(), all = U.eye ? Math.max(0, 1 - Ex * 4) : Math.max(0, Math.min(1, (I - 0.5) * 2));
+/* 1 Dec (Walid): EVERY SHEET SHOWS ITS PAGES FROM FLAT TO WINDOW — AS SHAPES WITH REAL PAGES OFF (html.bd-wire), LIVE WITH REAL PAGES ON */
+var Ex = exAmt(), I = isoAmt(), all = Math.max(0, 1 - Ex * 4);
 var ids = {};
 K().forEach(function (k, i) {
 var on = fk && k.id === fk.id;
-var op = (on || U.eye ? all : 0) * (1 - winAmt());
+var op = all * (1 - winAmt());
 E.sheetGeo(i, phone()).slots.forEach(function (sl) {
 if (!sl || !sl.q) return;
 var id = k.id + "|" + sl.q.id;
@@ -484,14 +487,65 @@ if (!fr) { fr = document.createElement("iframe"); fr.setAttribute("data-k", k.id
 if (op > 0.01) isoFrame(k, sl, fr, nx, t);
 });
 });
-Array.prototype.slice.call(w.querySelectorAll("iframe")).forEach(function (f) { if (!ids[f.getAttribute("data-k") + "|" + f.getAttribute("data-p")]) f.remove(); });
+Array.prototype.slice.call(w.querySelectorAll("iframe")).forEach(function (f) { if (!ids[f.getAttribute("data-k") + "|" + f.getAttribute("data-p")]) return f.remove(); f.classList.toggle("is-live", !!U.eye); hookFrame(f); if (!f.bdWireT) f.bdWireT = setInterval(function () { if (!f.isConnected) return clearInterval(f.bdWireT); hookFrame(f); }, 400); });
 }
+var WIRE_CSS = [
+"html.bd-wire .bd-wt{color:transparent !important;background:#d6d6d2;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:2px;text-shadow:none !important}",
+"html.bd-wire :is(h1,h2,h3,h4,h5,h6,.bd-h1,.bd-h2,.bd-ptitle,.bd-head) .bd-wt{background:#a9a9a4}",
+"html.bd-wire a .bd-wt{background:#c4c4bf}",
+"html.bd-wire a,html.bd-wire u{text-decoration:none !important}",
+"html.bd-wire li::marker{color:#c4c4bf}",
+"html.bd-wire ::selection{background:transparent}",
+"html.bd-wire img,html.bd-wire picture img{object-position:-99999px 99999px !important;background:#e6e6e2 linear-gradient(to top right,transparent calc(50% - .5px),#cfcfca calc(50% - .5px),#cfcfca calc(50% + .5px),transparent calc(50% + .5px)),linear-gradient(to top left,transparent calc(50% - .5px),#cfcfca calc(50% - .5px),#cfcfca calc(50% + .5px),transparent calc(50% + .5px)) !important;mix-blend-mode:normal !important;filter:none !important}",
+"html.bd-wire iframe,html.bd-wire video{opacity:0 !important}",
+"html.bd-wire .bd-embed,html.bd-wire :has(> iframe),html.bd-wire :has(> video){background:#e6e6e2 !important;position:relative}",
+"html.bd-wire .bd-embed::after,html.bd-wire :has(> iframe)::after,html.bd-wire :has(> video)::after{content:'';position:absolute;left:50%;top:50%;margin:-14px 0 0 -9px;border-left:22px solid #bdbdb8;border-top:14px solid transparent;border-bottom:14px solid transparent}",
+"html.bd-wire svg,html.bd-wire canvas{opacity:.15 !important}",
+"html.bd-wire blockquote,html.bd-wire .bd-quote{border-left-color:#bdbdb8 !important}"
+].join("\n");
+
+var WIRE_JS = "(function(){function wrap(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){if(!n.nodeValue||!/\\S/.test(n.nodeValue))return 2;var p=n.parentNode;if(!p||p.closest('script,style,noscript,.bd-wt,textarea'))return 2;return 1;}}),list=[],n;while((n=w.nextNode()))list.push(n);list.forEach(function(t){var s=document.createElement('span');s.className='bd-wt';t.parentNode.insertBefore(s,t);s.appendChild(t);});}"
++ "function go(){wrap(document.body);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();"
++ "try{new MutationObserver(function(m){m.forEach(function(r){r.addedNodes&&r.addedNodes.forEach(function(x){if(x.nodeType===1&&!x.classList.contains('bd-wt'))wrap(x);});});}).observe(document.body||document.documentElement,{childList:true,subtree:true});}catch(e){}})();";
+
+/* A TAP INSIDE A LIVE PAGE: a link to another page of the site opens that page in the office; a tap elsewhere picks the page */
+function slugPage(href) {
+if (/^https?:|^mailto:|^tel:|^#/.test(href)) return null;
+var slug = href.replace(/^\/+|\/+$/g, "").replace(/\.html$/, "").replace(/[?#].*$/, "");
+return P().order.map(page).filter(function (x) { return x && x.kind !== "pin" && (x.slug || "") === slug; })[0] || null;
+}
+function hookFrame(f) {
+var fd = null;
+try { fd = f.contentDocument; } catch (err) { return; }
+if (!fd || !fd.documentElement) return;
+fd.documentElement.classList.toggle("bd-wire", !U.eye);
+if (fd.bdHooked) return;
+fd.bdHooked = true;
+fd.addEventListener("click", function (ev) {
+if (!U.eye) return;
+var a = ev.target.closest && ev.target.closest("a[href]");
+if (a) {
+var href = a.getAttribute("href") || "";
+if (/^https?:|^mailto:|^tel:/.test(href)) { ev.preventDefault(); return; }
+var q = slugPage(href);
+ev.preventDefault();
+ev.stopPropagation();
+if (q) { pick(q.id); draw(); }
+return;
+}
+var pid = f.getAttribute("data-p");
+if (pid && pid !== U.p && !ev.target.closest("button, summary, details, [role=button], .bd-tog, .bd-gal, .bd-lib")) { pick(pid); draw(); }
+}, true);
+}
+
+
 function drawMap() {
 var box = $("bd-of-map");
 if (!box) return;
 layers(box);
 box.classList.toggle("is-win", mode() === "window");
-box.classList.toggle("is-iso", (U.eye ? exAmt() < 0.25 : isoAmt() > 0.5) && mode() !== "window");
+box.classList.toggle("is-iso", exAmt() < 0.25 && mode() !== "window");
+box.classList.toggle("is-live", exAmt() < 0.25 && mode() !== "window" && !!U.eye);
 if (mode() === "window") return stage();
 winFade(box, view(box));
 var t = DRAG && DRAG.t ? DRAG.t : view(box);
