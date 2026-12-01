@@ -283,7 +283,9 @@ var hd = $("bd-of-head"); if (hd) { hd.classList.toggle("is-eye", s === "win-vie
 /* GO TO ONE OF THE SEVEN */
 function stGo(s, live) {
 var cur = stNow();
-if (s === cur) return;
+/* HALF WAY BETWEEN TWO VIEWS (after a drag) IS NOT "THERE": glide to the stop even when it rounds to the current view */
+var R0 = { explode: 0, flat: 100, isolate: 200, "win-edit": 300 }[s];
+if (s === cur && (R0 === undefined || U.r === R0)) return;
 if (s === "cover-view" || s === "cover-edit") {
 if (!U.homev) { if (!U.eye) { U.eye = false; } DO.homev(); }
 if (s === "cover-edit" && !U.homeEdit) { U.homeEdit = true; heads(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); }
@@ -830,7 +832,7 @@ if (D && W === 0) {
 var stk = postStacks(v), low = "";
 stk.forEach(function (st, j) {
 var n0 = posts(st.q.id).length, sh = "";
-[2, 1, 0].forEach(function (n) { var d = n * 14; sh += '<div class="bd-of-post' + (n ? "" : " is-top") + '" style="' + pos({ l: d, r: v.w + d, t: -d, b: v.h - d }, t) + fade(false) + '">' + (n ? "" : "<span>" + esc(nameOf(st.q)) + " · " + n0 + (n0 === 1 ? " post" : " posts") + "</span>") + "</div>"; });
+[2, 1, 0].forEach(function (n) { var d = n * 14; sh += '<div class="bd-of-post' + (n ? "" : " is-top") + '" data-do="posts" data-v="' + st.q.id + '" role="button" aria-label="' + esc(nameOf(st.q)) + ' posts" style="' + pos({ l: d, r: v.w + d, t: -d, b: v.h - d }, t) + fade(false) + '">' + (n ? "" : "<span>" + esc(nameOf(st.q)) + " · " + n0 + (n0 === 1 ? " post" : " posts") + "</span>") + "</div>"; });
 sh += '<i class="bd-of-gc" data-g="pq" data-b="' + st.q.id + '" style="left:' + t.ox.toFixed(1) + "px;top:" + t.oy.toFixed(1) + 'px"></i>';
 if (Ex > 0 && j === stk.length - 1) sh += GC({ l: 0, r: v.w, t: 0, b: v.h }, "b");
 if (j === 0) h += sh; else low += ZL(-j * zStep) + sh + ZE;
