@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 12,
+ "next": 13,
  "items": [
   {
    "n": 1,
@@ -325,6 +325,34 @@
    "vh": 1106,
    "office": "36",
    "at": "2026-12-01T08:20:18.551Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 12,
+   "text": "More tool bar to left and bring time line here instead and have the site switcher thing at the top of the tool bar when i click it … the settings can take over the tool bar its fine dont make the switcher expand just make it a top button full width of the toolbar.",
+   "site": "samt",
+   "view": "explode",
+   "device": "desktop",
+   "path": "Site › [Cover] › About › Menu",
+   "area": "tools",
+   "el": {
+    "tag": "DIV",
+    "text": "Sheet STYLE Thickness tracing solid Colour Decoration None Lines Math ",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-bar",
+    "field": ""
+   },
+   "anchor": "#bd-of-tools",
+   "px": 29.3,
+   "py": 7.8,
+   "where": "samt · explode · desktop · Site › [Cover] › About › Menu · tools · Sheet STYLE Thickness tracing solid Colo",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "37",
+   "at": "2026-12-01T08:37:34.230Z",
    "status": "open",
    "reply": ""
   }
