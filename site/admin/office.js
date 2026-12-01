@@ -523,7 +523,7 @@ function ownLook(p) { return E.pageMode(p) === "card"; }
 /* A PAGE HAS ITS OWN LOOK WHEN IT IS A CARD, OR WHEN IT ONLY CHANGED ITS DECORATION (THAT LIES ON THE SHEET'S PAPER, NO CARD NEEDED) */
 function hasLook(p) { return ownLook(p) || !!p.pattern; }
 function pageLook(p, k) {
-var b = p.box || {}, inh = k ? sheetLook(k) : Object.assign(edgeOf({}), { thick: 100, color: "#ffffff", deco: "", see: 0 }), card = ownLook(p);
+var b = p.box || {}, inh = k ? sheetLook(k) : Object.assign(edgeOf({}), { thick: 100, color: "#ffffff", deco: "", see: 0 }), card = ownLook(p) || !k;
 /* A PAGE THAT IS NOT A CARD SHOWS ITS SHEET'S EDGE (BORROWED); A CARD SHOWS ITS OWN */
 return Object.assign(card ? edgeOf(b) : edgeOf(k || {}), {
 thick: card ? E.paperOf(b.cardA, b.blur, 0).thick : inh.thick,
@@ -1025,7 +1025,7 @@ return path(g);
 NAME · STYLE (the paper: thickness, colour, decoration, edge) · LAYOUT (padding, columns, margins) · BEHAVIOUR (what it does: type, switches, motion) · CONTENT (what is on it: add, the tapped block) · DETAILS (words about it: description, address, date…) · AT THE BOTTOM WHAT DELETES.
 A SECTION WITH NOTHING IN IT FOR THE SELECTION IS LEFT OUT. */
 var SECS = [["style", "Style"], ["layout", "Layout"], ["behave", "Behaviour"], ["content", "Content"], ["details", "Details"]];
-function B(o) { return Object.assign({ name: "", style: "", layout: "", behave: "", content: "", details: "", end: "" }, o || {}); }
+function B(o) { return Object.assign({ name: "", style: "", layout: "", behave: "", content: "", details: "", end: "", add: "", tabs: false, block: false }, o || {}); }
 function F(label, inner, cls) { return '<div class="bd-of-f' + (cls ? " " + cls : "") + '">' + (label === "&nbsp;" ? "" : "<label>" + label + "</label>") + inner + "</div>"; }
 /* ICONS ARE ALWAYS GOOGLE MATERIAL SYMBOLS (DESIGN.md); an icon button keeps its word as aria-label and title */
 function MS(n) { return '<span class="bd-of-ic" aria-hidden="true">' + n + "</span>"; }
@@ -1036,17 +1036,31 @@ function nameField(kind, set, v) { return F(kind, '<input type="text" class="bd-
 function swatches(act, cur) {
 return '<div class="bd-of-sw">' + COLORS.map(function (x) { return '<button data-do="' + act + '" data-v="' + x + '" style="background:' + x + '"' + (String(cur).toLowerCase() === x ? ' class="is-on"' : "") + ' aria-label="' + x + '"></button>'; }).join("") + '<input type="color" class="bd-of-pick" data-set="' + act + '" value="' + (/^#[0-9a-f]{6}$/i.test(String(cur)) ? cur : "#ffffff") + '" aria-label="Any colour"></div>';
 }
-function styleFields(look) {
-var h = "";
-h += F("Thickness", '<div class="bd-of-range"><input type="range" min="0" max="100" step="5" data-set="look.thick" value="' + look.thick + '" aria-label="Thickness, tracing to solid"><span>tracing</span><span>solid</span></div>');
-h += F("Colour", swatches("look.color", look.color));
-h += F("Decoration", seg("look.deco", look.deco, DECOS));
-h += edgeFields(look);
+/* WHERE A VALUE COMES FROM (Walid, 1 Dec): A GREY TAG = IT FOLLOWS (the sheet, the site, all blocks of its kind); A BLUE "OWN" = SET HERE, TAP IT TO FOLLOW AGAIN */
+function srcTag(own, from, act, key) { return own ? '<button class="bd-of-src is-own" data-do="' + act + '" data-v="' + esc(key) + '" title="Follow ' + esc(from) + ' again">Own<span aria-hidden="true">\u21BA</span></button>' : '<span class="bd-of-src">' + esc(from) + "</span>"; }
+function FT(label, tag, inner, cls) { return '<div class="bd-of-f' + (cls ? " " + cls : "") + '"><label class="has-src"><span>' + label + "</span>" + (tag || "") + "</label>" + inner + "</div>"; }
+function styleFields(look, src) {
+var h = "", t = function (k) { return src ? src(k) : ""; };
+h += FT("Thickness", t("thick"), '<div class="bd-of-range"><input type="range" min="0" max="100" step="5" data-set="look.thick" value="' + look.thick + '" aria-label="Thickness, tracing to solid"><span>tracing</span><span>solid</span></div>');
+h += FT("Colour", t("color"), swatches("look.color", look.color));
+h += FT("Decoration", t("deco"), seg("look.deco", look.deco, DECOS));
+h += edgeFields(look, t("edge"));
 return h;
 }
+/* A PAGE'S OWN LOOK, KEY BY KEY */
+function pageOwn(p, key) {
+var b = p.box || {}, set = function (x) { return b[x] != null && b[x] !== ""; }, card = ownLook(p) || !sheetOf(p.id);
+if (key === "deco") return !!p.pattern;
+if (!card) return false;
+if (key === "thick") return set("cardA") || set("blur");
+if (key === "color") return set("card") && b.card !== "none";
+if (key === "edge") return !!(b.rim && b.rim.shape) || set("radius") || (set("shadow") && b.shadow !== "none") || set("shadowSize") || set("shadowA");
+return false;
+}
+function pageSrc(p) { var from = sheetOf(p.id) ? "Sheet" : "Site"; return function (k) { return srcTag(pageOwn(p, k), from, "follow", k); }; }
 /* EDGE: FOUR CHOICES (Shape · Line · Corners · Shadow); THE CHOSEN ONE SHOWS ITS FEW FIELDS UNDER IT. A CHOICE THAT HOLDS A VALUE CARRIES A SMALL DOT */
 var ETABS = [["shape", "Shape"], ["line", "Line"], ["corners", "Corners"], ["shadow", "Shadow"]];
-function edgeFields(l) {
+function edgeFields(l, tag) {
 var t = U.etab || "shape", sh = l.shadow === "soft" ? "soft" : l.shadow === "none" ? "none" : "";
 var has = { shape: l.edge === "stamp", line: l.line, corners: parseFloat(l.radius) > 0, shadow: l.shadow !== "none" };
 var h = '<div class="bd-of-seg">' + ETABS.map(function (x) { return '<button data-do="etab" data-v="' + x[0] + '" class="' + (t === x[0] ? "is-on" : "") + (has[x[0]] ? " has-v" : "") + '">' + x[1] + "</button>"; }).join("") + "</div>";
@@ -1055,7 +1069,7 @@ if (t === "shape") sub = seg("look.edge", l.edge, [["", "Straight"], ["stamp", "
 if (t === "line") sub = seg("look.line", l.line ? "1" : "0", [["0", "Off"], ["1", "On"]]) + (l.line ? '<input type="color" class="bd-of-pick" data-set="look.lineColor" value="' + (/^#[0-9a-f]{6}$/i.test(l.lineColor) ? l.lineColor : "#111111") + '" aria-label="Line colour">' + num("look.lineSize", l.lineSize, "1 px") : "");
 if (t === "corners") sub = num("look.radius", l.radius, "0 px");
 if (t === "shadow") sub = seg("look.shadow", sh, [["none", "None"], ["soft", "Soft"]]) + (l.shadow !== "none" ? num("look.shadowSize", l.shadowSize, (l.card ? 50 : 28) + " px") + num("look.shadowA", l.shadowA, (l.card ? 12 : 16) + " %") : "");
-return F("Edge", '<div class="bd-of-edge">' + h + sub + "</div>");
+return FT("Edge", tag || "", '<div class="bd-of-edge">' + h + sub + "</div>");
 }
 /* UNDER A PAGE'S STYLE: WHETHER IT BORROWS THE SHEET'S LOOK, OR THE WAY BACK TO IT */
 function lookState(own) {
@@ -1064,9 +1078,24 @@ if (own === true) return F("&nbsp;", '<button class="bd-of-chip is-quiet" data-d
 return "";
 }
 function confirmBtn(key, label, yes) { return '<div class="bd-of-chips">' + (U.confirm === key ? '<button class="bd-of-chip is-main" data-do="' + yes + '">' + label + '</button><button class="bd-of-chip is-quiet" data-do="no">Keep</button>' : '<button class="bd-of-chip is-quiet is-red" data-do="ask" data-v="' + key + '">' + label + "</button>") + "</div>"; }
+/* EVERY SHEET, PAGE, POST AND BLOCK HAS THE SAME TABS (Walid, 1 Dec): LOOK · SPACE · CONTENT, AND ADD FOR A PAGE */
+var TTABS = [["look", "Look", "palette"], ["space", "Space", "crop_free"], ["content", "Content", "tune"], ["add", "Add", "add"]];
 function barHTML() {
 var r = B(barRows()), h = "";
 if (r.name) h += '<div class="bd-of-name">' + r.name + "</div>";
+if (r.tabs) {
+var body = { look: r.style, space: r.layout, content: r.behave + r.content + r.details + r.end, add: r.add };
+var T = TTABS.filter(function (x) { return body[x[0]]; });
+if (U.placing && r.add && !r.block) U.ttab = "add";
+var cur = T.filter(function (x) { return x[0] === U.ttab; })[0] || T[0];
+if (!cur) return h;
+h += '<div class="bd-of-ttabs" role="tablist" style="grid-template-columns:repeat(' + T.length + ',minmax(0,1fr))">' + T.map(function (x) { return '<button role="tab" data-do="ttab" data-v="' + x[0] + '"' + (x === cur ? ' class="is-on" aria-selected="true"' : "") + ">" + MS(x[2]) + "<span>" + x[1] + "</span></button>"; }).join("") + "</div>";
+if (cur[0] === "content") {
+[["behave", "What it does"], ["content", "On it"], ["details", "Details"]].forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + x[0] + '"><h3>' + x[1] + "</h3>" + r[x[0]] + "</section>"; });
+if (r.end) h += '<div class="bd-of-end">' + r.end + "</div>";
+} else h += '<section class="bd-of-sec is-tab" data-sec="' + cur[0] + '">' + body[cur[0]] + "</section>";
+return h;
+}
 SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + x[0] + '"><h3>' + x[1] + "</h3>" + r[x[0]] + "</section>"; });
 if (r.end) h += '<div class="bd-of-end">' + r.end + "</div>";
 return h;
@@ -1084,9 +1113,9 @@ if (k) return sheetBar(k);
 return B();
 }
 function sheetBar(k) {
-var r = B({ name: nameField("Sheet", "sheet.name", k.name || ""), style: styleFields(sheetLook(k)) });
+var r = B({ name: nameField("Sheet", "sheet.name", k.name || ""), style: styleFields(sheetLook(k)), tabs: true });
 var dev = phone() ? "phone" : "desktop";
-r.layout = padFields("kbox", k.box || {});
+r.layout = padFields("kbox", k.box || {}, "", "Sheet") + '<p class="bd-of-hint">Its edges are dragged on the map (the four bars).</p>';
 if ((k.pages || []).length > 1 && U.back.ax) r.layout += F("Pages · " + dev, seg("ax", E.sheetAx(k, phone()), [["x", "⇆"], ["y", "⇅"]]));
 if ((k.pages || []).length > 1 && U.back.star) r.layout += F("Screen rests on · " + dev, seg("star", E.layStar(k, phone()), (k.pages || []).map(function (id, i) { return [i, nameOf(page(id))]; })));
 if ((k.pages || []).map(page).filter(isBlog).length) {
@@ -1097,18 +1126,14 @@ return r;
 var PADK = ["pt", "pr", "pb", "pl", "ptM", "prM", "pbM", "plM"], MARK = ["mt", "mr", "mb", "ml", "mtM", "mrM", "mbM", "mlM"];
 function layOwn(p) { var b = p.box || {}; return !!p.ownLayout || PADK.some(function (x) { return b[x] != null && b[x] !== ""; }); }
 function pageBar(p) {
-var k = sheetOf(p.id), r = B({ name: nameField("Page", "page.title", p.title || "") });
-/* STYLE (note 39): A PAGE ON A SHEET IS EITHER THE SHEET (borrows its look, no fields) OR A CARD (its own look, the fields show) */
-if (k) { var cardOn = hasLook(p) || U.cardOpen === p.id; r.style = seg("lookmode", cardOn ? "card" : "sheet", [["sheet", "Sheet"], ["card", "Card"]]) + (cardOn ? styleFields(pageLook(p, k)) : ""); }
-else r.style = styleFields(pageLook(p, k));
-/* LAYOUT (note 40): THE PAGE FOLLOWS THE SITE (no fields) OR HAS ITS OWN (padding, columns, margins show) */
+var k = sheetOf(p.id), r = B({ name: nameField("Page", "page.title", p.title || ""), tabs: true });
+/* LOOK (Walid, 1 Dec): EVERY FIELD SHOWS; EACH ONE SAYS WHETHER IT FOLLOWS THE SHEET (or the site) OR IS THE PAGE'S OWN */
+r.style = styleFields(pageLook(p, k), pageSrc(p));
+/* SPACE: THE PADDING DRAWING, COLUMNS, AND THE MARGINS DRAGGED ON THE MAP */
 var cpm = k ? curPM(geo(k), p.id) : null, hasM = !!(cpm && (cpm.l || cpm.r || cpm.t || cpm.b));
-var layOn = U.layOpen === p.id || layOwn(p) || hasM;
-r.layout = seg("laymode", layOn ? "card" : "site", [["site", "Site"], ["card", "Card"]]);
-if (layOn) {
-r.layout += padFields("pbox", p.box || {}) + pageCols(p);
-if (hasM) r.layout += F("Margins", '<button class="bd-of-chip is-quiet" data-do="pm0">Clear margins</button>');
-}
+r.layout = padFields("pbox", p.box || {}, srcTag(padOwn(p.box || {}), "Site", "padfollow", "pbox"), "Page") + pageCols(p);
+r.layout += FT("Place on its sheet", k ? srcTag(hasM, "Sheet", "pm0", "") : "", '<p class="bd-of-hint">' + (k ? "Drag the hollow bars on the map in Flat or Isolate." : "A page underneath fills the window.") + "</p>");
+r.add = addHTML(p);
 /* PIN (Walid, 1 Dec): ONE PAGE ON THE WHOLE SITE MAY ALWAYS STAY ON SCREEN; ITS SHEET SLIDES AWAY AROUND IT */
 if (k && !p.parent && (k.pages || []).length === 2) r.behave += F("Always on screen", seg("pin", E.sheetPin(k) === p.id ? "1" : "0", [["0", "Off"], ["1", "On"]]));
 if (!isFrame(p)) r.behave += F("Type", seg("type", isBlog(p) ? "blog" : libEl(p) ? "library" : "page", [["page", "Page"], ["blog", "Blog"], ["library", "Library"]]));
@@ -1139,20 +1164,26 @@ var h = F("Columns", seg("cols-own", own ? "own" : "site", [["site", by + " · "
 return h + (own && p.colset ? colsCtl("page", p.colset) : "");
 }
 /* PADDING: SPACE INSIDE THE PAGE (page.box pt/pr/pb/pl: a number = px, 10% = of the window) OR INSIDE THE SHEET'S PAPER (sheet box p*, px); ON A PHONE A BLANK FOLLOWS THE DESKTOP */
-function padFields(root, b) {
+/* SPACE (Walid, 1 Dec): THE PAPER DRAWN WITH ITS FOUR SIDES; EACH NUMBER IS TYPED, OR DRAGGED UP / DOWN WITH A FINGER */
+function padFields(root, b, tag, inner) {
 var ph = phone(), M = ph ? "M" : "";
-return F("Padding · " + (ph ? "phone" : "desktop"), '<div class="bd-of-pad">' + [["t", "↑", "Top"], ["r", "→", "Right"], ["b", "↓", "Bottom"], ["l", "←", "Left"]].map(function (x) {
+var n = function (x) {
 var key = "p" + x[0] + M, dv = b["p" + x[0]];
-return '<input type="text" inputmode="decimal" class="bd-of-in is-pad" data-set="' + root + "." + key + '" value="' + esc(b[key] == null ? "" : b[key]) + '" placeholder="' + esc(ph && dv != null && dv !== "" ? dv : x[1]) + '" aria-label="' + x[2] + ' padding">';
-}).join("") + "</div>");
+return '<input type="text" inputmode="decimal" class="bd-of-in bd-of-boxn is-' + x[0] + ((b[key] != null && b[key] !== "") ? " is-own" : "") + '" data-set="' + root + "." + key + '" value="' + esc(b[key] == null ? "" : b[key]) + '" placeholder="' + esc(ph && dv != null && dv !== "" ? dv : "0") + '" aria-label="' + x[1] + ' padding">';
+};
+var h = '<div class="bd-of-boxd"><span class="bd-of-boxcap">' + esc(inner || "Paper") + '</span><div class="bd-of-boxc">Content</div>' + [["t", "Top"], ["r", "Right"], ["b", "Bottom"], ["l", "Left"]].map(n).join("") + "</div>";
+return FT("Space inside · " + (ph ? "phone" : "desktop"), tag || "", h) + '<p class="bd-of-hint">' + (ph ? "A blank side follows the desktop." : "Type a number, or drag it up or down. px, or % of the window.") + "</p>";
 }
+function padOwn(b) { return PADK.some(function (x) { return b[x] != null && b[x] !== ""; }); }
 /* ADDRESS (details) AND TITLE AT THE TOP (behaviour): THE SAME FOR EVERY PAGE AND POST */
 function addrField(p) { return p.slug !== "" ? F("Address", '<div class="bd-of-addr"><span>/</span>' + txt("page.slug", p.slug || "", "address") + "</div>") : ""; }
 function headField(p) { return F("Title at the top", seg("pflag", "header=" + (p.header === false ? 0 : 1), [["header=0", "Off"], ["header=1", "On"]])); }
 function postBar(p) {
 var sib = posts(p.parent), i = sib.indexOf(p);
-var r = B({ name: nameField("Post", "page.title", p.title || "") });
-r.layout = padFields("pbox", p.box || {}) + pageCols(p);
+var r = B({ name: nameField("Post", "page.title", p.title || ""), tabs: true });
+r.style = styleFields(pageLook(p, null), pageSrc(p));
+r.layout = padFields("pbox", p.box || {}, srcTag(padOwn(p.box || {}), "All posts", "padfollow", "pbox"), "Post") + pageCols(p);
+r.add = addHTML(p);
 r.behave = headField(p);
 r.details = F("Heading", txt("page.h1", p.h1 || "", p.title || "", true));
 r.details += F("Date", '<input type="date" class="bd-of-in" data-set="page.date" value="' + esc(p.date || "") + '">');
@@ -1341,21 +1372,69 @@ r.behave += F("Post card", card ? '<span class="bd-of-tag is-ink">★ Card image
 return r;
 }
 /* WINDOW: THE PAGE'S OWN PANEL WITH ITS ADD TOOLS UNDER CONTENT; A TAPPED BLOCK GETS A PANEL OF ITS OWN (its name, layout, behaviour, content, details, Remove at the bottom) */
+/* A BLOCK'S LOOK: A FEW FIELDS PER KIND FROM THE ENGINE'S BLOCK MASTERS (site.blockStyles); A BLANK FOLLOWS "ALL <KIND>S", A VALUE IS THE BLOCK'S OWN */
+var BLOOK = { text: ["size", "lh", "ink", "tracking"], quote: ["size", "ink", "align", "line", "bg"], list: ["size", "lh", "ink"], toggle: ["size", "lh", "marker"], image: ["radius", "tone", "opacity"], gallery: ["radius", "tone", "opacity"], embed: ["radius"], rule: ["ink", "weight"], posts: ["cardBg", "titleSize", "metaSize"], postinfo: ["size", "ink", "align", "upper"], library: ["radius", "shadow"] };
+var BLABEL = { size: "Size", lh: "Line height", ink: "Text colour", tracking: "Spacing", align: "Align", line: "Line on the left", bg: "Background", marker: "Marker", radius: "Corners", tone: "Tone", opacity: "Opacity %", weight: "Thickness", cardBg: "Card colour", titleSize: "Title size", metaSize: "Details size", upper: "Capitals", shadow: "Shadow" };
+function allOf(t) { var n = (NAMES[t] || t).toLowerCase(); return "All " + (/s$/.test(n) ? n : n + "s"); }
+function blockLook(e) {
+var defs = E.BLOCK_STYLE && E.BLOCK_STYLE[e.type], keys = BLOOK[e.type];
+if (!defs || !keys) return "";
+var ms = (site().blockStyles || {})[e.type] || {}, ph = phone(), h = "", anyOwn = false, from = allOf(e.type);
+keys.forEach(function (key) {
+var f = defs.filter(function (x) { return x[0] === key; })[0];
+if (!f) return;
+var k = f[2] === "dp" && ph ? key + "M" : key;
+var mine = e.props[k], has = mine !== "" && mine != null, mv = ms[k] != null && ms[k] !== "" ? ms[k] : (k !== key ? (e.props[key] !== "" && e.props[key] != null ? e.props[key] : ms[key]) : f[3]);
+if (has) anyOwn = true;
+var lab = (BLABEL[key] || f[1]) + (f[2] === "dp" ? " · " + (ph ? "phone" : "desktop") : ""), tag = srcTag(has, from, "bsfollow", k), inner = "";
+if (f[2] === "dp" || f[2] === "px") inner = num("bs." + e.id + "." + k, has ? mine : "", mv == null || mv === "" ? "auto" : String(mv));
+else if (f[2] === "color") inner = swatches("bs." + e.id + "." + k, has ? mine : (mv || ""));
+else if (f[2] === "bool") inner = seg("bsset", k + "=" + ((has ? mine : mv) === "1" || (has ? mine : mv) === 1 || (has ? mine : mv) === true ? 1 : 0), [[k + "=0", "Off"], [k + "=1", "On"]]);
+else if (f[2] === "sel") inner = seg("bsset", k + "=" + (has ? mine : mv), (f[4] || []).slice(0, 4).map(function (o) { return [k + "=" + o[0], o[1]]; }));
+else return;
+h += FT(lab, tag, inner);
+});
+if (anyOwn) h += F("&nbsp;", chips(chip("bs-all", e.id, "Use this look for " + from.toLowerCase())));
+return h;
+}
+/* ADD (Walid, 1 Dec): A PALETTE OF PICTURES. PICK ONE, THEN TAP A BLUE LINE ON THE PAGE WHERE IT GOES */
+var ADD_GROUPS = [["Write", [["text", "Text", "Paragraphs, typed on the page"], ["heading", "Heading", "A big line of words"], ["quote", "Quote", "Set apart"], ["list", "List", "Rows; can fold out"]]], ["Pictures", [["image", "Image", "One picture, a caption"], ["gallery", "Images", "A grid, columns or slides"]]], ["Media", [["embed", "Video", "A Vimeo or YouTube link"]]], ["Shape", [["rule", "Line", "A rule across"]]], ["Advanced", [["html", "Code", "HTML, an embed, <style>, <script>"]]]];
+function tilePic(k) {
+var L = function (t, r) { return '<i class="is-l" style="top:' + t + "px;right:" + (r || 8) + 'px"></i>'; };
+if (k === "text") return L(9) + L(16) + L(23, 18) + L(30, 30);
+if (k === "heading") return '<i class="is-l is-h" style="top:13px;right:24px"></i>' + L(29, 36);
+if (k === "quote") return '<i class="is-b" style="left:8px;top:8px;width:2px;height:26px"></i>' + L(11, 14) + L(19, 20) + L(27, 32);
+if (k === "list") return [9, 18, 27].map(function (t) { return '<i class="is-b" style="left:8px;top:' + t + 'px;width:4px;height:4px;border-radius:50%"></i><i class="is-l" style="left:16px;top:' + (t + 1) + 'px"></i>'; }).join("");
+if (k === "image") return '<i class="is-b" style="inset:6px 8px"></i>';
+if (k === "gallery") return [0, 1, 2].map(function (i) { return '<i class="is-b" style="top:8px;bottom:8px;left:' + (8 + i * 29) + '%;width:25%"></i>'; }).join("");
+if (k === "embed") return '<i class="is-b is-dk" style="inset:6px 8px"></i><span class="bd-of-ic is-play">play_arrow</span>';
+if (k === "rule") return '<i class="is-l is-h" style="top:20px;height:1.5px"></i>';
+if (k === "html") return '<span class="is-code">&lt;/&gt;</span>';
+return "";
+}
+function addHTML(p) {
+if (isFrame(p)) return "";
+var h = '<p class="bd-of-hint">' + (U.placing ? "Now tap a blue line on the page where the " + esc(addName(U.placing).toLowerCase()) + " goes." : "Pick what to add, then tap the blue line on the page where it goes.") + "</p>";
+if (U.placing) h += chips(chip("add-at", "end", "At the end of the page") + chip("add-pick", "", "Cancel"));
+ADD_GROUPS.forEach(function (g) { h += '<h4 class="bd-of-palh">' + g[0] + '</h4><div class="bd-of-pal">' + g[1].map(function (x) { return '<button class="bd-of-tile' + (U.placing === x[0] ? " is-on" : "") + '" data-do="add-pick" data-v="' + x[0] + '"><span class="bd-of-tpic" aria-hidden="true">' + tilePic(x[0]) + "</span><b>" + x[1] + "</b><small>" + esc(x[2]) + "</small></button>"; }).join("") + "</div>"; });
+return h;
+}
+function addName(v) { var n = ""; ADD_GROUPS.forEach(function (g) { g[1].forEach(function (x) { if (x[0] === v) n = x[1]; }); }); return n || v; }
 var ADDS = [["text", "Text"], ["image", "Image"], ["gallery", "Images"], ["embed", "Video"], ["quote", "Quote"], ["list", "List"]];
 function windowBar() {
 var p = page(U.p);
 if (!p) return B();
 var e = elOf(U.el), base = p.parent ? postBar(p) : pageBar(p);
-if (!e) {
-if (!isFrame(p)) base.content = F("Add", chips(ADDS.concat(U.back.fold ? [["toggle", "Fold-out"]] : [], [["rule", "Line"], ["html", "Code"]]).map(function (x) { return chip("add-el", x[0], '<span class="bd-of-plus" aria-hidden="true">+</span>' + x[1]); }).join("")));
-return base;
-}
+if (!e) return base;
 var i = p.els.indexOf(e), bt = blockTools(e, p);
 return B({
+tabs: true,
+block: true,
 name: F("Block", '<div class="bd-of-namerow"><span class="bd-of-tag is-ink">' + esc(NAMES[e.type] || e.type) + "</span>" + chip("el-done", null, "Done") + "</div>"),
-layout: bt.layout,
+style: blockLook(e),
+layout: bt.layout + F("Place on the page", updown("el-move", i, p.els.length)),
 behave: bt.behave,
-content: bt.content + F("Place on the page", updown("el-move", i, p.els.length)),
+content: bt.content,
 details: bt.details,
 end: confirmBtn("el", "Remove", "el-del-yes")
 });
@@ -1496,6 +1575,20 @@ if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > vh || r.right < 0 || 
 var l = Math.max(0, r.left), tp = Math.max(0, r.top), rt = Math.min(vw, r.right), b = Math.min(vh, r.bottom);
 h += '<div class="bd-of-otag' + (U.el === e.id ? " is-on" : "") + '" style="left:' + (l * s).toFixed(1) + "px;top:" + (tp * s).toFixed(1) + "px;width:" + ((rt - l) * s).toFixed(1) + "px;height:" + ((b - tp) * s).toFixed(1) + 'px"><i>' + esc(TAG_ICON[e.type] || "\u25A1") + "</i></div>";
 });
+/* ADD: A BLUE LINE ABOVE EVERY BLOCK OF THIS PAGE AND UNDER THE LAST ONE OF EACH COLUMN; A TAP PUTS THE NEW BLOCK THERE */
+if (U.placing) {
+var pg = page(U.p), last = {}, lab = esc("+ " + addName(U.placing));
+if (pg) pg.els.forEach(function (e) { if (e.type !== "pager") last[E.nCols(pg) > 1 ? E.colOf(e, pg) : 1] = e.id; });
+var line = function (y, l, wd, v) { if (y < -4 || y > vh + 4) return ""; return '<button class="bd-of-ins" data-do="add-at" data-v="' + v + '" style="left:' + (l * s).toFixed(1) + "px;top:" + (y * s - 14).toFixed(1) + "px;width:" + (wd * s).toFixed(1) + 'px"><span>' + lab + "</span></button>"; };
+fd.querySelectorAll("[data-of]").forEach(function (n) {
+var e = elOf(n.getAttribute("data-of"));
+if (!e) return;
+var r = n.getBoundingClientRect();
+if (r.width < 2) return;
+h += line(r.top - 6, r.left, r.width, e.id + "|b");
+if (Object.keys(last).some(function (c) { return last[c] === e.id; })) h += line(r.bottom + 6, r.left, r.width, e.id + "|a");
+});
+}
 fd.querySelectorAll("[data-ofp]").forEach(function (n) {
 var r = n.getBoundingClientRect();
 if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return;
@@ -1822,14 +1915,20 @@ if (n) n.dispatchEvent(new Event("input", { bubbles: true }));
 drawBar();
 }
 /* A NEW BLOCK AT THE END OF THE PAGE (BEFORE ITS ARROWS), IN THE COLUMN OF THE BLOCK ABOVE IT */
-function addEl(p, v) {
+/* A NEW BLOCK: AT THE END OF THE PAGE (BEFORE ITS ARROWS), OR WHERE A BLUE LINE WAS TAPPED ("<block id>|b" = before it, "<block id>|a" = after it), IN THAT BLOCK'S COLUMN */
+function addEl(p, v, place) {
+var head = v === "heading";
+if (head) v = "text";
 var d = E.elDefaults(v);
 var el = { id: E.uid(), type: v, d: { x: 0, y: E.bottomOf(p, "d") + (p.els.length ? 3 : 0), w: Math.min(d.w, site().cols), h: d.h }, m: null, props: d.props };
-if (v === "text") el.props.html = "<p>Write here.</p>";
+if (v === "text") el.props.html = head ? "<h2>A heading</h2>" : "<p>Write here.</p>";
 if (v === "quote") el.props.html = "<p>A quote.</p>";
-var at = p.els.length;
+if (v === "html") el.props.code = el.props.code || "<p>Paste HTML here</p>";
+var at = p.els.length, nb = null;
 while (at > 0 && p.els[at - 1].type === "pager") at--;
-if (E.nCols(p) > 1) el.col = at > 0 ? E.colOf(p.els[at - 1], p) : 1;
+var pl = String(place || "").split("|"), ref = pl[0] && pl[0] !== "end" ? p.els.filter(function (x) { return x.id === pl[0]; })[0] : null;
+if (ref) { at = p.els.indexOf(ref) + (pl[1] === "a" ? 1 : 0); nb = ref; }
+if (E.nCols(p) > 1) el.col = nb ? E.colOf(nb, p) : at > 0 ? E.colOf(p.els[at - 1], p) : 1;
 p.els.splice(at, 0, el);
 return el;
 }
@@ -2080,12 +2179,56 @@ toward: function (v) { change(function () { K().forEach(function (k) { if (phone
 eye: function () { if (U.eye) return; U.eye = true; if (U.pen) { U.pen = false; U.el = ""; U.item = -1; var w0 = $("bd-of-isow"); if (w0) w0.innerHTML = ""; drawBar(); } keepUI(); heads(); rulerSync(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); },
 pen: function () { if (U.pen) return; U.pen = true; U.eye = false; keepUI(); heads(); rulerSync(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; var w = $("bd-of-isow"); if (w) w.innerHTML = ""; drawMap(); drawBar(); },
 vault: function (v) { U.back[v] = !U.back[v]; keepUI(); drawBar(); },
-"add-el": function (v, files) {
+/* THE TABS OF THE TOOLS PANEL */
+ttab: function (v) { U.ttab = v; if (v !== "add") U.placing = ""; U.confirm = ""; drawBar(); },
+/* LOOK: GIVE ONE VALUE BACK TO THE SHEET / SITE; A PAGE WITH NO CARD VALUES LEFT IS PLAIN SHEET PAPER AGAIN */
+follow: function (key) {
 var p = page(U.p);
 if (!p) return;
-if ((v === "image" || v === "gallery") && !files) { var f = $("bd-of-file"); f.multiple = v === "gallery"; f.bdEl = ""; f.bdNew = v; f.bdCover = ""; f.click(); return; }
+change(function () {
+var b = p.box = p.box || {};
+if (key === "deco") delete p.pattern;
+if (key === "thick") { delete b.cardA; delete b.blur; }
+if (key === "color") delete b.card;
+if (key === "edge") ["rim", "radius", "shadow", "shadowSize", "shadowA"].forEach(function (x) { delete b[x]; });
+if (sheetOf(p.id) && !pageOwn(p, "thick") && !pageOwn(p, "color") && !pageOwn(p, "edge")) { delete b.card; delete p.mode; if (E.pageMode(p) !== "sheet") p.mode = "sheet"; }
+});
+say(nameOf(p) + " follows " + (sheetOf(p.id) ? "its sheet" : "the site") + " again");
+},
+padfollow: function () { var p = page(U.p); if (!p) return; change(function () { var b = p.box || {}; PADK.forEach(function (x) { delete b[x]; }); }); say("Space inside follows the site again"); },
+bsfollow: function (k) { var e = elOf(U.el); if (!e) return; change(function () { delete e.props[k]; }); say("Follows " + allOf(e.type).toLowerCase() + " again"); },
+bsset: function (v) { var e = elOf(U.el); if (!e) return; var k = v.split("=")[0]; change(function () { e.props[k] = v.slice(k.length + 1); }); },
+"bs-all": function () {
+var e = elOf(U.el);
+if (!e) return;
+var keys = [];
+(E.BLOCK_STYLE[e.type] || []).forEach(function (f) { keys.push(f[0]); keys.push(f[0] + "M"); });
+change(function () { var s = site(); s.blockStyles = s.blockStyles || {}; var ms = s.blockStyles[e.type] = s.blockStyles[e.type] || {}; keys.forEach(function (k) { var v = e.props[k]; if (v !== "" && v != null && (BLOOK[e.type] || []).indexOf(k.replace(/M$/, "")) > -1) { ms[k] = v; delete e.props[k]; } }); });
+say("Every " + (NAMES[e.type] || e.type).toLowerCase() + " on the site now starts from this look");
+},
+/* ADD: PICK A TILE; THE WINDOW OPENS WITH THE PEN ON AND BLUE LINES SHOW WHERE IT CAN GO */
+"add-pick": function (v) {
+U.placing = U.placing === v || !v ? "" : v;
+U.el = "";
+U.ttab = "add";
+if (U.placing && (mode() !== "window" || !U.pen || U.homev)) { U.homev = false; U.pen = true; U.eye = false; keepUI(); stGo("win-edit"); heads(); }
+drawBar();
+if (U.placing) say("Tap a blue line on the page");
+},
+"add-at": function (v) {
+var p = page(U.p), t = U.placing;
+if (!p || !t) return;
+if (t === "image" || t === "gallery") { var f = $("bd-of-file"); f.multiple = t === "gallery"; f.bdEl = ""; f.bdNew = t; f.bdAt = v; f.bdCover = ""; f.click(); return; }
+DO["add-el"](t, null, v);
+},
+"add-el": function (v, files, at) {
+var p = page(U.p);
+if (!p) return;
+if ((v === "image" || v === "gallery") && !files) { var f = $("bd-of-file"); f.multiple = v === "gallery"; f.bdEl = ""; f.bdNew = v; f.bdAt = at || ""; f.bdCover = ""; f.click(); return; }
+U.placing = "";
+U.ttab = "content";
 E.snap();
-var el = addEl(p, v);
+var el = addEl(p, v, at);
 E.changed();
 U.el = el.id;
 U.focusNew = el.id;
@@ -2186,6 +2329,7 @@ if (!b) return;
 if (b.disabled) return;
 if (b.classList.contains("bd-of-mp") && b.getAttribute("data-k") !== U.k) return DO.sheet(b.getAttribute("data-k"));
 var f = DO[b.getAttribute("data-do")];
+if (!f && /^bs\./.test(b.getAttribute("data-do"))) { var bp = b.getAttribute("data-do"); f = function (v) { change(function () { setPath(bp, v); }); }; }
 if (f) f(b.getAttribute("data-v"));
 /* Walid: a sheet goes to Flat, a page (or its posts / books) to Isolate; Explode stays */
 if (f && b.closest(".bd-of-tree") && /^(sheet|page|posts|books|under)$/.test(b.getAttribute("data-do")) && stNow() !== "explode") { var want = b.getAttribute("data-do") === "sheet" ? "flat" : "isolate"; if (stNow() !== want) { stGo(want); heads(); } }
@@ -2206,6 +2350,7 @@ var e = elOf(a[1]);
 if (e && /^(cols|colsM|gutter|gutterM|rowH|rowHM)$/.test(a[2])) { var ni = parseInt(v, 10); if (v === "") { if (/M$/.test(a[2])) e.props[a[2]] = ""; } else if (!isNaN(ni)) e.props[a[2]] = /^cols/.test(a[2]) ? Math.max(1, ni) : Math.max(0, ni); }
 else if (e) e.props[a[2]] = v;
 }
+else if (a[0] === "bs") { var be = elOf(a[1]); if (be) { var bv = String(v).trim(); if (bv === "") delete be.props[a[2]]; else be.props[a[2]] = /^#|[a-z]/i.test(bv) ? bv : parseFloat(bv); } }
 else if (a[0] === "item") { var ie = elOf(U.el), it = ie && itemsOf(ie)[U.item]; if (it) it[a[1]] = a[1] === "topics" ? v.split(",").map(function (x) { return x.trim(); }).filter(Boolean) : v; }
 else if (a[0] === "mitem") {
 var mm = site().menus[menuIdx()];
@@ -2255,7 +2400,7 @@ else if (v > 200) animTo(v >= 250 ? 300 : 200);
 return;
 }
 /* A LOOK FIELD THAT WAS TYPED IN (corners, shadow, line) IS DRAWN AGAIN WHEN THE FINGER LEAVES IT: A PAGE MAY HAVE BECOME A CARD */
-if (t.hasAttribute("data-set") && /^look\.|^color\./.test(t.getAttribute("data-set"))) { afterTap(drawBar); return; }
+if (t.hasAttribute("data-set") && /^look\.|^color\.|^bs\.|^pbox\.|^kbox\./.test(t.getAttribute("data-set"))) { afterTap(drawBar); return; }
 /* A CHOICE FROM A LIST IS WRITTEN AT ONCE */
 if (t.tagName === "SELECT" && t.hasAttribute("data-set")) { E.snap(); setPath(t.getAttribute("data-set"), t.value); E.changed(); if (mode() === "window") restage(); else draw(); return; }
 if (t.id === "bd-of-lpg") { if (t.value) $("bd-of-lurl").value = t.value; return; }
@@ -2265,10 +2410,29 @@ t.value = "";
 t.bdNew = "";
 if (!files.length) return;
 if (t.bdCover) { var cv = t.bdCover; t.bdCover = ""; return coverImage(cv, files[0]); }
-if (make) DO["add-el"](make, files);
+if (make) { var at0 = t.bdAt; t.bdAt = ""; DO["add-el"](make, files, at0); }
 else addImages(el, files);
 });
 document.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && ev.target.id === "bd-of-key") DO.key(); });
+document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && U.placing) { U.placing = ""; drawBar(); } });
+/* SPACE: A NUMBER IN THE PADDING DRAWING IS DRAGGED UP (more) OR DOWN (less), 1 px A STEP; A TAP STILL TYPES */
+var SCRUB = null;
+document.addEventListener("pointerdown", function (ev) { var n = ev.target.closest(".bd-of-boxn"); if (!n || !E) return; SCRUB = { n: n, y: ev.clientY, v0: parseFloat(n.value) || parseFloat(n.placeholder) || 0, on: false }; }, true);
+document.addEventListener("pointermove", function (ev) {
+if (!SCRUB) return;
+var dy = SCRUB.y - ev.clientY;
+if (!SCRUB.on && Math.abs(dy) < 6) return;
+if (!SCRUB.on) { SCRUB.on = true; SCRUB.n.blur(); SCRUB.n.classList.add("is-drag"); }
+ev.preventDefault();
+var n = SCRUB.n, v = Math.max(0, Math.round(SCRUB.v0 + dy / 3)), k = n.getAttribute("data-set");
+n.value = String(v);
+n.classList.add("is-own");
+typed(k, function () { setPath(k, String(v)); });
+say(n.getAttribute("aria-label") + " · " + v + " px");
+}, { passive: false });
+var scrubEnd = function (ev) { if (!SCRUB) return; var was = SCRUB.on, n = SCRUB.n; SCRUB = null; n.classList.remove("is-drag"); if (was) { ev.preventDefault(); afterTap(drawBar); } };
+document.addEventListener("pointerup", scrubEnd, true);
+document.addEventListener("pointercancel", scrubEnd, true);
 /* A FIELD LEFT BY TAPPING A BUTTON: THE BAR IS DRAWN AGAIN ONLY AFTER THAT TAP HAS DONE ITS WORK (redrawing under the finger would swallow the tap) */
 var PTR = false, PEND = null;
 function afterTap(fn) { if (PTR) PEND = fn; else setTimeout(fn, 0); }
