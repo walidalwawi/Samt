@@ -4048,8 +4048,12 @@ return u;
 function layerPageCSS(phone) {
 var out = [];
 var ins = sheetInsets(1e9, phone);
+/* THE BACKDROP (Walid, 1 Dec): one colour of the site that lies behind every loose page (a page on no sheet). With it, a loose page is paper of the page colour lying on the backdrop, so its margins show and it can be any size; without it nothing changes */
+var bdrop = !phone && S.project.site.backdrop ? bgVal(S.project.site.backdrop) : "";
+if (bdrop) out.push(".bd-ly-content {\nbackground: " + bdrop + ";\n}");
 sheetContent().forEach(function (q) {
 var sel = '.bd-ly-art[data-id="' + q.id + '"]';
+if (bdrop) out.push(sel + " > .bd-panel {\nbackground: var(--bd-page);\n}");
 if (!phone && q.sheetBg) out.push(sel + " {\nmin-height: 100%;\nbackground: " + bgVal(q.sheetBg) + ";\n}");
 var bx = pageBoxCSS(q, phone, sel + " > .bd-panel", ins);
 if (bx) out.push(bx);
@@ -5844,7 +5848,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#7e22ce";
+var BD_BUILD = "#0891b2";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;

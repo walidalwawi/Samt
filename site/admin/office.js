@@ -1138,6 +1138,7 @@ r.style = styleFields(pageLook(p, k), pageSrc(p));
 var cpm = k ? curPM(geo(k), p.id) : null, hasM = !!(cpm && (cpm.l || cpm.r || cpm.t || cpm.b));
 r.layout = padFields("pbox", p.box || {}, srcTag(padOwn(p.box || {}), "Site", "padfollow", "pbox"), "Page") + pageCols(p);
 if (hasM) r.layout += F("Margins", chips(chip("pm0", null, "Clear margins")));
+if (!k) r.layout += looseSpace(p);
 r.add = addHTML(p);
 /* PIN (Walid, 1 Dec): ONE PAGE ON THE WHOLE SITE MAY ALWAYS STAY ON SCREEN; ITS SHEET SLIDES AWAY AROUND IT */
 if (k && !p.parent && (k.pages || []).length === 2) r.behave += F("Always on screen", seg("pin", E.sheetPin(k) === p.id ? "1" : "0", [["0", "Off"], ["1", "On"]]));
@@ -1170,15 +1171,22 @@ return h + (own && p.colset ? colsCtl("page", p.colset) : "");
 }
 /* PADDING: SPACE INSIDE THE PAGE (page.box pt/pr/pb/pl: a number = px, 10% = of the window) OR INSIDE THE SHEET'S PAPER (sheet box p*, px); ON A PHONE A BLANK FOLLOWS THE DESKTOP */
 /* SPACE (Walid, 1 Dec): THE PAPER DRAWN WITH ITS FOUR SIDES; EACH NUMBER IS TYPED, OR DRAGGED UP / DOWN WITH A FINGER */
-function padFields(root, b, tag, inner) {
-var ph = phone(), M = ph ? "M" : "";
+function padFields(root, b, tag, inner, pre) {
+var ph = phone(), M = ph ? "M" : "", P = pre || "p";
 var n = function (x) {
-var key = "p" + x[0] + M, dv = b["p" + x[0]];
-return '<input type="text" inputmode="decimal" class="bd-of-in bd-of-boxn is-' + x[0] + ((b[key] != null && b[key] !== "") ? " is-own" : "") + '" data-set="' + root + "." + key + '" value="' + esc(b[key] == null ? "" : b[key]) + '" placeholder="' + esc(ph && dv != null && dv !== "" ? dv : "0") + '" aria-label="' + x[1] + ' padding">';
+var key = P + x[0] + M, dv = b[P + x[0]];
+return '<input type="text" inputmode="decimal" class="bd-of-in bd-of-boxn is-' + x[0] + ((b[key] != null && b[key] !== "") ? " is-own" : "") + '" data-set="' + root + "." + key + '" value="' + esc(b[key] == null ? "" : b[key]) + '" placeholder="' + esc(ph && dv != null && dv !== "" ? dv : "0") + '" aria-label="' + x[1] + (P === "m" ? " margin" : " padding") + '">';
 };
-var h = '<div class="bd-of-boxd"><span class="bd-of-boxcap">' + esc(inner || "Paper") + '</span><div class="bd-of-boxc">Content</div>' + [["t", "Top"], ["r", "Right"], ["b", "Bottom"], ["l", "Left"]].map(n).join("") + "</div>";
-return FT("Padding · " + (ph ? "phone" : "desktop"), tag || "", h);
+var h = '<div class="bd-of-boxd' + (P === "m" ? " is-m" : "") + '"><span class="bd-of-boxcap">' + esc(inner || "Paper") + '</span><div class="bd-of-boxc">' + (P === "m" ? "Page" : "Content") + "</div>" + [["t", "Top"], ["r", "Right"], ["b", "Bottom"], ["l", "Left"]].map(n).join("") + "</div>";
+return FT((P === "m" ? "Margins · " : "Padding · ") + (ph ? "phone" : "desktop"), tag || "", h);
 }
+/* A LOOSE PAGE (on no sheet) LIES ON THE SITE'S BACKDROP: ITS MARGINS MAKE IT ANY SIZE, THE BACKDROP COLOUR SHOWS AROUND IT */
+var MARK4 = ["mt", "mr", "mb", "ml", "mtM", "mrM", "mbM", "mlM"];
+function looseSpace(p) {
+var b = p.box || {}, own = MARK4.some(function (x) { return b[x] != null && b[x] !== ""; });
+return padFields("pbox", b, own ? srcTag(true, "Window", "mfollow", "") : "", "Backdrop", "m") + FT("Backdrop", srcTag(false, "Site"), backdropPick());
+}
+function backdropPick() { var v = site().backdrop || ""; return chips('<button class="bd-of-chip ' + (v ? "is-quiet" : "is-on") + '" data-do="site.backdrop" data-v="">None</button>') + swatches("site.backdrop", v); }
 function padOwn(b) { return PADK.some(function (x) { return b[x] != null && b[x] !== ""; }); }
 /* ADDRESS (details) AND TITLE AT THE TOP (behaviour): THE SAME FOR EVERY PAGE AND POST */
 function addrField(p) { return p.slug !== "" ? F("Address", '<div class="bd-of-addr"><span>/</span>' + txt("page.slug", p.slug || "", "address") + "</div>") : ""; }
@@ -1187,7 +1195,7 @@ function postBar(p) {
 var sib = posts(p.parent), i = sib.indexOf(p);
 var r = B({ name: nameField("Post", "page.title", p.title || ""), tabs: true });
 r.style = styleFields(pageLook(p, null), pageSrc(p));
-r.layout = padFields("pbox", p.box || {}, srcTag(padOwn(p.box || {}), "All posts", "padfollow", "pbox"), "Post") + pageCols(p);
+r.layout = padFields("pbox", p.box || {}, srcTag(padOwn(p.box || {}), "All posts", "padfollow", "pbox"), "Post") + pageCols(p) + looseSpace(p);
 r.add = addHTML(p);
 r.behave = headField(p);
 r.details = F("Heading", txt("page.h1", p.h1 || "", p.title || "", true));
@@ -1240,7 +1248,7 @@ r.behave += '<div class="bd-of-trio">' + F("Thickness", seg("lnk", "thick=" + (p
 r.behave += F("Colour", '<div class="bd-of-chips">' + '<button class="bd-of-chip ' + (lk.color ? "is-quiet" : "is-on") + '" data-do="lnk" data-v="color=">As the text</button></div>' + swatches("link.color", lk.color || ""));
 r.behave += F("When touched", seg("lnk", "hover=" + (lk.hover || "none"), [["hover=none", "Nothing"], ["hover=dim", "Fades"], ["hover=line", "Line changes"]]));
 }
-if (U.stab === "colours") r.style = F("Page", '<input type="color" class="bd-of-pick is-big" data-set="color.page" value="' + esc(c.page || "#ffffff") + '">') + F("Text", '<input type="color" class="bd-of-pick is-big" data-set="color.ink" value="' + esc(c.ink || "#111111") + '">') + F("Lines", '<input type="color" class="bd-of-pick is-big" data-set="color.rule" value="' + esc(c.rule || "#111111") + '">');
+if (U.stab === "colours") r.style = F("Backdrop", backdropPick()) + F("Page", '<input type="color" class="bd-of-pick is-big" data-set="color.page" value="' + esc(c.page || "#ffffff") + '">') + F("Text", '<input type="color" class="bd-of-pick is-big" data-set="color.ink" value="' + esc(c.ink || "#111111") + '">') + F("Lines", '<input type="color" class="bd-of-pick is-big" data-set="color.rule" value="' + esc(c.rule || "#111111") + '">');
 if (U.stab === "frame") {
 r.layout = F("Space around the content", num("site.pad", s.pad, "px")) + F("Space on top", num("site.mt", s.mt, "px")) + F("Space below", num("site.mb", s.mb, "px")) + colsCtl("site", s.layout);
 r.behave = F("Page title at the top", seg("flag.header", s.header ? "on" : "", [["", "Off"], ["on", "On"]])) + F("Tap images to zoom", seg("flag.zoom", s.zoom ? "on" : "", [["", "Off"], ["on", "On"]]));
@@ -2185,6 +2193,8 @@ toward: function (v) { change(function () { K().forEach(function (k) { if (phone
 eye: function () { if (U.eye) return; U.eye = true; if (U.pen) { U.pen = false; U.el = ""; U.item = -1; var w0 = $("bd-of-isow"); if (w0) w0.innerHTML = ""; drawBar(); } keepUI(); heads(); rulerSync(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); },
 pen: function () { if (U.pen) return; U.pen = true; U.eye = false; keepUI(); heads(); rulerSync(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; var w = $("bd-of-isow"); if (w) w.innerHTML = ""; drawMap(); drawBar(); },
 vault: function (v) { U.back[v] = !U.back[v]; keepUI(); drawBar(); },
+"site.backdrop": function (v) { change(function () { if (v) site().backdrop = v; else delete site().backdrop; }); if (mode() === "window") restage(); },
+mfollow: function () { var p = page(U.p); if (!p) return; change(function () { var b = p.box || {}; MARK4.forEach(function (x) { delete b[x]; }); }); },
 /* THE TABS OF THE TOOLS PANEL */
 ttab: function (v) { U.ttab = v; if (v !== "add") U.placing = ""; U.confirm = ""; drawBar(); },
 /* LOOK: GIVE ONE VALUE BACK TO THE SHEET / SITE; A PAGE WITH NO CARD VALUES LEFT IS PLAIN SHEET PAPER AGAIN */
@@ -2406,7 +2416,7 @@ else if (v > 200) animTo(v >= 250 ? 300 : 200);
 return;
 }
 /* A LOOK FIELD THAT WAS TYPED IN (corners, shadow, line) IS DRAWN AGAIN WHEN THE FINGER LEAVES IT: A PAGE MAY HAVE BECOME A CARD */
-if (t.hasAttribute("data-set") && /^look\.|^color\.|^bs\.|^pbox\.|^kbox\./.test(t.getAttribute("data-set"))) { afterTap(drawBar); return; }
+if (t.hasAttribute("data-set") && /^look\.|^color\.|^bs\.|^pbox\.|^kbox\.|^site\.backdrop/.test(t.getAttribute("data-set"))) { afterTap(drawBar); return; }
 /* A CHOICE FROM A LIST IS WRITTEN AT ONCE */
 if (t.tagName === "SELECT" && t.hasAttribute("data-set")) { E.snap(); setPath(t.getAttribute("data-set"), t.value); E.changed(); if (mode() === "window") restage(); else draw(); return; }
 if (t.id === "bd-of-lpg") { if (t.value) $("bd-of-lurl").value = t.value; return; }
