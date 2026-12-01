@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 30,
+ "next": 31,
  "items": [
   {
    "n": 1,
@@ -850,6 +850,41 @@
    "status": "done",
    "reply": "Done (v44). The cover has only a drop shadow now: no pages behind, no crease.",
    "doneAt": "2026-12-01T09:34:40.477695+00:00"
+  },
+  {
+   "n": 30,
+   "text": "Cover doesn’t click or scrol or anything unless i tab the cover edit button",
+   "site": "walidalwawi",
+   "view": "window",
+   "device": "phone",
+   "path": "Cover › Menu › [Index]",
+   "area": "map",
+   "el": {
+    "tag": "DIV",
+    "text": "12 2018, EOUP 2020, Forbidden Fruit 2017, Eternity Of Silence 2016, In",
+    "do": "",
+    "v": "",
+    "cls": "bd-panel bd-pg-blgart01",
+    "field": ""
+   },
+   "frame": {
+    "sheet": "",
+    "page": "",
+    "title": "The page. Tap it to edit.",
+    "block": "",
+    "blockCls": ""
+   },
+   "anchor": "#bd-of-map",
+   "px": 66.8,
+   "py": 46.3,
+   "where": "walidalwawi · window · phone · Cover › Menu › [Index] · on the page The page. Tap it to edit. · 12 2018, EOUP 2020, Forbidden Fruit 2017",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "45",
+   "at": "2026-12-01T10:07:44.351Z",
+   "status": "open",
+   "reply": ""
   }
  ]
 }
