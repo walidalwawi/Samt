@@ -2117,6 +2117,51 @@ text-decoration: underline;
 text-decoration: line-through;
 }
 
+/* THE VIEW SLIDER SITS EXACTLY UNDER THE MIDDLE OF EACH VIEW BUTTON: FOUR EQUAL BUTTONS, THE SLIDER RUNS FROM THE FIRST CENTRE TO THE LAST */
+.bd-of-app .bd-of-views > .bd-of-seg {
+display: grid;
+grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.bd-of-app .bd-of-views > .bd-of-seg button {
+min-width: 66px;
+padding: 0 8px;
+}
+.bd-of-head .bd-of-rule {
+left: calc(12.5% - 8px);
+width: calc(75% + 16px);
+top: calc(100% - 7px);
+height: 14px;
+}
+.bd-of-head.is-eye .bd-of-rule::-webkit-slider-thumb {
+width: 14px;
+height: 14px;
+margin-top: 0;
+}
+.bd-of-head.is-eye .bd-of-rule::-moz-range-thumb {
+width: 14px;
+height: 14px;
+}
+/* PUBLISH WITH NOTHING TO PUBLISH: QUIET GREY, NOT A PALE RED */
+.bd-of-app .bd-of-chip.is-main:disabled {
+background: var(--of-track);
+color: var(--of-mute);
+opacity: 1;
+}
+
+/* A NARROW TOOLS COLUMN (iPad portrait): A ROW OF FIVE OR MORE CHOICES, AND THE SITE TABS, TAKE SMALLER TEXT INSTEAD OF BEING CUT */
+.bd-of-app .bd-of-bar .bd-of-seg:has(> button:nth-child(4)) button,
+.bd-of-app .bd-of-stabs .bd-of-seg button {
+padding: 0 3px;
+font-size: 12px;
+letter-spacing: -0.01em;
+}
+/* THE SCREEN TAB SITS ABOVE THE FRAME'S TOP LEFT CORNER, CLEAR OF THE SIZE TAGS UNDER THE PAGES */
+.bd-of-scrl {
+top: auto;
+bottom: 100%;
+border-radius: 4px 4px 0 0;
+}
+
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,

@@ -100,6 +100,7 @@ var r = $("bd-of-rule");
 if (r && +r.value !== U.r) r.value = U.r;
 var n = nearest();
 document.querySelectorAll("[data-do=view]").forEach(function (b) { b.classList.toggle("is-on", !U.homev && b.getAttribute("data-v") === n); });
+var hd = $("bd-of-head"); if (hd) hd.classList.toggle("is-eye", !!U.eye && !U.homev && n === "window");
 }
 function animTo(to) {
 var from = U.r;
@@ -230,7 +231,7 @@ var st = '<span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + "
 if (U.confirm === "discard") return st + '<span class="bd-of-btns"><button class="bd-of-chip is-main" data-do="discard-yes">Discard changes</button><button class="bd-of-chip is-quiet" data-do="no-head">Keep</button></span>';
 return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard"' + (E.hasDraft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
 }
-function heads() { $("bd-of-head").innerHTML = headHTML(); $("bd-of-head").classList.toggle("is-eye", !!U.eye && !U.homev); $("bd-of-head").classList.toggle("is-home", !!U.homev); var a = $("bd-of-acts"); if (a) a.innerHTML = actsHTML(); if (window.bdNtBtn) window.bdNtBtn(); }
+function heads() { $("bd-of-head").innerHTML = headHTML(); $("bd-of-head").classList.toggle("is-home", !!U.homev); rulerSync(); var a = $("bd-of-acts"); if (a) a.innerHTML = actsHTML(); if (window.bdNtBtn) window.bdNtBtn(); }
 function drawList() { var n = $("bd-of-list"); if (n) { var k = n.scrollTop; n.innerHTML = listHTML(); n.scrollTop = k; fitLabels(); } }
 function drawTabs() { var n = $("bd-of-tabs"); if (n) n.innerHTML = U.pop ? "" : tabsHTML(); }
 function drawBar() { var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; n.innerHTML = U.pop ? sitePanelHTML(curSite()) : barHTML(); if (U.pop) n.scrollTop = k; } drawTabs(); drawSite(); }
@@ -243,13 +244,34 @@ if (isBlog(q)) { n = posts(q.id).length; return { act: "posts", lab: n + (n === 
 return null;
 }
 function bookMark(q) { var lb = libEl(q); if (!lb) return ""; var n = (lb.props.items || []).length; return "<b>" + n + (n === 1 ? " book" : " books") + "</b>"; }
+/* THE TIMELINE IS A DIAGRAM, NOT A SCALE DRAWING (Walid, note 31): EVERY WINDOW IS ONE TILE (the same on desktop and phone), A FULL PAGE FILLS ITS TILE,
+A STRIP (a page under half a window) IS A THIRD OF A TILE. WHICH PAGE LIES WHERE, THEIR ORDER AND THE SCREEN'S PLACE STAY TRUE (from sheetGeo); THE MAP KEEPS THE TRUE SIZES */
+var TILE = { w: 96, h: 60 };
+function schem(g) {
+var v = V(), T = TILE, x = g.ax === "x";
+var one = function (a, b, V1, T1) {
+var c = Math.floor((a + b) / 2 / V1), f = (b - a) / V1, len = f >= 0.5 ? T1 : Math.max(26, T1 / 3);
+var s0 = Math.abs(a - c * V1) < 2 ? c * T1 : Math.abs(b - (c + 1) * V1) < 2 ? (c + 1) * T1 - len : c * T1 + (a - c * V1) / V1 * T1;
+return [s0, s0 + len];
+};
+var slots = g.slots.map(function (sl) {
+var b = sl.box, h = x ? one(b.l, b.r, v.w, T.w) : [0, T.w], w = x ? [0, T.h] : one(b.t, b.b, v.h, T.h);
+return { q: sl.q, box: { l: h[0], r: h[1], t: w[0], b: w[1] } };
+});
+var r = { l: 1e9, r: -1e9, t: 1e9, b: -1e9 };
+slots.forEach(function (sl) { r.l = Math.min(r.l, sl.box.l); r.r = Math.max(r.r, sl.box.r); r.t = Math.min(r.t, sl.box.t); r.b = Math.max(r.b, sl.box.b); });
+if (!slots.length) r = { l: 0, r: T.w, t: 0, b: T.h };
+var mt = x ? { l: r.l < -1 ? -T.w : 0, t: 0 } : { l: 0, t: r.t < -1 ? -T.h : 0 };
+mt.r = mt.l + (x ? 2 : 1) * T.w; mt.b = mt.t + (x ? 1 : 2) * T.h;
+return { ax: g.ax, rect: r, slots: slots, mat: mt };
+}
 function listHTML() {
-var v = V(), m = (phone() ? 62 : 104) / v.w, sw = v.w * m, sh = v.h * m;
+var m = 1, sw = TILE.w, sh = TILE.h;
 var h = '<div class="bd-of-redline" aria-hidden="true"></div>';
 K().forEach(function (k) {
-var g = geo(k), left = LX + g.rect.l * m, w = (g.rect.r - g.rect.l) * m, hh = (g.rect.b - g.rect.t) * m;
+var g = schem(geo(k)), left = LX + g.rect.l * m, w = (g.rect.r - g.rect.l) * m, hh = (g.rect.b - g.rect.t) * m;
 /* THE PLACEMAT: THE TWO WINDOWS THE SHEET CAN LIE ON (side by side for a sheet that spreads sideways, one above the other for a stacked one); THE SHEET LIES ON IT AT ITS TRUE PLACE */
-var mt = matOf(g), off = Math.max(0, (g.rect.t - mt.t) * m);
+var mt = g.mat, off = Math.max(0, (g.rect.t - mt.t) * m);
 h += '<div class="bd-of-row' + (U.k === k.id && skOn() ? " is-sel" : "") + '" data-sheet="' + k.id + '">';
 h += '<div class="bd-of-cap" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + Math.max(8, left).toFixed(1) + 'px">' + esc(k.name || "Sheet") + "</div>";
 h += '<div class="bd-of-hold"><div class="bd-of-mat" aria-hidden="true" style="left:' + (LX + mt.l * m).toFixed(1) + "px;top:0;width:" + ((mt.r - mt.l) * m).toFixed(1) + "px;height:" + ((mt.b - mt.t) * m).toFixed(1) + 'px"></div><div class="bd-of-mini" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + left.toFixed(1) + "px;margin-top:" + off.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + Math.max(10, hh).toFixed(1) + "px;margin-bottom:" + Math.max(0, (mt.b - g.rect.b) * m).toFixed(1) + 'px">';
@@ -1246,8 +1268,8 @@ if (U.el === e.id) n.open = true;
 /* ONE CLICK LISTENER PER FRAME: WITH REAL PAGES ON THE SAME FRAME CARRIES ON TO OTHER PAGES AND IS HOOKED AGAIN FOR EACH */
 if (!fd.bdClick) fd.defaultView.addEventListener("click", function (ev) {
 var t = ev.target, blk = t.closest ? t.closest("[data-of]") : null, a = t.closest ? t.closest("a[href]") : null;
-/* COVER VIEW: A STILL PICTURE UNTIL THE PEN BESIDE COVER IS ON, THEN THE SITE MOVES (NOTHING IS PICKED) */
-if (U.homev) { if (!U.homeEdit) { ev.preventDefault(); ev.stopPropagation(); return; } blk = null; }
+/* COVER VIEW: THE SITE MOVES AND SCROLLS LIKE THE REAL ONE (NOTHING IS PICKED); THE PEN BESIDE COVER ONLY SAVES A NEW COVER */
+if (U.homev) blk = null;
 /* EYE AND PEN BOTH OFF: THE PAGE IS A STILL PICTURE. EYE: THE SITE MOVES, NOTHING IS PICKED. PEN: TAPS EDIT, NOTHING MOVES */
 else if (!U.eye && !U.pen) { ev.preventDefault(); ev.stopPropagation(); return; }
 else if (!U.pen) blk = null;
