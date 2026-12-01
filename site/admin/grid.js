@@ -1875,7 +1875,21 @@ var sp = phone ? t.spaceM : t.space;
 if (sp !== "" && sp != null && !isNaN(parseFloat(sp))) out.push(".bd-flow > .bd-el + ." + BD_TYPE_CLASS[k] + " {\nmargin-top: " + parseFloat(sp) + "px;\n}");
 });
 if (!phone) out.push(postArrowsCSS());
+if (!phone) out.push(linkCSS(s));
 return out.filter(Boolean).join("\n");
+}
+/* LINKS IN TEXT (Walid, 1 Dec; site.link, set in the office: Site → Type → Links): line none | line | dotted | dashed, thick px, gap px (under the letters), color (blank = the text's), hover none | dim | line (the line comes or goes). Nothing written while site.link is unset, so older sites stay as they were */
+function linkCSS(s) {
+var L = s.link;
+if (!L || typeof L !== "object") return "";
+var sel = ".bd-site .bd-text a,\n.bd-site .bd-quote a,\n.bd-site .bd-list a,\n.bd-site .bd-tog a,\n.bd-site .bd-notes a";
+var line = L.line || "line", thick = parseFloat(L.thick) || 1, gap = L.gap === "" || L.gap == null || isNaN(parseFloat(L.gap)) ? 3 : parseFloat(L.gap);
+var deco = line === "none" ? "text-decoration: none;" : "text-decoration-line: underline;\ntext-decoration-style: " + (line === "dotted" ? "dotted" : line === "dashed" ? "dashed" : "solid") + ";\ntext-decoration-thickness: " + thick + "px;\ntext-underline-offset: " + gap + "px;";
+var out = sel + " {\nborder-bottom: 0;\n" + deco + (L.color ? "\ncolor: " + L.color + ";" : "") + "\ntransition: opacity 0.15s;\n}";
+var hsel = sel.split(",\n").map(function (x) { return x + ":hover"; }).join(",\n");
+if (L.hover === "dim") out += "\n" + hsel + " {\nopacity: 0.55;\n}";
+else if (L.hover === "line") out += "\n" + hsel + " {\n" + (line === "none" ? "text-decoration-line: underline;\ntext-decoration-thickness: " + thick + "px;\ntext-underline-offset: " + gap + "px;" : "text-decoration-line: none;") + "\n}";
+return out;
 }
 function flowRules(page, phone) {
 if (!isMaster(page)) return "";
@@ -5829,7 +5843,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#b45309";
+var BD_BUILD = "#0f766e";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;

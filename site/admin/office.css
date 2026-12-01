@@ -1550,6 +1550,122 @@ white-space: nowrap;
 pointer-events: none;
 }
 
+/* ONE LINE ON TOP: THE VIEW SLIDER IS NOT SHOWN (the view buttons glide) */
+.bd-of-head .bd-of-rule {
+display: none;
+}
+/* LIVE · NOTES · UNDO · DISCARD · PUBLISH AT THE FOOT OF THE TOOLS PANEL */
+.bd-of-tools > .bd-of-acts {
+margin: 12px 0 0;
+}
+/* THE SITE PICKER AT THE FOOT OF THE TIMELINE; ITS TOOLS OPEN UPWARDS */
+.bd-of-side > .bd-of-brand {
+position: relative;
+margin: 8px 14px 0;
+}
+.bd-of-sitep {
+position: absolute;
+left: 0;
+bottom: calc(100% + 6px);
+z-index: 30;
+width: max(100%, 340px);
+max-height: calc(100dvh - 120px);
+overflow-y: auto;
+padding: 14px 16px 10px;
+border-radius: 10px;
+background: var(--of-card);
+box-shadow: 0 0 0 1px var(--of-line);
+-webkit-overflow-scrolling: touch;
+}
+.bd-of-sitep .bd-of-sites {
+position: static;
+margin: 14px -6px 0;
+padding: 4px 0 0;
+border-top: 1px solid var(--of-line);
+box-shadow: none;
+}
+.bd-of-stabs {
+margin: 0 0 12px;
+}
+.bd-of-stabs .bd-of-seg {
+display: flex;
+}
+.bd-of-stabs .bd-of-seg button {
+flex: 1;
+min-width: 0;
+padding: 0 6px;
+}
+.bd-of-brand.is-open .bd-of-switch {
+box-shadow: 0 0 0 1.5px var(--of-red);
+}
+/* FONT PICKER: THE FACE SHOWN IN ITSELF */
+.bd-of-font {
+display: flex;
+align-items: center;
+justify-content: space-between;
+width: 100%;
+height: 40px;
+padding: 0 12px;
+border-radius: var(--of-r);
+background: var(--of-track);
+font-size: 17px;
+text-align: left;
+}
+.bd-of-font i {
+font-family: Inter, system-ui, sans-serif;
+font-size: 12px;
+font-style: normal;
+color: var(--of-mute);
+}
+.bd-of-font.is-on {
+box-shadow: inset 0 0 0 1.5px var(--of-red);
+}
+.bd-of-fonts {
+display: flex;
+flex-direction: column;
+margin: -2px 0 12px;
+padding: 4px;
+border-radius: var(--of-r);
+box-shadow: 0 0 0 1px var(--of-line);
+}
+.bd-of-fonts p {
+margin: 8px 8px 2px;
+font-size: 11px;
+font-weight: 600;
+letter-spacing: 0.06em;
+text-transform: uppercase;
+color: var(--of-mute);
+}
+.bd-of-fonts button {
+min-height: 36px;
+padding: 0 8px;
+border-radius: 6px;
+font-size: 16px;
+text-align: left;
+}
+.bd-of-fonts button:active {
+background: var(--of-hover);
+}
+.bd-of-fonts button.is-on {
+color: var(--of-red);
+}
+.bd-of-trio {
+display: grid;
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: 8px;
+}
+.bd-of-trio .bd-of-f {
+min-width: 0;
+}
+.bd-of-trio .bd-of-seg {
+display: flex;
+}
+.bd-of-trio .bd-of-seg button {
+flex: 1;
+min-width: 0;
+padding: 0;
+}
+
 @media (max-width: 760px) {
 .bd-of-app {
 grid-template-columns: minmax(0, 1fr);

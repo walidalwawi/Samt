@@ -25,7 +25,8 @@ var ANIM = 0;
 var NAMES = { text: "Text", image: "Image", gallery: "Images", embed: "Video", quote: "Quote", list: "List", library: "Library", posts: "Post cards", postinfo: "Post details", pager: "Arrows", sheetmenu: "Page links", indexlink: "Page link", menubtn: "Menu button", html: "Code", rule: "Line", link: "Link", toggle: "List" };
 var DECOS = [["", "None"], ["lined", "Lines"], ["grid", "Math"], ["dots", "Dots"], ["ruled", "Ruled"]];
 var COLORS = ["#ffffff", "#f6f3ec", "#ecebe8", "#f6d9dc", "#f6e9a8", "#dbe6f3", "#16140f"];
-var FONTS = ["Instrument Sans", "Inter", "Arial", "Helvetica Neue", "IBM Plex Sans", "IBM Plex Mono", "Courier Prime", "Space Mono", "DM Mono", "EB Garamond", "Cormorant Garamond", "Libre Caslon Text", "Playfair Display", "Noto Naskh Arabic"];
+var FONT_GROUPS = [["Sans", ["Inter", "Instrument Sans", "Hanken Grotesk", "IBM Plex Sans", "DM Sans", "Space Grotesk", "Work Sans", "Helvetica Neue", "Arial"]], ["Serif", ["EB Garamond", "Cormorant Garamond", "Libre Caslon Text", "Newsreader", "Instrument Serif", "Fraunces", "Playfair Display"]], ["Mono", ["IBM Plex Mono", "Courier Prime", "Space Mono", "DM Mono", "JetBrains Mono"]], ["Arabic", ["Noto Naskh Arabic", "IBM Plex Sans Arabic"]]];
+var FONTS = [].concat.apply([], FONT_GROUPS.map(function (g) { return g[1]; }));
 var MOVES = [["slide", "Slide"], ["push", "Push"], ["drop", "Drop"], ["rise", "Rise"], ["cut", "Cut"]];
 var SIDES = [["left", "Left"], ["right", "Right"], ["top", "Up"], ["bottom", "Down"]];
 var HEADS = [["both", "Number + name"], ["name", "Name"], ["num", "Number"]];
@@ -176,7 +177,7 @@ if (db) db.disabled = !E.hasDraft() || !!U.busy;
 function draw() {
 if (!U.ready) return;
 var app = $("bd-of-app");
-if (!$("bd-of-map")) app.innerHTML = '<aside class="bd-of-side" id="bd-of-side"></aside><section class="bd-of-main"><div class="bd-of-head" id="bd-of-head"></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><div class="bd-of-acts" id="bd-of-acts"></div><div class="bd-of-panel"><nav class="bd-of-crumbs" id="bd-of-tabs" aria-label="Where you are"></nav><div class="bd-of-bar" id="bd-of-bar"></div></div></div>';
+if (!$("bd-of-map")) app.innerHTML = '<aside class="bd-of-side" id="bd-of-side"></aside><section class="bd-of-main"><div class="bd-of-head" id="bd-of-head"></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><div class="bd-of-panel"><nav class="bd-of-crumbs" id="bd-of-tabs" aria-label="Where you are"></nav><div class="bd-of-bar" id="bd-of-bar"></div></div><div class="bd-of-acts" id="bd-of-acts"></div></div>';
 app.className = "bd-of-app is-" + mode();
 var keep = $("bd-of-list") ? $("bd-of-list").scrollTop : 0;
 $("bd-of-side").innerHTML = sideHTML();
@@ -192,12 +193,22 @@ sayDraw();
 }
 function sideHTML() {
 var cur = (window.BD_SITES || []).filter(function (s) { return E.REPO && E.REPO.repo === s.repo; })[0] || { name: site().name };
-var sites = (window.BD_SITES || []).map(function (s) { return '<button class="bd-of-siteopt' + (cur.repo === s.repo ? " is-on" : "") + '" data-do="site-go" data-v="' + esc(s.repo) + '">' + esc(s.name) + '<span>' + esc(s.domain) + "</span></button>"; }).join("");
-var h = '<div class="bd-of-brand"><button class="bd-of-switch" data-do="switch" aria-expanded="' + U.pop + '"><strong>' + esc(cur.name) + "</strong><span>" + esc(cur.domain || "") + '</span><i aria-hidden="true">⌃⌄</i></button>' + (U.pop ? '<div class="bd-of-sites">' + sites + "</div>" : "") + "</div>";
-h += '<div class="bd-of-add"><button class="bd-of-chip is-quiet" data-do="add-page"><span class="bd-of-plus" aria-hidden="true">+</span>page</button><button class="bd-of-chip is-quiet" data-do="add-sheet"><span class="bd-of-plus" aria-hidden="true">+</span>sheet</button></div>';
+var h = '<div class="bd-of-add"><button class="bd-of-chip is-quiet" data-do="add-page"><span class="bd-of-plus" aria-hidden="true">+</span>page</button><button class="bd-of-chip is-quiet" data-do="add-sheet"><span class="bd-of-plus" aria-hidden="true">+</span>sheet</button></div>';
 h += '<div class="bd-of-list" id="bd-of-list">' + listHTML() + "</div>";
+/* THE SITE PICKER SITS AT THE FOOT OF THE TIMELINE; TAPPED, THE SITE'S OWN TOOLS OPEN UPWARDS FROM IT (the right panel keeps what is selected) */
+h += '<div class="bd-of-brand' + (U.pop ? " is-open" : "") + '">' + (U.pop ? '<div class="bd-of-sitep" id="bd-of-sitep">' + sitePanelHTML(cur) + "</div>" : "") + '<button class="bd-of-switch" data-do="switch" aria-expanded="' + U.pop + '"><strong>' + esc(cur.name) + "</strong><span>" + esc(cur.domain || "") + '</span><i aria-hidden="true">' + (U.pop ? "⌄" : "⌃") + "</i></button></div>";
 return h;
 }
+function sitePanelHTML(cur) {
+var others = (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; });
+var h = '<div class="bd-of-stabs">' + seg("stab", U.stab || "type", [["type", "Type"], ["colours", "Colours"], ["frame", "Frame"], ["motion", "Motion"], ["vault", "Vault"]]) + "</div>";
+var r = B(siteBar());
+if (r.name) h += '<div class="bd-of-name">' + r.name + "</div>";
+SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + x[0] + '"><h3>' + (r.heads && r.heads[x[0]] || x[1]) + "</h3>" + r[x[0]] + "</section>"; });
+if (others.length) h += '<div class="bd-of-sites">' + others.map(function (x) { return '<button class="bd-of-siteopt" data-do="site-go" data-v="' + esc(x.repo) + '">Switch to ' + esc(x.name) + "<span>" + esc(x.domain) + "</span></button>"; }).join("") + "</div>";
+return h;
+}
+function drawSite() { var n = $("bd-of-sitep"); if (n) { var k = n.scrollTop; n.innerHTML = sitePanelHTML((window.BD_SITES || []).filter(function (x) { return E.REPO && E.REPO.repo === x.repo; })[0] || { name: site().name }); n.scrollTop = k; } }
 function headHTML() {
 return '<div class="bd-of-views"><div class="bd-of-seg"><button data-do="view" data-v="explode">Explode</button><button data-do="view" data-v="flat">Flat</button><button data-do="view" data-v="isolate">Isolate</button><button data-do="view" data-v="window">Window</button></div><input type="range" class="bd-of-rule" id="bd-of-rule" min="0" max="300" step="1" value="' + U.r + '" aria-label="Explode, flat, isolate, window"></div><div class="bd-of-seg bd-of-eyes"><button class="bd-of-eye bd-of-ico' + (U.eye ? " is-on" : "") + '" data-do="eye" aria-pressed="' + !!U.eye + '" aria-label="Real pages, moving and clickable" title="Real pages"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="bd-of-pen bd-of-ico' + (U.pen ? " is-on" : "") + '" data-do="pen" aria-pressed="' + !!U.pen + '" aria-label="Edit what you tap" title="Edit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button></div><div class="bd-of-seg"><button class="bd-of-homev' + (U.homev ? " is-on" : "") + '" data-do="homev" aria-pressed="' + !!U.homev + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 6c-2-1.4-5-2-8-2v14c3 0 6 .6 8 2 2-1.4 5-2 8-2V4c-3 0-6 .6-8 2z"/><path d="M12 6v14"/></svg>Cover</button>' + (U.homev ? (U.homeEdit ? '<button class="is-on" data-do="home-yes">Save</button><button data-do="home-no">Cancel</button>' : '<button class="bd-of-ico" data-do="home-edit" aria-label="Choose the cover: move around the site, then Save" title="Choose the cover"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button>') : "") + '</div><span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + '>Phone</button></div>';
 }
@@ -211,7 +222,7 @@ return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet" data-d
 function heads() { $("bd-of-head").innerHTML = headHTML(); $("bd-of-acts").innerHTML = actsHTML(); }
 function drawList() { var n = $("bd-of-list"); if (n) { var k = n.scrollTop; n.innerHTML = listHTML(); n.scrollTop = k; fitLabels(); } }
 function drawTabs() { var n = $("bd-of-tabs"); if (n) n.innerHTML = tabsHTML(); }
-function drawBar() { var n = $("bd-of-bar"); if (n) n.innerHTML = barHTML(); drawTabs(); }
+function drawBar() { var n = $("bd-of-bar"); if (n) n.innerHTML = barHTML(); drawTabs(); drawSite(); }
 
 /* LEFT: EVERY SHEET SMALL AT ITS TRUE SHAPE ON THE RED LINE */
 function stackOf(q) {
@@ -483,7 +494,7 @@ var Ex = exAmt(), I = isoAmt(), all = Math.max(0, 1 - Ex * 4);
 var ids = {};
 K().forEach(function (k, i) {
 var on = fk && k.id === fk.id;
-var op = U.eye || U.pen ? all * (1 - winAmt()) : 0;
+var op = U.eye || U.pen ? all * (1 - winAmt()) * (on ? 1 : 1 - I) : 0;
 E.sheetGeo(i, phone()).slots.forEach(function (sl) {
 if (!sl || !sl.q) return;
 var id = k.id + "|" + sl.q.id;
@@ -560,19 +571,19 @@ var t = DRAG && DRAG.t ? DRAG.t : view(box);
 T = t;
 var v = V(), Ex = exAmt(), I = isoAmt(), W = winAmt(), fk = focusK(), sel = U.k, h = "", top = "";
 var names = Math.max(0, 1 - Ex / 0.4).toFixed(2);
-var gap = box.clientHeight * 0.2;
-/* EXPLODE: EVERY LAYER ONE STEP APART (underneath · sheets from the bottom · the window); THE CHOSEN SHEET HAS A WIDER STEP ON BOTH SIDES */
-var ZS = {}, zc = 0, zN = K().length;
-for (var zi = zN - 1; zi >= 0; zi--) { var zon = fk && K()[zi].id === fk.id; zc += gap * (zon ? 1.9 : 1); ZS[zi] = zc; if (zon) zc += gap * 0.9; }
-var zTop = zc + gap;
+var gap = box.clientHeight * 0.13;
+/* EXPLODE (Walid, 1 Dec): EVERY LAYER EXACTLY ONE TIGHT STEP APART — underneath · sheets from the bottom · the window */
+var ZS = {}, zN = K().length;
+for (var zi = 0; zi < zN; zi++) ZS[zi] = gap * (zN - zi);
+var zTop = gap * (zN + 1);
 var ZL = function (z) { return Ex > 0 ? '<div class="bd-of-layer" style="transform:translateZ(' + (z * Ex).toFixed(1) + 'px)">' : ""; }, ZE = Ex > 0 ? "</div>" : "";
-var fade = function (on) { return I > 0 && !on && !U.eye ? "opacity:" + (1 - I).toFixed(2) + ";" : ""; };
+var fade = function (on) { return I > 0 && !on ? "opacity:" + (1 - I).toFixed(2) + ";" : ""; };
 h += ZL(0) + '<div class="bd-of-mu" data-do="desel" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + fade(false) + '"><span style="opacity:' + names + '">underneath</span></div>' + ZE;
 var list = K().map(function (k, i) { return i; }).reverse();
 if (sel && Ex === 0) list.sort(function (a, b) { return (K()[a].id === sel) - (K()[b].id === sel); });
 list.forEach(function (i) {
 var k = K()[i], g = E.sheetGeo(i, phone()), dy = lift(i), on = fk && k.id === fk.id;
-if (I >= 1 && !on && !U.eye) return;
+if (I >= 1 && !on) return;
 var org = { l: t.ox + g.rect.l * t.s, t: t.oy + (g.rect.t + dy) * t.s };
 var lk = sheetLook(k);
 h += ZL(ZS[i]);
@@ -659,15 +670,11 @@ function group(inner, wrap) { return '<span class="bd-of-crg' + (wrap ? " is-wra
 function path(g) { return g.map(function (x, i) { return i ? x.replace(/^(<span class="bd-of-crg[^"]*">)/, "$1" + SEP) : x; }).join(""); }
 function tabsHTML() {
 var g = [];
-if (U.tab === "site") {
-g.push(group(crumb("Site", "tab", "site", true, "is-root")));
-g.push(group([["type", "Type"], ["colours", "Colours"], ["frame", "Frame"], ["motion", "Motion"], ["vault", "Vault"]].map(function (x) { return crumb(x[1], "stab", x[0], U.stab === x[0]); }).join(""), true));
-return path(g);
-}
+
 var p = page(U.p), top = p ? (p.parent ? page(p.parent) : p) : (U.tab === "posts" || U.tab === "blog") ? page(U.blog) : null;
 var blog = top && isBlog(top) ? top : null, k = selK() || (top ? sheetOf(top.id) : null), e = mode() === "window" && p ? elOf(U.el) : null;
 var here = function (id) { return U.p === id && !U.tab && !e; };
-g.push(group(crumb("Site", "tab", "site", false, "is-root")));
+g.push(group(crumb("Site", "switch", null, !!U.pop, "is-root")));
 if (k) {
 g.push(group(crumb(esc(k.name || "Sheet"), "sheet", k.id, !U.p && !U.tab, "is-root")));
 g.push(group((k.pages || []).map(function (id) { var q = page(id); return q ? crumb(esc(nameOf(q)), "page", id, here(id)) : ""; }).join("")));
@@ -733,7 +740,6 @@ return h;
 }
 function barRows() {
 var m = mode();
-if (U.tab === "site") return siteBar();
 if (U.tab === "posts") return postsBar();
 if (U.tab === "blog") return blogBar();
 if (U.tab === "books") return booksBar();
@@ -846,9 +852,14 @@ function siteBar() {
 var s = site(), st = s.styles || {}, b = st.body || {}, hd = st.heading || {}, L = s.layers || {}, c = s.colors || {};
 var dev = phone() ? "phone" : "desktop", r = B({ name: nameField("Site", "site.name", s.name || "") });
 if (U.stab === "type") {
-var dl = '<datalist id="bd-of-fonts">' + FONTS.map(function (f) { return '<option value="' + esc(f) + '">'; }).join("") + "</datalist>";
-r.style = F("Font A", '<input type="text" class="bd-of-in" list="bd-of-fonts" data-set="site.sans" value="' + esc(s.sans || "") + '">' + dl) + F("Font B", '<input type="text" class="bd-of-in" list="bd-of-fonts" data-set="site.mono" value="' + esc(s.mono || "") + '">');
-r.style += F("Text in", seg("font.body", b.font || "sans", [["sans", "A"], ["mono", "B"]])) + F("Text size · " + dev, num(phone() ? "style.body.sizeM" : "style.body.size", phone() ? b.sizeM : b.size, phone() ? String(b.size || "") : "")) + F("Headings in", seg("font.heading", hd.font || "sans", [["sans", "A"], ["mono", "B"]])) + F("Heading size · " + dev, num(phone() ? "style.heading.sizeM" : "style.heading.size", phone() ? hd.sizeM : hd.size, phone() ? String(hd.size || "") : ""));
+r.heads = { style: "Text", layout: "Headings", behave: "Links" };
+r.style = typeRole("body", b, dev);
+r.layout = typeRole("heading", hd, dev);
+var lk = s.link || {}, line = lk.line || (s.link ? "line" : "");
+r.behave = F("Line under links", seg("lnk", "line=" + (line || "line"), [["line=none", "None"], ["line=line", "Line"], ["line=dotted", "Dotted"], ["line=dashed", "Dashed"]]));
+r.behave += '<div class="bd-of-trio">' + F("Thickness", seg("lnk", "thick=" + (parseFloat(lk.thick) || 1), [["thick=1", "1"], ["thick=2", "2"], ["thick=3", "3"]])) + F("Gap", num("link.gap", lk.gap, "3")) + "</div>";
+r.behave += F("Colour", '<div class="bd-of-chips">' + '<button class="bd-of-chip ' + (lk.color ? "is-quiet" : "is-on") + '" data-do="lnk" data-v="color=">As the text</button></div>' + swatches("link.color", lk.color || ""));
+r.behave += F("When touched", seg("lnk", "hover=" + (lk.hover || "none"), [["hover=none", "Nothing"], ["hover=dim", "Fades"], ["hover=line", "Line changes"]]));
 }
 if (U.stab === "colours") r.style = F("Page", '<input type="color" class="bd-of-pick is-big" data-set="color.page" value="' + esc(c.page || "#ffffff") + '">') + F("Text", '<input type="color" class="bd-of-pick is-big" data-set="color.ink" value="' + esc(c.ink || "#111111") + '">') + F("Lines", '<input type="color" class="bd-of-pick is-big" data-set="color.rule" value="' + esc(c.rule || "#111111") + '">');
 if (U.stab === "frame") {
@@ -862,6 +873,26 @@ r.behave = F("Sheets leave by", seg("move", L.trans || "slide", MOVES)) + F("Tow
 }
 if (U.stab === "vault") r.behave = F("Vault", '<div class="bd-of-chips">' + VAULT.map(function (x) { return '<button class="bd-of-chip' + (U.back[x[0]] ? " is-on" : " is-quiet") + '" data-do="vault" data-v="' + x[0] + '">' + esc(x[1]) + "</button>"; }).join("") + "</div>");
 return r;
+}
+/* ONE TEXT ROLE (Text or Headings): its font from a list of faces, each shown in itself; size, line height, spacing; capitals. The engine has two faces (site.sans, site.mono) and each role points at one; picking a face fills the slot this role can have to itself */
+function fontOfRole(role) { var s = site(), st = s.styles[role] || {}; return (st.font === "mono" ? s.mono : s.sans) || ""; }
+function typeRole(role, st, dev) {
+var f = fontOfRole(role), ph = phone(), open = U.fontOpen === role, h = "";
+h += F("Font", '<button class="bd-of-font' + (open ? " is-on" : "") + '" data-do="fontopen" data-v="' + role + '" style="font-family:\'' + esc(f) + '\'">' + esc(f || "Choose") + '<i aria-hidden="true">' + (open ? "⌃" : "⌄") + "</i></button>");
+if (open) h += '<div class="bd-of-fonts">' + FONT_GROUPS.map(function (g) { return '<p>' + g[0] + "</p>" + g[1].map(function (n) { return '<button class="' + (n === f ? "is-on" : "") + '" data-do="fontset" data-v="' + role + "|" + esc(n) + '" style="font-family:\'' + esc(n) + '\'">' + esc(n) + "</button>"; }).join(""); }).join("") + "</div>";
+h += '<div class="bd-of-trio">' + F("Size · " + dev, num(ph ? "style." + role + ".sizeM" : "style." + role + ".size", ph ? st.sizeM : st.size, ph ? String(st.size || "") : "px")) + F("Line height", num(ph ? "style." + role + ".lhM" : "style." + role + ".lh", ph ? st.lhM : st.lh, ph ? String(st.lh || "") : "px")) + F("Spacing", num("style." + role + ".tracking", st.tracking || "", "0")) + "</div>";
+h += F("Letters", seg("tcase", role + "|" + (st.textCase || "none"), [[role + "|none", "As typed"], [role + "|uppercase", "CAPITALS"], [role + "|lowercase", "lower"]]));
+return h;
+}
+var fontsLoaded = false;
+function loadFonts() {
+if (fontsLoaded) return;
+fontsLoaded = true;
+var n = FONTS.filter(function (x) { return ["Arial", "Helvetica Neue"].indexOf(x) < 0; });
+var l = document.createElement("link");
+l.rel = "stylesheet";
+l.href = "https://fonts.googleapis.com/css2?" + n.map(function (x) { return "family=" + x.replace(/ /g, "+"); }).join("&") + "&display=swap";
+document.head.appendChild(l);
 }
 function elOf(id) { var p = page(U.p); return p ? p.els.filter(function (x) { return x.id === id; })[0] : null; }
 function chip(act, v, label, cls) { return '<button class="bd-of-chip ' + (cls || "is-quiet") + '" data-do="' + act + '"' + (v != null ? ' data-v="' + esc(v) + '"' : "") + ">" + label + "</button>"; }
@@ -1421,7 +1452,23 @@ draw();
 view: function (v) { U.homev = false; U.homeEdit = false; U.tab = U.tab === "site" ? "site" : ""; animTo({ explode: 0, flat: 100, isolate: 200, window: 300 }[v]); },
 device: function (v) { U.device = v; U.say = ""; keepUI(); draw(); },
 tab: function (v) { U.tab = U.tab === v ? "" : v; U.confirm = ""; U.say = ""; draw(); },
-stab: function (v) { U.stab = v; drawTabs(); drawBar(); },
+stab: function (v) { U.stab = v; U.fontOpen = ""; drawTabs(); drawBar(); },
+fontopen: function (v) { U.fontOpen = U.fontOpen === v ? "" : v; loadFonts(); drawSite(); },
+fontset: function (v) {
+var a = v.split("|"), role = a[0], name = a[1], other = role === "body" ? "heading" : "body";
+U.fontOpen = "";
+change(function () {
+var s = site(), st = s.styles, me = st[role], ot = st[other];
+var slot = function (x) { return x && x.font === "mono" ? "mono" : "sans"; };
+if (fontOfRole(other) === name && ot) { me.font = slot(ot); return; }
+if (ot && slot(me) === slot(ot)) me.font = slot(me) === "mono" ? "sans" : "mono";
+s[slot(me)] = name;
+if (E.ensureFont) try { E.ensureFont(name); } catch (err) {}
+});
+},
+tcase: function (v) { var a = v.split("|"); change(function () { var st = site().styles[a[0]]; if (st) st.textCase = a[1]; }); },
+lnk: function (v) { var a = v.split("="); change(function () { var s = site(); s.link = s.link || {}; s.link[a[0]] = a[1]; }); },
+"link.color": function (v) { change(function () { var s = site(); s.link = s.link || {}; s.link.color = v; }); },
 sheet: function (v) { U.k = v; U.p = ""; U.el = ""; U.tab = ""; U.confirm = ""; say(""); if (mode() === "window") { draw(); animTo(200); } else draw(); },
 page: function (v) { pick(v); say(""); draw(); },
 desel: function () { U.k = ""; U.p = ""; U.el = ""; U.tab = ""; U.confirm = ""; say(""); draw(); },
@@ -1709,8 +1756,9 @@ else if (a[0] === "site") {
 if (a[1] === "dur") s.layers.dur = parseInt(v, 10) || 700;
 else s[a[1]] = /^(pad|mt|mb)$/.test(a[1]) ? parseFloat(v) || 0 : v;
 }
-else if (a[0] === "style") { var st = s.styles[a[1]]; if (st) st[a[2]] = v === "" ? "" : parseFloat(v) || 0; }
+else if (a[0] === "style") { var st = s.styles[a[1]]; if (st) st[a[2]] = v === "" ? "" : parseFloat(v) || 0; if (st && a[2] === "lh" && st.lh) st.lh = st.lh; }
 else if (a[0] === "color") { s.colors = s.colors || {}; s.colors[a[1]] = v; }
+else if (a[0] === "link") { s.link = s.link || {}; s.link[a[1]] = v; }
 else if (a[0] === "look") setLook(a[1], a[1] === "thick" ? parseFloat(v) || 0 : v);
 else if (a[0] === "pbox" && p) { p.box = p.box || {}; var pv = String(v).trim(); if (pv === "") delete p.box[a[1]]; else p.box[a[1]] = pv; }
 else if (a[0] === "kbox" && k) { k.box = k.box || {}; var kv = String(v).trim(), kn = parseFloat(kv); if (kv === "" || isNaN(kn)) delete k.box[a[1]]; else k.box[a[1]] = String(kn); }
