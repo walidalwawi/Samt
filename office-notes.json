@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 46,
+ "next": 47,
  "items": [
   {
    "n": 1,
@@ -1315,6 +1315,34 @@
    "vh": 1106,
    "office": "76",
    "at": "2026-12-01T19:15:08.587Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 46,
+   "text": "Thoaw tabs are so tight .. why can’t we just have symbols when a tab is selcted we can reveal the tab name next to the symbol.. applied everywhere possible",
+   "site": "samt",
+   "view": "explode",
+   "device": "desktop_windows",
+   "path": "",
+   "area": "tools",
+   "el": {
+    "tag": "BUTTON",
+    "text": "tune Content",
+    "do": "ttab",
+    "v": "content",
+    "cls": "is-on",
+    "field": ""
+   },
+   "anchor": "#bd-of-tools",
+   "px": 67.3,
+   "py": 28.4,
+   "where": "samt · explode · desktop_windows · tools · tune Content",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "76",
+   "at": "2026-12-01T19:16:46.625Z",
    "status": "open",
    "reply": ""
   }
