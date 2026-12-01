@@ -231,7 +231,7 @@ var st = '<span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + "
 if (U.confirm === "discard") return st + '<span class="bd-of-btns"><button class="bd-of-chip is-main" data-do="discard-yes">Discard changes</button><button class="bd-of-chip is-quiet" data-do="no-head">Keep</button></span>';
 return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard"' + (E.hasDraft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
 }
-function heads() { $("bd-of-head").innerHTML = headHTML(); $("bd-of-head").classList.toggle("is-home", !!U.homev); rulerSync(); var a = $("bd-of-acts"); if (a) a.innerHTML = actsHTML(); if (window.bdNtBtn) window.bdNtBtn(); }
+function heads() { $("bd-of-head").innerHTML = headHTML(); $("bd-of-head").classList.toggle("is-home", !!U.homev); rulerSync(); var mp = $("bd-of-map"); if (mp) mp.classList.toggle("is-homeedit", !!U.homev && !!U.homeEdit); var a = $("bd-of-acts"); if (a) a.innerHTML = actsHTML(); if (window.bdNtBtn) window.bdNtBtn(); }
 function drawList() { var n = $("bd-of-list"); if (n) { var k = n.scrollTop; n.innerHTML = listHTML(); n.scrollTop = k; fitLabels(); } }
 function drawTabs() { var n = $("bd-of-tabs"); if (n) n.innerHTML = U.pop ? "" : tabsHTML(); }
 function drawBar() { var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; n.innerHTML = U.pop ? sitePanelHTML(curSite()) : barHTML(); if (U.pop) n.scrollTop = k; } drawTabs(); drawSite(); }
@@ -1268,8 +1268,8 @@ if (U.el === e.id) n.open = true;
 /* ONE CLICK LISTENER PER FRAME: WITH REAL PAGES ON THE SAME FRAME CARRIES ON TO OTHER PAGES AND IS HOOKED AGAIN FOR EACH */
 if (!fd.bdClick) fd.defaultView.addEventListener("click", function (ev) {
 var t = ev.target, blk = t.closest ? t.closest("[data-of]") : null, a = t.closest ? t.closest("a[href]") : null;
-/* COVER VIEW: THE SITE MOVES AND SCROLLS LIKE THE REAL ONE (NOTHING IS PICKED); THE PEN BESIDE COVER ONLY SAVES A NEW COVER */
-if (U.homev) blk = null;
+/* COVER VIEW: A STILL PICTURE (no taps, no scrolling) UNTIL THE PEN BESIDE COVER IS ON; THEN THE SITE MOVES (NOTHING IS PICKED) */
+if (U.homev) { if (!U.homeEdit) { ev.preventDefault(); ev.stopPropagation(); return; } blk = null; }
 /* EYE AND PEN BOTH OFF: THE PAGE IS A STILL PICTURE. EYE: THE SITE MOVES, NOTHING IS PICKED. PEN: TAPS EDIT, NOTHING MOVES */
 else if (!U.eye && !U.pen) { ev.preventDefault(); ev.stopPropagation(); return; }
 else if (!U.pen) blk = null;
