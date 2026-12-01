@@ -2438,6 +2438,166 @@ background: var(--of-card);
 .bd-of-side > .bd-of-add .bd-of-addb {
 top: calc(50% - 20px);
 }
+/* THEME · DRAWING (Walid, 1 Dec; references: dotted isometric layers, a tree diagram, a node canvas). Same layout, same controls and sizes;
+only the look changes. Mono is for labels only, never for what is typed or tapped. */
+html.is-th-draw {
+--of-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+--of-dotc: rgba(20, 20, 20, 0.16);
+}
+html.is-th-draw body,
+html.is-th-draw .bd-of-app {
+background: linear-gradient(180deg, #e6e5e0 0%, #b9b8b3 100%) fixed;
+}
+html.is-th-draw .bd-of-tools,
+html.is-th-draw .bd-of-main > .bd-of-head,
+html.is-th-draw .bd-of-side > .bd-of-add,
+html.is-th-draw .bd-of-side > .bd-of-acts {
+background: rgba(255, 255, 255, 0.86);
+box-shadow: 0 0 0 0.5px rgba(20, 20, 20, 0.14);
+-webkit-backdrop-filter: blur(10px);
+backdrop-filter: blur(10px);
+}
+html.is-th-draw .bd-of-main > .bd-of-head {
+border-radius: 12px;
+margin-bottom: 10px;
+}
+html.is-th-draw .bd-of-tools {
+border-radius: 12px;
+}
+html.is-th-draw .bd-of-side > .bd-of-add {
+border-radius: 12px;
+}
+html.is-th-draw .bd-of-side > .bd-of-acts {
+margin: 10px 16px 0 0;
+padding: 10px 12px;
+border-radius: 12px;
+}
+/* MAP: THE GROUND SHOWS THROUGH; WINDOW KEEPS ITS WHITE */
+html.is-th-draw .bd-of-map {
+border-radius: 12px;
+background: transparent;
+box-shadow: 0 0 0 0.5px rgba(20, 20, 20, 0.14);
+}
+html.is-th-draw .bd-of-map.is-win {
+background: rgba(255, 255, 255, 0.5);
+}
+/* SHEETS: DOTTED PAPER, THE CHOSEN ONE IN ONE SOLID LINE WITH A RED WASH */
+html.is-th-draw .bd-of-ms {
+border: 2.5px dotted rgba(20, 20, 20, 0.7);
+border-radius: 12px;
+}
+html.is-th-draw .bd-of-ms.is-sel {
+border: 2px solid #141414;
+box-shadow: none;
+}
+html.is-th-draw .bd-of-ms.is-sel::after,
+html.is-th-draw .bd-of-map.is-iso .bd-of-ms.is-sel::after {
+border-radius: 10px;
+background: rgba(224, 49, 43, 0.08);
+}
+html.is-th-draw .bd-of-mp {
+border: 1.5px dotted rgba(20, 20, 20, 0.55);
+border-radius: 8px;
+background-color: rgba(255, 255, 255, 0.22) !important;
+}
+html.is-th-draw .bd-of-map.is-win .bd-of-mp {
+background-color: transparent !important;
+}
+html.is-th-draw .bd-of-mp.is-sel {
+border: 1.5px solid var(--of-red);
+background-color: rgba(224, 49, 43, 0.08);
+}
+html.is-th-draw .bd-of-mp em {
+font: 400 11px/1.2 var(--of-mono);
+letter-spacing: 0.06em;
+text-transform: uppercase;
+font-style: normal;
+}
+html.is-th-draw .bd-of-mu,
+html.is-th-draw .bd-of-map .bd-of-mu,
+html.is-th-draw .bd-of-map.is-iso .bd-of-mu {
+border: 1.5px dashed rgba(20, 20, 20, 0.35);
+border-radius: 12px;
+background-color: rgba(255, 255, 255, 0.25) !important;
+background-image: repeating-linear-gradient(135deg, rgba(20, 20, 20, 0.08) 0 1px, transparent 1px 7px) !important;
+}
+html.is-th-draw .bd-of-mn {
+display: flex;
+align-items: center;
+gap: 6px;
+font: 500 11px/1 var(--of-mono);
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: #141414;
+}
+html.is-th-draw .bd-of-mn::before {
+content: "";
+width: 6px;
+height: 6px;
+background: currentColor;
+}
+html.is-th-draw .bd-of-ms.is-sel .bd-of-mn {
+color: var(--of-red);
+}
+/* TOOLS: SECTION HEADS AS "■ STYLE", LABELS IN MONO, DASHED RULES */
+html.is-th-draw .bd-of-sec h3 {
+display: flex;
+align-items: center;
+gap: 8px;
+font: 500 11px/1 var(--of-mono);
+letter-spacing: 0.08em;
+}
+html.is-th-draw .bd-of-sec h3::before {
+content: "";
+width: 7px;
+height: 7px;
+background: #141414;
+}
+html.is-th-draw .bd-of-sec {
+border-top-style: dashed;
+}
+html.is-th-draw .bd-of-f label,
+html.is-th-draw .bd-of-switch span,
+html.is-th-draw .bd-of-status {
+font-family: var(--of-mono);
+font-weight: 400;
+letter-spacing: 0.03em;
+}
+html.is-th-draw .bd-of-addb {
+font-family: var(--of-mono);
+}
+/* TIMELINE: A DOT GRID CANVAS, SHEETS AS SOFT WHITE CARDS */
+html.is-th-draw .bd-of-list {
+background-image: radial-gradient(var(--of-dotc) 1px, transparent 1.2px);
+background-size: 16px 16px;
+background-position: 8px 8px;
+}
+html.is-th-draw .bd-of-side {
+background: rgba(255, 255, 255, 0.55);
+border-radius: 12px;
+}
+html.is-th-draw .bd-of-mini {
+border: 0.75px solid rgba(20, 20, 20, 0.55);
+border-radius: 6px;
+box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+html.is-th-draw .bd-of-row.is-sel .bd-of-mini {
+border-color: #141414;
+box-shadow: 0 0 0 1.5px var(--of-red), 0 3px 10px rgba(0, 0, 0, 0.06);
+}
+html.is-th-draw .bd-of-mat {
+border-radius: 8px;
+border-style: dotted;
+border-width: 1.5px;
+background: rgba(255, 255, 255, 0.35);
+}
+html.is-th-draw .bd-of-u {
+border-radius: 6px;
+}
+html.is-th-draw .bd-of-cap {
+font-family: var(--of-mono);
+letter-spacing: 0.08em;
+}
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,

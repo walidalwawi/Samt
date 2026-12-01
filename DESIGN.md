@@ -101,3 +101,4 @@ Rules Walid set. Each one comes from something he said or showed. Read this befo
 - Only one page on the whole site may be pinned ("Always on screen"). A pinned sheet always rests on its pinned page; the cover only chooses where the site opens.
 - A page’s Style and Layout each start with a two-way choice: Style Sheet | Card, Layout Site | Card. Following shows no fields; Card shows them.
 - One top band: the site button, the view bar and the + page / + sheet mat are the same height and start on one line; what sits in them is centred. Controls on one row line up with each other.
+- Second theme, Drawing (Site tools → Vault → Office look): dotted paper, the chosen sheet solid, mono capitals for labels only, dot-grid timeline. It changes only the look; layout, sizes and the red / blue rules stay.
