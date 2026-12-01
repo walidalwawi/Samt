@@ -675,9 +675,7 @@ var BD_DATA = {"site":"Samt","menu":false,"groups":[{"label":"","items":[{"title
 {"section":"","slug":"art-in-times-of-crisis","num":"","title":"Art In Times Of Crisis"},
 {"section":"","slug":"library","num":"","title":"Library"},
 {"section":"","slug":"about","num":"","title":"About"},
-{"section":"","slug":"f","num":"","title":"FISH BIRD"},
-{"section":"","slug":"new-page","num":"","title":"New page"},
-{"section":"","slug":"new-page-2","num":"","title":"New page"}],"externals":[],"gDur":450};
+{"section":"","slug":"f","num":"","title":"FISH BIRD"}],"externals":[],"gDur":450};
 
 /* CHROME */
 function bdChrome(root, data, nav) {

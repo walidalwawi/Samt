@@ -21,8 +21,8 @@
    "ink": "#16140F",
    "rule": "#16140F"
   },
-  "sans": "Inter",
-  "mono": "Courier Prime",
+  "sans": "IBM Plex Sans Arabic",
+  "mono": "DM Mono",
   "fs": 23.5,
   "lh": 29.6,
   "ms": 16.5,
@@ -44,7 +44,7 @@
    "body": {
     "font": "sans",
     "size": 12,
-    "lh": 22,
+    "lh": 20,
     "sizeM": "",
     "lhM": 18,
     "weight": 400,
@@ -62,7 +62,7 @@
     "weight": "400",
     "italic": false,
     "textCase": "none",
-    "tracking": 0,
+    "tracking": "",
     "color": ""
    },
    "small": {
@@ -699,39 +699,6 @@
     "rim": {
      "sides": "trbl"
     }
-   },
-   {
-    "id": "ys6fwrqk",
-    "name": "Sheet 3",
-    "pages": [
-     "z03mkx2c"
-    ],
-    "restPage": "",
-    "edge": "left",
-    "edgeM": "top",
-    "rest": "still",
-    "peek": 200,
-    "peekM": 52,
-    "axis": "y",
-    "covers": "all",
-    "coverPages": [],
-    "color": "#ffffff",
-    "alpha": 0,
-    "blur": 0,
-    "shadow": "soft",
-    "grain": 0,
-    "nudge": 0,
-    "dur": "",
-    "box": {},
-    "pattern": "",
-    "patColor": "#000000",
-    "patSize": 28,
-    "patAlpha": 14,
-    "out": "hide",
-    "lv": "",
-    "arrive": "slide",
-    "main": "",
-    "hover": ""
    }
   ],
   "editor": {
@@ -865,13 +832,14 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",
    "thick": "1",
    "color": "",
-   "hover": "dim"
+   "hover": "dim",
+   "gap": "5"
   }
  },
  "order": [
@@ -884,9 +852,7 @@
   "1bp9xrs5",
   "b2lr3tkr",
   "nsye72w3",
-  "co7ol2c0",
-  "30834nkf",
-  "z03mkx2c"
+  "co7ol2c0"
  ],
  "pages": {
   "fji5ongj": {
@@ -4718,6 +4684,26 @@
      }
     },
     {
+     "id": "n8do561s",
+     "type": "indexlink",
+     "d": {
+      "x": 0,
+      "y": 50,
+      "w": 12,
+      "h": 3
+     },
+     "m": null,
+     "props": {
+      "label": "Index;",
+      "crumbs": true,
+      "sep": " / ",
+      "gap": 12,
+      "dim": 60,
+      "line": true,
+      "style": "body"
+     }
+    },
+    {
      "id": "gqwvu4fa",
      "type": "embed",
      "d": {
@@ -4731,6 +4717,28 @@
       "url": "",
       "title": "Video",
       "radius": ""
+     }
+    },
+    {
+     "id": "awka2di2",
+     "type": "sheetmenu",
+     "d": {
+      "x": 0,
+      "y": 56,
+      "w": 12,
+      "h": 6
+     },
+     "m": null,
+     "props": {
+      "menu": "",
+      "marker": ">",
+      "align": "right",
+      "style": "heading",
+      "gap": 4,
+      "gapM": 14,
+      "pad": 40,
+      "padM": 16,
+      "mark": ""
      }
     }
    ],
@@ -4751,96 +4759,6 @@
    },
    "pattern": "lined",
    "ownLayout": false
-  },
-  "30834nkf": {
-   "id": "30834nkf",
-   "title": "New page",
-   "h1": "",
-   "num": "",
-   "slug": "new-page",
-   "section": "",
-   "desc": "",
-   "header": true,
-   "layout": "master",
-   "css": "",
-   "els": [
-    {
-     "id": "lgyas2gf",
-     "type": "text",
-     "d": {
-      "x": 0,
-      "y": 0,
-      "w": 12,
-      "h": 4
-     },
-     "m": null,
-     "props": {
-      "html": "<p>Text to come.</p>",
-      "font": "sans",
-      "size": "body",
-      "indent": false,
-      "align": "left"
-     }
-    }
-   ],
-   "kind": "page",
-   "stack": [],
-   "pin": {
-    "place": "top",
-    "fixed": false,
-    "show": "all",
-    "pages": [],
-    "h": "",
-    "hM": "",
-    "gap": "",
-    "gapM": ""
-   },
-   "box": {}
-  },
-  "z03mkx2c": {
-   "id": "z03mkx2c",
-   "title": "New page",
-   "h1": "",
-   "num": "",
-   "slug": "new-page-2",
-   "section": "",
-   "desc": "",
-   "header": true,
-   "layout": "master",
-   "css": "",
-   "els": [
-    {
-     "id": "38mivk93",
-     "type": "text",
-     "d": {
-      "x": 0,
-      "y": 0,
-      "w": 12,
-      "h": 4
-     },
-     "m": null,
-     "props": {
-      "html": "<p>Text to come.</p>",
-      "font": "sans",
-      "size": "body",
-      "indent": false,
-      "align": "left"
-     }
-    }
-   ],
-   "kind": "page",
-   "stack": [],
-   "pin": {
-    "place": "top",
-    "fixed": false,
-    "show": "all",
-    "pages": [],
-    "h": "",
-    "hM": "",
-    "gap": "",
-    "gapM": ""
-   },
-   "box": {}
   }
  }
 }
