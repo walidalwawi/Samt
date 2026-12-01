@@ -621,7 +621,7 @@ if (U.p && (k.pages || []).indexOf(U.p) > -1) g.slots.forEach(function (sl) { if
 else if (!U.p) { top += handles(g.rect, t, "sheet") + sizeTag(g.rect, t, dy); top += guide(k, g, t); }
 }
 });
-var frame = '<div class="bd-of-scr' + (I > 0 ? " is-plain" : "") + '" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + (W > 0 ? "box-shadow:0 0 0 9999px rgba(255,255,255," + (W * 0.92).toFixed(2) + ");" : "") + '"><i></i><i></i><i></i><i></i></div>';
+var frame = '<div class="bd-of-scr' + (I > 0 ? " is-plain" : "") + '" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + (W > 0 ? "box-shadow:0 0 0 9999px rgba(255,255,255," + (W * 0.92).toFixed(2) + ");" : "") + '"><i></i><i></i><i></i><i></i>' + (I > 0 && W === 0 ? '<b class="bd-of-scrl">Screen</b>' : "") + "</div>";
 h += ZL(zTop) + frame + ZE;
 if (Ex > 0) h = '<div class="bd-of-stage3" style="transform:translateY(' + (gap * (K().length + 1) * 0.23 * Ex).toFixed(1) + "px) scale(" + (1 - 0.44 * Ex).toFixed(3) + ") rotateX(" + (56 * Ex).toFixed(1) + "deg) rotateZ(" + (-38 * Ex).toFixed(1) + 'deg)">' + h + "</div>";
 else h = dots(box, t) + (I > 0 && fk ? '<div class="bd-of-grid" style="' + pos(matOf(geo(fk)), t) + '"></div><div style="opacity:' + (1 - I).toFixed(2) + '">' + gridHTML(t) + "</div>" : gridHTML(t)) + h;
