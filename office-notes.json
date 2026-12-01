@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 33,
+ "next": 34,
  "items": [
   {
    "n": 1,
@@ -944,6 +944,34 @@
    "status": "done",
    "reply": "Fixed again (v47): in eye mode the blue dot is small and sits under the Window button without touching it.",
    "doneAt": "2026-12-01T10:23:04.324372+00:00"
+  },
+  {
+   "n": 33,
+   "text": "Remove this gap connect the panel",
+   "site": "walidalwawi",
+   "view": "window",
+   "device": "desktop",
+   "path": "Cover › Menu › [Index]",
+   "area": "tools",
+   "el": {
+    "tag": "DIV",
+    "text": "Walid Al Wawi walidalwawi.com › Cover › Menu Index Page STYLE Thicknes",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-tools",
+    "field": ""
+   },
+   "anchor": "#bd-of-tools",
+   "px": 73.2,
+   "py": 7,
+   "where": "walidalwawi · window · desktop · Cover › Menu › [Index] · tools · Walid Al Wawi walidalwawi.com › Cover › ",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "49",
+   "at": "2026-12-01T11:08:05.572Z",
+   "status": "open",
+   "reply": ""
   }
  ]
 }
