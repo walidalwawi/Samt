@@ -78,7 +78,7 @@ display: none;
 /* FRAME */
 .bd-of-app {
 display: grid;
-grid-template-columns: clamp(264px, 24vw, 300px) minmax(0, 1fr) clamp(230px, 21vw, 290px);
+grid-template-columns: clamp(264px, 24vw, 300px) minmax(0, 1fr) max(clamp(230px, 21vw, 290px), var(--of-sidew, 0px));
 grid-template-rows: minmax(0, 1fr);
 height: 100%;
 height: 100dvh;
@@ -2956,12 +2956,21 @@ background: rgba(255, 255, 255, 0.86);
 html.is-th-draw .bd-of-tools > .bd-of-acts .bd-of-btns {
 gap: 6px;
 min-width: 0;
+flex-wrap: wrap;
 }
 html.is-th-draw .bd-of-tools > .bd-of-acts .bd-of-btns > * {
 flex: 0 0 auto;
 }
+html.is-th-draw .bd-of-tools > .bd-of-acts .bd-of-btns::after {
+content: "";
+order: 1;
+flex: 0 0 100%;
+height: 0;
+}
 html.is-th-draw .bd-of-tools > .bd-of-acts .bd-of-btns > #bd-of-disc,
 html.is-th-draw .bd-of-tools > .bd-of-acts .bd-of-btns > #bd-of-pub {
+/* NOTHING CUT: Discard and Publish always take their own row together, under the icons */
+order: 2;
 flex: 1 1 0;
 min-width: 0;
 padding: 0 8px;

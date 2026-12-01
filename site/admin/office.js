@@ -481,6 +481,12 @@ meas(tmp);
 list.removeChild(tmp);
 Array.prototype.forEach.call(side.querySelectorAll(".bd-of-addb"), function (e) { var r = e.getBoundingClientRect(); if (r.width) { lo = Math.min(lo, r.left - r0.left); hi = Math.max(hi, r.right - r0.left); } });
 if (!(hi > lo)) return;
+/* NOTHING OUTSIDE ITS COLUMN: when the timeline needs more room than its column (a two-window sheet on a narrow iPad), the column widens to fit and the map gives way */
+var app = side.closest(".bd-of-app"), need = Math.ceil(hi - lo + 24);
+if (app && !centreList.busy) {
+var cur = parseFloat(app.style.getPropertyValue("--of-sidew")) || 0, chrome = side.offsetWidth - list.clientWidth, base = Math.min(290, Math.max(230, innerWidth * 0.21)), want = need + chrome > base ? need + chrome : 0;
+if (Math.abs(want - cur) > 2) { app.style.setProperty("--of-sidew", want + "px"); centreList.busy = true; try { centreList(); } finally { centreList.busy = false; } return; }
+}
 var dx = Math.round((list.clientWidth - (hi - lo)) / 2 - lo);
 side.style.setProperty("--of-dx", dx + "px");
 }
