@@ -119,7 +119,7 @@ b.id = "bd-nt-btn"; b.className = "bd-of-chip is-quiet bd-of-icon bd-nt-ui bd-nt
 host.insertBefore(b, host.firstChild);
 sync(b);
 }
-function sync(b) { var c = openList().length; b.classList.toggle("is-on", NT.on); b.setAttribute("aria-label", "Notes"); b.title = "Notes"; b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/><path d="M8.5 9h7M8.5 12.5h4"/></svg>' + (c ? '<span class="bd-nt-c">' + c + "</span>" : ""); }
+function sync(b) { var c = openList().length; b.classList.toggle("is-on", NT.on); b.setAttribute("aria-label", "Notes"); b.title = "Notes"; b.innerHTML = '<span class="bd-of-ic" aria-hidden="true">sticky_note_2</span>' + (c ? '<span class="bd-nt-c">' + c + "</span>" : ""); }
 function draw() {
 var L = layer();
 document.documentElement.classList.toggle("is-notes", NT.on);

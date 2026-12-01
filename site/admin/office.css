@@ -2979,6 +2979,83 @@ html.is-th-draw .bd-of-map.is-win,
 html.is-th-draw .bd-of-map.is-home {
 background: transparent;
 }
+/* ICONS: GOOGLE MATERIAL SYMBOLS, ALWAYS (DESIGN.md) — outlined, weight 300, no fill */
+.bd-of-ic {
+display: inline-block;
+font-family: "Material Symbols Outlined";
+font-weight: 300;
+font-style: normal;
+font-size: 20px;
+line-height: 1;
+letter-spacing: normal;
+text-transform: none;
+white-space: nowrap;
+-webkit-font-feature-settings: "liga";
+font-feature-settings: "liga";
+font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 20;
+}
+.bd-of-seg.is-icons button {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+}
+.bd-of-seg.is-device button {
+min-width: 44px;
+padding: 0 10px;
+}
+.bd-of-addb .bd-of-ic + .bd-of-ic {
+margin-left: -6px;
+}
+.bd-of-vseg .bd-of-ic {
+font-size: 18px;
+}
+.bd-of-vseg button:not(.is-ico) .bd-of-ic {
+margin-right: 4px;
+}
+.bd-of-name + .bd-of-stabs {
+margin-top: 12px;
+}
+/* FONT AND LETTERS ON ONE ROW */
+.bd-of-facerow {
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto;
+gap: 8px;
+align-items: center;
+}
+.bd-of-facerow .bd-of-seg {
+width: auto;
+flex: none;
+}
+.bd-of-facerow .bd-of-seg button {
+flex: none;
+min-width: 36px;
+padding: 0 8px;
+}
+/* DRAWING: CORNERS FOLLOW THE BODY — DEPT. RULE — ONE CORNER FOR EVERY SURFACE (10), ONE FOR EVERY CONTROL (6); A CONTROL INSIDE A TRACK = THE CONTROL CORNER MINUS THE TRACK'S 2px */
+html.is-th-draw {
+--of-cr: 6px;
+--of-cir: 4px;
+--of-r: 6px;
+--of-sr: 10px;
+}
+html.is-th-draw .bd-of-tools > .bd-of-brand {
+border-radius: var(--of-sr) var(--of-sr) 0 0;
+}
+html.is-th-draw .bd-of-tools > .bd-of-acts {
+border-radius: 0 0 var(--of-sr) var(--of-sr);
+}
+html.is-th-draw .bd-of-swap .bd-of-siteopt {
+border-radius: var(--of-sr);
+}
+/* DRAWING: NO MAT BEHIND THE VIEW BAR, IT SITS ON THE GROUND */
+html.is-th-draw .bd-of-main > .bd-of-head,
+html.is-th-draw .bd-of-main > .bd-of-head.is-home {
+background: none;
+box-shadow: none;
+border-radius: 0;
+-webkit-backdrop-filter: none;
+backdrop-filter: none;
+}
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,

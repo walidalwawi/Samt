@@ -198,7 +198,7 @@ sayDraw();
 function sideHTML() {
 var cur = (window.BD_SITES || []).filter(function (s) { return E.REPO && E.REPO.repo === s.repo; })[0] || { name: site().name };
 /* + PAGE AND + SHEET SIT EITHER SIDE OF THE RED LINE, AS ICONS ON FADED RED */
-var h = '<div class="bd-of-add"><button class="bd-of-addb is-pg" data-do="add-page" aria-label="Add a page" title="Add a page"><svg viewBox="0 0 28 20" width="28" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 6v8M1 10h8"/><rect x="14" y="2.5" width="11" height="15" rx="1"/></svg></button><button class="bd-of-addb is-sh" data-do="add-sheet" aria-label="Add a sheet" title="Add a sheet"><svg viewBox="0 0 34 20" width="34" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 6v8M1 10h8"/><rect x="13" y="5" width="19" height="10" rx="1"/></svg></button></div>';
+var h = '<div class="bd-of-add"><button class="bd-of-addb is-pg" data-do="add-page" aria-label="Add a page" title="Add a page">' + MS("add") + MS("crop_portrait") + '</button><button class="bd-of-addb is-sh" data-do="add-sheet" aria-label="Add a sheet" title="Add a sheet">' + MS("add") + MS("crop_landscape") + '</button></div>';
 h += '<div class="bd-of-list" id="bd-of-list">' + listHTML() + "</div>";
 /* LIVE · NOTES · UNDO · REDO · DISCARD · PUBLISH UNDER THE TIMELINE */
 if (!DRW()) h += '<div class="bd-of-acts" id="bd-of-acts">' + actsHTML() + "</div>";
@@ -206,9 +206,10 @@ return h;
 }
 function sitePanelHTML(cur) {
 var others = (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; });
-var h = '<div class="bd-of-stabs">' + seg("stab", U.stab || "type", [["type", "Type"], ["colours", "Colours"], ["frame", "Frame"], ["motion", "Motion"], ["vault", "Vault"]]) + "</div>";
-var r = B(siteBar());
+/* NAMING FIRST, THEN THE TABS (as a page or a sheet: name, then its settings); the tabs are icons */
+var r = B(siteBar()), h = "";
 if (r.name) h += '<div class="bd-of-name">' + r.name + "</div>";
+h += '<div class="bd-of-stabs">' + seg("stab", U.stab || "type", [["type", "Type", "text_fields"], ["colours", "Colours", "palette"], ["frame", "Frame", "crop_free"], ["motion", "Motion", "animation"], ["vault", "Vault", "inventory_2"]]) + "</div>";
 SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + x[0] + '"><h3>' + (r.heads && r.heads[x[0]] || x[1]) + "</h3>" + r[x[0]] + "</section>"; });
 return h;
 }
@@ -226,9 +227,9 @@ if (sw) sw.innerHTML = !U.pop ? "" : (window.BD_SITES || []).filter(function (x)
 var VST = ["explode", "flat", "isolate", "win-edit", "win-view", "cover-view", "cover-edit"];
 var VSPAN = { "win-view": ["win-edit", "win-view"], "cover-view": ["win-view", "cover-view"], "cover-edit": ["cover-view", "cover-edit"] };
 var VRED = [224, 49, 43], VBLUE = [45, 107, 228], VDRAG = null;
-var EYE_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-var PEN_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg>';
-var BOOK_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 6c-2-1.4-5-2-8-2v14c3 0 6 .6 8 2 2-1.4 5-2 8-2V4c-3 0-6 .6-8 2z"/><path d="M12 6v14"/></svg>';
+var EYE_SVG = MS("visibility");
+var PEN_SVG = MS("edit");
+var BOOK_SVG = MS("menu_book");
 function headHTML() {
 return '<div class="bd-of-views" id="bd-of-views"><div class="bd-of-vseg" id="bd-of-vseg"><i class="bd-of-vpill" id="bd-of-vpill"></i>' +
 '<button data-do="st" data-v="explode">Explode</button><button data-do="st" data-v="flat">Flat</button><button data-do="st" data-v="isolate">Isolate</button><button data-do="st" data-v="win-edit">Window</button>' +
@@ -237,7 +238,7 @@ return '<div class="bd-of-views" id="bd-of-views"><div class="bd-of-vseg" id="bd
 '<button class="is-ico is-join" data-do="st" data-v="cover-edit" aria-label="Choose the cover" title="Choose the cover">' + PEN_SVG + "</button>" +
 '</div><div class="bd-of-vrail" id="bd-of-vrail" aria-label="Slide between views"><div class="bd-of-vticks" id="bd-of-vticks"></div><i class="bd-of-vtri" id="bd-of-vtri"></i></div></div>' +
 (U.homev && U.homeEdit ? '<div class="bd-of-seg bd-of-vsave"><button class="is-on" data-do="home-yes">Save cover</button></div>' : "") +
-'<span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + ">Phone</button></div>";
+'<span class="bd-of-space"></span><div class="bd-of-seg is-icons is-device"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + ' aria-label="Desktop" title="Desktop">' + MS("desktop_windows") + '</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + ' aria-label="Phone" title="Phone">' + MS("smartphone") + "</button></div>";
 }
 /* WHICH OF THE SEVEN THE OFFICE IS ON NOW */
 function stNow() {
@@ -338,7 +339,7 @@ function actsHTML() {
 /* ASKING TO DISCARD: ONLY THE QUESTION'S TWO ANSWERS SHOW, SO PUBLISH (ALSO RED) NEVER SITS BESIDE IT */
 var st = '<span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + "</span>";
 if (U.confirm === "discard") return st + '<span class="bd-of-btns"><button class="bd-of-chip is-main" data-do="discard-yes">Discard changes</button><button class="bd-of-chip is-quiet" data-do="no-head">Keep</button></span>';
-return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard"' + (E.hasDraft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
+return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button><button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard"' + (E.hasDraft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
 }
 function heads() { $("bd-of-head").innerHTML = headHTML(); $("bd-of-head").classList.toggle("is-home", !!U.homev); rulerSync(); var mp = $("bd-of-map"); if (mp) mp.classList.toggle("is-homeedit", !!U.homev && !!U.homeEdit); $("bd-of-head").classList.toggle("is-homeedit", !!U.homev && !!U.homeEdit); var a = $("bd-of-acts"); if (a) a.innerHTML = actsHTML(); if (window.bdNtBtn) window.bdNtBtn(); }
 function drawList() { var n = $("bd-of-list"); if (n) { var k = n.scrollTop; n.innerHTML = listHTML(); n.scrollTop = k; fitLabels(); } }
@@ -989,7 +990,9 @@ A SECTION WITH NOTHING IN IT FOR THE SELECTION IS LEFT OUT. */
 var SECS = [["style", "Style"], ["layout", "Layout"], ["behave", "Behaviour"], ["content", "Content"], ["details", "Details"]];
 function B(o) { return Object.assign({ name: "", style: "", layout: "", behave: "", content: "", details: "", end: "" }, o || {}); }
 function F(label, inner, cls) { return '<div class="bd-of-f' + (cls ? " " + cls : "") + '">' + (label === "&nbsp;" ? "" : "<label>" + label + "</label>") + inner + "</div>"; }
-function seg(act, cur, opts) { return '<div class="bd-of-seg">' + opts.map(function (o) { return '<button data-do="' + act + '" data-v="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) ? ' class="is-on"' : "") + ">" + esc(o[1]) + "</button>"; }).join("") + "</div>"; }
+/* ICONS ARE ALWAYS GOOGLE MATERIAL SYMBOLS (DESIGN.md); an icon button keeps its word as aria-label and title */
+function MS(n) { return '<span class="bd-of-ic" aria-hidden="true">' + n + "</span>"; }
+function seg(act, cur, opts) { var ic = opts.some(function (o) { return o[2]; }); return '<div class="bd-of-seg' + (ic ? " is-icons" : "") + '">' + opts.map(function (o) { return '<button data-do="' + act + '" data-v="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) ? ' class="is-on"' : "") + (o[2] ? ' aria-label="' + esc(o[1]) + '" title="' + esc(o[1]) + '">' + MS(o[2]) : ">" + esc(o[1])) + "</button>"; }).join("") + "</div>"; }
 function txt(set, v, ph, wide) { return '<input type="text" class="bd-of-in' + (wide ? " is-wide" : "") + '" data-set="' + set + '" value="' + esc(v) + '" placeholder="' + esc(ph || "") + '">'; }
 function num(set, v, ph) { return '<input type="text" inputmode="decimal" class="bd-of-in is-num" data-set="' + set + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(ph || "") + '">'; }
 function nameField(kind, set, v) { return F(kind, '<input type="text" class="bd-of-in is-name" data-set="' + set + '" value="' + esc(v) + '" placeholder="Name">'); }
@@ -1120,7 +1123,7 @@ r.details += F("Short text", txt("page.excerpt", p.excerpt || "", "On the card",
 r.details += F("Featured", seg("feat", p.featured ? "1" : "0", [["0", "No"], ["1", "★ Yes"]]));
 r.details += F("Card image", chips(p.cover && (p.cover.assetId || p.cover.file) ? '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(p.cover, "edit")) + '" alt=""><button data-do="cover-del" aria-label="Remove the card image">✕</button></span>' : chip("cover-pick", null, "Own image")));
 r.details += addrField(p);
-r.details += F("Order", '<div class="bd-of-seg"><button data-do="post-move" data-v="-1"' + (i > 0 ? "" : " disabled") + '>↑</button><button data-do="post-move" data-v="1"' + (i < sib.length - 1 ? "" : " disabled") + ">↓</button></div>");
+r.details += F("Order", '<div class="bd-of-seg"><button data-do="post-move" data-v="-1"' + (i > 0 ? "" : " disabled") + ' aria-label="Move up" title="Move up">' + MS("arrow_upward") + '</button><button data-do="post-move" data-v="1"' + (i < sib.length - 1 ? "" : " disabled") + ' aria-label="Move down" title="Move down">' + MS("arrow_downward") + "</button></div>");
 r.end = confirmBtn("del", "Delete post", "del-yes");
 return r;
 }
@@ -1182,10 +1185,10 @@ return r;
 function fontOfRole(role) { var s = site(), st = s.styles[role] || {}; return (st.font === "mono" ? s.mono : s.sans) || ""; }
 function typeRole(role, st, dev) {
 var f = fontOfRole(role), ph = phone(), open = U.fontOpen === role, h = "";
-h += F("Font", '<button class="bd-of-font' + (open ? " is-on" : "") + '" data-do="fontopen" data-v="' + role + '" style="font-family:\'' + esc(f) + '\'">' + esc(f || "Choose") + '<i aria-hidden="true">' + (open ? "⌃" : "⌄") + "</i></button>");
+var fbtn = '<button class="bd-of-font' + (open ? " is-on" : "") + '" data-do="fontopen" data-v="' + role + '" style="font-family:\'' + esc(f) + '\'">' + esc(f || "Choose") + '<i aria-hidden="true">' + (open ? "⌃" : "⌄") + "</i></button>";
 if (open) h += '<div class="bd-of-fonts">' + FONT_GROUPS.map(function (g) { return '<p>' + g[0] + "</p>" + g[1].map(function (n) { return '<button class="' + (n === f ? "is-on" : "") + '" data-do="fontset" data-v="' + role + "|" + esc(n) + '" style="font-family:\'' + esc(n) + '\'">' + esc(n) + "</button>"; }).join(""); }).join("") + "</div>";
 h += '<div class="bd-of-trio">' + F("Size · " + dev, num(ph ? "style." + role + ".sizeM" : "style." + role + ".size", ph ? st.sizeM : st.size, ph ? String(st.size || "") : "px")) + F("Line height", num(ph ? "style." + role + ".lhM" : "style." + role + ".lh", ph ? st.lhM : st.lh, ph ? String(st.lh || "") : "px")) + F("Spacing", num("style." + role + ".tracking", st.tracking || "", "0")) + "</div>";
-h += F("Letters", seg("tcase", role + "|" + (st.textCase || "none"), [[role + "|none", "As typed"], [role + "|uppercase", "CAPITALS"], [role + "|lowercase", "lower"]]));
+h = F("Font · letters", '<div class="bd-of-facerow">' + fbtn + seg("tcase", role + "|" + (st.textCase || "none"), [[role + "|none", "As typed", "match_case"], [role + "|uppercase", "Capitals", "uppercase"], [role + "|lowercase", "Lower case", "lowercase"]]) + "</div>") + h;
 return h;
 }
 var fontsLoaded = false;
@@ -1205,7 +1208,7 @@ function rail(inner) { return '<div class="bd-of-chips is-rail">' + inner + "</d
 function chips(inner) { return '<div class="bd-of-chips">' + inner + "</div>"; }
 /* ON | OFF FOR ONE BLOCK PROP; dflt = WHAT A BLANK MEANS */
 function onoff(key, val, dflt) { var on = val == null || val === "" ? !!dflt : !!val && val !== "0"; return seg("prop", key + "=" + (on ? 1 : 0), [[key + "=0", "Off"], [key + "=1", "On"]]); }
-function updown(act, i, n) { return '<div class="bd-of-seg"><button data-do="' + act + '" data-v="-1"' + (i > 0 ? "" : " disabled") + ' aria-label="Move up">↑</button><button data-do="' + act + '" data-v="1"' + (i > -1 && i < n - 1 ? "" : " disabled") + ' aria-label="Move down">↓</button></div>'; }
+function updown(act, i, n) { return '<div class="bd-of-seg"><button data-do="' + act + '" data-v="-1"' + (i > 0 ? "" : " disabled") + ' aria-label="Move up" title="Move up">' + MS("arrow_upward") + '</button><button data-do="' + act + '" data-v="1"' + (i > -1 && i < n - 1 ? "" : " disabled") + ' aria-label="Move down" title="Move down">' + MS("arrow_downward") + '</button></div>'; }
 function count(i, n, word) { return '<span class="bd-of-tag is-ink">' + (i > -1 ? (i + 1) + " of " + n : n + " " + word) + "</span>"; }
 /* THE MENU OF THE SITE (the one the Sheet menu shows) */
 function menuIdx() {
