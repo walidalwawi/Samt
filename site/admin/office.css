@@ -3583,6 +3583,28 @@ background: color-mix(in srgb, var(--of-red) 8%, transparent);
 pointer-events: none;
 }
 
+/* PAGE LINKS: ONE TAP SWITCHES A PAGE IN OR OUT; THE PEN BESIDE A SHOWN LINK OPENS ITS WORDS AND ORDER */
+.bd-of-mchip {
+display: inline-flex;
+align-items: center;
+gap: 2px;
+}
+.bd-of-mpen {
+width: 26px;
+height: 30px;
+display: grid;
+place-items: center;
+border-radius: 5px;
+color: var(--of-mute);
+}
+.bd-of-mpen .bd-of-ic {
+font-size: 15px;
+}
+.bd-of-mchip.is-edit .bd-of-mpen {
+background: var(--of-redfaint);
+color: var(--of-red);
+}
+
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,

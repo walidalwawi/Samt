@@ -1160,6 +1160,7 @@ r.add = addHTML(p);
 if (k && !p.parent && (k.pages || []).length === 2) r.behave += F("Always on screen", seg("pin", E.sheetPin(k) === p.id ? "1" : "0", [["0", "Off"], ["1", "On"]]));
 if (!isFrame(p)) r.behave += F("Type", seg("type", isBlog(p) ? "blog" : libEl(p) ? "library" : "page", [["page", "Page"], ["blog", "Blog"], ["library", "Library"]]));
 r.behave += headField(p);
+if (isBlog(p)) r.behave += F("Its posts come in", seg("pset", "postIn=" + (p.postIn || ""), [["postIn=", "Slide up", "north"], ["postIn=fade", "Fade", "gradient"], ["postIn=cut", "Cut", "content_cut"]]));
 if (isBlog(p)) r.behave += F("Arrows on its posts", seg("pflag", "postArrows=" + (p.postArrows === false ? 0 : 1), [["postArrows=0", "Off"], ["postArrows=1", "On"]])) + F("Post details on its posts", seg("pflag", "postInfo=" + (p.postInfo === false ? 0 : 1), [["postInfo=0", "Off"], ["postInfo=1", "On"]])) + F("Its title shows", seg("pset", "titleMode=" + (p.titleMode || ""), [["titleMode=", "As the site"]].concat(HEADS.map(function (x) { return ["titleMode=" + x[0], x[1]]; }))));
 r.details = F("Description", txt("page.desc", p.desc || "", "For Google and link previews", true)) + addrField(p);
 var np = isBlog(p) ? posts(p.id).length : 0;
@@ -1321,15 +1322,18 @@ if (!m) return "";
 var items = m.items || [], sel = U.mi || "";
 var lab = function (x) { var q = x.type === "page" ? page(x.page) : null; return esc(x.label || (q ? nameOf(q) : x.type === "heading" ? "Heading" : x.url || "Link")); };
 var off = P().order.map(page).filter(function (q) { return q && q.kind !== "pin" && !q.parent && !isFrame(q) && !items.some(function (x) { return x.type === "page" && x.page === q.id; }); });
-var h = F("Page links", chips(items.map(function (x, n) { return '<button class="bd-of-chip ' + (sel === "i:" + n ? "is-on" : "is-quiet") + '" data-do="mitem" data-v="i:' + n + '">' + lab(x) + "</button>"; }).join("") + off.map(function (q) { return '<button class="bd-of-chip ' + (sel === "p:" + q.id ? "is-on" : "is-quiet is-off") + '" data-do="mitem" data-v="p:' + q.id + '">' + esc(nameOf(q)) + "</button>"; }).join("")));
+/* ONE TAP (Walid, 2 Dec): a page's chip switches it in or out of the links at once (filled = shown); the small pen beside a shown link opens its words and order */
+var h = F("Page links", chips(items.map(function (x, n) {
+var pg = x.type === "page";
+return '<span class="bd-of-mchip' + (sel === "i:" + n ? " is-edit" : "") + '"><button class="bd-of-chip is-on" data-do="' + (pg ? "mtog" : "mitem") + '" data-v="i:' + n + '">' + lab(x) + '</button><button class="bd-of-mpen" data-do="mitem" data-v="i:' + n + '" aria-label="Words and order" title="Words and order">' + MS("edit") + "</button></span>";
+}).join("") + off.map(function (q) { return '<button class="bd-of-chip is-quiet is-off" data-do="mtog" data-v="p:' + q.id + '">' + esc(nameOf(q)) + "</button>"; }).join("")));
 var n = /^i:/.test(sel) ? +sel.slice(2) : -1, it = items[n];
 if (it) {
-if (it.type === "page") h += F("Shown", seg("mshow", "1", [["0", "Off"], ["1", "On"]]));
 if (it.type === "link") h += F("Address", txt("mitem.url", it.url || "", "https://"));
 h += F("Words", txt("mitem.label", it.label || "", it.type === "page" && page(it.page) ? nameOf(page(it.page)) : "Label"));
 h += F("Order", updown("mitem-move", n, items.length));
 if (it.type !== "page") h += F("&nbsp;", chip("mitem-del", null, "Remove", "is-quiet is-red"));
-} else if (/^p:/.test(sel) && page(sel.slice(2))) h += F("Shown", seg("mshow", "0", [["0", "Off"], ["1", "On"]]));
+}
 h += F("&nbsp;", chip("mitem-add", "link", PLUS + "link"));
 return h;
 }
@@ -2320,6 +2324,13 @@ cover: function () { var e = elOf(U.el), b = e && itemsOf(e)[U.item]; if (!b) re
 thumb: function (v) { var p = page(U.p); if (!p) return; E.snap(); p.thumb = v; delete p.cover; E.changed(); restage(); },
 /* MENU LINKS (site.menus, the menu the Sheet menu shows) */
 mitem: function (v) { U.mi = U.mi === v ? "" : v; drawBar(); },
+mtog: function (v) {
+var m = site().menus[menuIdx()];
+if (!m) return;
+if (/^p:/.test(v)) change(function () { m.items.push({ id: E.uid(), type: "page", page: v.slice(2), label: "" }); }, true);
+else { var i = +v.slice(2), it = m.items[i]; if (!it || it.type !== "page") return; change(function () { m.items.splice(i, 1); }, true); U.mi = ""; }
+restage();
+},
 mshow: function (v) {
 var m = site().menus[menuIdx()], sel = U.mi || "";
 if (!m) return;

@@ -3505,6 +3505,8 @@ if (q) return q.id;
 return "";
 }
 /* WHAT LIES UNDERNEATH BEFORE ANYTHING IS OPENED: THE FEATURED POST OF A BLOG ON A SHEET */
+/* HOW A PAGE UNDERNEATH COMES IN (Walid, 2 Dec): a blog decides for its posts (page.postIn: rise = slides up, fade, cut); everything else slides up */
+function artIn(q) { var b = q.parent ? S.project.pages[q.parent] : null, v = b && b.postIn; return v === "fade" || v === "cut" ? v : "rise"; }
 /* WHAT LIES UNDER THE SHEETS WHEN A PAGE ON A SHEET IS OPEN: A BLOG PAGE ALWAYS HAS ITS OWN STACK OF POSTS BEHIND IT (Walid, 2 Dec), ITS FEATURED POST ON TOP (or its first) */
 function sheetFeatured(focus) {
 var blog = focus && focus.blog && postsOf(focus.id).length ? focus : null;
@@ -3632,7 +3634,7 @@ S.layerFocus = f.id;
 S.layerBack = "";
 plan.forEach(function (pl, n) { if (!S.layerBack && pl.st === "tuck") S.layerBack = (sheetModel()[n].panes || [])[pl.i] || ""; });
 var arts = sheetContent().map(function (q) {
-return '<article class="bd-ly-art' + (q.id === shown ? " is-shown" : "") + '" data-id="' + q.id + '" data-slug="' + esc(q.slug) + '" data-title="' + esc(q.title) + '"' + (q.parent ? ' data-parent="' + q.parent + '"' : "") + (q.parent && q.featured ? " data-feat" : "") + (q.trans ? ' data-trans="' + esc(layerTrans(q)) + '"' : "") + (parseInt(q.transDur, 10) > 0 ? ' data-dur="' + parseInt(q.transDur, 10) + '"' : "") + ">\n" + layerBody(q, ctx) + "\n</article>";
+return '<article class="bd-ly-art' + (q.id === shown ? " is-shown" : "") + '" data-id="' + q.id + '" data-slug="' + esc(q.slug) + '" data-title="' + esc(q.title) + '"' + (q.parent ? ' data-parent="' + q.parent + '"' : "") + (q.parent && q.featured ? " data-feat" : "") + ' data-in="' + artIn(q) + '"' + (q.trans ? ' data-trans="' + esc(layerTrans(q)) + '"' : "") + (parseInt(q.transDur, 10) > 0 ? ' data-dur="' + parseInt(q.transDur, 10) + '"' : "") + ">\n" + layerBody(q, ctx) + "\n</article>";
 }).join("\n");
 var sheets = K.map(function (k, n) {
 var pl = plan[n];
@@ -4198,6 +4200,12 @@ var out = [
 Ls.reveal === "rise" ? ".bd-ly:not(.is-v-post) .bd-ly-content {\n--ly: 18px;\n}" : "",
 ".bd-ly-art {\ndisplay: none;\n}",
 ".bd-ly-art.is-shown {\ndisplay: block;\n}",
+".bd-ly-art.is-leave {\ndisplay: block;\nposition: absolute;\nleft: 0;\nright: 0;\nz-index: 0;\npointer-events: none;\n}",
+".bd-ly-art.is-shown {\nposition: relative;\nz-index: 1;\n}",
+".bd-ly-art.is-enter.is-in-rise {\nanimation: bd-ly-rise var(--ly-pdur, var(--ly-dur, 600ms)) var(--ly-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) both;\n}",
+".bd-ly-art.is-enter.is-in-fade {\nanimation: bd-ly-fade var(--ly-pdur, var(--ly-dur, 600ms)) ease both;\n}",
+"@keyframes bd-ly-rise {\nfrom {\ntransform: translate3d(0, calc(var(--bd-vh, 1vh) * 100), 0);\n}\nto {\ntransform: none;\n}\n}",
+"@keyframes bd-ly-fade {\nfrom {\nopacity: 0;\n}\nto {\nopacity: 1;\n}\n}",
 contentInsetCSS(false),
 ".bd-ly-k {\n--kx: 0px;\n--ky: 0px;\n--kfx: 0deg;\n--kfy: 0deg;\n--ksx: 1;\n--ksy: 1;\noverflow: hidden;\ntransform: translate3d(var(--kx), var(--ky), 0) rotate(var(--lr)) perspective(2400px) rotateY(var(--kfy)) rotateX(var(--kfx)) scale(var(--ksx), var(--ksy));\ntransition: transform " + KD + " var(--ly-ease), box-shadow " + KD + " var(--ly-ease), top " + KD + " var(--ly-ease), right " + KD + " var(--ly-ease), bottom " + KD + " var(--ly-ease), left " + KD + " var(--ly-ease);\n}",
 Ls.lift ? ".bd-ly-k.is-moving {\nbox-shadow: 8px 8px 0 rgba(0, 0, 0, 0.06);\n}\n.bd-ly-k.is-paper.is-moving {\nbox-shadow: none;\n}\n.bd-ly-k.is-paper.is-moving .bd-ly-paper {\nbox-shadow: 8px 8px 0 rgba(0, 0, 0, 0.06);\n}" : "",
@@ -4656,23 +4664,32 @@ dur = td || base;
 if (td) root.style.setProperty("--ly-pdur", td + "ms");
 else root.style.removeProperty("--ly-pdur");
 }
-if (f.k < 0) {
-var a = art(f.id);
-if (!a.classList.contains("is-shown")) {
-content.querySelectorAll(".bd-ly-art.is-shown").forEach(function (x) { x.classList.remove("is-shown"); });
-a.classList.add("is-shown");
-content.scrollTop = 0;
+/* A PAGE UNDERNEATH NEVER FLICKERS IN: IT SLIDES UP (or fades, or cuts, as its blog says) OVER THE ONE IT REPLACES, WHICH STAYS WHERE IT WAS UNTIL IT IS COVERED */
+var swapArt = function (a) {
+var on = content.querySelector(".bd-ly-art.is-shown");
+if (!a || on === a) return;
+var how = reduce ? "cut" : a.getAttribute("data-in") || "rise";
+content.querySelectorAll(".bd-ly-art.is-leave").forEach(function (x) { x.classList.remove("is-leave"); x.style.top = ""; });
+if (on) {
+on.classList.remove("is-shown", "is-enter");
+if (how !== "cut") { on.style.top = -content.scrollTop + "px"; on.classList.add("is-leave"); }
 }
+a.classList.remove("is-in-rise", "is-in-fade", "is-in-cut");
+a.classList.add("is-shown", "is-in-" + how);
+content.scrollTop = 0;
+if (how === "cut") return;
+void a.offsetWidth;
+a.classList.add("is-enter");
+clearTimeout(a.bdIn);
+a.bdIn = setTimeout(function () { a.classList.remove("is-enter"); if (on) { on.classList.remove("is-leave"); on.style.top = ""; } }, dur + 40);
+};
+if (f.k < 0) {
+swapArt(art(f.id));
 } else {
 /* A BLOG SHEET NEVER COMES IN ALONE: ITS STACK OF POSTS LIES BEHIND IT. COMING BACK FROM ONE OF ITS OWN POSTS, THAT POST STAYS UNDER IT; FROM ANYWHERE ELSE, ITS FEATURED POST (or its first) IS PUT UNDER IT */
 var kin = content.querySelectorAll('.bd-ly-art[data-parent="' + f.id + '"]');
 var on = content.querySelector(".bd-ly-art.is-shown");
-if (kin.length && !(on && on.getAttribute("data-parent") === f.id)) {
-var b = content.querySelector('.bd-ly-art[data-parent="' + f.id + '"][data-feat]') || kin[0];
-if (on) on.classList.remove("is-shown");
-b.classList.add("is-shown");
-content.scrollTop = 0;
-}
+if (kin.length && !(on && on.getAttribute("data-parent") === f.id)) swapArt(content.querySelector('.bd-ly-art[data-parent="' + f.id + '"][data-feat]') || kin[0]);
 }
 var next = bdSheetPlan(model, f, cur);
 /* SCROLL A PANE TO y OVER ONE SLIDE, ON THE SAME EASE-OUT AS THE PAPER */
@@ -5859,7 +5876,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#9d174d";
+var BD_BUILD = "#15803d";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;
