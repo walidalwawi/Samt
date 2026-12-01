@@ -1889,7 +1889,7 @@ color: #fff;
 border-color: var(--of-look);
 }
 /* PEN: FAINT ORANGE FRAMES WITH THE BLOCK'S ICON OVER THE PAGE, THE TAPPED ONE SOLID (taps pass through to the page) */
-.bd-of-otags {
+.bd-of-tags {
 position: absolute;
 inset: 0;
 z-index: 3;
@@ -1899,7 +1899,11 @@ pointer-events: none;
 position: absolute;
 box-sizing: border-box;
 pointer-events: none;
-border: 1px solid color-mix(in srgb, var(--of-red) 22%, transparent);
+border: 1px dashed color-mix(in srgb, var(--of-red) 55%, transparent);
+}
+/* BLOCKS OF ANOTHER PAGE IN THE WINDOW: A QUIETER GREY FRAME (a tap opens that page on the block) */
+.bd-of-otag.is-other {
+border: 1px dashed rgba(20, 20, 20, 0.28);
 }
 .bd-of-otag i {
 position: absolute;
@@ -1915,8 +1919,17 @@ font: 600 10px/16px Inter, system-ui, sans-serif;
 font-style: normal;
 text-align: center;
 }
+/* THE CHOSEN BLOCK: A SOLID FRAME AND A FAINT WASH, NEVER MISSED */
 .bd-of-otag.is-on {
-border: 1.5px solid var(--of-red);
+border: 2px solid var(--of-red);
+background: color-mix(in srgb, var(--of-red) 6%, transparent);
+}
+/* CODE SNIPPET FIELD */
+.bd-of-in.is-code {
+min-height: 220px;
+font: 12px/1.5 var(--of-mono, ui-monospace, monospace);
+white-space: pre;
+resize: vertical;
 }
 .bd-of-otag.is-on i {
 background: var(--of-red);
@@ -2896,6 +2909,14 @@ background: none;
 box-shadow: none;
 font: inherit;
 color: #3a3a38;
+/* A LONG NAME (a post title) STAYS ON ONE LINE AND ENDS WITH … */
+max-width: 100%;
+min-width: 0;
+overflow: hidden;
+white-space: nowrap;
+text-overflow: ellipsis;
+display: inline-block;
+line-height: 30px;
 }
 .bd-of-tn.is-root,
 .bd-of-tn.is-open {

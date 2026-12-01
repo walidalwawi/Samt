@@ -22,7 +22,7 @@ var typeT = null;
 var ANIM = 0;
 
 /* WORDS */
-var NAMES = { text: "Text", image: "Image", gallery: "Images", embed: "Video", quote: "Quote", list: "List", library: "Library", posts: "Post cards", postinfo: "Post details", pager: "Arrows", sheetmenu: "Page links", indexlink: "Page link", menubtn: "Menu button", html: "Code", rule: "Line", link: "Link", toggle: "List" };
+var NAMES = { text: "Text", image: "Image", gallery: "Images", embed: "Video", quote: "Quote", list: "List", library: "Library", posts: "Post cards", postinfo: "Post details", pager: "Arrows", sheetmenu: "Menu", indexlink: "Back to menu", menubtn: "Menu button", html: "Code", rule: "Line", link: "Link", toggle: "List" };
 var DECOS = [["", "None"], ["lined", "Lines"], ["grid", "Math"], ["dots", "Dots"], ["ruled", "Ruled"]];
 var COLORS = ["#ffffff", "#f6f3ec", "#ecebe8", "#f6d9dc", "#f6e9a8", "#dbe6f3", "#16140f"];
 var FONT_GROUPS = [["Sans", ["Inter", "Instrument Sans", "Hanken Grotesk", "IBM Plex Sans", "DM Sans", "Space Grotesk", "Work Sans", "Helvetica Neue", "Arial"]], ["Serif", ["EB Garamond", "Cormorant Garamond", "Libre Caslon Text", "Newsreader", "Instrument Serif", "Fraunces", "Playfair Display"]], ["Mono", ["IBM Plex Mono", "Courier Prime", "Space Mono", "DM Mono", "JetBrains Mono"]], ["Arabic", ["Noto Naskh Arabic", "IBM Plex Sans Arabic"]]];
@@ -1284,6 +1284,9 @@ r.content += F("Or an address", '<input type="text" class="bd-of-in is-wide" id=
 r.content += F("&nbsp;", chips(chip("link-apply", null, "Link", "is-main") + (U.linkHref ? chip("link-del", null, "Unlink", "is-quiet is-red") : "") + chip("link-no", null, "Keep")));
 return r;
 }
+} else if (t === "html") {
+/* A CODE SNIPPET (like Squarespace's): whatever is typed here is put on the page as it is, HTML, CSS in a <style> or a script */
+r.content += F("Code", '<textarea class="bd-of-in is-wide is-code" data-set="el.' + e.id + '.code" rows="12" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="<p>Paste HTML, an embed or a <style> here</p>">' + esc(pp.code || "") + "</textarea>");
 } else if (t === "image") {
 r.content += F("Picture", chip("pick", e.id, "Replace"));
 r.details += F("Caption", txt("el." + e.id + ".caption", pp.caption || "", "")) + F("Description", txt("el." + e.id + ".alt", pp.alt || "", "For people who cannot see it", true));
@@ -1344,7 +1347,7 @@ var p = page(U.p);
 if (!p) return B();
 var e = elOf(U.el), base = p.parent ? postBar(p) : pageBar(p);
 if (!e) {
-if (!isFrame(p)) base.content = F("Add", chips(ADDS.concat(U.back.fold ? [["toggle", "Fold-out"]] : [], [["rule", "Line"], ["sheetmenu", "Page links"], ["indexlink", "Page link"]]).map(function (x) { return chip("add-el", x[0], '<span class="bd-of-plus" aria-hidden="true">+</span>' + x[1]); }).join("")));
+if (!isFrame(p)) base.content = F("Add", chips(ADDS.concat(U.back.fold ? [["toggle", "Fold-out"]] : [], [["rule", "Line"], ["html", "Code"]]).map(function (x) { return chip("add-el", x[0], '<span class="bd-of-plus" aria-hidden="true">+</span>' + x[1]); }).join("")));
 return base;
 }
 var i = p.els.indexOf(e), bt = blockTools(e, p);
@@ -1493,6 +1496,12 @@ if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > vh || r.right < 0 || 
 var l = Math.max(0, r.left), tp = Math.max(0, r.top), rt = Math.min(vw, r.right), b = Math.min(vh, r.bottom);
 h += '<div class="bd-of-otag' + (U.el === e.id ? " is-on" : "") + '" style="left:' + (l * s).toFixed(1) + "px;top:" + (tp * s).toFixed(1) + "px;width:" + ((rt - l) * s).toFixed(1) + "px;height:" + ((b - tp) * s).toFixed(1) + 'px"><i>' + esc(TAG_ICON[e.type] || "\u25A1") + "</i></div>";
 });
+fd.querySelectorAll("[data-ofp]").forEach(function (n) {
+var r = n.getBoundingClientRect();
+if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return;
+var l = Math.max(0, r.left), tp = Math.max(0, r.top), rt = Math.min(vw, r.right), b = Math.min(vh, r.bottom);
+h += '<div class="bd-of-otag is-other" style="left:' + (l * s).toFixed(1) + "px;top:" + (tp * s).toFixed(1) + "px;width:" + ((rt - l) * s).toFixed(1) + "px;height:" + ((b - tp) * s).toFixed(1) + 'px"></div>';
+});
 if (h !== t.bdH) { t.innerHTML = h; t.bdH = h; }
 }
 setInterval(tagsDraw, 250);
@@ -1571,6 +1580,8 @@ n.querySelectorAll("li").forEach(function (li, r) { editable(li, e, function () 
 if (U.el === e.id) n.open = true;
 } else n.classList.add("bd-of-can");
 });
+/* EVERY OTHER PAGE SHOWING IN THE WINDOW: ITS BLOCKS ARE MARKED TOO, SO THEY GET A FRAME AND A TAP ON ONE OPENS THAT PAGE ON THAT BLOCK */
+P().order.forEach(function (oid) { var q = page(oid); if (!q || q.id === p.id) return; (q.els || []).forEach(function (e) { var n = fd.querySelector(".bd-e-" + e.id); if (n) { n.setAttribute("data-ofp", q.id + ":" + e.id); n.classList.add("bd-of-can"); } }); });
 /* ONE CLICK LISTENER PER FRAME: WITH REAL PAGES ON THE SAME FRAME CARRIES ON TO OTHER PAGES AND IS HOOKED AGAIN FOR EACH */
 if (!fd.bdClick) fd.defaultView.addEventListener("click", function (ev) {
 var t = ev.target, blk = t.closest ? t.closest("[data-of]") : null, a = t.closest ? t.closest("a[href]") : null;
@@ -1579,6 +1590,8 @@ if (U.homev) { if (!U.homeEdit) { ev.preventDefault(); ev.stopPropagation(); ret
 /* EYE AND PEN BOTH OFF: THE PAGE IS A STILL PICTURE. EYE: THE SITE MOVES, NOTHING IS PICKED. PEN: TAPS EDIT, NOTHING MOVES */
 else if (!U.eye && !U.pen) { ev.preventDefault(); ev.stopPropagation(); return; }
 else if (!U.pen) blk = null;
+var ob = U.pen && !U.homev && t.closest ? t.closest("[data-ofp]") : null;
+if (ob && !blk) { ev.preventDefault(); ev.stopPropagation(); var op = ob.getAttribute("data-ofp").split(":"); pick(op[0]); U.el = op[1]; U.item = -1; draw(); return; }
 if (blk) {
 var e = elOf(blk.getAttribute("data-of"));
 var auto = e && /^(posts|sheetmenu|indexlink|postinfo|pager|menubtn)$/.test(e.type);
