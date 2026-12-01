@@ -424,7 +424,26 @@ var mini = b.parentNode, atL = b.offsetLeft < 4 && b.offsetLeft + b.offsetWidth 
 b.classList.add("is-out");
 if (atL) b.classList.add("is-out-l");
 });
+centreList();
 }
+/* THE TIMELINE SITS CENTRED IN ITS COLUMN (Walid, 1 Dec): THE WHOLE DRAWING, RED LINE AND + BUTTONS INCLUDED, SHIFTS BY --of-dx */
+function centreList() {
+var side = $("bd-of-side"), list = $("bd-of-list");
+if (!side || !list) return;
+side.style.setProperty("--of-dx", "0px");
+var r0 = list.getBoundingClientRect(), lo = Infinity, hi = -Infinity;
+Array.prototype.forEach.call(list.querySelectorAll(".bd-of-mini, .bd-of-mat, .bd-of-stack, .bd-of-cap, .bd-of-u"), function (e) {
+if (e.closest(".bd-of-redline")) return;
+var r = e.getBoundingClientRect();
+if (r.width < 1 || r.height < 1) return;
+lo = Math.min(lo, r.left - r0.left); hi = Math.max(hi, r.right - r0.left);
+});
+if (!(hi > lo)) return;
+var dx = Math.round((list.clientWidth - (hi - lo)) / 2 - lo);
+side.style.setProperty("--of-dx", dx + "px");
+}
+window.addEventListener("resize", function () { centreList(); });
+window.addEventListener("load", function () { setTimeout(centreList, 300); });
 
 /* PAPER, DECORATION AND EDGE, AS THE MAP DRAWS THEM */
 function rgba(hex, a) {

@@ -2598,6 +2598,55 @@ html.is-th-draw .bd-of-cap {
 font-family: var(--of-mono);
 letter-spacing: 0.08em;
 }
+/* EVEN GAPS (Walid, 1 Dec): 16px round the window, 10px between the three columns; the + mat, the timeline and the buttons under it are ONE card, as the site button and the tools are, and the view bar and the map */
+.bd-of-app > .bd-of-tools {
+padding: 16px 0 16px 16px;
+}
+.bd-of-main {
+padding: 16px 10px 16px 10px;
+}
+.bd-of-side {
+padding: 16px 16px 16px 0;
+}
+.bd-of-side > .bd-of-add {
+margin: 0;
+border-radius: 8px 8px 0 0;
+box-shadow: inset 0 -1px 0 #ececea;
+}
+.bd-of-side > .bd-of-list {
+background-color: var(--of-card);
+}
+.bd-of-side > .bd-of-acts {
+margin: 0;
+padding: 8px 14px 14px;
+border-radius: 0 0 8px 8px;
+background: var(--of-card);
+}
+/* THE TIMELINE CENTRED: RED LINE, ITS DRAWING AND THE + BUTTONS MOVE TOGETHER */
+.bd-of-side > .bd-of-list > .bd-of-row,
+.bd-of-side > .bd-of-list > .bd-of-under {
+position: relative;
+left: var(--of-dx, 0px);
+}
+.bd-of-side .bd-of-redline {
+left: calc(116px + var(--of-dx, 0px));
+}
+.bd-of-side > .bd-of-add .bd-of-addb.is-pg {
+right: calc(100% - 116px - var(--of-dx, 0px) + 6px);
+}
+.bd-of-side > .bd-of-add .bd-of-addb.is-sh {
+left: calc(116px + var(--of-dx, 0px) + 8px);
+}
+html.is-th-draw .bd-of-side {
+background: none;
+}
+html.is-th-draw .bd-of-side > .bd-of-list,
+html.is-th-draw .bd-of-side > .bd-of-acts {
+background-color: rgba(255, 255, 255, 0.86);
+}
+html.is-th-draw .bd-of-side > .bd-of-acts {
+margin: 0;
+}
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,
