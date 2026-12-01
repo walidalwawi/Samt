@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 36,
+ "next": 37,
  "items": [
   {
    "n": 1,
@@ -1028,6 +1028,34 @@
    "vh": 1106,
    "office": "52",
    "at": "2026-12-01T11:32:03.885Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 36,
+   "text": "Since I’m editing this the bg of the selcted sheet or page should be low opacity red",
+   "site": "walidalwawi",
+   "view": "flat",
+   "device": "desktop",
+   "path": "Comment › [Commentary] › Blog › 6 posts",
+   "area": "map",
+   "el": {
+    "tag": "DIV",
+    "text": "Commentary",
+    "do": "page",
+    "v": "blgcom01",
+    "cls": "bd-of-mp is-sel",
+    "field": ""
+   },
+   "anchor": "#bd-of-map",
+   "px": 26.7,
+   "py": 64.6,
+   "where": "walidalwawi · flat · desktop · Comment › [Commentary] › Blog › 6 posts · map · Commentary",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "52",
+   "at": "2026-12-01T11:32:36.193Z",
    "status": "open",
    "reply": ""
   }
