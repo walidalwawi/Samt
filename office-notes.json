@@ -883,8 +883,9 @@
    "vh": 1106,
    "office": "45",
    "at": "2026-12-01T10:07:44.351Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v46). The cover now scrolls and clicks like the real site. The pen beside Cover is only for saving a new cover.",
+   "doneAt": "2026-12-01T10:23:04.324268+00:00"
   },
   {
    "n": 31,
@@ -911,8 +912,9 @@
    "vh": 1106,
    "office": "45",
    "at": "2026-12-01T10:08:27.456Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v46). The timeline is now a diagram, not a scale drawing: every window is one tile, a full page fills its tile, a strip is a third of a tile. Which page lies where stays true; the map keeps the real sizes.",
+   "doneAt": "2026-12-01T10:23:04.324367+00:00"
   },
   {
    "n": 32,
@@ -939,8 +941,9 @@
    "vh": 1106,
    "office": "45",
    "at": "2026-12-01T10:10:08.214Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v46). The slider now runs from the centre of Explode to the centre of Window. In eye mode the blue dot is bigger and overlaps the button like the triangle; any other view brings the red triangle back.",
+   "doneAt": "2026-12-01T10:23:04.324372+00:00"
   }
  ]
 }
