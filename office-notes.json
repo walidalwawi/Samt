@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 14,
+ "next": 15,
  "items": [
   {
    "n": 1,
@@ -381,6 +381,34 @@
    "vh": 1106,
    "office": "37",
    "at": "2026-12-01T08:39:54.152Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 14,
+   "text": "There has to be a rule for the gaps in this view the gaps between pages are massive",
+   "site": "samt",
+   "view": "explode",
+   "device": "desktop",
+   "path": "Site › Cover › [About] › Menu",
+   "area": "map",
+   "el": {
+    "tag": "DIV",
+    "text": "Journal",
+    "do": "page",
+    "v": "fji5ongj",
+    "cls": "bd-of-mp",
+    "field": ""
+   },
+   "anchor": "#bd-of-map",
+   "px": 58.2,
+   "py": 44.2,
+   "where": "samt · explode · desktop · Site › Cover › [About] › Menu · map · Journal",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "37",
+   "at": "2026-12-01T08:40:25.904Z",
    "status": "open",
    "reply": ""
   }
