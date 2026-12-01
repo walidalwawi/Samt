@@ -2351,6 +2351,24 @@ content: "Editing";
 background: var(--of-red);
 }
 
+/* THE SITE BUTTON AND THE TOOLS ARE ONE CARD (note 33) */
+.bd-of-tools > .bd-of-brand {
+margin: 0;
+}
+.bd-of-tools > .bd-of-brand .bd-of-switch {
+border-radius: 8px 8px 0 0;
+box-shadow: inset 0 -1px 0 #ececea;
+}
+.bd-of-tools > .bd-of-brand .bd-of-switch.is-on {
+box-shadow: inset 0 0 0 1.5px var(--of-red);
+}
+.bd-of-tools > .bd-of-brand + .bd-of-panel {
+border-radius: 0 0 8px 8px;
+}
+/* IN THE COVER THE VIEW BAR STANDS ALONE, SO ALL ITS CORNERS ROUND (note 34) */
+.bd-of-main > .bd-of-head.is-home {
+border-radius: 8px;
+}
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,
