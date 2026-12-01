@@ -769,6 +769,8 @@ if (pid && pid !== U.p && !ev.target.closest("button, summary, details, [role=bu
 function drawMap() {
 var box = $("bd-of-map");
 if (!box) return;
+/* THE MAP REDRAWS WHEN ITS OWN SIZE CHANGES (fonts arriving, the view bar wrapping), SO LINES MEASURED ON IT NEVER GO STALE */
+if (!box.bdRO && window.ResizeObserver) { box.bdRO = new ResizeObserver(function () { var k = box.clientWidth + "x" + box.clientHeight; if (box.bdSz && box.bdSz !== k && !DRAG) { box.bdSz = k; drawMap(); } box.bdSz = k; }); box.bdRO.observe(box); }
 layers(box);
 box.classList.toggle("is-win", mode() === "window");
 box.classList.toggle("is-eye", !!U.eye && mode() === "window");
@@ -792,7 +794,7 @@ var cw = box.clientWidth, ch = box.clientHeight, S8 = Math.sin(58 * Math.PI / 18
 var add = function (r, hL) { [[r.l, r.t], [r.r, r.t], [r.r, r.b], [r.l, r.b]].forEach(function (c) { var X = t.ox + c[0] * t.s - cw / 2, Y = t.oy + c[1] * t.s - ch / 2; pts.push([0.7071 * (X + Y), 0.7071 * C8 * (Y - X), hL]); }); };
 add({ l: 0, r: v.w, t: 0, b: v.h }, 0);
 add({ l: 0, r: v.w, t: 0, b: v.h }, K().length + 1);
-postStacks(v).forEach(function (st) { add({ l: st.x, r: st.x + v.w + 28, t: -28, b: v.h }, 0); });
+postStacks(v).forEach(function (st, j) { add({ l: 0, r: v.w + 28, t: -28, b: v.h }, -j); });
 K().forEach(function (k, i) { add(E.sheetGeo(i, phone()).rect, K().length - i); });
 var ext = function (a, st) { var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; pts.forEach(function (q) { var x = a * q[0], y = a * q[1] - q[2] * st; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); return { x0: x0, x1: x1, y0: y0, y1: y1 }; };
 var e1 = ext(1, 0), scW = (cw - 140) / Math.max(1, e1.x1 - e1.x0), stp = ch * 0.22, scH;
@@ -822,15 +824,19 @@ var fade = function (on) { return I > 0 && !on ? "opacity:" + (1 - I).toFixed(2)
 h += ZL(0) + '<div class="bd-of-mu" data-do="desel" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + fade(false) + '"><span style="opacity:' + names + '">underneath</span></div>';
 if (D && W === 0) {
 /* THE POSTS OPEN UNDERNEATH, ON THE SCREEN: ONE PAGE-SIZED STACK OF THREE, PALE, TIGHT */
-/* ONE STACK PER BLOG (Walid: two blogs are two stacks of pages): the first on the screen, the next beside it */
-postStacks(v).forEach(function (st) {
-var x0 = st.x, n0 = posts(st.q.id).length;
-[2, 1, 0].forEach(function (n) { var d = n * 14; h += '<div class="bd-of-post' + (n ? "" : " is-top") + '" style="' + pos({ l: x0 + d, r: x0 + v.w + d, t: -d, b: v.h - d }, t) + fade(false) + '">' + (n ? "" : "<span>" + esc(nameOf(st.q)) + " · " + n0 + (n0 === 1 ? " post" : " posts") + "</span>") + "</div>"; });
-h += '<i class="bd-of-gc" data-g="pq" data-b="' + st.q.id + '" style="left:' + (t.ox + x0 * t.s).toFixed(1) + "px;top:" + t.oy.toFixed(1) + 'px"></i>';
+/* ONE STACK PER BLOG (Walid: two blogs are two stacks of pages), ALL ON THE SCREEN'S PLACE, ONE UNDER THE OTHER: the first lies on Underneath, each next one a step lower */
+var stk = postStacks(v), low = "";
+stk.forEach(function (st, j) {
+var n0 = posts(st.q.id).length, sh = "";
+[2, 1, 0].forEach(function (n) { var d = n * 14; sh += '<div class="bd-of-post' + (n ? "" : " is-top") + '" style="' + pos({ l: d, r: v.w + d, t: -d, b: v.h - d }, t) + fade(false) + '">' + (n ? "" : "<span>" + esc(nameOf(st.q)) + " · " + n0 + (n0 === 1 ? " post" : " posts") + "</span>") + "</div>"; });
+sh += '<i class="bd-of-gc" data-g="pq" data-b="' + st.q.id + '" style="left:' + t.ox.toFixed(1) + "px;top:" + t.oy.toFixed(1) + 'px"></i>';
+if (Ex > 0 && j === stk.length - 1) sh += GC({ l: 0, r: v.w, t: 0, b: v.h }, "b");
+if (j === 0) h += sh; else low += ZL(-j * zStep) + sh + ZE;
 });
-if (Ex > 0) h += GC({ l: 0, r: v.w, t: 0, b: v.h }, "b");
+if (Ex > 0 && !stk.length) h += GC({ l: 0, r: v.w, t: 0, b: v.h }, "b");
 }
 h += ZE;
+if (typeof low === "string") h += low;
 var list = K().map(function (k, i) { return i; }).reverse();
 if (sel && Ex === 0) list.sort(function (a, b) { return (K()[a].id === sel) - (K()[b].id === sel); });
 list.forEach(function (i) {
@@ -877,7 +883,7 @@ if (Ex > 0.5 && fk) (D ? leaderD : leader)(box, fk);
 realPages(box, t, fk);
 }
 /* DRAWING: THE SCREEN'S FOUR CORNERS JOINED STRAIGHT DOWN THROUGH EVERY LAYER (red, dotted), AND A LOOSE LINE FROM EACH BLOG PAGE'S TOP-LEFT CORNER TO THE TOP-LEFT CORNER OF ITS POSTS, BOWING GENTLY TO THE LEFT */
-function postStacks(v) { return P().order.map(page).filter(function (q) { return q && !q.parent && isBlog(q) && posts(q.id).length; }).map(function (q, j) { return { q: q, x: j * v.w * 1.12 }; }); }
+function postStacks(v) { return P().order.map(page).filter(function (q) { return q && !q.parent && isBlog(q) && posts(q.id).length; }).map(function (q, j) { return { q: q, j: j }; }); }
 function guides(box, a) {
 var d = $("bd-of-draw"), b = box.getBoundingClientRect();
 var at = function (n) { var r = n.getBoundingClientRect(); return [r.left - b.left, r.top - b.top]; };
@@ -894,7 +900,8 @@ out += '<path d="M' + p[0].toFixed(1) + " " + p[1].toFixed(1) + " Q" + ((p[0] + 
 if (!out) return;
 var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
 s.setAttribute("class", "bd-of-guides");
-s.setAttribute("viewBox", "0 0 " + box.clientWidth + " " + box.clientHeight);
+s.setAttribute("width", box.clientWidth);
+s.setAttribute("height", box.clientHeight);
 s.style.opacity = Math.max(0, Math.min(1, a * 1.4)).toFixed(2);
 s.innerHTML = out;
 d.appendChild(s);
