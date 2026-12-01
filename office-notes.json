@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 27,
+ "next": 28,
  "items": [
   {
    "n": 1,
@@ -759,6 +759,34 @@
    "vh": 1106,
    "office": "43",
    "at": "2026-12-01T09:25:34.844Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 27,
+   "text": "Buttons styling and states is a mess .. why is the cover now only text and why the padding is gone so when clicked things jump its horrible",
+   "site": "walidalwawi",
+   "view": "window",
+   "device": "desktop",
+   "path": "Cover › Menu › [Index]",
+   "area": "tools",
+   "el": {
+    "tag": "BUTTON",
+    "text": "Cover",
+    "do": "sheet",
+    "v": "menu",
+    "cls": "bd-of-cr is-root",
+    "field": ""
+   },
+   "anchor": "#bd-of-tools",
+   "px": 20.3,
+   "py": 11,
+   "where": "walidalwawi · window · desktop · Cover › Menu › [Index] · tools · Cover",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "43",
+   "at": "2026-12-01T09:26:46.597Z",
    "status": "open",
    "reply": ""
   }
