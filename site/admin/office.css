@@ -78,7 +78,7 @@ display: none;
 /* FRAME */
 .bd-of-app {
 display: grid;
-grid-template-columns: clamp(264px, 24vw, 300px) minmax(0, 1fr) max(clamp(230px, 21vw, 290px), var(--of-sidew, 0px));
+grid-template-columns: clamp(264px, 24vw, 300px) minmax(0, 1fr) var(--of-sidew, clamp(230px, 21vw, 290px));
 grid-template-rows: minmax(0, 1fr);
 height: 100%;
 height: 100dvh;

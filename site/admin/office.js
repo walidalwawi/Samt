@@ -472,20 +472,14 @@ lo = Math.min(lo, r.left - r0.left); hi = Math.max(hi, r.right - r0.left);
 });
 /* THE RED LINE STAYS PUT WHEN YOU SWITCH DESKTOP ↔ PHONE: the timeline is centred on what BOTH layouts need (the other one is drawn unseen and measured), and on the + buttons */
 var meas = function (root) { Array.prototype.forEach.call(root.querySelectorAll(".bd-of-mini, .bd-of-mat, .bd-of-stack, .bd-of-cap, .bd-of-u"), function (e) { var r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return; lo = Math.min(lo, r.left - r0.left); hi = Math.max(hi, r.right - r0.left); }); };
-var keepD = U.device, tmp = document.createElement("div");
-U.device = keepD === "phone" ? "" : "phone";
-try { tmp.innerHTML = listHTML(); } catch (err) { tmp.innerHTML = ""; }
-U.device = keepD;
-tmp.style.cssText = "position:absolute;left:0;top:0;width:100%;visibility:hidden;pointer-events:none";
-list.appendChild(tmp);
-meas(tmp);
-list.removeChild(tmp);
+/* (Walid, 1 Dec night: no unused band at the screen edge — the column now fits the layout shown, so the red line may shift when Desktop ↔ Phone changes) */
 Array.prototype.forEach.call(side.querySelectorAll(".bd-of-addb"), function (e) { var r = e.getBoundingClientRect(); if (r.width) { lo = Math.min(lo, r.left - r0.left); hi = Math.max(hi, r.right - r0.left); } });
 if (!(hi > lo)) return;
 /* NOTHING OUTSIDE ITS COLUMN: when the timeline needs more room than its column (a two-window sheet on a narrow iPad), the column widens to fit and the map gives way */
 var app = side.closest(".bd-of-app"), need = Math.ceil(hi - lo + 24);
 if (app && !centreList.busy) {
-var cur = parseFloat(app.style.getPropertyValue("--of-sidew")) || 0, chrome = side.offsetWidth - list.clientWidth, base = Math.min(290, Math.max(230, innerWidth * 0.21)), want = need + chrome > base ? need + chrome : 0;
+/* AND NO MORE ROOM THAN IT NEEDS (Walid): the column is as wide as the timeline itself, so no empty band sits between it and the edge of the screen */
+var cur = parseFloat(app.style.getPropertyValue("--of-sidew")) || 0, chrome = side.offsetWidth - list.clientWidth, want = Math.max(196, need + chrome);
 if (Math.abs(want - cur) > 2) { app.style.setProperty("--of-sidew", want + "px"); centreList.busy = true; try { centreList(); } finally { centreList.busy = false; } return; }
 }
 var dx = Math.round((list.clientWidth - (hi - lo)) / 2 - lo);
