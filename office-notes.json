@@ -1033,7 +1033,7 @@
   },
   {
    "n": 36,
-   "text": "Since I’m editing this the bg of the selcted sheet or page should be low opacity red",
+   "text": "Since I’m editing this the bg of the selcted sheet or page should be low opacity red.. applies also in isolte but not window since i have the frame and word editing there",
    "site": "walidalwawi",
    "view": "flat",
    "device": "desktop",
@@ -1057,7 +1057,8 @@
    "office": "52",
    "at": "2026-12-01T11:32:36.193Z",
    "status": "open",
-   "reply": ""
+   "reply": "",
+   "edited": "2026-12-01T11:33:45.130Z"
   }
  ]
 }
