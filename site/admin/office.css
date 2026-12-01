@@ -3409,6 +3409,99 @@ font-weight: 500;
 white-space: nowrap;
 }
 
+/* WALID NOTES 41–49 (1 Dec, night) */
+/* 41: A PAGE THAT IS ALWAYS ON SCREEN CARRIES A PIN */
+.bd-of-pin {
+position: absolute;
+right: 2px;
+top: 2px;
+line-height: 0;
+pointer-events: none;
+}
+.bd-of-pin .bd-of-ic,
+.bd-of-tpin .bd-of-ic {
+font-size: 13px;
+font-variation-settings: "FILL" 1;
+}
+.bd-of-tpin {
+margin-left: 4px;
+line-height: 0;
+vertical-align: middle;
+}
+/* 42: A PAGE UNDERNEATH THAT IS NOT CHOSEN: DENSER HATCHING IN THE EDIT COLOUR */
+.bd-of-u:not(.is-sel),
+html.is-th-draw .bd-of-u:not(.is-sel) {
+background-color: color-mix(in srgb, var(--of-red) 4%, #fff);
+background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--of-red) 30%, transparent) 0 1px, transparent 1px 4px);
+}
+/* 43: THE SHEET HOLDING THE CHOSEN PAGE IS WASHED, THE PAGE A LITTLE DARKER */
+.bd-of-ms.is-in::after {
+content: "";
+position: absolute;
+inset: 0;
+border-radius: inherit;
+background: color-mix(in srgb, var(--of-red) 7%, transparent);
+pointer-events: none;
+}
+.bd-of-mp.is-sel::after {
+content: "";
+position: absolute;
+inset: 0;
+background: color-mix(in srgb, var(--of-red) 10%, transparent);
+pointer-events: none;
+}
+/* 44: THE LOOSE LINE OF THE CHOSEN POSTS STACK */
+.bd-of-guides path.is-sel {
+stroke: var(--of-red);
+stroke-width: 1.5;
+}
+/* 45: THE FONT BUTTON IN NORMAL TEXT SIZE */
+.bd-of-font,
+.bd-of-app .bd-of-font {
+font-size: 14px;
+min-width: 0;
+overflow: hidden;
+white-space: nowrap;
+text-overflow: ellipsis;
+}
+.bd-of-fonts button {
+font-size: 14px;
+}
+/* 47: ADD IS ONE BIG BUTTON UNDER LOOK · SPACE · CONTENT */
+.bd-of-addbig {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+width: 100%;
+height: 44px;
+margin: 6px 0 2px;
+border-radius: 6px;
+background: color-mix(in srgb, var(--of-red) 10%, #fff);
+color: var(--of-red);
+font-size: 14px;
+font-weight: 500;
+}
+.bd-of-addbig.is-on {
+background: var(--of-red);
+color: #fff;
+}
+.bd-of-pal {
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: 6px;
+}
+.bd-of-tile {
+align-items: center;
+padding: 6px;
+}
+.bd-of-tile b {
+font-size: 12px;
+}
+.bd-of-tpic {
+height: 36px;
+margin-bottom: 5px;
+}
+
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,
