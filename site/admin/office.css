@@ -2721,6 +2721,17 @@ cursor: pointer;
 background: rgba(255, 255, 255, 0.42);
 border-color: rgba(20, 20, 20, 0.32);
 }
+/* THE POSTS BEING EDITED: the stack takes the blue wash, not the blog page */
+.bd-of-post.is-sel {
+border-color: var(--of-red);
+}
+.bd-of-post.is-sel.is-top {
+border-width: 1.5px;
+background-color: color-mix(in srgb, var(--of-red) 8%, transparent);
+}
+.bd-of-post.is-sel span {
+color: var(--of-red);
+}
 .bd-of-post span {
 position: absolute;
 left: 10px;

@@ -413,7 +413,7 @@ h += '<div class="bd-of-cap" data-drag="sheet" data-id="' + k.id + '" style="mar
 h += '<div class="bd-of-hold"><div class="bd-of-mat" aria-hidden="true" style="left:' + (LX + mt.l * m).toFixed(1) + "px;top:0;width:" + ((mt.r - mt.l) * m).toFixed(1) + "px;height:" + ((mt.b - mt.t) * m).toFixed(1) + 'px"></div><div class="bd-of-mini" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + left.toFixed(1) + "px;margin-top:" + off.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + Math.max(10, hh).toFixed(1) + "px;margin-bottom:" + Math.max(0, (mt.b - g.rect.b) * m).toFixed(1) + 'px">';
 g.slots.forEach(function (sl) {
 var b = sl.box, q = sl.q;
-h += '<div class="bd-of-p' + (U.p === q.id && !skOn() ? " is-sel" : "") + '" data-drag="page" data-pg="' + q.id + '" style="left:' + ((b.l - g.rect.l) * m + 2).toFixed(1) + "px;top:" + ((b.t - g.rect.t) * m + 2).toFixed(1) + "px;width:" + Math.max(6, (b.r - b.l) * m - 6).toFixed(1) + "px;height:" + Math.max(6, (b.b - b.t) * m - 6).toFixed(1) + 'px"><span class="bd-of-pl">' + esc(nameOf(q)) + (isBlog(q) ? "<b>blog</b>" : bookMark(q)) + "</span></div>";
+h += '<div class="bd-of-p' + (U.p === q.id && !skOn() && !(U.tab === "posts" && U.blog === q.id) ? " is-sel" : "") + '" data-drag="page" data-pg="' + q.id + '" style="left:' + ((b.l - g.rect.l) * m + 2).toFixed(1) + "px;top:" + ((b.t - g.rect.t) * m + 2).toFixed(1) + "px;width:" + Math.max(6, (b.r - b.l) * m - 6).toFixed(1) + "px;height:" + Math.max(6, (b.b - b.t) * m - 6).toFixed(1) + 'px"><span class="bd-of-pl">' + esc(nameOf(q)) + (isBlog(q) ? "<b>blog</b>" : bookMark(q)) + "</span></div>";
 });
 h += "</div>";
 /* A BLOG'S POSTS HANG STRAIGHT OFF ITS PAGE, ACROSS THE SHEET'S DIRECTION: BESIDE IT ON A VERTICAL SHEET, BELOW IT ON A SIDEWAYS ONE */
@@ -838,7 +838,7 @@ if (D && W === 0) {
 var stk = postStacks(v), low = "";
 stk.forEach(function (st, j) {
 var n0 = posts(st.q.id).length, sh = "";
-[2, 1, 0].forEach(function (n) { var d = n * 14; sh += '<div class="bd-of-post' + (n ? "" : " is-top") + '" data-do="posts" data-v="' + st.q.id + '" role="button" aria-label="' + esc(nameOf(st.q)) + ' posts" style="' + pos({ l: d, r: v.w + d, t: -d, b: v.h - d }, t) + fade(false) + '">' + (n ? "" : "<span>" + esc(nameOf(st.q)) + " · " + n0 + (n0 === 1 ? " post" : " posts") + "</span>") + "</div>"; });
+[2, 1, 0].forEach(function (n) { var d = n * 14; sh += '<div class="bd-of-post' + (n ? "" : " is-top") + (U.tab === "posts" && U.blog === st.q.id ? " is-sel" : "") + '" data-do="posts" data-v="' + st.q.id + '" role="button" aria-label="' + esc(nameOf(st.q)) + ' posts" style="' + pos({ l: d, r: v.w + d, t: -d, b: v.h - d }, t) + fade(false) + '">' + (n ? "" : "<span>" + esc(nameOf(st.q)) + " · " + n0 + (n0 === 1 ? " post" : " posts") + "</span>") + "</div>"; });
 sh += '<i class="bd-of-gc" data-g="pq" data-b="' + st.q.id + '" style="left:' + t.ox.toFixed(1) + "px;top:" + t.oy.toFixed(1) + 'px"></i>';
 if (Ex > 0 && j === stk.length - 1) sh += GC({ l: 0, r: v.w, t: 0, b: v.h }, "b");
 if (j === 0) h += sh; else low += ZL(-j * zStep) + sh + ZE;
@@ -863,7 +863,7 @@ if (r.r - r.l > 0.5 && r.b - r.t > 0.5) h += '<div class="bd-of-mg" style="' + p
 });
 var q = sl.q, pl = pageLook(q, k);
 var look = edgeCSS(pl.edge) + fillCSS(pl.color, pl.see, pl.deco) + (ownLook(q) ? "" : "box-shadow:inset 0 0 0 999px " + (dark(pl.color) ? "rgba(255,255,255,.08)" : "rgba(60,60,67,.07)") + ";");
-h += '<div class="bd-of-mp' + (U.p === q.id ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" data-k="' + k.id + '" style="' + pos(pb, t, dy, org) + look + '"><em style="opacity:' + pnames + '">' + esc(nameOf(q)) + "</em></div>";
+h += '<div class="bd-of-mp' + (U.p === q.id && !(U.tab === "posts" && U.blog === q.id) ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" data-k="' + k.id + '" style="' + pos(pb, t, dy, org) + look + '"><em style="opacity:' + pnames + '">' + esc(nameOf(q)) + "</em></div>";
 });
 if (g.N > 1) {
 var j = (1 - g.star) * g.L;
@@ -2149,8 +2149,8 @@ if (b.disabled) return;
 if (b.classList.contains("bd-of-mp") && b.getAttribute("data-k") !== U.k) return DO.sheet(b.getAttribute("data-k"));
 var f = DO[b.getAttribute("data-do")];
 if (f) f(b.getAttribute("data-v"));
-/* A TAP IN THE TREE BRINGS ITS SHEET UP ON ITS OWN: from Flat, Window or the cover the map goes to Isolate; Explode stays (Walid) */
-if (f && b.closest(".bd-of-tree") && /^(sheet|page|posts|books)$/.test(b.getAttribute("data-do")) && !/^(explode|isolate)$/.test(stNow())) { stGo("isolate"); heads(); }
+/* Walid: a sheet goes to Flat, a page (or its posts / books) to Isolate; Explode stays */
+if (f && b.closest(".bd-of-tree") && /^(sheet|page|posts|books)$/.test(b.getAttribute("data-do")) && stNow() !== "explode") { var want = b.getAttribute("data-do") === "sheet" ? "flat" : "isolate"; if (stNow() !== want) { stGo(want); heads(); } }
 });
 document.addEventListener("mousedown", function (ev) { if (ev.target.closest("[data-cmd], [data-do=link]")) ev.preventDefault(); });
 
