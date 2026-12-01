@@ -216,7 +216,7 @@ var b = $("bd-of-brand"), cur = curSite();
 if (b) b.innerHTML = '<button class="bd-of-switch' + (U.pop ? " is-on" : "") + '" data-do="switch" aria-expanded="' + !!U.pop + '"><strong>' + esc(cur.name) + "</strong><span>" + esc(cur.domain || "") + '</span><i aria-hidden="true">' + (U.pop ? "✕" : "›") + "</i></button>";
 $("bd-of-tools") && $("bd-of-tools").classList.toggle("is-site", !!U.pop);
 var sw = $("bd-of-swap");
-if (sw) sw.innerHTML = (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; }).map(function (x) { return '<button class="bd-of-siteopt" data-do="site-go" data-v="' + esc(x.repo) + '">Switch to ' + esc(x.name) + "<span>" + esc(x.domain) + "</span></button>"; }).join("");
+if (sw) sw.innerHTML = !U.pop ? "" : (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; }).map(function (x) { return '<button class="bd-of-siteopt" data-do="site-go" data-v="' + esc(x.repo) + '">Switch to ' + esc(x.name) + "<span>" + esc(x.domain) + "</span></button>"; }).join("");
 }
 function headHTML() {
 return '<div class="bd-of-views"><div class="bd-of-seg"><button data-do="view" data-v="explode">Explode</button><button data-do="view" data-v="flat">Flat</button><button data-do="view" data-v="isolate">Isolate</button><button data-do="view" data-v="window">Window</button></div><input type="range" class="bd-of-rule" id="bd-of-rule" min="0" max="300" step="1" value="' + U.r + '" aria-label="Explode, flat, isolate, window"></div><div class="bd-of-seg bd-of-eyes"><button class="bd-of-eye bd-of-ico' + (U.eye ? " is-on" : "") + '" data-do="eye" aria-pressed="' + !!U.eye + '" aria-label="Real pages, moving and clickable" title="Real pages"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="bd-of-pen bd-of-ico' + (U.pen ? " is-on" : "") + '" data-do="pen" aria-pressed="' + !!U.pen + '" aria-label="Edit what you tap" title="Edit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button></div><div class="bd-of-seg"><button class="bd-of-homev' + (U.homev ? " is-on" : "") + '" data-do="homev" aria-pressed="' + !!U.homev + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 6c-2-1.4-5-2-8-2v14c3 0 6 .6 8 2 2-1.4 5-2 8-2V4c-3 0-6 .6-8 2z"/><path d="M12 6v14"/></svg>Cover</button>' + (U.homev ? (U.homeEdit ? '<button class="is-on" data-do="home-yes">Save</button><button data-do="home-no">Cancel</button>' : '<button class="bd-of-ico" data-do="home-edit" aria-label="Choose the cover: move around the site, then Save" title="Choose the cover"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button>') : "") + '</div><span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + '>Phone</button></div>';
@@ -256,15 +256,15 @@ var b = sl.box, q = sl.q;
 h += '<div class="bd-of-p' + (U.p === q.id ? " is-sel" : "") + '" data-drag="page" data-pg="' + q.id + '" style="left:' + ((b.l - g.rect.l) * m + 2).toFixed(1) + "px;top:" + ((b.t - g.rect.t) * m + 2).toFixed(1) + "px;width:" + Math.max(6, (b.r - b.l) * m - 6).toFixed(1) + "px;height:" + Math.max(6, (b.b - b.t) * m - 6).toFixed(1) + 'px"><span class="bd-of-pl">' + esc(nameOf(q)) + (isBlog(q) ? "<b>blog</b>" : bookMark(q)) + "</span></div>";
 });
 h += "</div>";
-/* A BLOG'S POSTS (A LIBRARY'S BOOKS) HANG STRAIGHT OFF ITS PAGE: BELOW IT WHEN NOTHING LIES UNDER IT, ELSE BESIDE IT */
+/* A BLOG'S POSTS HANG STRAIGHT OFF ITS PAGE, ACROSS THE SHEET'S DIRECTION: BESIDE IT ON A VERTICAL SHEET, BELOW IT ON A SIDEWAYS ONE */
 var under1 = false;
 g.slots.forEach(function (sl) {
 var st = stackOf(sl.q);
 if (!st) return;
 var b = sl.box, sel = st.sel, lab = st.lab, stH = 22;
 var bl = left + (b.l - g.rect.l) * m + 2, bw = 58;
-/* BELOW THE PAGE WHEN NO OTHER PAGE OF THE SHEET LIES UNDER IT */
-var free = !g.slots.some(function (o) { return o !== sl && o.box.t >= b.b - 1 && o.box.l < b.r - 1 && o.box.r > b.l + 1; });
+/* A SHEET OF STACKED PAGES (VERTICAL) HANGS ITS POSTS TO THE SIDE; SIDE-BY-SIDE PAGES HANG THEM BELOW, WHEN NO OTHER PAGE LIES UNDER IT */
+var free = g.ax === "x" && !g.slots.some(function (o) { return o !== sl && o.box.t >= b.b - 1 && o.box.l < b.r - 1 && o.box.r > b.l + 1; });
 if (free) { under1 = true; h += '<button class="bd-of-stack is-below' + sel + '" data-do="' + st.act + '" data-v="' + sl.q.id + '" style="--lk:' + (Math.max(0, (mt.b - g.rect.b) * m) + 14).toFixed(1) + "px;left:" + bl.toFixed(1) + "px;top:" + (off + Math.max(10, hh) + Math.max(0, (mt.b - g.rect.b) * m) + 14).toFixed(1) + "px;width:" + bw.toFixed(1) + "px;height:" + stH.toFixed(1) + 'px">' + lab + "</button>"; return; }
 var sw2 = bw, onL = left >= sw2 + 26, top = off + (b.t - g.rect.t) * m + 2 + Math.max(0, ((b.b - b.t) * m - 6 - stH) / 2);
 var x = onL ? left - 18 - sw2 : left + w + 18;
