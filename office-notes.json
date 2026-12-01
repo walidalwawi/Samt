@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 48,
+ "next": 49,
  "items": [
   {
    "n": 1,
@@ -1343,6 +1343,34 @@
    "vh": 1106,
    "office": "76",
    "at": "2026-12-01T19:19:09.539Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 48,
+   "text": "Please I BEG YOU STOP WITH THESD INSTRUCTION TEXTS EVERWHERE .. AND THE LEBELS ABOVE LABLES ABOVE LABELS",
+   "site": "samt",
+   "view": "explode",
+   "device": "desktop_windows",
+   "path": "",
+   "area": "tools",
+   "el": {
+    "tag": "P",
+    "text": "Pick what to add, then tap the blue line on the page where it goes.",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-hint",
+    "field": ""
+   },
+   "anchor": "#bd-of-tools",
+   "px": 49.8,
+   "py": 39.9,
+   "where": "samt · explode · desktop_windows · tools · Pick what to add, then tap the blue line",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "76",
+   "at": "2026-12-01T19:19:45.768Z",
    "status": "open",
    "reply": ""
   }
