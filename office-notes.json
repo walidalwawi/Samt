@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 41,
+ "next": 42,
  "items": [
   {
    "n": 1,
@@ -1177,6 +1177,34 @@
    "status": "done",
    "reply": "Layout starts with Site | Card. Site shows nothing and clears the page’s own padding, margins and columns; Card shows them.",
    "doneAt": "2026-12-01T11:47:59.122711+00:00"
+  },
+  {
+   "n": 41,
+   "text": "If a page is pined add some symbol next to it to indicate that",
+   "site": "samt",
+   "view": "explode",
+   "device": "desktop_windows",
+   "path": "",
+   "area": "pages",
+   "el": {
+    "tag": "DIV",
+    "text": "Menu",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-p is-sel is-up",
+    "field": ""
+   },
+   "anchor": "#bd-of-side",
+   "px": 40.5,
+   "py": 13.6,
+   "where": "samt · explode · desktop_windows · pages · Menu",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "76",
+   "at": "2026-12-01T19:10:10.804Z",
+   "status": "open",
+   "reply": ""
   }
  ]
 }
