@@ -245,3 +245,36 @@ RETIRING /admin: not carried over (neither site needs them today, or Walid said 
 - NOW: map column = views · eye "Real pages" · Desktop|Phone, then the map to the bottom (the reading line sits small at its foot, #bd-of-say). Tools column = Live/Undo/Discard/Publish, then one card: + page + sheet, the path chips (#bd-of-tabs, nav.bd-of-crumbs), then the scrolling part (#bd-of-bar): name, STYLE, LAYOUT, BEHAVIOUR, CONTENT, DETAILS, delete. Same structure for sheet, page, post, posts list, books, Blog, block, Site tabs. The site button stays at the foot of the red line.
 - Where things went: sheet = style (thickness, colour, decoration, edge) · layout (padding; vault: pages lie, screen rests on) · behaviour (when a post opens, strip) · Dissolve. Page = style + sheet's look state · layout (padding, columns, clear margins) · behaviour (type, title at the top, blog switches) · content (Window: + Text …) · details (description, address) · Delete. Post = layout · behaviour (title at the top) · details (heading, date, short text, featured, card image, address, order) · Delete post. Block = name + Done · layout (Images layout / across / gap; post cards / across) · behaviour (fold, starts, post card, topic filter …) · content (B I Link, replace, add images, rows, words …) · details (caption, description, book title / author …) · Remove.
 - Checked in headless Chrome only (walk.py → w5: no script errors, no undo mismatch; the four look.edge CLICKFAILs are the old walk artefact; t15.py: add row, path chips, eye, site tabs, labels; screenshots in /home/claude/audit/cl/s3). Not checked in Safari or with a finger.
+
+## 1 Dec — design audit (office v35)
+Checked against the UI/UX Pro Max checklist and Design with Intent, from headless-Chrome screenshots of both sites at iPad landscape 1366×1024, iPad portrait 1024×1366 and iPhone 390×844 (Explode, Flat, Real pages, Isolate, Window, sheet, page on a sheet, page underneath, blog page, posts, post, library, books, every tapped block kind, every Site tab, sheet and page edge drags, Delete / Discard confirms, Publish states, error line, site switch). Shots: /home/claude/audit/da/before and /after (da.py). No Safari, no finger.
+
+| Item | Finding | Severity | Fixed |
+|---|---|---|---|
+| iPad portrait layout | Map column ~410px: Desktop/Phone ran under Undo/Discard; "Live" cut to "ive"; map tiny | high | yes — columns are fluid (clamp 230–290 · map · 264–300), the view row wraps (room left for the ruler), status sits above Undo/Discard/Publish when the column is narrow |
+| Discard confirm | "Discard" (red) sat beside Publish (also red); status squeezed to ":" | high | yes — while asking, only "Discard changes" and "Keep" show |
+| Grey text contrast | --of-mute #8a8a8f = 2.9:1 on fields, 3.1:1 on ground (labels, Live, off segments) | high | yes — #66666b (4.8:1 / 5.2:1) |
+| Selected text contrast | light red #ffd9d6 on red #e0312b = 3.5:1 | med | partly — #fff0ee (4.1:1), same red; 4.5:1 needs white text or a deeper red (Walid's call) |
+| Post / book stacks | white on #9b9b9e = 2.8:1 | med | yes — #737377 (4.7:1) |
+| Sheet names in the pages panel | name starting on the red line was cut by it ("READING", "OMMENT") | med | yes — names start 6px right of the line, 11px |
+| "underneath" label on the map | cut at the box edge ("erneath") | med | yes — ends with … when the box is narrow, darker |
+| Long titles in post / book lists | ran past the panel on phone and iPad | med | yes — one line, ends with … |
+| Pressed feedback (touch) | only :hover, which iPad does not show on tap | med | yes — :active darkens chips, segments, path, list boxes, stacks |
+| Focus visible (iPad keyboard) | no focus ring anywhere | med | yes — red ring on :focus-visible only |
+| Disabled look | Discard faded, Publish greyed differently | med | yes — one look (40%) for every disabled button |
+| Slider touch area | thickness / speed slider 18px tall | med | yes — 32px tall, same thin track |
+| Type below 11px | sheet names, size tag, slider ends, map sheet names at 10px | med | yes — 11px (page names inside the tiny boxes stay 10px) |
+| White colour well | Site → Colours "Page" white swatch invisible on white | med | yes — hairline round it; swatch border a little darker |
+| Shadow on the site switch | popover had a drop shadow (rule: no shadows) | med | yes — hairline only |
+| Error line | 11px thin red text at the foot of the map | med | yes — weight 500 when it is an error (place unchanged) |
+| Naming | "+ Books" next to "+ Book" read as the same thing; "+ Link/Row/Item" without the red + | med | yes — "+ book", "+ books from pictures", "+ link", "+ row", "+ item" with the red + |
+| Reduced motion | the 340ms view glide ignored the iOS setting | med | yes — jumps at once when Reduce Motion is on |
+| Empty tools panel | in Explode with nothing chosen the panel is blank under + page / + sheet | low | no |
+| Scroll areas without a sign | tools panel and 240px book/post rails scroll with hidden bars; last item cut mid-line | low | no |
+| Map names in Explode | lower sheets' names show through tracing paper (faint duplicates) | low | no |
+| Sticky hover on iPad | the last tapped chip keeps its light hover tint | low | no (a hover-only block would need a second @media) |
+| Placeholder-only padding fields | ↑ → ↓ ← placeholders, aria-labels present | low | no (no hint text wanted) |
+| Phone pages list | 46vh list cuts a stack in half above "site" | low | no |
+| Menu page name field | Walid's Menu page shows its real title "–" in the name field, "Menu" elsewhere | low | no |
+| Remove book | no confirm (Undo works) | low | no |
+| Tops not aligned (iPad portrait) | tools card starts lower than the map when the status wraps | low | no |
