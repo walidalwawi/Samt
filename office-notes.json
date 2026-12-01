@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 40,
+ "next": 41,
  "items": [
   {
    "n": 1,
@@ -1144,6 +1144,34 @@
    "vh": 1106,
    "office": "54",
    "at": "2026-12-01T11:41:37.359Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 40,
+   "text": "Layout also As site or card",
+   "site": "samt",
+   "view": "window",
+   "device": "desktop",
+   "path": "Cover › [About] › Menu",
+   "area": "tools",
+   "el": {
+    "tag": "H3",
+    "text": "LAYOUT",
+    "do": "",
+    "v": "",
+    "cls": "",
+    "field": ""
+   },
+   "anchor": "#bd-of-tools",
+   "px": 36.5,
+   "py": 32.5,
+   "where": "samt · window · desktop · Cover › [About] › Menu · tools · LAYOUT",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "54",
+   "at": "2026-12-01T11:43:42.908Z",
    "status": "open",
    "reply": ""
   }
