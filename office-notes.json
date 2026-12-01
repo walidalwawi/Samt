@@ -731,8 +731,9 @@
    "vh": 1106,
    "office": "43",
    "at": "2026-12-01T09:24:09.595Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v44). Tapping a sheet keeps the view. Its first page comes up (unless one of its pages is already up) and the tools show the sheet.",
+   "doneAt": "2026-12-01T09:34:40.477674+00:00"
   },
   {
    "n": 26,
@@ -759,8 +760,9 @@
    "vh": 1106,
    "office": "43",
    "at": "2026-12-01T09:25:34.844Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v44). Pen first, then eye. With eye on, the triangle under Window becomes a blue dot.",
+   "doneAt": "2026-12-01T09:34:40.477689+00:00"
   },
   {
    "n": 27,
@@ -787,8 +789,9 @@
    "vh": 1106,
    "office": "43",
    "at": "2026-12-01T09:26:46.597Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v44). Every path chip is the same size whether on or off; the sheet name is a chip again, red text. Nothing jumps when tapped.",
+   "doneAt": "2026-12-01T09:34:40.477692+00:00"
   },
   {
    "n": 28,
@@ -815,8 +818,9 @@
    "vh": 1106,
    "office": "43",
    "at": "2026-12-01T09:28:18.916Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v44). With Cover on, Explode/Flat/Isolate/Window are all off, and the slider and eye/pen hide.",
+   "doneAt": "2026-12-01T09:34:40.477694+00:00"
   },
   {
    "n": 29,
@@ -843,8 +847,9 @@
    "vh": 1106,
    "office": "43",
    "at": "2026-12-01T09:29:48.720Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v44). The cover has only a drop shadow now: no pages behind, no crease.",
+   "doneAt": "2026-12-01T09:34:40.477695+00:00"
   }
  ]
 }
