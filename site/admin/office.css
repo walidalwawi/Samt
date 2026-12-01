@@ -1912,6 +1912,211 @@ background: #2d6be4;
 clip-path: none;
 }
 
+
+/* ONE SET: EVERY BUTTON, TAB AND FIELD IN THE OFFICE. ONE HEIGHT (32), ONE CORNER (8, 6 INSIDE A TRACK), ONE WEIGHT.
+ON = RED FILL; NOTHING ELSE CHANGES WHEN A BUTTON TURNS ON OR IS PRESSED (no size, padding, weight or border change). */
+:root {
+--of-ch: 32px;
+--of-cr: 8px;
+--of-cir: 6px;
+--of-ring: 0 0 0 2px var(--of-card), 0 0 0 4px rgba(224, 49, 43, 0.55);
+--of-raise: 0 1px 2px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+--of-field: 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.bd-of-app .bd-of-chip,
+.bd-of-app .bd-of-cr {
+height: var(--of-ch);
+padding: 0 12px;
+border: 0;
+border-radius: var(--of-cr);
+background: var(--of-track);
+color: var(--of-ink);
+font-size: 13px;
+font-weight: 500;
+line-height: var(--of-ch);
+box-shadow: none;
+transition: background 0.12s, color 0.12s, box-shadow 0.12s;
+}
+.bd-of-app .bd-of-chip.is-red,
+.bd-of-app .bd-of-cr.is-root {
+color: var(--of-red);
+}
+.bd-of-app .bd-of-chip.is-on,
+.bd-of-app .bd-of-chip.is-main,
+.bd-of-app .bd-of-cr.is-on {
+background: var(--of-red);
+color: #fff;
+}
+.bd-of-app .bd-of-chip.bd-of-icon {
+width: var(--of-ch);
+padding: 0;
+}
+.bd-of-app .bd-of-chip svg,
+.bd-of-app .bd-of-seg svg {
+width: 16px;
+height: 16px;
+}
+/* TRACKS: TABS AND CHOICES. THE ON CHOICE IS A RAISED RED CHIP INSIDE THE TRACK */
+.bd-of-app .bd-of-seg {
+gap: 2px;
+padding: 2px;
+border-radius: var(--of-cr);
+background: var(--of-track);
+}
+.bd-of-app .bd-of-seg button {
+height: calc(var(--of-ch) - 4px);
+padding: 0 10px;
+border-radius: var(--of-cir);
+background: transparent;
+color: var(--of-mute);
+font-size: 13px;
+font-weight: 500;
+box-shadow: none;
+transition: background 0.12s, color 0.12s, box-shadow 0.12s;
+}
+.bd-of-app .bd-of-seg button.is-on {
+background: var(--of-red);
+color: #fff;
+box-shadow: var(--of-raise);
+}
+/* IN THE TOOLS: ONE ROW, NEVER WRAPPED, EVERY CHOICE GETS ITS SHARE */
+.bd-of-app .bd-of-bar .bd-of-seg {
+display: flex;
+flex-wrap: nowrap;
+width: 100%;
+}
+.bd-of-app .bd-of-bar .bd-of-seg button {
+flex: 1 1 auto;
+min-width: 0;
+padding: 0 6px;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+.bd-of-app .bd-of-bar .bd-of-edge > .bd-of-seg:first-child {
+display: flex;
+}
+.bd-of-app .bd-of-stabs .bd-of-seg button {
+flex: 1 1 auto;
+padding: 0 6px;
+}
+/* HOVER ONLY WITH A REAL POINTER (a finger never leaves a hover behind) */
+@media (hover: hover) and (pointer: fine) {
+.bd-of-app .bd-of-chip:not(.is-on):not(.is-main):not(:disabled):hover,
+.bd-of-app .bd-of-cr:not(.is-on):hover {
+background: #e4e4e1;
+}
+.bd-of-app .bd-of-seg button:not(.is-on):hover {
+color: var(--of-ink);
+}
+}
+/* PRESSED: ONLY DARKER */
+.bd-of-app .bd-of-chip:not(:disabled):active,
+.bd-of-app .bd-of-cr[data-do]:active,
+.bd-of-app .bd-of-seg button:not(.is-on):not(:disabled):active {
+background: #dcdcd8;
+transition: none;
+}
+.bd-of-app .bd-of-chip.is-on:not(:disabled):active,
+.bd-of-app .bd-of-chip.is-main:not(:disabled):active,
+.bd-of-app .bd-of-cr.is-on[data-do]:active,
+.bd-of-app .bd-of-seg button.is-on:not(:disabled):active {
+background: #c42823;
+transition: none;
+}
+/* KEYBOARD FOCUS: A RING OUTSIDE THE BUTTON, NEVER A BORDER */
+.bd-of-app button:focus-visible {
+outline: none;
+box-shadow: var(--of-ring);
+}
+/* FIELDS: WHITE, A SOFT EDGE SHADOW INSTEAD OF A BORDER, THE FOCUS RING DRAWN OUTSIDE. 16PX TEXT SO THE iPad NEVER ZOOMS IN */
+.bd-of-app .bd-of-in {
+height: 36px;
+padding: 0 12px;
+border: 0;
+border-radius: var(--of-cr);
+background: var(--of-card);
+box-shadow: var(--of-field);
+font-size: 16px;
+}
+.bd-of-app .bd-of-in.is-name {
+height: 40px;
+font-size: 17px;
+font-weight: 600;
+}
+.bd-of-app .bd-of-in.is-pad {
+padding: 0 4px;
+}
+.bd-of-app .bd-of-in:focus {
+background: var(--of-card);
+box-shadow: var(--of-field), var(--of-ring);
+}
+.bd-of-app .bd-of-in::placeholder {
+color: #a1a1a6;
+}
+
+.bd-of-app .bd-of-stabs .bd-of-seg button {
+padding: 0 3px;
+}
+/* THE FONT PICKER IS A FIELD: SAME WHITE, SAME SOFT EDGE, RING WHEN OPEN */
+.bd-of-app .bd-of-font {
+height: 40px;
+border-radius: var(--of-cr);
+background: var(--of-card);
+box-shadow: var(--of-field);
+}
+.bd-of-app .bd-of-font.is-on {
+box-shadow: var(--of-field), var(--of-ring);
+}
+.bd-of-app .bd-of-fonts {
+border-radius: var(--of-cr);
+box-shadow: var(--of-field);
+}
+
+/* THE TEXT BAR: FLOATS RIGHT ABOVE THE TEXT BEING TYPED IN THE WINDOW (pen) */
+.bd-of-ftb {
+position: absolute;
+z-index: 5;
+display: flex;
+align-items: center;
+gap: 2px;
+padding: 3px;
+border-radius: 10px;
+background: var(--of-card);
+box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+white-space: nowrap;
+}
+.bd-of-ftb[hidden] {
+display: none;
+}
+.bd-of-ftb button {
+min-width: 30px;
+height: 30px;
+padding: 0 8px;
+border-radius: var(--of-cir);
+color: var(--of-ink);
+font-size: 14px;
+font-weight: 500;
+}
+.bd-of-ftb button.is-on {
+background: var(--of-red);
+color: #fff;
+}
+.bd-of-ftb button:not(.is-on):active {
+background: var(--of-track);
+}
+.bd-of-ftb i {
+width: 1px;
+height: 18px;
+margin: 0 3px;
+background: var(--of-line);
+}
+.bd-of-ftb .is-u {
+text-decoration: underline;
+}
+.bd-of-ftb .is-s {
+text-decoration: line-through;
+}
+
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,

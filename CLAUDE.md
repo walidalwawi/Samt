@@ -1,5 +1,7 @@
 > NEW HERE? Read HANDOVER.md first (30 Nov 2026): where things stand, the next job, the rules.
 
+> Before building or changing UI in /office, read DESIGN.md (Walid's taste rules).
+
 # Walid Al Wawi · CLAUDE.md
 
 ## What this is
@@ -359,3 +361,4 @@ Ask before assuming.
 - 1 Dec (office v42, notes 23–24): a blog's posts stack hangs ACROSS its sheet: beside the page on a vertical sheet, below it on a sideways one (no more "below if free"). "Switch to …" shows only while the site tools are open (site button on top). office.html ?v=42.
 - 1 Dec (office v43): Isolate names every page in its box again and labels the red screen frame "Screen" (tab under its bottom-left corner), so a pinned strip (walidalwawi Cover: Menu above the screen, Index the 10% strip at its top) reads as two pages and the screen. office.html ?v=43.
 - 1 Dec (office v44, notes 25–29): tapping a sheet keeps the view; its first page comes up (unless one of its pages already is) and the tools edit the sheet (U.sk, skOn()). Pen tab first, then eye; in eye mode the slider under Window is a blue dot. Path chips all the same size in every state (root crumb a chip, no padding jump). Cover view: every view button off, slider and eye/pen hidden, the cover only has a drop shadow (no stacked pages, no crease). office.html ?v=44.
+- 1 Dec (office v45, Walid references): ONE SET of controls (end of office.css): every button, chip, crumb and tab 32px, corners 8 (6 in a track), weight 500, on = red fill, pressed only darker, hover only for a real pointer, focus ring outside; tracks in the tools one row, never wrapped. Fields white with a soft edge shadow, focus ring outside, 16px text (no iPad zoom). TEXT BAR: in Window (pen) a floating bar Text · Heading · B · I · U · S · Link sits right above the text being typed (ftbDraw, #bd-of-ftb); the B / I / Link row left the tools panel. Rules in DESIGN.md. office.html ?v=45.

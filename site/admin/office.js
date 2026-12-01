@@ -429,7 +429,7 @@ var st = g.ax === "x" ? "left:" + (t.ox + p * t.s).toFixed(1) + "px;top:30px" : 
 return '<div class="bd-of-guide ' + (g.ax === "x" ? "is-v" : "is-h") + (hit ? " is-hit" : "") + '" style="' + st + '"></div>';
 }
 function layers(box) {
-if (!$("bd-of-draw")) box.innerHTML = '<div class="bd-of-iso" id="bd-of-isow"></div><div class="bd-of-win" id="bd-of-win"><iframe id="bd-of-prev" title="The page. Tap it to edit."></iframe><div class="bd-of-tags" id="bd-of-tags" aria-hidden="true"></div></div><div class="bd-of-scr is-plain" id="bd-of-winf"></div><div class="bd-of-draw" id="bd-of-draw"></div>';
+if (!$("bd-of-draw")) box.innerHTML = '<div class="bd-of-iso" id="bd-of-isow"></div><div class="bd-of-win" id="bd-of-win"><iframe id="bd-of-prev" title="The page. Tap it to edit."></iframe><div class="bd-of-tags" id="bd-of-tags" aria-hidden="true"></div><div class="bd-of-ftb" id="bd-of-ftb" hidden></div></div><div class="bd-of-scr is-plain" id="bd-of-winf"></div><div class="bd-of-draw" id="bd-of-draw"></div>';
 }
 /* THE REAL PAGES: EVERY SHEET'S OWN FLAT DRAWING FROM THE ENGINE (spreadDoc: the real pages at real px), ONE FRAME PER SHEET,
 STACKED IN SHEET ORDER UNDER THE MAP'S LINES AND BARS. SHOWN IN FLAT AND ISOLATE; THEY FADE OUT AS THE MAP EXPLODES, AND THE OTHER SHEETS FADE AS ONE IS ISOLATED. */
@@ -956,7 +956,6 @@ r.content += F("Or an address", '<input type="text" class="bd-of-in is-wide" id=
 r.content += F("&nbsp;", chips(chip("link-apply", null, "Link", "is-main") + (U.linkHref ? chip("link-del", null, "Unlink", "is-quiet is-red") : "") + chip("link-no", null, "Keep")));
 return r;
 }
-r.content += F("Text", '<div class="bd-of-seg"><button data-cmd="bold" aria-label="Bold"><b>B</b></button><button data-cmd="italic" aria-label="Italic"><i>I</i></button><button data-do="link" aria-label="Link">Link</button></div>');
 } else if (t === "image") {
 r.content += F("Picture", chip("pick", e.id, "Replace"));
 r.details += F("Caption", txt("el." + e.id + ".caption", pp.caption || "", "")) + F("Description", txt("el." + e.id + ".alt", pp.alt || "", "For people who cannot see it", true));
@@ -1169,6 +1168,38 @@ h += '<div class="bd-of-otag' + (U.el === e.id ? " is-on" : "") + '" style="left
 if (h !== t.bdH) { t.innerHTML = h; t.bdH = h; }
 }
 setInterval(tagsDraw, 250);
+/* THE TEXT BAR: TEXT · HEADING · B · I · U · S · LINK, FLOATING ABOVE THE TEXT BLOCK BEING EDITED (below it when there is no room above) */
+var FTB = [["formatBlock", "p", "Text", "Text"], ["formatBlock", "h2", "Heading", "Heading"], null, ["bold", "", "<b>B</b>", "Bold"], ["italic", "", "<em>I</em>", "Italic"], ["underline", "", '<span class="is-u">U</span>', "Underline"], ["strikeThrough", "", '<span class="is-s">S</span>', "Strike through"], null, ["link", "", "Link", "Link"]];
+function ftbDraw() {
+var b = $("bd-of-ftb");
+if (!b) return;
+var e = elOf(U.el), fr = $("bd-of-prev"), fd = null;
+var off = function () { if (!b.hidden) b.hidden = true; };
+if (mode() !== "window" || !U.pen || U.homev || !e || (e.type !== "text" && e.type !== "quote") || U.linking) return off();
+try { fd = fr.contentDocument; } catch (err) {}
+var n = fd && fd.querySelector(".bd-e-" + e.id);
+if (!n) return off();
+if (!b.bdBuilt) {
+b.innerHTML = FTB.map(function (x) { return x ? '<button type="button" ' + (x[0] === "link" ? 'data-do="link"' : 'data-cmd="' + x[0] + '"' + (x[1] ? ' data-arg="' + x[1] + '"' : "")) + ' aria-label="' + x[3] + '">' + x[2] + "</button>" : "<i></i>"; }).join("");
+b.addEventListener("pointerdown", function (ev) { ev.preventDefault(); });
+b.bdBuilt = true;
+}
+var blk = "";
+try { blk = String(fd.queryCommandValue("formatBlock") || "").toLowerCase(); } catch (err) {}
+b.querySelectorAll("button").forEach(function (x, i) {
+var c = x.getAttribute("data-cmd"), a = x.getAttribute("data-arg"), on = false;
+try { on = c === "formatBlock" ? (a === "p" ? !/^h\d/.test(blk) : /^h\d/.test(blk)) : c ? fd.queryCommandState(c) : false; } catch (err) {}
+x.classList.toggle("is-on", !!on);
+});
+var w = $("bd-of-win"), s = fr.getBoundingClientRect().width / (fr.offsetWidth || 1), r = n.getBoundingClientRect(), W = w.clientWidth, H = w.clientHeight;
+b.hidden = false;
+var bw = b.offsetWidth, bh = b.offsetHeight, top = r.top * s - bh - 8;
+if (top < 6) top = Math.min(H - bh - 6, r.bottom * s + 8);
+var left = Math.max(6, Math.min(W - bw - 6, r.left * s));
+b.style.left = left.toFixed(1) + "px";
+b.style.top = Math.max(6, top).toFixed(1) + "px";
+}
+setInterval(ftbDraw, 200);
 /* A CELL'S TEXT (a list cell, a fold-out item): CLEANED LIKE A TEXT BLOCK, WITHOUT THE PARAGRAPH AROUND IT */
 function cellHTML(h) { var c = E.cleanHTML ? E.cleanHTML(h) : h; var m = /^<p>([\s\S]*)<\/p>$/.exec(c); return m && m[1].indexOf("<p>") < 0 ? m[1] : c; }
 function editable(n, e, item, write) {
@@ -1760,7 +1791,7 @@ if (EAT) { EAT = false; return; }
 var c = ev.target.closest("[data-cmd]");
 if (c) {
 ev.preventDefault();
-try { var fd = $("bd-of-prev").contentDocument; fd.execCommand(c.getAttribute("data-cmd")); var n = U.el && fd.querySelector(".bd-e-" + U.el); if (n) n.dispatchEvent(new Event("input", { bubbles: true })); } catch (err) {}
+try { var fd = $("bd-of-prev").contentDocument; fd.execCommand(c.getAttribute("data-cmd"), false, c.getAttribute("data-arg") || null); var n = U.el && fd.querySelector(".bd-e-" + U.el); if (n) n.dispatchEvent(new Event("input", { bubbles: true })); } catch (err) {}
 return;
 }
 var b = ev.target.closest("[data-do]");
