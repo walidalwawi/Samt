@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 31,
+ "next": 32,
  "items": [
   {
    "n": 1,
@@ -883,6 +883,34 @@
    "vh": 1106,
    "office": "45",
    "at": "2026-12-01T10:07:44.351Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 31,
+   "text": "Is there a useful reason why we are using replica dimentions in the layout drawings can we not try and have something more reporesentative so they dont look so wierd like this",
+   "site": "walidalwawi",
+   "view": "window",
+   "device": "phone",
+   "path": "Cover › Menu › [Index]",
+   "area": "pages",
+   "el": {
+    "tag": "DIV",
+    "text": "COVER MenuIndex PORTFOLIO Art blog 12 posts COMMENT Commentaryblog 6 p",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-list",
+    "field": ""
+   },
+   "anchor": "#bd-of-side",
+   "px": 53,
+   "py": 27.8,
+   "where": "walidalwawi · window · phone · Cover › Menu › [Index] · pages · COVER MenuIndex PORTFOLIO Art blog 12 po",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "45",
+   "at": "2026-12-01T10:08:27.456Z",
    "status": "open",
    "reply": ""
   }
