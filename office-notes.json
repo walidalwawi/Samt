@@ -644,8 +644,9 @@
    "vh": 1106,
    "office": "39",
    "at": "2026-12-01T09:02:41.553Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v41). Eye and pen are tabs on the Window button. Pen is the default (red): every block has a faint orange frame with its type icon; tap one, the frame goes solid and you edit it. Eye turns the Window button, the eye and the frame blue and only navigates.",
+   "doneAt": "2026-12-01T09:13:26.905151+00:00"
   },
   {
    "n": 23,
