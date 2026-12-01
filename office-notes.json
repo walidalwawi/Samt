@@ -1116,8 +1116,9 @@
    "vh": 1106,
    "office": "54",
    "at": "2026-12-01T11:40:50.105Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "The eye now sits between two small dots instead of lines.",
+   "doneAt": "2026-12-01T11:47:59.122692+00:00"
   },
   {
    "n": 39,
@@ -1144,8 +1145,9 @@
    "vh": 1106,
    "office": "54",
    "at": "2026-12-01T11:41:37.359Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Style starts with Sheet | Card. Sheet shows nothing (it follows the sheet); Card shows the look settings.",
+   "doneAt": "2026-12-01T11:47:59.122707+00:00"
   },
   {
    "n": 40,
@@ -1172,8 +1174,9 @@
    "vh": 1106,
    "office": "54",
    "at": "2026-12-01T11:43:42.908Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Layout starts with Site | Card. Site shows nothing and clears the page’s own padding, margins and columns; Card shows them.",
+   "doneAt": "2026-12-01T11:47:59.122711+00:00"
   }
  ]
 }
