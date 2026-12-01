@@ -1,4 +1,4 @@
-/* PUBLISHED mx4riljq */
+/* PUBLISHED mx4ylg0c */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&family=Courier+Prime:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #8c8c8c;
+background: #000000;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -2229,6 +2229,20 @@ max-width: 600px;
 --tind: 6px;
 }
 
+/* PAGE: FISH BIRD */
+
+.bd-e-pthlimpd {
+font-size: 13px;
+line-height: 20px;
+}
+.bd-site .bd-e-pthlimpd,
+.bd-site .bd-e-pthlimpd a {
+color: #000000;
+}
+.bd-e-pthlimpd {
+max-width: 600px;
+}
+
 /* LAYERS */
 :root {
 --ly-dur: 500ms;
@@ -2674,6 +2688,9 @@ box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
 padding-left: calc(128px + max(0px, calc(var(--bd-pin-left, 0px) - 128px)) + var(--bd-wl));
 background: transparent;
 box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
+}
+.bd-ly-art[data-id="co7ol2c0"] > .bd-panel {
+padding-left: calc(128px + max(0px, calc(var(--bd-pin-left, 0px) - 128px)) + var(--bd-wl));
 }
 .bd-ly-k[data-k="menu"] > .bd-ly-blur {
 position: absolute;
@@ -3290,6 +3307,12 @@ line-height: 20px;
 font-size: 13px;
 line-height: 20px;
 }
+/* PAGE: FISH BIRD */
+
+.bd-e-pthlimpd {
+font-size: 13px;
+line-height: 20px;
+}
 /* LAYERS */
 .bd-ly-art > .bd-panel {
 padding-top: calc(78px + var(--bd-wt));
@@ -3688,6 +3711,9 @@ padding-left: 30px;
 .bd-ly-art[data-id="1bp9xrs5"] > .bd-panel {
 padding-top: calc(78px + var(--bd-wt));
 padding-left: 30px;
+}
+.bd-ly-art[data-id="co7ol2c0"] > .bd-panel {
+padding-top: calc(78px + var(--bd-wt));
 }
 .bd-ly-pane[data-page="nsye72w3"] > .bd-ly-paper {
 margin: 0px 0 0 0;
