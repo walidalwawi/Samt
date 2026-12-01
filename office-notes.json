@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 26,
+ "next": 27,
  "items": [
   {
    "n": 1,
@@ -731,6 +731,34 @@
    "vh": 1106,
    "office": "43",
    "at": "2026-12-01T09:24:09.595Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 26,
+   "text": "It’s edit first which is default then eye .. also when eye is clicked the triangles under window becomes a blur circle",
+   "site": "walidalwawi",
+   "view": "window",
+   "device": "desktop",
+   "path": "Cover › Menu › [Index]",
+   "area": "map bar",
+   "el": {
+    "tag": "DIV",
+    "text": "Explode Flat Isolate Window Cover Desktop Phone",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-head is-eye",
+    "field": ""
+   },
+   "anchor": "#bd-of-head",
+   "px": 35.6,
+   "py": 94.5,
+   "where": "walidalwawi · window · desktop · Cover › Menu › [Index] · map bar · Explode Flat Isolate Window Cover Deskto",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "43",
+   "at": "2026-12-01T09:25:34.844Z",
    "status": "open",
    "reply": ""
   }
