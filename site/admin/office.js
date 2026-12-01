@@ -505,11 +505,21 @@ h += '<div class="bd-of-h ' + a[3] + (kind === "page" ? " is-page" : "") + '" da
 });
 return h;
 }
-function dots(box, t) {
-var v = V(), g = gridBox(), h = "", i, c;
-for (i = 0; i <= 40; i++) { c = i % 20 === 0 ? " is-edge" : i % 5 === 0 ? " is-big" : ""; h += '<i class="bd-of-dot' + c + '" style="left:' + (t.ox + (g.l + v.w * 0.05 * i) * t.s).toFixed(1) + 'px;top:16px"></i>'; }
-for (i = 0; i <= 40; i++) { c = i % 20 === 0 ? " is-edge" : i % 5 === 0 ? " is-big" : ""; h += '<i class="bd-of-dot' + c + '" style="left:' + (box.clientWidth - 16) + "px;top:" + (t.oy + (g.t + v.h * 0.05 * i) * t.s).toFixed(1) + 'px"></i>'; }
-return h;
+/* THE RULER (Walid, 1 Dec): FAINT DASHES ROUND THE MAP, ONE EVERY 5% OF THE WINDOW, LONGER EVERY 25%, RED ON EVERY WINDOW EDGE; MEASURED FROM WHAT THE VIEW SHOWS, SO IT ZOOMS WITH IT; NOT IN THE COVER */
+function ruler(box, t) {
+var el = $("bd-of-ruler");
+if (!el) return;
+if (U.homev || !t || !(t.s > 0)) { el.innerHTML = ""; return; }
+var v = V(), cw = box.clientWidth, ch = box.clientHeight, h = "", i, x, c, sx = v.w * 0.05, sy = v.h * 0.05;
+var mark = function (i) { return i % 20 === 0 ? " is-edge" : i % 5 === 0 ? " is-big" : ""; };
+var px = sx * t.s >= 5 ? 1 : 5, py = sy * t.s >= 5 ? 1 : 5;
+for (i = Math.ceil(-t.ox / t.s / sx); (x = t.ox + i * sx * t.s) <= cw - 28; i++) { c = mark(i); if (x >= 12 && (i % px === 0 || c)) h += '<i class="bd-of-tk is-x' + c + '" style="left:' + x.toFixed(1) + 'px"></i>'; }
+for (i = Math.ceil(-t.oy / t.s / sy); (x = t.oy + i * sy * t.s) <= ch - 12; i++) { c = mark(i); if (x >= 28 && (i % py === 0 || c)) h += '<i class="bd-of-tk is-y' + c + '" style="top:' + x.toFixed(1) + 'px"></i>'; }
+el.innerHTML = h;
+}
+function stageT(box) {
+var v = V(), s = Math.min((box.clientWidth - 68) / v.w, (box.clientHeight - 68) / v.h);
+return { s: s, ox: (box.clientWidth - v.w * s) / 2, oy: (box.clientHeight - v.h * s) / 2 };
 }
 function gridHTML(t) {
 var g = gridBox(), v = V(), x = g.l < 0 ? 0 : v.w, y = g.t < 0 ? 0 : v.h;
@@ -553,7 +563,7 @@ var st = g.ax === "x" ? "left:" + (t.ox + p * t.s).toFixed(1) + "px;top:30px" : 
 return '<div class="bd-of-guide ' + (g.ax === "x" ? "is-v" : "is-h") + (hit ? " is-hit" : "") + '" style="' + st + '"></div>';
 }
 function layers(box) {
-if (!$("bd-of-draw")) box.innerHTML = '<div class="bd-of-iso" id="bd-of-isow"></div><div class="bd-of-win" id="bd-of-win"><iframe id="bd-of-prev" title="The page. Tap it to edit."></iframe><div class="bd-of-tags" id="bd-of-tags" aria-hidden="true"></div><div class="bd-of-ftb" id="bd-of-ftb" hidden></div></div><div class="bd-of-scr is-plain" id="bd-of-winf"></div><div class="bd-of-draw" id="bd-of-draw"></div>';
+if (!$("bd-of-draw")) box.innerHTML = '<div class="bd-of-iso" id="bd-of-isow"></div><div class="bd-of-win" id="bd-of-win"><iframe id="bd-of-prev" title="The page. Tap it to edit."></iframe><div class="bd-of-tags" id="bd-of-tags" aria-hidden="true"></div><div class="bd-of-ftb" id="bd-of-ftb" hidden></div></div><div class="bd-of-scr is-plain" id="bd-of-winf"></div><div class="bd-of-draw" id="bd-of-draw"></div><div class="bd-of-ruler" id="bd-of-ruler" aria-hidden="true"></div>';
 }
 /* THE REAL PAGES: EVERY SHEET'S OWN FLAT DRAWING FROM THE ENGINE (spreadDoc: the real pages at real px), ONE FRAME PER SHEET,
 STACKED IN SHEET ORDER UNDER THE MAP'S LINES AND BARS. SHOWN IN FLAT AND ISOLATE; THEY FADE OUT AS THE MAP EXPLODES, AND THE OTHER SHEETS FADE AS ONE IS ISOLATED. */
@@ -705,6 +715,7 @@ box.classList.toggle("is-eye", !!U.eye && mode() === "window");
 box.classList.toggle("is-home", !!U.homev && mode() === "window");
 box.classList.toggle("is-iso", exAmt() < 0.25 && mode() !== "window");
 box.classList.remove("is-live");
+ruler(box, mode() === "window" ? stageT(box) : DRAG && DRAG.t ? DRAG.t : view(box));
 if (mode() === "window") return stage();
 winFade(box, view(box));
 var t = DRAG && DRAG.t ? DRAG.t : view(box);
@@ -750,7 +761,7 @@ else if (skOn()) { top += handles(g.rect, t, "sheet") + sizeTag(g.rect, t, dy); 
 var frame = '<div class="bd-of-scr' + (I > 0 ? " is-plain" : "") + '" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + (W > 0 ? "box-shadow:0 0 0 9999px rgba(255,255,255," + (W * 0.92).toFixed(2) + ");" : "") + '"><i></i><i></i><i></i><i></i>' + (I > 0 && W === 0 ? '<b class="bd-of-scrl">Screen</b>' : "") + "</div>";
 h += ZL(zTop) + frame + ZE;
 if (Ex > 0) h = '<div class="bd-of-stage3" style="transform:translateY(' + (gap * (K().length + 1) * 0.23 * Ex).toFixed(1) + "px) scale(" + (1 - 0.44 * Ex).toFixed(3) + ") rotateX(" + (56 * Ex).toFixed(1) + "deg) rotateZ(" + (-38 * Ex).toFixed(1) + 'deg)">' + h + "</div>";
-else h = dots(box, t) + (I > 0 && fk ? '<div class="bd-of-grid" style="' + pos(matOf(geo(fk)), t) + '"></div><div style="opacity:' + (1 - I).toFixed(2) + '">' + gridHTML(t) + "</div>" : gridHTML(t)) + h;
+else h = (I > 0 && fk ? '<div class="bd-of-grid" style="' + pos(matOf(geo(fk)), t) + '"></div><div style="opacity:' + (1 - I).toFixed(2) + '">' + gridHTML(t) + "</div>" : gridHTML(t)) + h;
 $("bd-of-draw").innerHTML = h + top;
 if (Ex === 0 && I < 0.5) unclash($("bd-of-draw"));
 if (Ex > 0.5 && fk) leader(box, fk);

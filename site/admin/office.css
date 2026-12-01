@@ -585,26 +585,46 @@ pointer-events: none;
 .bd-of-layer > * {
 pointer-events: auto;
 }
-.bd-of-dot {
+/* RULER */
+.bd-of-ruler {
 position: absolute;
-width: 2px;
-height: 2px;
-margin: -1px 0 0 -1px;
-border-radius: 50%;
-background: #d2d2ce;
+inset: 0;
 pointer-events: none;
+z-index: 3;
 }
-.bd-of-dot.is-big {
-width: 4px;
-height: 4px;
-margin: -2px 0 0 -2px;
-background: #b4b4b0;
+.bd-of-tk {
+position: absolute;
+background: rgba(20, 20, 20, 0.16);
 }
-.bd-of-dot.is-edge {
-width: 5px;
+.bd-of-tk.is-x {
+top: 12px;
+width: 1px;
 height: 5px;
-margin: -2.5px 0 0 -2.5px;
-background: rgba(224, 49, 43, 0.55);
+margin-left: -0.5px;
+}
+.bd-of-tk.is-y {
+right: 12px;
+width: 5px;
+height: 1px;
+margin-top: -0.5px;
+}
+.bd-of-tk.is-big {
+background: rgba(20, 20, 20, 0.28);
+}
+.bd-of-tk.is-x.is-big {
+height: 9px;
+}
+.bd-of-tk.is-y.is-big {
+width: 9px;
+}
+.bd-of-tk.is-edge {
+background: rgba(224, 49, 43, 0.5);
+}
+.bd-of-tk.is-x.is-edge {
+height: 12px;
+}
+.bd-of-tk.is-y.is-edge {
+width: 12px;
 }
 .bd-of-grid {
 position: absolute;

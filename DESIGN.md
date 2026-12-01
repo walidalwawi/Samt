@@ -36,6 +36,8 @@ Rules Walid set. Each one comes from something he said or showed. Read this befo
 - **The window carries an outline that says what you are doing: red with "Editing", blue with "Looking".** The cover being chosen gets the red one.
   Why: "please do the outline with editing and viewing around the window, I love it".
 
+- The map ruler is faint dashes, never dots: one every 5% of the window, longer every 25%, faint red on each window edge. It is there in every view except the cover, and it measures what that view shows (it zooms with the view).
+
 ## Fields
 
 - **Fields are white with a soft edge shadow, never a solid border. Focus draws a ring outside the field (2px gap, 2px ring), never a thicker border.** Field text is 16px.
