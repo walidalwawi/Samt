@@ -538,12 +538,6 @@
       "type": "page",
       "page": "nsye72w3",
       "label": ""
-     },
-     {
-      "id": "ba1x246g",
-      "type": "page",
-      "page": "co7ol2c0",
-      "label": ""
      }
     ]
    }
@@ -838,7 +832,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
