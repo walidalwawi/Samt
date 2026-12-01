@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 44,
+ "next": 45,
  "items": [
   {
    "n": 1,
@@ -1259,6 +1259,34 @@
    "vh": 1106,
    "office": "76",
    "at": "2026-12-01T19:13:33.463Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 44,
+   "text": "When blog stack is selcted the lose connector is also blue",
+   "site": "samt",
+   "view": "explode",
+   "device": "desktop_windows",
+   "path": "",
+   "area": "map",
+   "el": {
+    "tag": "DIV",
+    "text": "underneathFISH BIRDJOURNAL · 5 POSTS JOURNAL LIBRARY READING ABOUT MEN",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-draw",
+    "field": ""
+   },
+   "anchor": "#bd-of-map",
+   "px": 34.2,
+   "py": 62.3,
+   "where": "samt · explode · desktop_windows · map · underneathFISH BIRDJOURNAL · 5 POSTS JOU",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "76",
+   "at": "2026-12-01T19:14:22.010Z",
    "status": "open",
    "reply": ""
   }
