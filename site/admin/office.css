@@ -2133,14 +2133,19 @@ top: calc(100% - 7px);
 height: 14px;
 }
 .bd-of-head.is-eye .bd-of-rule::-webkit-slider-thumb {
-width: 8px;
-height: 8px;
-margin-top: 8px;
+width: 16px;
+height: 14px;
+margin-top: 0;
+border-radius: 0;
+background: radial-gradient(circle at 50% 10px, #2d6be4 3.5px, transparent 4px);
+clip-path: none;
 }
 .bd-of-head.is-eye .bd-of-rule::-moz-range-thumb {
-width: 8px;
-height: 8px;
-transform: translateY(4px);
+width: 16px;
+height: 14px;
+border-radius: 0;
+background: radial-gradient(circle at 50% 10px, #2d6be4 3.5px, transparent 4px);
+clip-path: none;
 }
 /* PUBLISH WITH NOTHING TO PUBLISH: QUIET GREY, NOT A PALE RED */
 .bd-of-app .bd-of-chip.is-main:disabled {
@@ -2166,6 +2171,22 @@ border-radius: 4px 4px 0 0;
 /* COVER VIEW: THE PAGE CANNOT SCROLL OR BE TAPPED UNTIL ITS PEN IS ON */
 .bd-of-map.is-home:not(.is-homeedit) #bd-of-prev {
 pointer-events: none;
+}
+
+/* COVER VIEW: A SHEET OVER THE PAGE TAKES EVERY TOUCH AND SCROLL UNTIL ITS PEN IS ON */
+.bd-of-map.is-home:not(.is-homeedit) .bd-of-win::after {
+content: "";
+position: absolute;
+inset: 0;
+z-index: 6;
+}
+/* COVER: BLUE WHILE LOOKING, RED ONCE ITS PEN IS ON */
+.bd-of-app .bd-of-head.is-home .bd-of-homev.is-on {
+background: #2d6be4;
+color: #fff;
+}
+.bd-of-app .bd-of-head.is-homeedit .bd-of-homev.is-on {
+background: var(--of-red);
 }
 
 @media (max-width: 760px) {
