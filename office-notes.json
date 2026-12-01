@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 28,
+ "next": 29,
  "items": [
   {
    "n": 1,
@@ -787,6 +787,34 @@
    "vh": 1106,
    "office": "43",
    "at": "2026-12-01T09:26:46.597Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 28,
+   "text": "I’d cover is clicked the other view buttons are tuned off",
+   "site": "walidalwawi",
+   "view": "window",
+   "device": "desktop",
+   "path": "Portfolio › [Art] › Blog › 12 posts",
+   "area": "map bar",
+   "el": {
+    "tag": "BUTTON",
+    "text": "Cover",
+    "do": "homev",
+    "v": "",
+    "cls": "bd-of-homev is-on",
+    "field": ""
+   },
+   "anchor": "#bd-of-head",
+   "px": 45,
+   "py": 79.9,
+   "where": "walidalwawi · window · desktop · Portfolio › [Art] › Blog › 12 posts · map bar · Cover",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "43",
+   "at": "2026-12-01T09:28:18.916Z",
    "status": "open",
    "reply": ""
   }
