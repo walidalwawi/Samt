@@ -1,4 +1,4 @@
-/* PUBLISHED mx4g6fq4 */
+/* PUBLISHED mx4q52a1 */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&family=Courier+Prime:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #000000;
+background: #ffffff;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -2412,7 +2412,7 @@ right: 0px;
 bottom: 0px;
 left: 0px;
 --k-peek: 200px;
---k-sliver: 44px;
+--k-sliver: -12px;
 --k-strip: 0px;
 --k-nudge: 0px;
 box-shadow: none;
@@ -2424,7 +2424,7 @@ right: 0px;
 bottom: 0px;
 left: 0px;
 --k-peek: 200px;
---k-sliver: calc(45px + max(128px, var(--bd-pin-left, 0px)));
+--k-sliver: -12px;
 --k-strip: 0px;
 --k-nudge: 0px;
 box-shadow: none;
@@ -3323,7 +3323,7 @@ right: 0px;
 bottom: 0px;
 left: 0px;
 --k-peek: 52px;
---k-sliver: 14px;
+--k-sliver: -12px;
 --k-strip: 0px;
 --k-nudge: 0px;
 box-shadow: none;
@@ -3334,7 +3334,7 @@ right: 0px;
 bottom: 0px;
 left: 0px;
 --k-peek: 52px;
---k-sliver: calc(14px + max(78px, var(--bd-pin-top, 0px)));
+--k-sliver: -12px;
 --k-strip: 0px;
 --k-nudge: 0px;
 box-shadow: none;

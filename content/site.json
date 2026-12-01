@@ -599,8 +599,6 @@
     "rest": "still",
     "peek": 200,
     "peekM": 52,
-    "sliver": 44,
-    "sliverM": 14,
     "axis": "x",
     "covers": "all",
     "coverPages": [],
@@ -625,7 +623,7 @@
     "patColor": "#000000",
     "patSize": 28,
     "patAlpha": 14,
-    "out": "peek",
+    "out": "hide",
     "lv": "",
     "arrive": "slide",
     "main": "56ud3gky",
@@ -660,8 +658,6 @@
     "rest": "still",
     "peek": 200,
     "peekM": 52,
-    "sliver": 45,
-    "sliverM": 14,
     "axis": "y",
     "covers": "all",
     "coverPages": [
@@ -688,7 +684,7 @@
     "patColor": "#000000",
     "patSize": 28,
     "patAlpha": 14,
-    "out": "posts",
+    "out": "hide",
     "lv": "",
     "arrive": "slide",
     "main": "fji5ongj",
@@ -836,7 +832,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -4586,7 +4582,8 @@
     "mrM": "0",
     "ml": "",
     "mr": ""
-   }
+   },
+   "blog": false
   },
   "56ud3gky": {
    "id": "56ud3gky",
