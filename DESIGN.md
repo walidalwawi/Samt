@@ -4,6 +4,12 @@ Rules Walid set. Each one comes from something he said or showed. Read this befo
 
 ## Controls
 
+- **Icons are always Google Material Symbols** (Outlined, weight 300, no fill), never a word or a home-made drawing in their place. An icon-only button keeps its name as aria-label and title. Tabs that are a short set of places (Type · Colours · Frame · Motion · Vault) are icons.
+  Why: "better than using text please use google material icons and make it in the rules that we always use them"
+  <!-- 2026-12-01: mockup comment on the site tabs -->
+- **The first thing under the tree is naming.** Site tools start with Site name, then the tabs, the same order as a page or a sheet (name first, then its settings).
+  Why: "These go under the site name to maintain consistency with the pages and sheets settings"
+  <!-- 2026-12-01: mockup comment -->
 - **One button set for the whole office.** Every button, chip, path crumb and tab is 32px high with 8px corners (6px for a choice inside a track), 13px text at weight 500. A new control uses the ONE SET block at the end of site/admin/office.css; it never gets its own height, corners or weight.
   Why: "Buttons styling and states is a mess" — one set reads as one tool.
   <!-- 2026-12-01: reference recording "One set. Any shape." + note 27 -->
