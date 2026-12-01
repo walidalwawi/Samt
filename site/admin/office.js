@@ -217,7 +217,7 @@ if (sw) sw.innerHTML = !U.pop ? "" : (window.BD_SITES || []).filter(function (x)
 }
 /* THE VIEW BAR (Walid's artifact, 1 Dec): ONE MAT OF SEVEN STOPS — Explode · Flat · Isolate · Window · eye · Cover · pen — ONE FILL BEHIND THEM AND A SMALL TRIANGLE ON A FAINT RULER BELOW. RED = EDITING, BLUE = LOOKING. THE FILL STRETCHES OVER THE EYE (looking at the window) AND OVER THE PEN (editing the cover); DRAGGING THE TRIANGLE OR THE FILL SCRUBS THROUGH ALL SEVEN, ITS SIZE AND COLOUR BLENDING AS IT GOES */
 var VST = ["explode", "flat", "isolate", "win-edit", "win-view", "cover-view", "cover-edit"];
-var VSPAN = { "win-view": ["win-edit", "win-view"], "cover-edit": ["cover-view", "cover-edit"] };
+var VSPAN = { "win-view": ["win-edit", "win-view"], "cover-view": ["win-view", "cover-view"], "cover-edit": ["cover-view", "cover-edit"] };
 var VRED = [224, 49, 43], VBLUE = [45, 107, 228], VDRAG = null;
 var EYE_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 var PEN_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg>';
