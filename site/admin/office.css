@@ -15,10 +15,11 @@ NO SHADOWS, NO OUTLINES ON PANELS, SMALL CORNERS. */
 --of-page: #e2e3e5;
 --of-post: #737377;
 --of-red: #e0312b;
+--of-look: #2d6be4;
 --of-redsoft: #fff0ee;
---of-redfaint: rgba(224, 49, 43, 0.12);
+--of-redfaint: color-mix(in srgb, var(--of-red) 12%, transparent);
 --of-pink: #f1b3b6;
---of-blue: rgba(45, 107, 228, 0.1);
+--of-blue: color-mix(in srgb, var(--of-look) 10%, transparent);
 --of-r: 6px;
 --of-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -618,7 +619,7 @@ height: 9px;
 width: 9px;
 }
 .bd-of-tk.is-edge {
-background: rgba(224, 49, 43, 0.5);
+background: color-mix(in srgb, var(--of-red) 50%, transparent);
 }
 .bd-of-tk.is-x.is-edge {
 height: 12px;
@@ -628,7 +629,7 @@ width: 12px;
 }
 .bd-of-grid {
 position: absolute;
-border: 1px solid rgba(224, 49, 43, 0.22);
+border: 1px solid color-mix(in srgb, var(--of-red) 22%, transparent);
 pointer-events: none;
 }
 .bd-of-gl {
@@ -637,11 +638,11 @@ pointer-events: none;
 }
 .bd-of-gl.is-v {
 width: 0;
-border-left: 1px solid rgba(224, 49, 43, 0.22);
+border-left: 1px solid color-mix(in srgb, var(--of-red) 22%, transparent);
 }
 .bd-of-gl.is-h {
 height: 0;
-border-top: 1px solid rgba(224, 49, 43, 0.22);
+border-top: 1px solid color-mix(in srgb, var(--of-red) 22%, transparent);
 }
 .bd-of-mu {
 position: absolute;
@@ -1126,7 +1127,7 @@ height: 22px;
 padding: 0;
 border: 0;
 border-radius: 50%;
-background: conic-gradient(#e0312b, #f6e9a8, #7fc8a9, #2d6be4, #b06ad1, #e0312b);
+background: conic-gradient(var(--of-red), #f6e9a8, #7fc8a9, var(--of-look), #b06ad1, var(--of-red));
 overflow: hidden;
 cursor: pointer;
 }
@@ -1863,12 +1864,12 @@ border-bottom-left-radius: 0;
 }
 .bd-of-head.is-eye [data-do=view][data-v=window].is-on,
 .bd-of-head.is-eye .bd-of-eye.is-on {
-background: #2d6be4;
+background: var(--of-look);
 color: #fff;
 }
 .bd-of-map.is-eye #bd-of-winf,
 .bd-of-map.is-eye #bd-of-winf i {
-border-color: #2d6be4;
+border-color: var(--of-look);
 }
 /* PEN: FAINT ORANGE FRAMES WITH THE BLOCK'S ICON OVER THE PAGE, THE TAPPED ONE SOLID (taps pass through to the page) */
 .bd-of-otags {
@@ -1881,7 +1882,7 @@ pointer-events: none;
 position: absolute;
 box-sizing: border-box;
 pointer-events: none;
-border: 1px solid rgba(224, 49, 43, 0.22);
+border: 1px solid color-mix(in srgb, var(--of-red) 22%, transparent);
 }
 .bd-of-otag i {
 position: absolute;
@@ -1891,7 +1892,7 @@ min-width: 16px;
 height: 16px;
 padding: 0 4px;
 border-radius: 0 0 4px 0;
-background: rgba(224, 49, 43, 0.14);
+background: color-mix(in srgb, var(--of-red) 14%, transparent);
 color: var(--of-red);
 font: 600 10px/16px Inter, system-ui, sans-serif;
 font-style: normal;
@@ -1921,14 +1922,14 @@ width: 10px;
 height: 10px;
 margin-top: 2px;
 border-radius: 50%;
-background: #2d6be4;
+background: var(--of-look);
 clip-path: none;
 }
 .bd-of-head.is-eye .bd-of-rule::-moz-range-thumb {
 width: 10px;
 height: 10px;
 border-radius: 50%;
-background: #2d6be4;
+background: var(--of-look);
 clip-path: none;
 }
 
@@ -1939,7 +1940,7 @@ ON = RED FILL; NOTHING ELSE CHANGES WHEN A BUTTON TURNS ON OR IS PRESSED (no siz
 --of-ch: 32px;
 --of-cr: 8px;
 --of-cir: 6px;
---of-ring: 0 0 0 2px var(--of-card), 0 0 0 4px rgba(224, 49, 43, 0.55);
+--of-ring: 0 0 0 2px var(--of-card), 0 0 0 4px color-mix(in srgb, var(--of-red) 55%, transparent);
 --of-raise: 0 1px 2px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
 --of-field: 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.06);
 }
@@ -2157,14 +2158,14 @@ width: 16px;
 height: 14px;
 margin-top: 0;
 border-radius: 0;
-background: radial-gradient(circle at 50% 10px, #2d6be4 3.5px, transparent 4px);
+background: radial-gradient(circle at 50% 10px, var(--of-look) 3.5px, transparent 4px);
 clip-path: none;
 }
 .bd-of-head.is-eye .bd-of-rule::-moz-range-thumb {
 width: 16px;
 height: 14px;
 border-radius: 0;
-background: radial-gradient(circle at 50% 10px, #2d6be4 3.5px, transparent 4px);
+background: radial-gradient(circle at 50% 10px, var(--of-look) 3.5px, transparent 4px);
 clip-path: none;
 }
 /* PUBLISH WITH NOTHING TO PUBLISH: QUIET GREY, NOT A PALE RED */
@@ -2202,7 +2203,7 @@ z-index: 6;
 }
 /* COVER: BLUE WHILE LOOKING, RED ONCE ITS PEN IS ON */
 .bd-of-app .bd-of-head.is-home .bd-of-homev.is-on {
-background: #2d6be4;
+background: var(--of-look);
 color: #fff;
 }
 .bd-of-app .bd-of-head.is-homeedit .bd-of-homev.is-on {
@@ -2339,7 +2340,7 @@ line-height: 1.2;
 }
 .bd-of-map.is-eye #bd-of-winf::after {
 content: "Looking";
-background: #2d6be4;
+background: var(--of-look);
 }
 .bd-of-map.is-home.is-homeedit #bd-of-winf {
 display: block;
@@ -2372,11 +2373,11 @@ border-radius: 8px;
 /* EXPLODE IS LOOKING (note 35): FILL AND TRIANGLE BLUE, SET IN vgeo */
 /* WHAT IS BEING EDITED IN FLAT AND ISOLATE GETS A LOW RED WASH (note 36); NOT IN WINDOW, WHICH HAS ITS FRAME */
 .bd-of-map.is-iso .bd-of-ms.is-sel::after {
-background: rgba(224, 49, 43, 0.08);
+background: color-mix(in srgb, var(--of-red) 8%, transparent);
 }
 .bd-of-map.is-iso .bd-of-mp.is-sel,
 .bd-of-map.is-live .bd-of-mp.is-sel {
-background-color: rgba(224, 49, 43, 0.08);
+background-color: color-mix(in srgb, var(--of-red) 8%, transparent);
 }
 /* BACK PAGES (underneath): VERY LIGHT GREY, HATCHED, ON THE MAP AND IN THE TIMELINE (note 37) */
 .bd-of-map .bd-of-mu,
@@ -2493,7 +2494,7 @@ box-shadow: none;
 html.is-th-draw .bd-of-ms.is-sel::after,
 html.is-th-draw .bd-of-map.is-iso .bd-of-ms.is-sel::after {
 border-radius: 10px;
-background: rgba(224, 49, 43, 0.08);
+background: color-mix(in srgb, var(--of-red) 8%, transparent);
 }
 html.is-th-draw .bd-of-mp {
 border: 1.5px dotted rgba(20, 20, 20, 0.55);
@@ -2505,7 +2506,7 @@ background-color: transparent !important;
 }
 html.is-th-draw .bd-of-mp.is-sel {
 border: 1.5px solid var(--of-red);
-background-color: rgba(224, 49, 43, 0.08);
+background-color: color-mix(in srgb, var(--of-red) 8%, transparent);
 }
 html.is-th-draw .bd-of-mp em {
 font: 400 11px/1.2 var(--of-mono);
@@ -2731,7 +2732,7 @@ color: #3a3a38;
 /* A FAINT SCREEN ON EVERY LAYER; CORNER MARKS (invisible) FOR THE GUIDES */
 .bd-of-sg {
 position: absolute;
-border: 1px dashed rgba(224, 49, 43, 0.45);
+border: 1px dashed color-mix(in srgb, var(--of-red) 45%, transparent);
 pointer-events: none !important;
 }
 .bd-of-gc {
@@ -3055,6 +3056,45 @@ box-shadow: none;
 border-radius: 0;
 -webkit-backdrop-filter: none;
 backdrop-filter: none;
+}
+/* DRAWING · WALID'S THEME (set by him in the mockup's Theme panel, 1 Dec): editing #0400f6, looking #474747, ground white → #d6d6d6, every corner 5 (inside a track 3), buttons 30 high at weight 400, tracks 5% ink, timeline pages #ebebeb, stacks #858585, tree 11px */
+html.is-th-draw {
+--of-red: #0400f6;
+--of-look: #474747;
+--of-redsoft: color-mix(in srgb, var(--of-red) 7%, #ffffff);
+--of-pink: color-mix(in srgb, var(--of-red) 35%, #ffffff);
+--of-track: color-mix(in srgb, var(--of-ink) 5%, transparent);
+--of-page: #ebebeb;
+--of-post: #858585;
+--of-ch: 30px;
+--of-cr: 5px;
+--of-cir: 3px;
+--of-r: 5px;
+--of-sr: 5px;
+}
+html.is-th-draw body,
+html.is-th-draw .bd-of-app {
+background: linear-gradient(180deg, #ffffff 0%, #d6d6d6 100%) fixed;
+}
+html.is-th-draw .bd-of-app .bd-of-chip,
+html.is-th-draw .bd-of-app .bd-of-cr,
+html.is-th-draw .bd-of-seg button,
+html.is-th-draw .bd-of-vseg button {
+font-weight: 400;
+}
+html.is-th-draw .bd-of-tree {
+font-size: 11px;
+}
+html.is-th-draw .bd-of-tools > .bd-of-panel,
+html.is-th-draw .bd-of-tools > .bd-of-brand,
+html.is-th-draw .bd-of-tools > .bd-of-acts {
+border-radius: 0;
+}
+html.is-th-draw .bd-of-tools > .bd-of-brand {
+border-radius: var(--of-sr) var(--of-sr) 0 0;
+}
+html.is-th-draw .bd-of-tools > .bd-of-acts {
+border-radius: 0 0 var(--of-sr) var(--of-sr);
 }
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,

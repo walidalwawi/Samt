@@ -68,7 +68,7 @@ function say(m) { U.say = m || ""; clearTimeout(U.sayT); if (U.say && !DRAG) U.s
 function note(m, warn) { U.note = String(m || ""); U.noteWarn = warn !== false; clearTimeout(U.noteT); sayDraw(); U.noteT = setTimeout(function () { U.note = ""; sayDraw(); }, 7000); }
 /* OFFICE LOOK: Clean (default) | Drawing (dotted paper, mono labels, dot grid; html.is-th-draw). Per browser, kept with the UI. */
 function DRW() { return U.theme === "draw"; }
-function themeOn() { document.documentElement.classList.toggle("is-th-draw", U.theme === "draw"); }
+function themeOn() { document.documentElement.classList.toggle("is-th-draw", U.theme === "draw"); if (document.body) vcols(); }
 function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye, pen: U.pen, theme: U.theme || "" })); } catch (err) {} }
 
 /* THE RULER: 0 EXPLODE · 100 FLAT · 200 ISOLATE · 300 WINDOW */
@@ -227,6 +227,8 @@ if (sw) sw.innerHTML = !U.pop ? "" : (window.BD_SITES || []).filter(function (x)
 var VST = ["explode", "flat", "isolate", "win-edit", "win-view", "cover-view", "cover-edit"];
 var VSPAN = { "win-view": ["win-edit", "win-view"], "cover-view": ["win-view", "cover-view"], "cover-edit": ["cover-view", "cover-edit"] };
 var VRED = [224, 49, 43], VBLUE = [45, 107, 228], VDRAG = null;
+/* THE VIEW FILL TAKES THE OFFICE'S OWN EDITING / LOOKING COLOURS (--of-red / --of-look), SO A THEME THAT CHANGES THEM CHANGES IT TOO */
+function vcols() { var d = document.createElement("i"), out = function (v, fb) { d.style.color = "var(" + v + ")"; document.body.appendChild(d); var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(d).color); d.remove(); return m ? [+m[1], +m[2], +m[3]] : fb; }; VRED = out("--of-red", VRED); VBLUE = out("--of-look", VBLUE); }
 var EYE_SVG = MS("visibility");
 var PEN_SVG = MS("edit");
 var BOOK_SVG = MS("menu_book");
