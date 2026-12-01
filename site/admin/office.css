@@ -2974,6 +2974,11 @@ text-transform: uppercase;
 color: var(--of-red);
 margin-bottom: 6px;
 }
+/* DRAWING: NO WHITE MAT IN THE WINDOW VIEWS, THE PAGE LIES ON THE GROUND LIKE EVERYTHING ELSE */
+html.is-th-draw .bd-of-map.is-win,
+html.is-th-draw .bd-of-map.is-home {
+background: transparent;
+}
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,

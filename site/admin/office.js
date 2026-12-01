@@ -464,6 +464,17 @@ var r = e.getBoundingClientRect();
 if (r.width < 1 || r.height < 1) return;
 lo = Math.min(lo, r.left - r0.left); hi = Math.max(hi, r.right - r0.left);
 });
+/* THE RED LINE STAYS PUT WHEN YOU SWITCH DESKTOP ↔ PHONE: the timeline is centred on what BOTH layouts need (the other one is drawn unseen and measured), and on the + buttons */
+var meas = function (root) { Array.prototype.forEach.call(root.querySelectorAll(".bd-of-mini, .bd-of-mat, .bd-of-stack, .bd-of-cap, .bd-of-u"), function (e) { var r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return; lo = Math.min(lo, r.left - r0.left); hi = Math.max(hi, r.right - r0.left); }); };
+var keepD = U.device, tmp = document.createElement("div");
+U.device = keepD === "phone" ? "" : "phone";
+try { tmp.innerHTML = listHTML(); } catch (err) { tmp.innerHTML = ""; }
+U.device = keepD;
+tmp.style.cssText = "position:absolute;left:0;top:0;width:100%;visibility:hidden;pointer-events:none";
+list.appendChild(tmp);
+meas(tmp);
+list.removeChild(tmp);
+Array.prototype.forEach.call(side.querySelectorAll(".bd-of-addb"), function (e) { var r = e.getBoundingClientRect(); if (r.width) { lo = Math.min(lo, r.left - r0.left); hi = Math.max(hi, r.right - r0.left); } });
 if (!(hi > lo)) return;
 var dx = Math.round((list.clientWidth - (hi - lo)) / 2 - lo);
 side.style.setProperty("--of-dx", dx + "px");
