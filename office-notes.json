@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 47,
+ "next": 48,
  "items": [
   {
    "n": 1,
@@ -1315,6 +1315,34 @@
    "vh": 1106,
    "office": "76",
    "at": "2026-12-01T19:15:08.587Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 47,
+   "text": "The add button make it big and under the look space and content",
+   "site": "samt",
+   "view": "explode",
+   "device": "desktop_windows",
+   "path": "",
+   "area": "tools",
+   "el": {
+    "tag": "BUTTON",
+    "text": "tune Content",
+    "do": "ttab",
+    "v": "content",
+    "cls": "is-on",
+    "field": ""
+   },
+   "anchor": "#bd-of-tools",
+   "px": 62,
+   "py": 33.4,
+   "where": "samt · explode · desktop_windows · tools · tune Content",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "76",
+   "at": "2026-12-01T19:19:09.539Z",
    "status": "open",
    "reply": ""
   }
