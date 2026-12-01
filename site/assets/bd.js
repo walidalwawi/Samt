@@ -445,23 +445,32 @@ dur = td || base;
 if (td) root.style.setProperty("--ly-pdur", td + "ms");
 else root.style.removeProperty("--ly-pdur");
 }
-if (f.k < 0) {
-var a = art(f.id);
-if (!a.classList.contains("is-shown")) {
-content.querySelectorAll(".bd-ly-art.is-shown").forEach(function (x) { x.classList.remove("is-shown"); });
-a.classList.add("is-shown");
-content.scrollTop = 0;
+/* A PAGE UNDERNEATH NEVER FLICKERS IN: IT SLIDES UP (or fades, or cuts, as its blog says) OVER THE ONE IT REPLACES, WHICH STAYS WHERE IT WAS UNTIL IT IS COVERED */
+var swapArt = function (a) {
+var on = content.querySelector(".bd-ly-art.is-shown");
+if (!a || on === a) return;
+var how = reduce ? "cut" : a.getAttribute("data-in") || "rise";
+content.querySelectorAll(".bd-ly-art.is-leave").forEach(function (x) { x.classList.remove("is-leave"); x.style.top = ""; });
+if (on) {
+on.classList.remove("is-shown", "is-enter");
+if (how !== "cut") { on.style.top = -content.scrollTop + "px"; on.classList.add("is-leave"); }
 }
+a.classList.remove("is-in-rise", "is-in-fade", "is-in-cut");
+a.classList.add("is-shown", "is-in-" + how);
+content.scrollTop = 0;
+if (how === "cut") return;
+void a.offsetWidth;
+a.classList.add("is-enter");
+clearTimeout(a.bdIn);
+a.bdIn = setTimeout(function () { a.classList.remove("is-enter"); if (on) { on.classList.remove("is-leave"); on.style.top = ""; } }, dur + 40);
+};
+if (f.k < 0) {
+swapArt(art(f.id));
 } else {
 /* A BLOG SHEET NEVER COMES IN ALONE: ITS STACK OF POSTS LIES BEHIND IT. COMING BACK FROM ONE OF ITS OWN POSTS, THAT POST STAYS UNDER IT; FROM ANYWHERE ELSE, ITS FEATURED POST (or its first) IS PUT UNDER IT */
 var kin = content.querySelectorAll('.bd-ly-art[data-parent="' + f.id + '"]');
 var on = content.querySelector(".bd-ly-art.is-shown");
-if (kin.length && !(on && on.getAttribute("data-parent") === f.id)) {
-var b = content.querySelector('.bd-ly-art[data-parent="' + f.id + '"][data-feat]') || kin[0];
-if (on) on.classList.remove("is-shown");
-b.classList.add("is-shown");
-content.scrollTop = 0;
-}
+if (kin.length && !(on && on.getAttribute("data-parent") === f.id)) swapArt(content.querySelector('.bd-ly-art[data-parent="' + f.id + '"][data-feat]') || kin[0]);
 }
 var next = bdSheetPlan(model, f, cur);
 /* SCROLL A PANE TO y OVER ONE SLIDE, ON THE SAME EASE-OUT AS THE PAPER */
@@ -676,7 +685,8 @@ bdLayers(document, !!window.BD_PREVIEW);
 /* DATA */
 var BD_DATA = {"site":"Samt","menu":false,"groups":[{"label":"","items":[{"title":"Journal","slug":""},
 {"title":"Library","slug":"library"},
-{"title":"About","slug":"about"}]}],"pager":false,"nav":{"icon":"text","label":"ص مت","openLabel":"×","corner":"right","headings":false,"accordion":true,"current":"arrow","title":"hide"},"sections":[],"pages":[{"section":"","slug":"menu","num":"","title":"Menu"},
+{"title":"About","slug":"about"},
+{"title":"FISH BIRD","slug":"f"}]}],"pager":false,"nav":{"icon":"text","label":"ص مت","openLabel":"×","corner":"right","headings":false,"accordion":true,"current":"arrow","title":"hide"},"sections":[],"pages":[{"section":"","slug":"menu","num":"","title":"Menu"},
 {"section":"","slug":"how-to-deseed-a-watermelon","num":"","title":"How To Deseed A Watermelon For Safe Consumption"},
 {"section":"","slug":"","num":"","title":"Journal"},
 {"section":"","slug":"handala-and-the-freeze-point","num":"","title":"Handala And The Freeze Point"},

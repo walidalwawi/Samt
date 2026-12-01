@@ -1,4 +1,4 @@
-/* PUBLISHED mx54ti3p */
+/* PUBLISHED mx553hle */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=DM+Mono:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #8c8c8c;
+background: #000000;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -2313,6 +2313,40 @@ display: none;
 }
 .bd-ly-art.is-shown {
 display: block;
+}
+.bd-ly-art.is-leave {
+display: block;
+position: absolute;
+left: 0;
+right: 0;
+z-index: 0;
+pointer-events: none;
+}
+.bd-ly-art.is-shown {
+position: relative;
+z-index: 1;
+}
+.bd-ly-art.is-enter.is-in-rise {
+animation: bd-ly-rise var(--ly-pdur, var(--ly-dur, 600ms)) var(--ly-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) both;
+}
+.bd-ly-art.is-enter.is-in-fade {
+animation: bd-ly-fade var(--ly-pdur, var(--ly-dur, 600ms)) ease both;
+}
+@keyframes bd-ly-rise {
+from {
+transform: translate3d(0, calc(var(--bd-vh, 1vh) * 100), 0);
+}
+to {
+transform: none;
+}
+}
+@keyframes bd-ly-fade {
+from {
+opacity: 0;
+}
+to {
+opacity: 1;
+}
 }
 .bd-ly-art > .bd-panel {
 padding-top: calc(0px + var(--bd-wt));
