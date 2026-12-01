@@ -3502,6 +3502,64 @@ height: 36px;
 margin-bottom: 5px;
 }
 
+/* ONE HEIGHT, ONE TEXT SIZE (Walid, 1 Dec night): every field, button, chip and track is 30px high with 13px text; a track (seg, tabs, view bar) is 30 outside, its buttons 26 inside. Tags, swatches, tree rows, tiles and the stacks are not controls and keep their own size. iPad does not zoom into 13px fields because office.html sets maximum-scale=1. */
+html body .bd-of-app .bd-of-in:not(textarea):not(.is-code),
+html body .bd-of-app select.bd-of-in,
+html body .bd-of-app .bd-of-in.is-name,
+html body .bd-of-app .bd-of-font,
+html body .bd-of-app .bd-of-chip,
+html body .bd-of-app .bd-of-addbig,
+html body .bd-of-app .bd-of-addb,
+html body .bd-of-app .bd-of-acts button,
+html body .bd-of-app .bd-of-btns button {
+box-sizing: border-box;
+height: 30px;
+min-height: 30px;
+font-size: 13px;
+line-height: 1;
+}
+html body .bd-of-app .bd-of-in:not(textarea):not(.is-code),
+html body .bd-of-app .bd-of-in.is-name {
+padding-top: 0;
+padding-bottom: 0;
+font-weight: 400;
+}
+html body .bd-of-app textarea.bd-of-in:not(.is-code) {
+font-size: 13px;
+}
+html body .bd-of-app .bd-of-seg,
+html body .bd-of-app .bd-of-ttabs,
+html body .bd-of-app .bd-of-vseg {
+box-sizing: border-box;
+height: 30px;
+min-height: 30px;
+padding: 2px;
+align-items: stretch;
+}
+html body .bd-of-app .bd-of-seg button,
+html body .bd-of-app .bd-of-ttabs button,
+html body .bd-of-app .bd-of-vseg button {
+height: 26px;
+min-height: 26px;
+font-size: 13px;
+}
+html body .bd-of-app .bd-of-ttabs button .bd-of-ic,
+html body .bd-of-app .bd-of-addbig .bd-of-ic,
+html body .bd-of-app .bd-of-seg button .bd-of-ic,
+html body .bd-of-app .bd-of-vseg button .bd-of-ic,
+html body .bd-of-app .bd-of-acts button .bd-of-ic {
+font-size: 17px;
+}
+html body .bd-of-app .bd-of-addbig {
+margin: 6px 0 2px;
+}
+html body .bd-of-app .bd-of-bar .bd-of-seg:has(> button) button,
+html body .bd-of-app .bd-of-stabs .bd-of-seg:has(> button) button {
+min-width: 0;
+padding: 0 6px;
+font-size: 13px !important;
+}
+
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,
