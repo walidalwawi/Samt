@@ -63,7 +63,7 @@ function sayDraw() { var n = $("bd-of-say"); if (n) { n.textContent = sayText();
 function say(m) { U.say = m || ""; clearTimeout(U.sayT); if (U.say && !DRAG) U.sayT = setTimeout(function () { U.say = ""; sayDraw(); }, 4000); sayDraw(); }
 /* WHAT THE ENGINE HAS TO SAY (its toasts: a failed publish, an upload that did not go, "Published") SHOWS IN THE READING LINE */
 function note(m, warn) { U.note = String(m || ""); U.noteWarn = warn !== false; clearTimeout(U.noteT); sayDraw(); U.noteT = setTimeout(function () { U.note = ""; sayDraw(); }, 7000); }
-function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye })); } catch (err) {} }
+function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye, pen: U.pen })); } catch (err) {} }
 
 /* THE RULER: 0 EXPLODE · 100 FLAT · 200 ISOLATE · 300 WINDOW */
 function exAmt() { return U.r < 100 ? (100 - U.r) / 100 : 0; }
@@ -116,7 +116,7 @@ if (p < 1) requestAnimationFrame(step);
 function boot() {
 var key = "";
 try { key = localStorage.getItem(KEY) || ""; } catch (err) {}
-try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); if (u.device) U.device = u.device; if (u.back) U.back = u.back; U.eye = !!u.eye; } catch (err) {}
+try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); if (u.device) U.device = u.device; if (u.back) U.back = u.back; U.eye = !!u.eye; U.pen = !!u.pen; } catch (err) {}
 if (!key) return gate("");
 $("bd-of-app").innerHTML = '<p class="bd-of-wait">Opening your site…</p>';
 var fr = document.createElement("iframe");
@@ -197,7 +197,7 @@ if (U.confirm === "home") return h + '<div class="bd-of-foot is-ask"><button cla
 return h + '<div class="bd-of-foot"><button class="bd-of-chip' + (U.tab === "site" ? " is-on" : "") + '" data-do="tab" data-v="site">site</button><button class="bd-of-chip is-quiet bd-of-homeb" data-do="home-ask">home</button></div>';
 }
 function headHTML() {
-return '<div class="bd-of-views"><div class="bd-of-seg"><button data-do="view" data-v="explode">Explode</button><button data-do="view" data-v="flat">Flat</button><button data-do="view" data-v="isolate">Isolate</button><button data-do="view" data-v="window">Window</button></div><input type="range" class="bd-of-rule" id="bd-of-rule" min="0" max="300" step="1" value="' + U.r + '" aria-label="Explode, flat, isolate, window"></div><div class="bd-of-seg bd-of-eyes"><button class="bd-of-eye' + (U.eye ? " is-on" : "") + '" data-do="eye" aria-pressed="' + !!U.eye + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' + (U.eye ? "" : '<path d="M4 4l16 16"/>') + '</svg>Real pages</button></div><div class="bd-of-seg"><button class="bd-of-homev' + (U.homev ? " is-on" : "") + '" data-do="homev" aria-pressed="' + !!U.homev + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</button></div><span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + '>Phone</button></div>';
+return '<div class="bd-of-views"><div class="bd-of-seg"><button data-do="view" data-v="explode">Explode</button><button data-do="view" data-v="flat">Flat</button><button data-do="view" data-v="isolate">Isolate</button><button data-do="view" data-v="window">Window</button></div><input type="range" class="bd-of-rule" id="bd-of-rule" min="0" max="300" step="1" value="' + U.r + '" aria-label="Explode, flat, isolate, window"></div><div class="bd-of-seg bd-of-eyes"><button class="bd-of-eye bd-of-ico' + (U.eye ? " is-on" : "") + '" data-do="eye" aria-pressed="' + !!U.eye + '" aria-label="Real pages, moving and clickable" title="Real pages"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="bd-of-pen bd-of-ico' + (U.pen ? " is-on" : "") + '" data-do="pen" aria-pressed="' + !!U.pen + '" aria-label="Edit what you tap" title="Edit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button></div><div class="bd-of-seg"><button class="bd-of-homev' + (U.homev ? " is-on" : "") + '" data-do="homev" aria-pressed="' + !!U.homev + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</button></div><span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + '>Phone</button></div>';
 }
 /* LIVE / UNDO / DISCARD / PUBLISH: THE ROW ON TOP OF THE TOOLS PANEL */
 function actsHTML() {
@@ -411,9 +411,7 @@ var js = E.exportJS();
 var doc = E.exportLayered(p, p.title + " — " + site().name);
 var body = E.layerDoc(p, "view");
 var only = "\nhtml::after{display:none}\n#bd-ly-bar,.bd-ly-bar{display:none !important}\n.bd-ly-content > *{visibility:hidden !important}\n.bd-ly-k:not([data-k=\"" + k.id + "\"]){visibility:hidden !important}\n.bd-ly-k[data-k=\"" + k.id + "\"] .bd-ly-pane:not([data-page=\"" + p.id + "\"]){visibility:hidden !important}\n";
-doc = doc.replace(/<html([^>]*)>/i, function (m, at) { return U.eye ? m : /class="/.test(at) ? m.replace(/class="/, 'class="bd-wire ') : "<html" + at + ' class="bd-wire">'; });
-only += "\n" + WIRE_CSS + "\n";
-return doc.replace(/<\/body>/i, "<script>" + WIRE_JS + "<\/script>\n</body>").replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + only + "</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
+return doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + only + "</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
 }
 function isoPlace(f, sl, t) {
 var v = V(), o = f.bdOff;
@@ -470,12 +468,12 @@ function realPages(box, t, fk) {
 var w = $("bd-of-isow");
 if (!w) return;
 /* EYE OFF: only the isolated sheet shows its pages. EYE ON: every sheet shows its pages, in Flat and in Isolate */
-/* 1 Dec (Walid): EVERY SHEET SHOWS ITS PAGES FROM FLAT TO WINDOW — AS SHAPES WITH REAL PAGES OFF (html.bd-wire), LIVE WITH REAL PAGES ON */
+/* 1 Dec (Walid): EYE (or PEN) ON = EVERY PAGE IS THE REAL PAGE, MOVING AND CLICKABLE, FROM FLAT TO WINDOW; BOTH OFF = PLAIN BOXES (fast). No more wireframe */
 var Ex = exAmt(), I = isoAmt(), all = Math.max(0, 1 - Ex * 4);
 var ids = {};
 K().forEach(function (k, i) {
 var on = fk && k.id === fk.id;
-var op = all * (1 - winAmt());
+var op = U.eye || U.pen ? all * (1 - winAmt()) : 0;
 E.sheetGeo(i, phone()).slots.forEach(function (sl) {
 if (!sl || !sl.q) return;
 var id = k.id + "|" + sl.q.id;
@@ -488,27 +486,8 @@ if (!fr) { fr = document.createElement("iframe"); fr.setAttribute("data-k", k.id
 if (op > 0.01) isoFrame(k, sl, fr, nx, t);
 });
 });
-Array.prototype.slice.call(w.querySelectorAll("iframe")).forEach(function (f) { if (!ids[f.getAttribute("data-k") + "|" + f.getAttribute("data-p")]) return f.remove(); f.classList.toggle("is-live", !!U.eye); hookFrame(f); if (!f.bdWireT) f.bdWireT = setInterval(function () { if (!f.isConnected) return clearInterval(f.bdWireT); hookFrame(f); }, 400); });
+Array.prototype.slice.call(w.querySelectorAll("iframe")).forEach(function (f) { if (!ids[f.getAttribute("data-k") + "|" + f.getAttribute("data-p")] || !(U.eye || U.pen)) return f.remove(); f.classList.toggle("is-live", !!(U.eye || U.pen)); hookFrame(f); if (!f.bdWireT) f.bdWireT = setInterval(function () { if (!f.isConnected) return clearInterval(f.bdWireT); hookFrame(f); }, 400); });
 }
-var WIRE_CSS = [
-"html.bd-wire .bd-wt{color:transparent !important;background:#d6d6d2;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:2px;text-shadow:none !important}",
-"html.bd-wire :is(h1,h2,h3,h4,h5,h6,.bd-h1,.bd-h2,.bd-ptitle,.bd-head) .bd-wt{background:#a9a9a4}",
-"html.bd-wire a .bd-wt{background:#c4c4bf}",
-"html.bd-wire a,html.bd-wire u{text-decoration:none !important}",
-"html.bd-wire li::marker{color:#c4c4bf}",
-"html.bd-wire ::selection{background:transparent}",
-"html.bd-wire img,html.bd-wire picture img{object-position:-99999px 99999px !important;background:#e6e6e2 linear-gradient(to top right,transparent calc(50% - .5px),#cfcfca calc(50% - .5px),#cfcfca calc(50% + .5px),transparent calc(50% + .5px)),linear-gradient(to top left,transparent calc(50% - .5px),#cfcfca calc(50% - .5px),#cfcfca calc(50% + .5px),transparent calc(50% + .5px)) !important;mix-blend-mode:normal !important;filter:none !important}",
-"html.bd-wire iframe,html.bd-wire video{opacity:0 !important}",
-"html.bd-wire .bd-embed,html.bd-wire :has(> iframe),html.bd-wire :has(> video){background:#e6e6e2 !important;position:relative}",
-"html.bd-wire .bd-embed::after,html.bd-wire :has(> iframe)::after,html.bd-wire :has(> video)::after{content:'';position:absolute;left:50%;top:50%;margin:-14px 0 0 -9px;border-left:22px solid #bdbdb8;border-top:14px solid transparent;border-bottom:14px solid transparent}",
-"html.bd-wire svg,html.bd-wire canvas{opacity:.15 !important}",
-"html.bd-wire blockquote,html.bd-wire .bd-quote{border-left-color:#bdbdb8 !important}"
-].join("\n");
-
-var WIRE_JS = "(function(){function wrap(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){if(!n.nodeValue||!/\\S/.test(n.nodeValue))return 2;var p=n.parentNode;if(!p||p.closest('script,style,noscript,.bd-wt,textarea'))return 2;return 1;}}),list=[],n;while((n=w.nextNode()))list.push(n);list.forEach(function(t){var s=document.createElement('span');s.className='bd-wt';t.parentNode.insertBefore(s,t);s.appendChild(t);});}"
-+ "function go(){wrap(document.body);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();"
-+ "try{new MutationObserver(function(m){m.forEach(function(r){r.addedNodes&&r.addedNodes.forEach(function(x){if(x.nodeType===1&&!x.classList.contains('bd-wt'))wrap(x);});});}).observe(document.body||document.documentElement,{childList:true,subtree:true});}catch(e){}})();";
-
 /* A TAP INSIDE A LIVE PAGE: a link to another page of the site opens that page in the office; a tap elsewhere picks the page */
 function slugPage(href) {
 if (/^https?:|^mailto:|^tel:|^#/.test(href)) return null;
@@ -519,11 +498,28 @@ function hookFrame(f) {
 var fd = null;
 try { fd = f.contentDocument; } catch (err) { return; }
 if (!fd || !fd.documentElement) return;
-fd.documentElement.classList.toggle("bd-wire", !U.eye);
 if (fd.bdHooked) return;
 fd.bdHooked = true;
 fd.addEventListener("click", function (ev) {
-if (!U.eye) return;
+/* PEN: THE TAPPED BLOCK IS PICKED; TEXT IS TYPED IN PLACE */
+if (U.pen) {
+var t = ev.target;
+if (t.isContentEditable) return;
+var pid0 = f.getAttribute("data-p"), q0 = page(pid0), hit = null, n0 = null;
+(q0 ? q0.els : []).forEach(function (e) { var m = t.closest && t.closest(".bd-e-" + e.id); if (m && (!n0 || n0.contains(m))) { n0 = m; hit = e; } });
+ev.preventDefault();
+ev.stopPropagation();
+if (!q0) return;
+if (pid0 !== U.p) pick(pid0);
+U.el = hit ? hit.id : ""; U.item = -1; U.confirm = ""; U.linking = false;
+draw();
+if (hit && (hit.type === "text" || hit.type === "quote")) {
+editable(n0, hit, function () { return -1; }, function (h) { hit.props.html = E.cleanHTML ? E.cleanHTML(h) : h; });
+try { f.contentWindow.focus(); n0.focus(); } catch (err) {}
+}
+return;
+}
+if (!U.eye) { ev.preventDefault(); ev.stopPropagation(); return; }
 var a = ev.target.closest && ev.target.closest("a[href]");
 if (a) {
 var href = a.getAttribute("href") || "";
@@ -546,7 +542,7 @@ if (!box) return;
 layers(box);
 box.classList.toggle("is-win", mode() === "window");
 box.classList.toggle("is-iso", exAmt() < 0.25 && mode() !== "window");
-box.classList.toggle("is-live", exAmt() < 0.25 && mode() !== "window" && !!U.eye);
+box.classList.toggle("is-live", exAmt() < 0.25 && mode() !== "window" && !!(U.eye || U.pen));
 if (mode() === "window") return stage();
 winFade(box, view(box));
 var t = DRAG && DRAG.t ? DRAG.t : view(box);
@@ -1079,6 +1075,9 @@ if (n && !n.isContentEditable) n.classList.add("bd-of-on");
 /* A CELL'S TEXT (a list cell, a fold-out item): CLEANED LIKE A TEXT BLOCK, WITHOUT THE PARAGRAPH AROUND IT */
 function cellHTML(h) { var c = E.cleanHTML ? E.cleanHTML(h) : h; var m = /^<p>([\s\S]*)<\/p>$/.exec(c); return m && m[1].indexOf("<p>") < 0 ? m[1] : c; }
 function editable(n, e, item, write) {
+if (!U.pen) return;
+if (n.bdEd) return;
+n.bdEd = true;
 n.setAttribute("contenteditable", "true");
 n.addEventListener("focus", function () { if (U.el !== e.id || U.item !== item()) { U.el = e.id; U.item = item(); U.confirm = ""; U.linking = false; drawBar(); mark(); } });
 n.addEventListener("input", function () { typed("text:" + e.id, function () { write(n.innerHTML); }); });
@@ -1118,6 +1117,9 @@ if (U.el === e.id) n.open = true;
 /* ONE CLICK LISTENER PER FRAME: WITH REAL PAGES ON THE SAME FRAME CARRIES ON TO OTHER PAGES AND IS HOOKED AGAIN FOR EACH */
 if (!fd.bdClick) fd.defaultView.addEventListener("click", function (ev) {
 var t = ev.target, blk = t.closest ? t.closest("[data-of]") : null, a = t.closest ? t.closest("a[href]") : null;
+/* EYE AND PEN BOTH OFF: THE PAGE IS A STILL PICTURE. EYE ONLY: THE SITE MOVES, NOTHING IS PICKED */
+if (!U.eye && !U.pen) { ev.preventDefault(); ev.stopPropagation(); return; }
+if (!U.pen) blk = null;
 if (blk) {
 var e = elOf(blk.getAttribute("data-of"));
 var auto = e && /^(posts|sheetmenu|indexlink|postinfo|pager|menubtn)$/.test(e.type);
@@ -1535,7 +1537,8 @@ postgo: function (v) { var s = site(); change(function () { s.postGo = Object.as
 "flag.zoom": function (v) { change(function () { site().zoom = v === "on"; }); },
 move: function (v) { change(function () { site().layers.trans = v; K().forEach(function (k) { k.lv = ""; }); }); },
 toward: function (v) { change(function () { K().forEach(function (k) { if (phone()) k.edgeM = v; else k.edge = v; }); }); },
-eye: function () { U.eye = !U.eye; keepUI(); $("bd-of-head").innerHTML = headHTML(); rulerSync(); drawMap(); },
+eye: function () { U.eye = !U.eye; keepUI(); $("bd-of-head").innerHTML = headHTML(); rulerSync(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); },
+pen: function () { U.pen = !U.pen; if (!U.pen) { U.el = ""; U.item = -1; } keepUI(); $("bd-of-head").innerHTML = headHTML(); rulerSync(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; var w = $("bd-of-isow"); if (w) w.innerHTML = ""; drawMap(); drawBar(); },
 vault: function (v) { U.back[v] = !U.back[v]; keepUI(); drawBar(); },
 "add-el": function (v, files) {
 var p = page(U.p);

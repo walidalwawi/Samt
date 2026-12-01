@@ -1452,6 +1452,16 @@ background: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.05) 46%,
 display: none;
 }
 
+/* EYE AND PEN: TWO ICONS */
+.bd-of-seg .bd-of-ico {
+min-width: 40px;
+padding: 0 10px;
+}
+.bd-of-seg .bd-of-ico svg {
+display: block;
+margin: 0 auto;
+}
+
 @media (max-width: 760px) {
 .bd-of-app {
 grid-template-columns: minmax(0, 1fr);
