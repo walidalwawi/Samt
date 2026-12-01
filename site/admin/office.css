@@ -1702,6 +1702,24 @@ padding: 0 10px;
 display: block;
 }
 
+/* EYE AND PEN ONLY IN WINDOW (they act on the real page) */
+.bd-of-app:not(.is-window) .bd-of-eyes {
+display: none;
+}
+/* THE VIEW BUTTONS SIT INSIDE THE MAP'S WHITE MAT, ABOVE ITS RULER */
+.bd-of-main {
+gap: 0;
+}
+.bd-of-main > .bd-of-head {
+margin: 0;
+padding: 12px 14px 2px;
+border-radius: 8px 8px 0 0;
+background: var(--of-card);
+}
+.bd-of-main > .bd-of-map {
+border-radius: 0 0 8px 8px;
+}
+
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,

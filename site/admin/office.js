@@ -492,6 +492,9 @@ nf.srcdoc = doc;
 function realPages(box, t, fk) {
 var w = $("bd-of-isow");
 if (!w) return;
+/* EYE AND PEN BELONG TO WINDOW ONLY (Walid, note 15): FROM EXPLODE TO ISOLATE THE MAP IS PLAIN BOXES */
+if (w.firstChild) w.innerHTML = "";
+return;
 /* EYE OFF: only the isolated sheet shows its pages. EYE ON: every sheet shows its pages, in Flat and in Isolate */
 /* 1 Dec (Walid): EYE (or PEN) ON = EVERY PAGE IS THE REAL PAGE, MOVING AND CLICKABLE, FROM FLAT TO WINDOW; BOTH OFF = PLAIN BOXES (fast). No more wireframe */
 var Ex = exAmt(), I = isoAmt(), all = Math.max(0, 1 - Ex * 4);
@@ -569,7 +572,7 @@ layers(box);
 box.classList.toggle("is-win", mode() === "window");
 box.classList.toggle("is-home", !!U.homev && mode() === "window");
 box.classList.toggle("is-iso", exAmt() < 0.25 && mode() !== "window");
-box.classList.toggle("is-live", exAmt() < 0.25 && mode() !== "window" && !!(U.eye || U.pen));
+box.classList.remove("is-live");
 if (mode() === "window") return stage();
 winFade(box, view(box));
 var t = DRAG && DRAG.t ? DRAG.t : view(box);
