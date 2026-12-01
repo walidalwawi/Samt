@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 34,
+ "next": 35,
  "items": [
   {
    "n": 1,
@@ -970,6 +970,34 @@
    "vh": 1106,
    "office": "49",
    "at": "2026-12-01T11:08:05.572Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 34,
+   "text": "Round lower corners",
+   "site": "walidalwawi",
+   "view": "window",
+   "device": "desktop",
+   "path": "Cover › Menu › [Index]",
+   "area": "map bar",
+   "el": {
+    "tag": "DIV",
+    "text": "Explode Flat Isolate Window Cover Desktop Phone",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-head is-home",
+    "field": ""
+   },
+   "anchor": "#bd-of-head",
+   "px": 99.6,
+   "py": 93.7,
+   "where": "walidalwawi · window · desktop · Cover › Menu › [Index] · map bar · Explode Flat Isolate Window Cover Deskto",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "49",
+   "at": "2026-12-01T11:08:24.795Z",
    "status": "open",
    "reply": ""
   }
