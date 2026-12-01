@@ -571,7 +571,7 @@
    "sliverM": 14,
    "indexEdge": false,
    "ease": "slide",
-   "dur": 600,
+   "dur": 500,
    "menuDur": 460,
    "tilt": 0,
    "lift": true,
@@ -836,7 +836,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 0,
   "home": "fji5ongj",
   "link": {
    "line": "line",

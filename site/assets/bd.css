@@ -1,4 +1,4 @@
-/* PUBLISHED mx4fvmvq */
+/* PUBLISHED mx4g6fq4 */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&family=Courier+Prime:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #ffffff;
+background: #000000;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -2231,7 +2231,7 @@ max-width: 600px;
 
 /* LAYERS */
 :root {
---ly-dur: 600ms;
+--ly-dur: 500ms;
 --ly-ease: cubic-bezier(.65,0,.35,1);
 --ly-tilt: 0deg;
 --ly-focus: 5px;
