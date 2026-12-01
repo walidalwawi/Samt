@@ -1320,7 +1320,7 @@
   },
   {
    "n": 46,
-   "text": "Thoaw tabs are so tight .. why can’t we just have symbols when a tab is selcted we can reveal the tab name next to the symbol.. applied everywhere possible",
+   "text": "Thoaw tabs are so tight .. why can’t we just have symbols when a tab is selcted we can reveal the tab name next to the symbol.. applied everywhere needed where tight",
    "site": "samt",
    "view": "explode",
    "device": "desktop_windows",
@@ -1344,7 +1344,8 @@
    "office": "76",
    "at": "2026-12-01T19:16:46.625Z",
    "status": "open",
-   "reply": ""
+   "reply": "",
+   "edited": "2026-12-01T19:17:46.389Z"
   }
  ]
 }
