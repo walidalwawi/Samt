@@ -51,6 +51,8 @@ function V() { return E.gridView(phone()); }
 function geo(k) { return E.sheetGeo(kIndex(k), phone()); }
 function under() { return P().order.map(page).filter(function (q) { return q && q.kind !== "pin" && !sheetOf(q.id) && !q.parent; }); }
 function selK() { return sheet(U.k); }
+/* THE SHEET IS WHAT THE TOOLS EDIT: NOTHING PICKED, OR THE SHEET WAS TAPPED (its first page shows in the window) */
+function skOn() { return !U.p || (!!U.sk && !U.el); }
 function selP() { return page(U.p) ? U.p : ""; }
 function change(fn, quiet) {
 E.snap();
@@ -97,7 +99,7 @@ function rulerSync() {
 var r = $("bd-of-rule");
 if (r && +r.value !== U.r) r.value = U.r;
 var n = nearest();
-document.querySelectorAll("[data-do=view]").forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-v") === n); });
+document.querySelectorAll("[data-do=view]").forEach(function (b) { b.classList.toggle("is-on", !U.homev && b.getAttribute("data-v") === n); });
 }
 function animTo(to) {
 var from = U.r;
@@ -219,7 +221,7 @@ var sw = $("bd-of-swap");
 if (sw) sw.innerHTML = !U.pop ? "" : (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; }).map(function (x) { return '<button class="bd-of-siteopt" data-do="site-go" data-v="' + esc(x.repo) + '">Switch to ' + esc(x.name) + "<span>" + esc(x.domain) + "</span></button>"; }).join("");
 }
 function headHTML() {
-return '<div class="bd-of-views"><div class="bd-of-seg"><button data-do="view" data-v="explode">Explode</button><button data-do="view" data-v="flat">Flat</button><button data-do="view" data-v="isolate">Isolate</button><button data-do="view" data-v="window">Window</button></div><input type="range" class="bd-of-rule" id="bd-of-rule" min="0" max="300" step="1" value="' + U.r + '" aria-label="Explode, flat, isolate, window"></div><div class="bd-of-seg bd-of-eyes"><button class="bd-of-eye bd-of-ico' + (U.eye ? " is-on" : "") + '" data-do="eye" aria-pressed="' + !!U.eye + '" aria-label="Real pages, moving and clickable" title="Real pages"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="bd-of-pen bd-of-ico' + (U.pen ? " is-on" : "") + '" data-do="pen" aria-pressed="' + !!U.pen + '" aria-label="Edit what you tap" title="Edit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button></div><div class="bd-of-seg"><button class="bd-of-homev' + (U.homev ? " is-on" : "") + '" data-do="homev" aria-pressed="' + !!U.homev + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 6c-2-1.4-5-2-8-2v14c3 0 6 .6 8 2 2-1.4 5-2 8-2V4c-3 0-6 .6-8 2z"/><path d="M12 6v14"/></svg>Cover</button>' + (U.homev ? (U.homeEdit ? '<button class="is-on" data-do="home-yes">Save</button><button data-do="home-no">Cancel</button>' : '<button class="bd-of-ico" data-do="home-edit" aria-label="Choose the cover: move around the site, then Save" title="Choose the cover"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button>') : "") + '</div><span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + '>Phone</button></div>';
+return '<div class="bd-of-views"><div class="bd-of-seg"><button data-do="view" data-v="explode">Explode</button><button data-do="view" data-v="flat">Flat</button><button data-do="view" data-v="isolate">Isolate</button><button data-do="view" data-v="window">Window</button></div><input type="range" class="bd-of-rule" id="bd-of-rule" min="0" max="300" step="1" value="' + U.r + '" aria-label="Explode, flat, isolate, window"></div><div class="bd-of-seg bd-of-eyes"><button class="bd-of-pen bd-of-ico' + (U.pen ? " is-on" : "") + '" data-do="pen" aria-pressed="' + !!U.pen + '" aria-label="Edit what you tap" title="Edit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button><button class="bd-of-eye bd-of-ico' + (U.eye ? " is-on" : "") + '" data-do="eye" aria-pressed="' + !!U.eye + '" aria-label="Real pages, moving and clickable" title="Real pages"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="bd-of-seg"><button class="bd-of-homev' + (U.homev ? " is-on" : "") + '" data-do="homev" aria-pressed="' + !!U.homev + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 6c-2-1.4-5-2-8-2v14c3 0 6 .6 8 2 2-1.4 5-2 8-2V4c-3 0-6 .6-8 2z"/><path d="M12 6v14"/></svg>Cover</button>' + (U.homev ? (U.homeEdit ? '<button class="is-on" data-do="home-yes">Save</button><button data-do="home-no">Cancel</button>' : '<button class="bd-of-ico" data-do="home-edit" aria-label="Choose the cover: move around the site, then Save" title="Choose the cover"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button>') : "") + '</div><span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + '>Phone</button></div>';
 }
 /* LIVE / UNDO / DISCARD / PUBLISH: THE ROW ON TOP OF THE TOOLS PANEL */
 function actsHTML() {
@@ -228,7 +230,7 @@ var st = '<span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + "
 if (U.confirm === "discard") return st + '<span class="bd-of-btns"><button class="bd-of-chip is-main" data-do="discard-yes">Discard changes</button><button class="bd-of-chip is-quiet" data-do="no-head">Keep</button></span>';
 return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard"' + (E.hasDraft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
 }
-function heads() { $("bd-of-head").innerHTML = headHTML(); $("bd-of-head").classList.toggle("is-eye", !!U.eye); var a = $("bd-of-acts"); if (a) a.innerHTML = actsHTML(); if (window.bdNtBtn) window.bdNtBtn(); }
+function heads() { $("bd-of-head").innerHTML = headHTML(); $("bd-of-head").classList.toggle("is-eye", !!U.eye && !U.homev); $("bd-of-head").classList.toggle("is-home", !!U.homev); var a = $("bd-of-acts"); if (a) a.innerHTML = actsHTML(); if (window.bdNtBtn) window.bdNtBtn(); }
 function drawList() { var n = $("bd-of-list"); if (n) { var k = n.scrollTop; n.innerHTML = listHTML(); n.scrollTop = k; fitLabels(); } }
 function drawTabs() { var n = $("bd-of-tabs"); if (n) n.innerHTML = U.pop ? "" : tabsHTML(); }
 function drawBar() { var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; n.innerHTML = U.pop ? sitePanelHTML(curSite()) : barHTML(); if (U.pop) n.scrollTop = k; } drawTabs(); drawSite(); }
@@ -248,12 +250,12 @@ K().forEach(function (k) {
 var g = geo(k), left = LX + g.rect.l * m, w = (g.rect.r - g.rect.l) * m, hh = (g.rect.b - g.rect.t) * m;
 /* THE PLACEMAT: THE TWO WINDOWS THE SHEET CAN LIE ON (side by side for a sheet that spreads sideways, one above the other for a stacked one); THE SHEET LIES ON IT AT ITS TRUE PLACE */
 var mt = matOf(g), off = Math.max(0, (g.rect.t - mt.t) * m);
-h += '<div class="bd-of-row' + (U.k === k.id && !U.p ? " is-sel" : "") + '" data-sheet="' + k.id + '">';
+h += '<div class="bd-of-row' + (U.k === k.id && skOn() ? " is-sel" : "") + '" data-sheet="' + k.id + '">';
 h += '<div class="bd-of-cap" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + Math.max(8, left).toFixed(1) + 'px">' + esc(k.name || "Sheet") + "</div>";
 h += '<div class="bd-of-hold"><div class="bd-of-mat" aria-hidden="true" style="left:' + (LX + mt.l * m).toFixed(1) + "px;top:0;width:" + ((mt.r - mt.l) * m).toFixed(1) + "px;height:" + ((mt.b - mt.t) * m).toFixed(1) + 'px"></div><div class="bd-of-mini" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + left.toFixed(1) + "px;margin-top:" + off.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + Math.max(10, hh).toFixed(1) + "px;margin-bottom:" + Math.max(0, (mt.b - g.rect.b) * m).toFixed(1) + 'px">';
 g.slots.forEach(function (sl) {
 var b = sl.box, q = sl.q;
-h += '<div class="bd-of-p' + (U.p === q.id ? " is-sel" : "") + '" data-drag="page" data-pg="' + q.id + '" style="left:' + ((b.l - g.rect.l) * m + 2).toFixed(1) + "px;top:" + ((b.t - g.rect.t) * m + 2).toFixed(1) + "px;width:" + Math.max(6, (b.r - b.l) * m - 6).toFixed(1) + "px;height:" + Math.max(6, (b.b - b.t) * m - 6).toFixed(1) + 'px"><span class="bd-of-pl">' + esc(nameOf(q)) + (isBlog(q) ? "<b>blog</b>" : bookMark(q)) + "</span></div>";
+h += '<div class="bd-of-p' + (U.p === q.id && !skOn() ? " is-sel" : "") + '" data-drag="page" data-pg="' + q.id + '" style="left:' + ((b.l - g.rect.l) * m + 2).toFixed(1) + "px;top:" + ((b.t - g.rect.t) * m + 2).toFixed(1) + "px;width:" + Math.max(6, (b.r - b.l) * m - 6).toFixed(1) + "px;height:" + Math.max(6, (b.b - b.t) * m - 6).toFixed(1) + 'px"><span class="bd-of-pl">' + esc(nameOf(q)) + (isBlog(q) ? "<b>blog</b>" : bookMark(q)) + "</span></div>";
 });
 h += "</div>";
 /* A BLOG'S POSTS HANG STRAIGHT OFF ITS PAGE, ACROSS THE SHEET'S DIRECTION: BESIDE IT ON A VERTICAL SHEET, BELOW IT ON A SIDEWAYS ONE */
@@ -601,7 +603,7 @@ if (I >= 1 && !on) return;
 var org = { l: t.ox + g.rect.l * t.s, t: t.oy + (g.rect.t + dy) * t.s };
 var lk = sheetLook(k);
 h += ZL(ZS[i]);
-h += '<div class="bd-of-ms' + (k.id === sel && !U.p ? " is-sel" : "") + '" data-do="sheet" data-v="' + k.id + '" style="' + pos(g.rect, t, dy) + edgeCSS(lk.edge) + fade(on) + '">';
+h += '<div class="bd-of-ms' + (k.id === sel && skOn() ? " is-sel" : "") + '" data-do="sheet" data-v="' + k.id + '" style="' + pos(g.rect, t, dy) + edgeCSS(lk.edge) + fade(on) + '">';
 g.slots.forEach(function (sl) {
 var sb = sl.slot, pb = sl.box, sf = fillCSS(lk.color, lk.see, lk.deco);
 [{ l: sb.l, r: sb.r, t: sb.t, b: pb.t }, { l: sb.l, r: sb.r, t: pb.b, b: sb.b }, { l: sb.l, r: pb.l, t: pb.t, b: pb.b }, { l: pb.r, r: sb.r, t: pb.t, b: pb.b }].forEach(function (r) {
@@ -617,8 +619,8 @@ if (g.ax === "x" ? j > g.rect.l && j < g.rect.r : j > g.rect.t && j < g.rect.b) 
 }
 h += '<div class="bd-of-mn" style="opacity:' + names + '">' + esc(k.name || "") + "</div></div>" + ZE;
 if (Ex === 0 && W === 0 && k.id === sel) {
-if (U.p && (k.pages || []).indexOf(U.p) > -1) g.slots.forEach(function (sl) { if (sl.q.id === U.p) top += handles(sl.box, t, "page") + sizeTag(sl.box, t, dy); });
-else if (!U.p) { top += handles(g.rect, t, "sheet") + sizeTag(g.rect, t, dy); top += guide(k, g, t); }
+if (!skOn() && (k.pages || []).indexOf(U.p) > -1) g.slots.forEach(function (sl) { if (sl.q.id === U.p) top += handles(sl.box, t, "page") + sizeTag(sl.box, t, dy); });
+else if (skOn()) { top += handles(g.rect, t, "sheet") + sizeTag(g.rect, t, dy); top += guide(k, g, t); }
 }
 });
 var frame = '<div class="bd-of-scr' + (I > 0 ? " is-plain" : "") + '" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + (W > 0 ? "box-shadow:0 0 0 9999px rgba(255,255,255," + (W * 0.92).toFixed(2) + ");" : "") + '"><i></i><i></i><i></i><i></i>' + (I > 0 && W === 0 ? '<b class="bd-of-scrl">Screen</b>' : "") + "</div>";
@@ -687,9 +689,9 @@ var g = [];
 
 var p = page(U.p), top = p ? (p.parent ? page(p.parent) : p) : (U.tab === "posts" || U.tab === "blog") ? page(U.blog) : null;
 var blog = top && isBlog(top) ? top : null, k = selK() || (top ? sheetOf(top.id) : null), e = mode() === "window" && p ? elOf(U.el) : null;
-var here = function (id) { return U.p === id && !U.tab && !e; };
+var here = function (id) { return U.p === id && !U.tab && !e && !skOn(); };
 if (k) {
-g.push(group(crumb(esc(k.name || "Sheet"), "sheet", k.id, !U.p && !U.tab, "is-root")));
+g.push(group(crumb(esc(k.name || "Sheet"), "sheet", k.id, skOn() && !U.tab, "is-root")));
 g.push(group((k.pages || []).map(function (id) { var q = page(id); return q ? crumb(esc(nameOf(q)), "page", id, here(id)) : ""; }).join("")));
 } else if (top) {
 g.push(group(crumb("Underneath", "desel", null, false, "is-root")));
@@ -756,6 +758,7 @@ var m = mode();
 if (U.tab === "posts") return postsBar();
 if (U.tab === "blog") return blogBar();
 if (U.tab === "books") return booksBar();
+if (U.sk && !U.el && selK()) return sheetBar(selK());
 if (m === "window") return windowBar();
 var p = page(U.p), k = selK();
 if (p) return p.parent ? postBar(p) : pageBar(p);
@@ -1342,6 +1345,7 @@ if (!q) return;
 U.pop = false;
 var k = sheetOf(pid);
 U.p = pid;
+U.sk = false;
 U.k = k ? k.id : "";
 U.el = "";
 U.item = -1;
@@ -1504,7 +1508,8 @@ if (E.ensureFont) try { E.ensureFont(name); } catch (err) {}
 tcase: function (v) { var a = v.split("|"); change(function () { var st = site().styles[a[0]]; if (st) st.textCase = a[1]; }); },
 lnk: function (v) { var a = v.split("="); change(function () { var s = site(); s.link = s.link || {}; s.link[a[0]] = a[1]; }); },
 "link.color": function (v) { change(function () { var s = site(); s.link = s.link || {}; s.link.color = v; }); },
-sheet: function (v) { U.k = v; U.p = ""; U.el = ""; U.tab = ""; U.confirm = ""; say(""); if (mode() === "window") { draw(); animTo(200); } else draw(); },
+/* A SHEET TAPPED: THE VIEW STAYS; ITS FIRST PAGE COMES UP (unless one of its pages already is) AND THE TOOLS EDIT THE SHEET */
+sheet: function (v) { var k = sheet(v); U.el = ""; U.tab = ""; U.confirm = ""; say(""); if (k && !(U.p && (k.pages || []).indexOf(U.p) > -1)) { if ((k.pages || [])[0] && page(k.pages[0])) pick(k.pages[0]); else U.p = ""; } U.k = v; U.sk = !!k; U.pop = false; draw(); },
 page: function (v) { pick(v); say(""); draw(); },
 desel: function () { U.k = ""; U.p = ""; U.el = ""; U.tab = ""; U.confirm = ""; say(""); draw(); },
 posts: function (v) { U.tab = "posts"; U.say = ""; U.blog = v; var b = page(v); if (b && !U.p) { U.k = sheetOf(v) ? sheetOf(v).id : ""; } draw(); },
