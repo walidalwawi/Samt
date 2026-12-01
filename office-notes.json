@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 23,
+ "next": 24,
  "items": [
   {
    "n": 1,
@@ -644,6 +644,34 @@
    "vh": 1106,
    "office": "39",
    "at": "2026-12-01T09:02:41.553Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 23,
+   "text": "I mean is the sheet is vertical shouldn’t the posts be to the side of the blog page in the time line .. it just makes sesne .. can you think logically so there is no so much back and forth here",
+   "site": "walidalwawi",
+   "view": "isolate",
+   "device": "desktop",
+   "path": "Portfolio › [Art] › Blog › 12 posts",
+   "area": "pages",
+   "el": {
+    "tag": "BUTTON",
+    "text": "12 posts",
+    "do": "posts",
+    "v": "blgart01",
+    "cls": "bd-of-stack is-below",
+    "field": ""
+   },
+   "anchor": "#bd-of-side",
+   "px": 50.6,
+   "py": 37.2,
+   "where": "walidalwawi · isolate · desktop · Portfolio › [Art] › Blog › 12 posts · pages · 12 posts",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "40",
+   "at": "2026-12-01T09:08:12.308Z",
    "status": "open",
    "reply": ""
   }
