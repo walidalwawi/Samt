@@ -1837,7 +1837,8 @@ if (key === "shadow") o.shadow = val;
 }
 var EDGE_KEYS = ["edge", "line", "lineColor", "lineSize", "radius", "shadow", "shadowSize", "shadowA"];
 function setLook(key, val) {
-var p = page(U.p), k = p ? sheetOf(p.id) : selK();
+/* WHEN THE SHEET ITSELF IS CHOSEN (its first page is up too), THE LOOK GOES ON THE SHEET, NOT THAT PAGE */
+var p = skOn() && selK() ? null : page(U.p), k = p ? sheetOf(p.id) : selK();
 if (p) {
 var b = p.box = p.box || {};
 if (key === "deco") { p.pattern = val || "none"; return; }
