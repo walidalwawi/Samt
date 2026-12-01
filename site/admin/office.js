@@ -1034,9 +1034,14 @@ return '<div class="bd-of-sw">' + COLORS.map(function (x) { return '<button data
 /* WHERE A VALUE COMES FROM (Walid, 1 Dec): A GREY TAG = IT FOLLOWS (the sheet, the site, all blocks of its kind); A BLUE "OWN" = SET HERE, TAP IT TO FOLLOW AGAIN */
 function srcTag(own, from, act, key) { return own ? '<button class="bd-of-src is-own" data-do="' + act + '" data-v="' + esc(key) + '" title="Follow ' + esc(from) + ' again">Own<span aria-hidden="true">\u21BA</span></button>' : '<span class="bd-of-src">' + esc(from) + "</span>"; }
 function FT(label, tag, inner, cls) { return '<div class="bd-of-f' + (cls ? " " + cls : "") + '"><label class="has-src"><span>' + label + "</span>" + (tag || "") + "</label>" + inner + "</div>"; }
+/* EVERY SETTINGS SLIDER HAS FIVE STEPS, A TICK UNDER EACH (Walid, 1 Dec) */
+function steps5(set, lo, hi, v, label, a, b) {
+var st = (hi - lo) / 4, at = lo + Math.round((Math.max(lo, Math.min(hi, +v || lo)) - lo) / st) * st;
+return '<div class="bd-of-range"><input type="range" min="' + lo + '" max="' + hi + '" step="' + st + '" data-set="' + set + '" value="' + at + '" aria-label="' + esc(label) + ', five steps"><i class="bd-of-steps" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span>' + esc(a) + "</span><span>" + esc(b) + "</span></div>";
+}
 function styleFields(look, src) {
 var h = "", t = function (k) { return src ? src(k) : ""; };
-h += FT("Thickness", t("thick"), '<div class="bd-of-range"><input type="range" min="0" max="100" step="25" data-set="look.thick" value="' + Math.round(look.thick / 25) * 25 + '" aria-label="Thickness, tracing to solid, five steps"><i class="bd-of-steps" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span>tracing</span><span>solid</span></div>');
+h += FT("Thickness", t("thick"), steps5("look.thick", 0, 100, look.thick, "Thickness", "tracing", "solid"));
 h += FT("Colour", t("color"), swatches("look.color", look.color));
 h += FT("Decoration", t("deco"), seg("look.deco", look.deco, DECOS));
 h += edgeFields(look, t("edge"));
@@ -1243,7 +1248,7 @@ r.behave = F("Page title at the top", seg("flag.header", s.header ? "on" : "", [
 if (U.stab === "motion") {
 var edges = K().map(function (k) { return phone() ? k.edgeM || k.edge : k.edge; });
 var same = edges.every(function (x) { return x === edges[0]; }) ? edges[0] : "";
-r.behave = F("Sheets leave by", seg("move", L.trans || "slide", MOVES)) + F("Towards · " + dev, seg("toward", same || "", SIDES)) + F("Speed", '<div class="bd-of-range"><input type="range" min="200" max="1400" step="50" data-set="site.dur" value="' + (parseInt(L.dur, 10) || 700) + '" aria-label="Speed"><span>quick</span><span>slow</span></div>');
+r.behave = F("Sheets leave by", seg("move", L.trans || "slide", MOVES)) + F("Towards · " + dev, seg("toward", same || "", SIDES)) + F("Speed", steps5("site.dur", 200, 1400, parseInt(L.dur, 10) || 700, "Speed", "quick", "slow"));
 }
 if (U.stab === "vault") r.style = F("Office look", seg("theme", U.theme === "draw" ? "draw" : "clean", [["clean", "Clean"], ["draw", "Drawing"]]));
 if (U.stab === "vault") r.behave = F("Vault", '<div class="bd-of-chips">' + VAULT.map(function (x) { return '<button class="bd-of-chip' + (U.back[x[0]] ? " is-on" : " is-quiet") + '" data-do="vault" data-v="' + x[0] + '">' + esc(x[1]) + "</button>"; }).join("") + "</div>");
