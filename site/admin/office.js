@@ -779,6 +779,7 @@ if (D) {
 var cw = box.clientWidth, ch = box.clientHeight, S8 = Math.sin(58 * Math.PI / 180), C8 = Math.cos(58 * Math.PI / 180), pts = [];
 var add = function (r, hL) { [[r.l, r.t], [r.r, r.t], [r.r, r.b], [r.l, r.b]].forEach(function (c) { var X = t.ox + c[0] * t.s - cw / 2, Y = t.oy + c[1] * t.s - ch / 2; pts.push([0.7071 * (X + Y), 0.7071 * C8 * (Y - X), hL]); }); };
 add({ l: 0, r: v.w, t: 0, b: v.h }, 0);
+postStacks(v).forEach(function (st) { add({ l: st.x, r: st.x + v.w + 28, t: -28, b: v.h }, 0); });
 K().forEach(function (k, i) { add(E.sheetGeo(i, phone()).rect, K().length - i); });
 var ext = function (a, st) { var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; pts.forEach(function (q) { var x = a * q[0], y = a * q[1] - q[2] * st; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); return { x0: x0, x1: x1, y0: y0, y1: y1 }; };
 var e1 = ext(1, 0), scW = (cw - 140) / Math.max(1, e1.x1 - e1.x0), stp = ch * 0.22, scH;
@@ -807,9 +808,12 @@ var fade = function (on) { return I > 0 && !on ? "opacity:" + (1 - I).toFixed(2)
 h += ZL(0) + '<div class="bd-of-mu" data-do="desel" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + fade(false) + '"><span style="opacity:' + names + '">underneath</span></div>';
 if (D && W === 0) {
 /* THE POSTS OPEN UNDERNEATH, ON THE SCREEN: ONE PAGE-SIZED STACK OF THREE, PALE, TIGHT */
-var bl = P().order.map(page).filter(function (q) { return q && !q.parent && isBlog(q) && posts(q.id).length; }), np = bl.reduce(function (a, q) { return a + posts(q.id).length; }, 0);
-if (np) [2, 1, 0].forEach(function (n) { var d = n * 14; h += '<div class="bd-of-post' + (n ? "" : " is-top") + '" style="' + pos({ l: d, r: v.w + d, t: -d, b: v.h - d }, t) + fade(false) + '">' + (n ? "" : "<span>" + (bl.length === 1 ? esc(nameOf(bl[0])) + " · " : "") + np + (np === 1 ? " post" : " posts") + "</span>") + "</div>"; });
-if (np) h += '<i class="bd-of-gc" data-g="pq" style="left:' + (t.ox + v.w * t.s).toFixed(1) + "px;top:" + t.oy.toFixed(1) + 'px"></i>';
+/* ONE STACK PER BLOG (Walid: two blogs are two stacks of pages): the first on the screen, the next beside it */
+postStacks(v).forEach(function (st) {
+var x0 = st.x, n0 = posts(st.q.id).length;
+[2, 1, 0].forEach(function (n) { var d = n * 14; h += '<div class="bd-of-post' + (n ? "" : " is-top") + '" style="' + pos({ l: x0 + d, r: x0 + v.w + d, t: -d, b: v.h - d }, t) + fade(false) + '">' + (n ? "" : "<span>" + esc(nameOf(st.q)) + " · " + n0 + (n0 === 1 ? " post" : " posts") + "</span>") + "</div>"; });
+h += '<i class="bd-of-gc" data-g="pq" data-b="' + st.q.id + '" style="left:' + (t.ox + x0 * t.s).toFixed(1) + "px;top:" + t.oy.toFixed(1) + 'px"></i>';
+});
 if (Ex > 0) h += GC({ l: 0, r: v.w, t: 0, b: v.h }, "b");
 }
 h += ZE;
@@ -837,10 +841,10 @@ if (g.ax === "x" ? j > g.rect.l && j < g.rect.r : j > g.rect.t && j < g.rect.b) 
 }
 h += '<div class="bd-of-mn" style="opacity:' + names + '">' + esc(k.name || "") + "</div></div>";
 if (D && Ex > 0) {
-/* EVERY LAYER CARRIES A FAINT SCREEN; THE TOP ONE MARKS ITS CORNERS FOR THE GUIDES; A BLOG PAGE MARKS ITS TOP CORNER FOR THE LINE TO ITS POSTS */
+/* EVERY LAYER CARRIES A FAINT SCREEN; THE TOP ONE MARKS ITS CORNERS FOR THE GUIDES; A BLOG PAGE MARKS ITS TOP-LEFT CORNER FOR THE LINE TO ITS POSTS */
 h += '<div class="bd-of-sg" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + fade(on) + '"></div>';
 if (i === 0) h += GC({ l: 0, r: v.w, t: 0, b: v.h }, "t");
-g.slots.forEach(function (sl) { if (isBlog(sl.q) && posts(sl.q.id).length) h += '<i class="bd-of-gc" data-g="lc" style="left:' + (t.ox + sl.box.r * t.s).toFixed(1) + "px;top:" + (t.oy + sl.box.t * t.s).toFixed(1) + 'px"></i>'; });
+g.slots.forEach(function (sl) { if (isBlog(sl.q) && posts(sl.q.id).length) h += '<i class="bd-of-gc" data-g="lc" data-b="' + sl.q.id + '" style="left:' + (t.ox + sl.box.l * t.s).toFixed(1) + "px;top:" + (t.oy + sl.box.t * t.s).toFixed(1) + 'px"></i>'; });
 }
 h += ZE;
 if (Ex === 0 && W === 0 && k.id === sel) {
@@ -859,16 +863,18 @@ if (D && Ex > 0) guides(box, sp);
 if (Ex > 0.5 && fk) (D ? leaderD : leader)(box, fk);
 realPages(box, t, fk);
 }
-/* DRAWING: THE SCREEN'S FOUR CORNERS JOINED STRAIGHT DOWN THROUGH EVERY LAYER (red, dotted), AND A LOOSE LINE FROM EACH BLOG PAGE'S TOP CORNER TO THE TOP CORNER OF ITS POSTS, BOWING GENTLY TO THE LEFT */
+/* DRAWING: THE SCREEN'S FOUR CORNERS JOINED STRAIGHT DOWN THROUGH EVERY LAYER (red, dotted), AND A LOOSE LINE FROM EACH BLOG PAGE'S TOP-LEFT CORNER TO THE TOP-LEFT CORNER OF ITS POSTS, BOWING GENTLY TO THE LEFT */
+function postStacks(v) { return P().order.map(page).filter(function (q) { return q && !q.parent && isBlog(q) && posts(q.id).length; }).map(function (q, j) { return { q: q, x: j * v.w * 1.12 }; }); }
 function guides(box, a) {
 var d = $("bd-of-draw"), b = box.getBoundingClientRect();
 var at = function (n) { var r = n.getBoundingClientRect(); return [r.left - b.left, r.top - b.top]; };
 var one = function (g) { var n = d.querySelector('[data-g="' + g + '"]'); return n ? at(n) : null; };
 var out = "", i, p, q;
 for (i = 0; i < 4; i++) { p = one("t" + i); q = one("b" + i); if (p && q) out += '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '"/>'; }
-q = one("pq");
-if (q) d.querySelectorAll('[data-g="lc"]').forEach(function (n) {
-p = at(n);
+d.querySelectorAll('[data-g="lc"]').forEach(function (n) {
+var m = d.querySelector('[data-g="pq"][data-b="' + n.getAttribute("data-b") + '"]');
+if (!m) return;
+p = at(n); q = at(m);
 var dx = -(q[1] - p[1]) * 0.16;
 out += '<path d="M' + p[0].toFixed(1) + " " + p[1].toFixed(1) + " Q" + ((p[0] + q[0]) / 2 + dx).toFixed(1) + " " + ((p[1] + q[1]) / 2).toFixed(1) + " " + q[0].toFixed(1) + " " + q[1].toFixed(1) + '"/><circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.5"/><circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.5"/>';
 });
