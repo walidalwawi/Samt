@@ -95,13 +95,7 @@ if (selP()) return U.p;
 var k = focusK(), g = k ? geo(k) : null;
 return g && g.slots[g.star] ? g.slots[g.star].q.id : P().order[0];
 }
-function rulerSync() {
-var r = $("bd-of-rule");
-if (r && +r.value !== U.r) r.value = U.r;
-var n = nearest();
-document.querySelectorAll("[data-do=view]").forEach(function (b) { b.classList.toggle("is-on", !U.homev && b.getAttribute("data-v") === n); });
-var hd = $("bd-of-head"); if (hd) hd.classList.toggle("is-eye", !!U.eye && !U.homev && n === "window");
-}
+function rulerSync() { vbarSync(); }
 function animTo(to) {
 var from = U.r;
 var t0 = performance.now();
@@ -221,9 +215,117 @@ $("bd-of-tools") && $("bd-of-tools").classList.toggle("is-site", !!U.pop);
 var sw = $("bd-of-swap");
 if (sw) sw.innerHTML = !U.pop ? "" : (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; }).map(function (x) { return '<button class="bd-of-siteopt" data-do="site-go" data-v="' + esc(x.repo) + '">Switch to ' + esc(x.name) + "<span>" + esc(x.domain) + "</span></button>"; }).join("");
 }
+/* THE VIEW BAR (Walid's artifact, 1 Dec): ONE MAT OF SEVEN STOPS — Explode · Flat · Isolate · Window · eye · Cover · pen — ONE FILL BEHIND THEM AND A SMALL TRIANGLE ON A FAINT RULER BELOW. RED = EDITING, BLUE = LOOKING. THE FILL STRETCHES OVER THE EYE (looking at the window) AND OVER THE PEN (editing the cover); DRAGGING THE TRIANGLE OR THE FILL SCRUBS THROUGH ALL SEVEN, ITS SIZE AND COLOUR BLENDING AS IT GOES */
+var VST = ["explode", "flat", "isolate", "win-edit", "win-view", "cover-view", "cover-edit"];
+var VSPAN = { "win-view": ["win-edit", "win-view"], "cover-edit": ["cover-view", "cover-edit"] };
+var VRED = [224, 49, 43], VBLUE = [45, 107, 228], VDRAG = null;
+var EYE_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var PEN_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg>';
+var BOOK_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 6c-2-1.4-5-2-8-2v14c3 0 6 .6 8 2 2-1.4 5-2 8-2V4c-3 0-6 .6-8 2z"/><path d="M12 6v14"/></svg>';
 function headHTML() {
-return '<div class="bd-of-views"><div class="bd-of-seg"><button data-do="view" data-v="explode">Explode</button><button data-do="view" data-v="flat">Flat</button><button data-do="view" data-v="isolate">Isolate</button><button data-do="view" data-v="window">Window</button></div><input type="range" class="bd-of-rule" id="bd-of-rule" min="0" max="300" step="1" value="' + U.r + '" aria-label="Explode, flat, isolate, window"></div><div class="bd-of-seg bd-of-eyes"><button class="bd-of-pen bd-of-ico' + (U.pen ? " is-on" : "") + '" data-do="pen" aria-pressed="' + !!U.pen + '" aria-label="Edit what you tap" title="Edit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button><button class="bd-of-eye bd-of-ico' + (U.eye ? " is-on" : "") + '" data-do="eye" aria-pressed="' + !!U.eye + '" aria-label="Real pages, moving and clickable" title="Real pages"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="bd-of-seg"><button class="bd-of-homev' + (U.homev ? " is-on" : "") + '" data-do="homev" aria-pressed="' + !!U.homev + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 6c-2-1.4-5-2-8-2v14c3 0 6 .6 8 2 2-1.4 5-2 8-2V4c-3 0-6 .6-8 2z"/><path d="M12 6v14"/></svg>Cover</button>' + (U.homev ? (U.homeEdit ? '<button class="is-on" data-do="home-yes">Save</button><button data-do="home-no">Cancel</button>' : '<button class="bd-of-ico" data-do="home-edit" aria-label="Choose the cover: move around the site, then Save" title="Choose the cover"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button>') : "") + '</div><span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + '>Phone</button></div>';
+return '<div class="bd-of-views" id="bd-of-views"><div class="bd-of-vseg" id="bd-of-vseg"><i class="bd-of-vpill" id="bd-of-vpill"></i>' +
+'<button data-do="st" data-v="explode">Explode</button><button data-do="st" data-v="flat">Flat</button><button data-do="st" data-v="isolate">Isolate</button><button data-do="st" data-v="win-edit">Window</button>' +
+'<button class="is-ico is-join" data-do="st" data-v="win-view" aria-label="Look at the window" title="Look">' + EYE_SVG + "</button>" +
+'<button data-do="st" data-v="cover-view">' + BOOK_SVG + "Cover</button>" +
+'<button class="is-ico is-join" data-do="st" data-v="cover-edit" aria-label="Choose the cover" title="Choose the cover">' + PEN_SVG + "</button>" +
+'</div><div class="bd-of-vrail" id="bd-of-vrail" aria-label="Slide between views"><div class="bd-of-vticks" id="bd-of-vticks"></div><i class="bd-of-vtri" id="bd-of-vtri"></i></div></div>' +
+(U.homev && U.homeEdit ? '<div class="bd-of-seg bd-of-vsave"><button class="is-on" data-do="home-yes">Save cover</button></div>' : "") +
+'<span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + ">Phone</button></div>";
 }
+/* WHICH OF THE SEVEN THE OFFICE IS ON NOW */
+function stNow() {
+if (U.homev) return U.homeEdit ? "cover-edit" : "cover-view";
+if (U.r >= 300) return U.eye ? "win-view" : "win-edit";
+return ["explode", "flat", "isolate", "win-edit"][Math.round(U.r / 100)];
+}
+function vbtn(s) { return document.querySelector('#bd-of-vseg [data-v="' + s + '"]'); }
+function vxs() { var r = $("bd-of-vrail"); if (!r) return []; var l = r.getBoundingClientRect().left; return VST.map(function (s) { var b = vbtn(s).getBoundingClientRect(); return b.left + b.width / 2 - l; }); }
+function vgeo(s) { var sp = VSPAN[s] || [s], a = vbtn(sp[0]).getBoundingClientRect(), z = vbtn(sp[sp.length - 1]).getBoundingClientRect(), g = $("bd-of-vseg").getBoundingClientRect(); return { l: a.left - g.left, w: z.right - a.left, c: s === "win-view" || s === "cover-view" ? VBLUE : VRED }; }
+function vrgb(c) { return "rgb(" + c.map(Math.round).join(",") + ")"; }
+/* DRAW THE FILL AND THE TRIANGLE AT A POINT x ALONG THE RULER (between two stops: size and colour blended) */
+function vdraw(x) {
+var p = vxs(), pl = $("bd-of-vpill"), tri = $("bd-of-vtri");
+if (!p.length || !pl) return;
+var i = 0;
+while (i < p.length - 2 && x > p[i + 1]) i++;
+var t = Math.max(0, Math.min(1, (x - p[i]) / (p[i + 1] - p[i] || 1))), A = vgeo(VST[i]), B = vgeo(VST[i + 1]), m = function (a, b) { return a + (b - a) * t; }, c = A.c.map(function (v, k) { return m(v, B.c[k]); });
+pl.style.left = m(A.l, B.l).toFixed(1) + "px";
+pl.style.width = m(A.w, B.w).toFixed(1) + "px";
+pl.style.backgroundColor = vrgb(c);
+tri.style.left = x.toFixed(1) + "px";
+tri.style.backgroundColor = vrgb(c);
+var k = vnear(x), sp = VSPAN[VST[k]] || [VST[k]];
+document.querySelectorAll("#bd-of-vseg [data-v]").forEach(function (b) { b.classList.toggle("is-on", sp.indexOf(b.getAttribute("data-v")) > -1); });
+}
+function vnear(x) { var p = vxs(), k = 0; p.forEach(function (v, i) { if (Math.abs(v - x) < Math.abs(p[k] - x)) k = i; }); return k; }
+/* THE BAR FOLLOWS THE OFFICE: WHILE THE MAP GLIDES BETWEEN EXPLODE AND WINDOW THE FILL GLIDES WITH IT */
+function vbarSync() {
+if (VDRAG && VDRAG.moved) return;
+var p = vxs();
+if (!p.length) return;
+var t = $("bd-of-vticks");
+if (t && !t.bdDone) { t.innerHTML = p.map(function (x) { return '<span style="left:' + x.toFixed(1) + 'px"></span>'; }).join(""); t.bdDone = true; }
+var s = stNow(), x = U.homev || U.r >= 300 ? p[VST.indexOf(s)] : p[0] + (U.r / 300) * (p[3] - p[0]);
+if (!U.homev && U.r < 300) { var f = U.r / 100, a = Math.floor(f), b = Math.min(3, a + 1); x = p[a] + (f - a) * (p[b] - p[a]); }
+vdraw(x);
+var hd = $("bd-of-head"); if (hd) { hd.classList.toggle("is-eye", s === "win-view"); hd.classList.toggle("is-home", !!U.homev); }
+}
+/* GO TO ONE OF THE SEVEN */
+function stGo(s, live) {
+var cur = stNow();
+if (s === cur) return;
+if (s === "cover-view" || s === "cover-edit") {
+if (!U.homev) { if (!U.eye) { U.eye = false; } DO.homev(); }
+if (s === "cover-edit" && !U.homeEdit) { U.homeEdit = true; heads(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); }
+if (s === "cover-view" && U.homeEdit) DO["home-no"]();
+return;
+}
+if (U.homev) { U.homev = false; U.homeEdit = false; heads(); var fr0 = $("bd-of-prev"); if (fr0) fr0.bdFor = ""; }
+if (s === "win-view") { if (U.r < 300) { if (live) setR(300); else animTo(300); } DO.eye(); return; }
+if (s === "win-edit" && U.eye) DO.pen();
+var r = { explode: 0, flat: 100, isolate: 200, "win-edit": 300 }[s];
+U.tab = U.tab === "site" ? "site" : "";
+if (live) setR(r); else animTo(r);
+}
+/* DRAG: THE TRIANGLE'S RULER OR THE FILL ITSELF. BETWEEN EXPLODE AND WINDOW THE MAP SLIDES LIVE; PAST WINDOW THE FILL BLENDS AND THE STOP IS TAKEN ON RELEASE */
+document.addEventListener("pointerdown", function (ev) {
+var rail = ev.target.closest && ev.target.closest("#bd-of-vrail"), seg = ev.target.closest && ev.target.closest("#bd-of-vseg");
+if (!rail && !seg) return;
+var pl = $("bd-of-vpill"), pr = pl.getBoundingClientRect(), p = vxs(), tri = $("bd-of-vtri");
+if (seg && (ev.clientX < pr.left || ev.clientX > pr.right)) return;
+VDRAG = { x0: ev.clientX, m0: parseFloat(tri.style.left) || 0, rail: !!rail, moved: !!rail, id: ev.pointerId };
+if (rail) { ev.preventDefault(); vdrag(ev); }
+});
+function vdrag(ev) {
+var p = vxs(), rl = $("bd-of-vrail").getBoundingClientRect().left;
+var x = VDRAG.rail ? ev.clientX - rl : VDRAG.m0 + (ev.clientX - VDRAG.x0);
+x = Math.max(p[0], Math.min(p[p.length - 1], x));
+VDRAG.x = x;
+$("bd-of-vpill").classList.add("is-drag"); $("bd-of-vtri").classList.add("is-drag");
+if (x <= p[3]) {
+if (U.homev) { U.homev = false; U.homeEdit = false; var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; }
+var i = 0; while (i < 2 && x > p[i + 1]) i++;
+ANIM++; setR(Math.round((i + (x - p[i]) / (p[i + 1] - p[i])) * 100));
+}
+vdraw(x);
+}
+document.addEventListener("pointermove", function (ev) {
+if (!VDRAG) return;
+if (!VDRAG.moved) { if (Math.abs(ev.clientX - VDRAG.x0) < 5) return; VDRAG.moved = true; }
+vdrag(ev);
+});
+function vend() {
+if (!VDRAG) return;
+var d = VDRAG; VDRAG = null;
+var pl = $("bd-of-vpill"), tri = $("bd-of-vtri");
+if (pl) pl.classList.remove("is-drag"); if (tri) tri.classList.remove("is-drag");
+if (!d.moved) return;
+EAT = true; setTimeout(function () { EAT = false; }, 0);
+stGo(VST[vnear(d.x)]);
+heads();
+}
+document.addEventListener("pointerup", vend);
+document.addEventListener("pointercancel", vend);
 /* LIVE / UNDO / DISCARD / PUBLISH: THE ROW ON TOP OF THE TOOLS PANEL */
 function actsHTML() {
 /* ASKING TO DISCARD: ONLY THE QUESTION'S TWO ANSWERS SHOW, SO PUBLISH (ALSO RED) NEVER SITS BESIDE IT */
@@ -1521,6 +1623,7 @@ key: function () { var v = ($("bd-of-key").value || "").trim(); if (!v) return; 
 "switch": function () { U.pop = !U.pop; draw(); },
 "site-go": function (v) { if (E.REPO && E.REPO.repo === v) { U.pop = false; return draw(); } try { E.saveNow && E.saveNow(); localStorage.setItem(SITE, v); } catch (err) {} location.reload(); },
 homev: function () { U.homev = !U.homev; U.homeEdit = false; U.confirm = ""; keepUI(); heads(); if (mode() === "window") { var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); } else animTo(300); },
+st: function (v) { var cur = stNow(); if (v === cur && v === "cover-edit") v = "cover-view"; else if (v === cur && v === "win-view") v = "win-edit"; stGo(v); heads(); },
 "home-edit": function () { U.homeEdit = true; heads(); },
 "home-no": function () { U.homeEdit = false; heads(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); },
 "home-yes": function () {

@@ -25,6 +25,17 @@ Rules Walid set. Each one comes from something he said or showed. Read this befo
 - **Hover styles only for a real pointer** (`@media (hover: hover) and (pointer: fine)`). A finger never leaves a hover behind.
   Why: *inferred* — Walid works on an iPad.
 
+## The view bar
+
+- **The view bar is one mat of seven stops, in this order: Explode · Flat · Isolate · Window · eye · Cover · pen.** One fill sits behind them and one small triangle (10 × 7) rides a faint ruler just under the mat, never touching it. Short faint dividers sit between buttons, except Window–eye and Cover–pen, which are pairs, and never beside the filled part.
+  Why: Walid's own artifact "Office view bar" (1 Dec), approved: "amazing, apply this exactly".
+- **Red = editing, blue = looking, for the fill and the triangle alike; the triangle stays a triangle in every state.** Looking at the window stretches the Window fill over the eye (blue); editing the cover stretches the Cover fill over the pen (red).
+  Why: "the orange fill of Window just extends to also fill eye and becomes blue"; "keep the triangle a triangle in all states, just change its colour".
+- **The bar scrubs: dragging the triangle or the fill itself moves through all seven stops; between two stops the fill's size and colour blend, and it settles on the nearest stop on release.** A tap without a slide is still a tap.
+  Why: "can it slide/scrub with the triangle and change shape and colour dynamically as it moves"; "allow me to also scrub by moving the fill itself".
+- **The window carries an outline that says what you are doing: red with "Editing", blue with "Looking".** The cover being chosen gets the red one.
+  Why: "please do the outline with editing and viewing around the window, I love it".
+
 ## Fields
 
 - **Fields are white with a soft edge shadow, never a solid border. Focus draws a ring outside the field (2px gap, 2px ring), never a thicker border.** Field text is 16px.
