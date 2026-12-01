@@ -2410,6 +2410,34 @@ opacity: 1;
 .bd-of-vseg button.is-on + button[data-v=cover-view]::before {
 opacity: 0;
 }
+/* ONE TOP BAND (Walid, 1 Dec): THE SITE BUTTON, THE VIEW BAR AND THE + PAGE / + SHEET MAT ARE THE SAME HEIGHT AND LINE UP; WHAT SITS IN THEM IS CENTRED */
+:root {
+--of-top: 74px;
+}
+.bd-of-tools > .bd-of-brand .bd-of-switch {
+min-height: var(--of-top);
+align-items: center;
+align-content: center;
+row-gap: 2px;
+padding-top: 0;
+padding-bottom: 0;
+}
+.bd-of-main > .bd-of-head {
+min-height: var(--of-top);
+box-sizing: border-box;
+}
+.bd-of-main > .bd-of-head > .bd-of-seg {
+align-self: flex-start;
+}
+.bd-of-side > .bd-of-add {
+height: var(--of-top);
+margin: 0 16px 10px 0;
+border-radius: 8px;
+background: var(--of-card);
+}
+.bd-of-side > .bd-of-add .bd-of-addb {
+top: calc(50% - 20px);
+}
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,
