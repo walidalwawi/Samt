@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 20,
+ "next": 21,
  "items": [
   {
    "n": 1,
@@ -555,6 +555,34 @@
    "vh": 1106,
    "office": "39",
    "at": "2026-12-01T08:58:21.576Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 20,
+   "text": "Center these between so the red vertical line is between them and make then maybe just plus and page i cone and pluse and long rectangle icone for sheet and both should be filled with faded red",
+   "site": "samt",
+   "view": "explode",
+   "device": "desktop",
+   "path": "Site",
+   "area": "pages",
+   "el": {
+    "tag": "DIV",
+    "text": "+page +sheet",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-add",
+    "field": ""
+   },
+   "anchor": "#bd-of-side",
+   "px": 49.6,
+   "py": 3.2,
+   "where": "samt · explode · desktop · Site · pages · +page +sheet",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "39",
+   "at": "2026-12-01T08:58:42.433Z",
    "status": "open",
    "reply": ""
   }
