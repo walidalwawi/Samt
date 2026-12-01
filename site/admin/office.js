@@ -1036,7 +1036,7 @@ function srcTag(own, from, act, key) { return own ? '<button class="bd-of-src is
 function FT(label, tag, inner, cls) { return '<div class="bd-of-f' + (cls ? " " + cls : "") + '"><label class="has-src"><span>' + label + "</span>" + (tag || "") + "</label>" + inner + "</div>"; }
 function styleFields(look, src) {
 var h = "", t = function (k) { return src ? src(k) : ""; };
-h += FT("Thickness", t("thick"), '<div class="bd-of-range"><input type="range" min="0" max="100" step="5" data-set="look.thick" value="' + look.thick + '" aria-label="Thickness, tracing to solid"><span>tracing</span><span>solid</span></div>');
+h += FT("Thickness", t("thick"), '<div class="bd-of-range"><input type="range" min="0" max="100" step="25" data-set="look.thick" value="' + Math.round(look.thick / 25) * 25 + '" aria-label="Thickness, tracing to solid, five steps"><i class="bd-of-steps" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span>tracing</span><span>solid</span></div>');
 h += FT("Colour", t("color"), swatches("look.color", look.color));
 h += FT("Decoration", t("deco"), seg("look.deco", look.deco, DECOS));
 h += edgeFields(look, t("edge"));

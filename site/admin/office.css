@@ -3560,6 +3560,20 @@ padding: 0 6px;
 font-size: 13px !important;
 }
 
+/* THICKNESS: FIVE STEPS, A TICK UNDER EACH */
+.bd-of-steps {
+grid-column: 1 / -1;
+display: flex;
+justify-content: space-between;
+margin: -6px 8px 2px;
+pointer-events: none;
+}
+.bd-of-steps b {
+width: 1px;
+height: 6px;
+background: var(--of-mute);
+}
+
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,
