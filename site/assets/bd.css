@@ -1,4 +1,4 @@
-/* PUBLISHED mx4q52a1 */
+/* PUBLISHED mx4riljq */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&family=Courier+Prime:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #ffffff;
+background: #8c8c8c;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -3722,15 +3722,10 @@ clip-path: inset(0 -60px -60px -60px);
 --pm-b: calc(var(--bd-vh, 1vh) * 90);
 }
 .bd-ly-pane[data-page="56ud3gky"] > .bd-ly-paper > .bd-panel {
-margin-top: 0px;
 padding-top: var(--bd-wt);
-margin-right: 0px;
 padding-right: var(--bd-wr);
-margin-bottom: 0px;
 padding-bottom: var(--bd-wb);
-margin-left: 0px;
 padding-left: var(--bd-wl);
-width: auto;
 }
 .bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper {
 margin: calc(max(78px, var(--bd-pin-top, 0px)) + 0px) 0px 0 0px;
@@ -3742,11 +3737,9 @@ box-shadow: none;
 }
 .bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper > .bd-panel {
 padding-top: var(--bd-wt);
-margin-right: 0px;
 padding-right: var(--bd-wr);
 padding-bottom: var(--bd-wb);
 padding-left: var(--bd-wl);
-width: auto;
 }
 .bd-ly-pane[data-page="b2lr3tkr"] > .bd-ly-paper {
 margin: calc(max(78px, var(--bd-pin-top, 0px)) + 0px) 0px 0 0px;

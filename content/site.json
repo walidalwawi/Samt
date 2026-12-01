@@ -694,7 +694,7 @@
     "pin": "",
     "vcM": "",
     "vrM": 1,
-    "mainM": "b2lr3tkr",
+    "mainM": "fji5ongj",
     "axisM": "x",
     "rim": {
      "sides": "trbl"
@@ -832,7 +832,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -941,7 +941,7 @@
      }
     }
    ],
-   "ownLayout": true,
+   "ownLayout": false,
    "kind": "page",
    "stack": [],
    "pin": {
@@ -965,11 +965,10 @@
     "gutterM": 20
    },
    "blog": true,
-   "box": {
-    "mr": "",
-    "mb": "",
+   "box": {},
+   "keepLay": {
     "mrM": "0",
-    "mt": ""
+    "ownLayout": true
    }
   },
   "aj2hm4y8": {
@@ -4632,15 +4631,7 @@
     "gap": "",
     "gapM": ""
    },
-   "box": {
-    "mrM": "0",
-    "mtM": "0",
-    "mbM": "0",
-    "mr": "",
-    "mt": "",
-    "ml": "",
-    "mlM": "0"
-   },
+   "box": {},
    "ownLayout": false,
    "colset": {
     "cols": 2,
@@ -4652,6 +4643,12 @@
     "colsM": 1,
     "gutter": 40,
     "gutterM": 24
+   },
+   "keepLay": {
+    "mtM": "0",
+    "mrM": "0",
+    "mbM": "0",
+    "mlM": "0"
    }
   }
  }
