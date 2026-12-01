@@ -790,6 +790,7 @@ if (D) {
 var cw = box.clientWidth, ch = box.clientHeight, S8 = Math.sin(58 * Math.PI / 180), C8 = Math.cos(58 * Math.PI / 180), pts = [];
 var add = function (r, hL) { [[r.l, r.t], [r.r, r.t], [r.r, r.b], [r.l, r.b]].forEach(function (c) { var X = t.ox + c[0] * t.s - cw / 2, Y = t.oy + c[1] * t.s - ch / 2; pts.push([0.7071 * (X + Y), 0.7071 * C8 * (Y - X), hL]); }); };
 add({ l: 0, r: v.w, t: 0, b: v.h }, 0);
+add({ l: 0, r: v.w, t: 0, b: v.h }, K().length + 1);
 postStacks(v).forEach(function (st) { add({ l: st.x, r: st.x + v.w + 28, t: -28, b: v.h }, 0); });
 K().forEach(function (k, i) { add(E.sheetGeo(i, phone()).rect, K().length - i); });
 var ext = function (a, st) { var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; pts.forEach(function (q) { var x = a * q[0], y = a * q[1] - q[2] * st; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); return { x0: x0, x1: x1, y0: y0, y1: y1 }; };
@@ -811,7 +812,8 @@ var pnames = D ? "1" : names;
 /* EXPLODE (Walid, 1 Dec): EVERY LAYER EXACTLY ONE TIGHT STEP APART — underneath · sheets from the bottom · the window */
 var ZS = {}, zN = K().length;
 for (var zi = 0; zi < zN; zi++) ZS[zi] = D ? zStep * (zN - zi) : gap * (zN - zi);
-var zTop = D ? 0 : gap * (zN + 1);
+/* DRAWING: THE SCREEN IS ITS OWN LAYER, THE GLASS ON TOP, ONE STEP ABOVE THE TOP SHEET, SPACED AWAY FROM THE PAPER AND THE BACK PAGES */
+var zTop = D ? zStep * (zN + 1) : gap * (zN + 1);
 var ZL = function (z) { return Ex > 0 ? '<div class="bd-of-layer" style="transform:translateZ(' + (z * sp).toFixed(1) + 'px)">' : ""; }, ZE = Ex > 0 ? "</div>" : "";
 var GC = function (r, tag) { return [[r.l, r.t], [r.r, r.t], [r.r, r.b], [r.l, r.b]].map(function (c, n) { return '<i class="bd-of-gc" data-g="' + tag + n + '" style="left:' + (t.ox + c[0] * t.s).toFixed(1) + "px;top:" + (t.oy + c[1] * t.s).toFixed(1) + 'px"></i>'; }).join(""); };
 var blogs = [];
@@ -854,7 +856,6 @@ h += '<div class="bd-of-mn" style="opacity:' + names + '">' + esc(k.name || "") 
 if (D && Ex > 0) {
 /* EVERY LAYER CARRIES A FAINT SCREEN; THE TOP ONE MARKS ITS CORNERS FOR THE GUIDES; A BLOG PAGE MARKS ITS TOP-LEFT CORNER FOR THE LINE TO ITS POSTS */
 h += '<div class="bd-of-sg" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + fade(on) + '"></div>';
-if (i === 0) h += GC({ l: 0, r: v.w, t: 0, b: v.h }, "t");
 g.slots.forEach(function (sl) { if (isBlog(sl.q) && posts(sl.q.id).length) h += '<i class="bd-of-gc" data-g="lc" data-b="' + sl.q.id + '" style="left:' + (t.ox + sl.box.l * t.s).toFixed(1) + "px;top:" + (t.oy + sl.box.t * t.s).toFixed(1) + 'px"></i>'; });
 }
 h += ZE;
@@ -864,7 +865,7 @@ else if (skOn()) { top += handles(g.rect, t, "sheet") + sizeTag(g.rect, t, dy); 
 }
 });
 var frame = '<div class="bd-of-scr' + (I > 0 ? " is-plain" : "") + '" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + (W > 0 ? "box-shadow:0 0 0 9999px rgba(255,255,255," + (W * 0.92).toFixed(2) + ");" : "") + '"><i></i><i></i><i></i><i></i>' + ((I > 0 || (D && Ex > 0)) && W === 0 ? '<b class="bd-of-scrl">Screen</b>' : "") + "</div>";
-h += ZL(zTop) + frame + ZE;
+h += ZL(zTop) + frame + (D && Ex > 0 ? GC({ l: 0, r: v.w, t: 0, b: v.h }, "t") : "") + ZE;
 if (Ex > 0 && D) h = '<div class="bd-of-stage3" style="transform:translate(' + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) scale(" + (1 + (sc - 1) * ro).toFixed(4) + ") rotateX(" + (58 * ro).toFixed(2) + "deg) rotateZ(" + (-45 * ro).toFixed(2) + 'deg)">' + h + "</div>";
 else if (Ex > 0) h = '<div class="bd-of-stage3" style="transform:translateY(' + (gap * (K().length + 1) * 0.23 * Ex).toFixed(1) + "px) scale(" + (1 - 0.44 * Ex).toFixed(3) + ") rotateX(" + (56 * Ex).toFixed(1) + "deg) rotateZ(" + (-38 * Ex).toFixed(1) + 'deg)">' + h + "</div>";
 else h = (I > 0 && fk ? '<div class="bd-of-grid" style="' + pos(matOf(geo(fk)), t) + '"></div><div style="opacity:' + (1 - I).toFixed(2) + '">' + gridHTML(t) + "</div>" : gridHTML(t)) + h;
