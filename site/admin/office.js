@@ -177,7 +177,7 @@ if (db) db.disabled = !E.hasDraft() || !!U.busy;
 function draw() {
 if (!U.ready) return;
 var app = $("bd-of-app");
-if (!$("bd-of-map")) app.innerHTML = '<aside class="bd-of-side" id="bd-of-side"></aside><section class="bd-of-main"><div class="bd-of-head" id="bd-of-head"></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><div class="bd-of-panel"><nav class="bd-of-crumbs" id="bd-of-tabs" aria-label="Where you are"></nav><div class="bd-of-bar" id="bd-of-bar"></div></div><div class="bd-of-acts" id="bd-of-acts"></div></div>';
+if (!$("bd-of-map")) app.innerHTML = '<aside class="bd-of-side" id="bd-of-side"></aside><section class="bd-of-main"><div class="bd-of-head" id="bd-of-head"></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><div class="bd-of-brand" id="bd-of-brand"></div><div class="bd-of-panel"><nav class="bd-of-crumbs" id="bd-of-tabs" aria-label="Where you are"></nav><div class="bd-of-bar" id="bd-of-bar"></div></div><div class="bd-of-acts" id="bd-of-acts"></div></div>';
 app.className = "bd-of-app is-" + mode();
 var keep = $("bd-of-list") ? $("bd-of-list").scrollTop : 0;
 $("bd-of-side").innerHTML = sideHTML();
@@ -195,8 +195,6 @@ function sideHTML() {
 var cur = (window.BD_SITES || []).filter(function (s) { return E.REPO && E.REPO.repo === s.repo; })[0] || { name: site().name };
 var h = '<div class="bd-of-add"><button class="bd-of-chip is-quiet" data-do="add-page"><span class="bd-of-plus" aria-hidden="true">+</span>page</button><button class="bd-of-chip is-quiet" data-do="add-sheet"><span class="bd-of-plus" aria-hidden="true">+</span>sheet</button></div>';
 h += '<div class="bd-of-list" id="bd-of-list">' + listHTML() + "</div>";
-/* THE SITE PICKER SITS AT THE FOOT OF THE TIMELINE; TAPPED, THE SITE'S OWN TOOLS OPEN UPWARDS FROM IT (the right panel keeps what is selected) */
-h += '<div class="bd-of-brand' + (U.pop ? " is-open" : "") + '">' + (U.pop ? '<div class="bd-of-sitep" id="bd-of-sitep">' + sitePanelHTML(cur) + "</div>" : "") + '<button class="bd-of-switch" data-do="switch" aria-expanded="' + U.pop + '"><strong>' + esc(cur.name) + "</strong><span>" + esc(cur.domain || "") + '</span><i aria-hidden="true">' + (U.pop ? "⌄" : "⌃") + "</i></button></div>";
 return h;
 }
 function sitePanelHTML(cur) {
@@ -208,7 +206,13 @@ SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-s
 if (others.length) h += '<div class="bd-of-sites">' + others.map(function (x) { return '<button class="bd-of-siteopt" data-do="site-go" data-v="' + esc(x.repo) + '">Switch to ' + esc(x.name) + "<span>" + esc(x.domain) + "</span></button>"; }).join("") + "</div>";
 return h;
 }
-function drawSite() { var n = $("bd-of-sitep"); if (n) { var k = n.scrollTop; n.innerHTML = sitePanelHTML((window.BD_SITES || []).filter(function (x) { return E.REPO && E.REPO.repo === x.repo; })[0] || { name: site().name }); n.scrollTop = k; } }
+/* THE SITE BUTTON: FULL WIDTH AT THE TOP OF THE TOOLS; TAPPED, THE SITE'S TOOLS TAKE OVER THE TOOLS PANEL (tap it again to go back) */
+function curSite() { return (window.BD_SITES || []).filter(function (x) { return E.REPO && E.REPO.repo === x.repo; })[0] || { name: site().name }; }
+function drawSite() {
+var b = $("bd-of-brand"), cur = curSite();
+if (b) b.innerHTML = '<button class="bd-of-switch' + (U.pop ? " is-on" : "") + '" data-do="switch" aria-expanded="' + !!U.pop + '"><strong>' + esc(cur.name) + "</strong><span>" + esc(cur.domain || "") + '</span><i aria-hidden="true">' + (U.pop ? "✕" : "›") + "</i></button>";
+$("bd-of-tools") && $("bd-of-tools").classList.toggle("is-site", !!U.pop);
+}
 function headHTML() {
 return '<div class="bd-of-views"><div class="bd-of-seg"><button data-do="view" data-v="explode">Explode</button><button data-do="view" data-v="flat">Flat</button><button data-do="view" data-v="isolate">Isolate</button><button data-do="view" data-v="window">Window</button></div><input type="range" class="bd-of-rule" id="bd-of-rule" min="0" max="300" step="1" value="' + U.r + '" aria-label="Explode, flat, isolate, window"></div><div class="bd-of-seg bd-of-eyes"><button class="bd-of-eye bd-of-ico' + (U.eye ? " is-on" : "") + '" data-do="eye" aria-pressed="' + !!U.eye + '" aria-label="Real pages, moving and clickable" title="Real pages"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="bd-of-pen bd-of-ico' + (U.pen ? " is-on" : "") + '" data-do="pen" aria-pressed="' + !!U.pen + '" aria-label="Edit what you tap" title="Edit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button></div><div class="bd-of-seg"><button class="bd-of-homev' + (U.homev ? " is-on" : "") + '" data-do="homev" aria-pressed="' + !!U.homev + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 6c-2-1.4-5-2-8-2v14c3 0 6 .6 8 2 2-1.4 5-2 8-2V4c-3 0-6 .6-8 2z"/><path d="M12 6v14"/></svg>Cover</button>' + (U.homev ? (U.homeEdit ? '<button class="is-on" data-do="home-yes">Save</button><button data-do="home-no">Cancel</button>' : '<button class="bd-of-ico" data-do="home-edit" aria-label="Choose the cover: move around the site, then Save" title="Choose the cover"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button>') : "") + '</div><span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + '>Phone</button></div>';
 }
@@ -217,12 +221,12 @@ function actsHTML() {
 /* ASKING TO DISCARD: ONLY THE QUESTION'S TWO ANSWERS SHOW, SO PUBLISH (ALSO RED) NEVER SITS BESIDE IT */
 var st = '<span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + "</span>";
 if (U.confirm === "discard") return st + '<span class="bd-of-btns"><button class="bd-of-chip is-main" data-do="discard-yes">Discard changes</button><button class="bd-of-chip is-quiet" data-do="no-head">Keep</button></span>';
-return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet" data-do="undo">Undo</button><button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard"' + (E.hasDraft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
+return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard"' + (E.hasDraft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
 }
 function heads() { $("bd-of-head").innerHTML = headHTML(); $("bd-of-acts").innerHTML = actsHTML(); }
 function drawList() { var n = $("bd-of-list"); if (n) { var k = n.scrollTop; n.innerHTML = listHTML(); n.scrollTop = k; fitLabels(); } }
-function drawTabs() { var n = $("bd-of-tabs"); if (n) n.innerHTML = tabsHTML(); }
-function drawBar() { var n = $("bd-of-bar"); if (n) n.innerHTML = barHTML(); drawTabs(); drawSite(); }
+function drawTabs() { var n = $("bd-of-tabs"); if (n) n.innerHTML = U.pop ? "" : tabsHTML(); }
+function drawBar() { var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; n.innerHTML = U.pop ? sitePanelHTML(curSite()) : barHTML(); if (U.pop) n.scrollTop = k; } drawTabs(); drawSite(); }
 
 /* LEFT: EVERY SHEET SMALL AT ITS TRUE SHAPE ON THE RED LINE */
 function stackOf(q) {
@@ -563,6 +567,7 @@ var box = $("bd-of-map");
 if (!box) return;
 layers(box);
 box.classList.toggle("is-win", mode() === "window");
+box.classList.toggle("is-home", !!U.homev && mode() === "window");
 box.classList.toggle("is-iso", exAmt() < 0.25 && mode() !== "window");
 box.classList.toggle("is-live", exAmt() < 0.25 && mode() !== "window" && !!(U.eye || U.pen));
 if (mode() === "window") return stage();
@@ -571,7 +576,7 @@ var t = DRAG && DRAG.t ? DRAG.t : view(box);
 T = t;
 var v = V(), Ex = exAmt(), I = isoAmt(), W = winAmt(), fk = focusK(), sel = U.k, h = "", top = "";
 var names = Math.max(0, 1 - Ex / 0.4).toFixed(2);
-var gap = box.clientHeight * 0.13;
+var gap = Math.min(box.clientHeight * 0.13, v.h * t.s * 0.16);
 /* EXPLODE (Walid, 1 Dec): EVERY LAYER EXACTLY ONE TIGHT STEP APART — underneath · sheets from the bottom · the window */
 var ZS = {}, zN = K().length;
 for (var zi = 0; zi < zN; zi++) ZS[zi] = gap * (zN - zi);
@@ -1305,6 +1310,7 @@ draw();
 function pick(pid) {
 var q = page(pid);
 if (!q) return;
+U.pop = false;
 var k = sheetOf(pid);
 U.p = pid;
 U.k = k ? k.id : "";
@@ -1449,11 +1455,11 @@ var fr = $("bd-of-prev"); if (fr) fr.bdFor = "";
 note("Cover saved · the site opens on " + nameOf(page(hid)) + (ph ? " (phone)" : ""), false);
 draw();
 },
-view: function (v) { U.homev = false; U.homeEdit = false; U.tab = U.tab === "site" ? "site" : ""; animTo({ explode: 0, flat: 100, isolate: 200, window: 300 }[v]); },
+view: function (v) { var was = U.homev; U.homev = false; U.homeEdit = false; if (was) { heads(); var fr0 = $("bd-of-prev"); if (fr0) fr0.bdFor = ""; } U.tab = U.tab === "site" ? "site" : ""; animTo({ explode: 0, flat: 100, isolate: 200, window: 300 }[v]); },
 device: function (v) { U.device = v; U.say = ""; keepUI(); draw(); },
 tab: function (v) { U.tab = U.tab === v ? "" : v; U.confirm = ""; U.say = ""; draw(); },
 stab: function (v) { U.stab = v; U.fontOpen = ""; drawTabs(); drawBar(); },
-fontopen: function (v) { U.fontOpen = U.fontOpen === v ? "" : v; loadFonts(); drawSite(); },
+fontopen: function (v) { U.fontOpen = U.fontOpen === v ? "" : v; loadFonts(); drawBar(); },
 fontset: function (v) {
 var a = v.split("|"), role = a[0], name = a[1], other = role === "body" ? "heading" : "body";
 U.fontOpen = "";
@@ -1478,6 +1484,7 @@ books: function (v) { var q = page(v), lb = libEl(q); if (!lb) return; pick(v); 
 book: function (v) { U.item = U.item === +v ? -1 : +v; drawBar(); mark(); },
 blogtab: function (v) { U.tab = U.tab === "blog" ? "" : "blog"; U.say = ""; U.blog = v; draw(); },
 undo: function () { E.doUndo(); U.confirm = ""; U.el = ""; say("Undone"); draw(); },
+redo: function () { if (E.doRedo) E.doRedo(); U.confirm = ""; U.el = ""; say("Done again"); draw(); },
 ask: function (v) { U.confirm = v; drawBar(); },
 /* DISCARD: THROW AWAY EVERY CHANGE THAT IS NOT LIVE (the engine reloads the published site) */
 discard: function () { U.confirm = "discard"; heads(); rulerSync(); },
@@ -1723,7 +1730,7 @@ try { var fd = $("bd-of-prev").contentDocument; fd.execCommand(c.getAttribute("d
 return;
 }
 var b = ev.target.closest("[data-do]");
-if (!b) { if (U.pop && !ev.target.closest(".bd-of-brand")) { U.pop = false; draw(); } return; }
+if (!b) return;
 if (b.disabled) return;
 if (b.classList.contains("bd-of-mp") && b.getAttribute("data-k") !== U.k) return DO.sheet(b.getAttribute("data-k"));
 var f = DO[b.getAttribute("data-do")];
