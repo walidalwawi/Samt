@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 29,
+ "next": 30,
  "items": [
   {
    "n": 1,
@@ -815,6 +815,34 @@
    "vh": 1106,
    "office": "43",
    "at": "2026-12-01T09:28:18.916Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 29,
+   "text": "Also this pages styling behind is not needed and the middle crease also .. just drop shadow behind the cover is good",
+   "site": "walidalwawi",
+   "view": "window",
+   "device": "desktop",
+   "path": "Portfolio › [Art] › Blog › 12 posts",
+   "area": "map",
+   "el": {
+    "tag": "DIV",
+    "text": "underneathArtPortfolio",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-map is-win is-eye is-home",
+    "field": ""
+   },
+   "anchor": "#bd-of-map",
+   "px": 83.8,
+   "py": 71.2,
+   "where": "walidalwawi · window · desktop · Portfolio › [Art] › Blog › 12 posts · map · underneathArtPortfolio",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "43",
+   "at": "2026-12-01T09:29:48.720Z",
    "status": "open",
    "reply": ""
   }
