@@ -802,18 +802,20 @@ if (D) {
 /* FIT THE REAL STACK (every sheet and the screen, as they are drawn) INSIDE THE MAP: STEPS OF 22% OF ITS HEIGHT WHILE THE DRAWING STAYS BIG, TIGHTER (never under 12%) WITH MORE SHEETS; CENTRED */
 var cw = box.clientWidth, ch = box.clientHeight, S8 = Math.sin(58 * Math.PI / 180), C8 = Math.cos(58 * Math.PI / 180), pts = [];
 var add = function (r, hL) { [[r.l, r.t], [r.r, r.t], [r.r, r.b], [r.l, r.b]].forEach(function (c) { var X = t.ox + c[0] * t.s - cw / 2, Y = t.oy + c[1] * t.s - ch / 2; pts.push([0.7071 * (X + Y), 0.7071 * C8 * (Y - X), hL]); }); };
+var PI = paperItems(), pB = PI.length && PI[PI.length - 1].k != null ? 1 : 0, pN = PI.length + pB;
 add({ l: 0, r: v.w, t: 0, b: v.h }, 0);
-add({ l: 0, r: v.w, t: 0, b: v.h }, K().length + 1);
-under().filter(function (q) { return !isBlog(q); }).concat(postStacks(v)).forEach(function (st, j) { add({ l: 0, r: v.w + 28, t: -28, b: v.h }, -j); });
-K().forEach(function (k, i) { add(E.sheetGeo(i, phone()).rect, K().length - i); });
+add({ l: 0, r: v.w, t: 0, b: v.h }, pN);
+PI.forEach(function (it, j) { var hL = pN - 1 - j; if (it.k != null) add(E.sheetGeo(it.k, phone()).rect, hL); else add({ l: 0, r: v.w + 28, t: -28, b: v.h }, hL); });
 var ext = function (a, st) { var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; pts.forEach(function (q) { var x = a * q[0], y = a * q[1] - q[2] * st; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); return { x0: x0, x1: x1, y0: y0, y1: y1 }; };
+/* MORE PAPER, TIGHTER STEPS: never under 12% of the map while that still fits, otherwise what fits (the stack takes at most 60% of the height) */
+var mnS = Math.min(ch * 0.12, ch * 0.6 / Math.max(1, pN));
 var e1 = ext(1, 0), scW = (cw - 140) / Math.max(1, e1.x1 - e1.x0), stp = ch * 0.22, scH;
 for (;;) {
 var lo = 0.02, hi = scW;
 for (var it = 0; it < 30; it++) { var mid = (lo + hi) / 2, em = ext(mid, stp); if (em.y1 - em.y0 <= ch * 0.84) lo = mid; else hi = mid; }
 scH = lo;
-if (scH >= scW * 0.75 || stp <= ch * 0.12) break;
-stp = Math.max(ch * 0.12, stp - ch * 0.02);
+if (scH >= scW * 0.75 || stp <= mnS) break;
+stp = Math.max(mnS, stp - ch * 0.01);
 }
 sc = Math.min(scW, scH);
 var ef = ext(sc, stp * sp);
@@ -823,10 +825,11 @@ zStep = stp / (S8 * sc);
 }
 var pnames = D ? "1" : names;
 /* EXPLODE (Walid, 1 Dec): EVERY LAYER EXACTLY ONE TIGHT STEP APART — underneath · sheets from the bottom · the window */
-var ZS = {}, zN = K().length;
+var ZS = {}, zN = K().length, ZQ = {};
 for (var zi = 0; zi < zN; zi++) ZS[zi] = D ? zStep * (zN - zi) : gap * (zN - zi);
 /* DRAWING: THE SCREEN IS ITS OWN LAYER, THE GLASS ON TOP, ONE STEP ABOVE THE TOP SHEET, SPACED AWAY FROM THE PAPER AND THE BACK PAGES */
 var zTop = D ? zStep * (zN + 1) : gap * (zN + 1);
+if (D) { PI.forEach(function (it, j) { var z = zStep * (pN - 1 - j); if (it.k != null) ZS[it.k] = z; else ZQ[(it.st ? "s" : "p") + (it.st ? it.st.q.id : it.pg.id)] = z; }); zTop = zStep * pN; }
 var ZL = function (z) { return Ex > 0 ? '<div class="bd-of-layer" style="transform:translateZ(' + (z * sp).toFixed(1) + 'px)">' : ""; }, ZE = Ex > 0 ? "</div>" : "";
 var GC = function (r, tag) { return [[r.l, r.t], [r.r, r.t], [r.r, r.b], [r.l, r.b]].map(function (c, n) { return '<i class="bd-of-gc" data-g="' + tag + n + '" style="left:' + (t.ox + c[0] * t.s).toFixed(1) + "px;top:" + (t.oy + c[1] * t.s).toFixed(1) + 'px"></i>'; }).join(""); };
 var blogs = [];
@@ -836,20 +839,21 @@ if (D && W === 0) {
 /* THE POSTS OPEN UNDERNEATH, ON THE SCREEN: ONE PAGE-SIZED STACK OF THREE, PALE, TIGHT */
 /* ONE STACK PER BLOG (Walid: two blogs are two stacks of pages), ALL ON THE SCREEN'S PLACE, ONE UNDER THE OTHER: the first lies on Underneath, each next one a step lower */
 var stk = postStacks(v), low = "";
-/* PAGES UNDERNEATH ARE PAPER TOO (Walid: "how am I supposed to see a page I just added"): each plain page underneath is one sheet on the screen's place, above the posts stacks, a step apart, tappable, washed when it is the one being edited */
-var items = under().filter(function (q) { return !isBlog(q); }).map(function (q) { return { pg: q }; }).concat(stk.map(function (st) { return { st: st }; }));
+/* PAGES UNDERNEATH AND POSTS STACKS ARE PAPER TOO, EACH AT ITS OWN PLACE IN THE STACK (paperItems): a blog's posts right under its sheet, the pages underneath below; the lowest lies on Underneath */
+var items = PI.filter(function (it) { return it.k == null; }), zB = 0;
 items.forEach(function (it, j) {
-var sh = "";
+var sh = "", z = ZQ[(it.st ? "s" : "p") + (it.st ? it.st.q.id : it.pg.id)];
 if (it.pg) {
 var q = it.pg, on = U.p === q.id && !skOn() && U.tab !== "posts";
 sh += '<div class="bd-of-post is-top is-page' + (on ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" role="button" aria-label="' + esc(nameOf(q)) + '" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + fade(false) + '"><span>' + esc(nameOf(q)) + "</span></div>";
+if (isBlog(q) && posts(q.id).length) sh += '<i class="bd-of-gc" data-g="lc" data-b="' + q.id + '" style="left:' + t.ox.toFixed(1) + "px;top:" + t.oy.toFixed(1) + 'px"></i>';
 } else {
 var st = it.st, n0 = posts(st.q.id).length;
 [2, 1, 0].forEach(function (n) { var d = n * 14; sh += '<div class="bd-of-post' + (n ? "" : " is-top") + (U.tab === "posts" && U.blog === st.q.id ? " is-sel" : "") + '" data-do="posts" data-v="' + st.q.id + '" role="button" aria-label="' + esc(nameOf(st.q)) + ' posts" style="' + pos({ l: d, r: v.w + d, t: -d, b: v.h - d }, t) + fade(false) + '">' + (n ? "" : "<span>" + esc(nameOf(st.q)) + " · " + n0 + (n0 === 1 ? " post" : " posts") + "</span>") + "</div>"; });
 sh += '<i class="bd-of-gc" data-g="pq" data-b="' + st.q.id + '" style="left:' + t.ox.toFixed(1) + "px;top:" + t.oy.toFixed(1) + 'px"></i>';
 }
 if (Ex > 0 && j === items.length - 1) sh += GC({ l: 0, r: v.w, t: 0, b: v.h }, "b");
-if (j === 0) h += sh; else low += ZL(-j * zStep) + sh + ZE;
+if (!z) h += sh; else low += ZL(z) + sh + ZE;
 });
 stk = items;
 if (Ex > 0 && !stk.length) h += GC({ l: 0, r: v.w, t: 0, b: v.h }, "b");
@@ -902,6 +906,13 @@ if (Ex > 0.5 && fk) (D ? leaderD : leader)(box, fk);
 realPages(box, t, fk);
 }
 /* DRAWING: THE SCREEN'S FOUR CORNERS JOINED STRAIGHT DOWN THROUGH EVERY LAYER (red, dotted), AND A LOOSE LINE FROM EACH BLOG PAGE'S TOP-LEFT CORNER TO THE TOP-LEFT CORNER OF ITS POSTS, BOWING GENTLY TO THE LEFT */
+/* THE STACK OF PAPER FROM THE TOP (Walid, 1 Dec): every sheet, and right under it the posts stack of each blog that lies on it (nothing ever comes between a blog and its posts), then the pages underneath in order (a blog underneath followed by its posts) */
+function paperItems() {
+var out = [], hasP = function (q) { return q && isBlog(q) && posts(q.id).length; };
+K().forEach(function (k, i) { out.push({ k: i }); (k.pages || []).forEach(function (id) { var q = page(id); if (hasP(q)) out.push({ st: { q: q } }); }); });
+under().forEach(function (q) { out.push({ pg: q }); if (hasP(q)) out.push({ st: { q: q } }); });
+return out;
+}
 function postStacks(v) { return P().order.map(page).filter(function (q) { return q && !q.parent && isBlog(q) && posts(q.id).length; }).map(function (q, j) { return { q: q, j: j }; }); }
 function guides(box, a) {
 var d = $("bd-of-draw"), b = box.getBoundingClientRect();
