@@ -244,6 +244,7 @@ guard(e, fr);
 });
 });
 }
+window.bdNtBtn = btn;
 setInterval(function () { if (NT.on) { frames(); btn(); } else btn(); }, 500);
 var raf = 0;
 function soon() { if (!NT.on || raf) return; raf = requestAnimationFrame(function () { raf = 0; pins(); }); }

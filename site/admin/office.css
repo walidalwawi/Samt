@@ -1550,10 +1550,6 @@ white-space: nowrap;
 pointer-events: none;
 }
 
-/* ONE LINE ON TOP: THE VIEW SLIDER IS NOT SHOWN (the view buttons glide) */
-.bd-of-head .bd-of-rule {
-display: none;
-}
 /* LIVE · NOTES · UNDO · DISCARD · PUBLISH AT THE FOOT OF THE TOOLS PANEL */
 .bd-of-tools > .bd-of-acts {
 margin: 12px 0 0;
@@ -1718,6 +1714,123 @@ background: var(--of-card);
 }
 .bd-of-main > .bd-of-map {
 border-radius: 0 0 8px 8px;
+}
+
+/* + PAGE · + SHEET: EITHER SIDE OF THE RED LINE */
+.bd-of-side > .bd-of-add {
+position: relative;
+display: block;
+height: 40px;
+margin: 0 0 4px;
+padding: 0;
+}
+.bd-of-addb {
+position: absolute;
+top: 0;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+height: 40px;
+padding: 0 10px;
+border-radius: var(--of-r);
+background: var(--of-redsoft);
+color: var(--of-red);
+}
+.bd-of-addb.is-pg {
+right: calc(100% - 116px + 6px);
+}
+.bd-of-addb.is-sh {
+left: calc(116px + 8px);
+}
+.bd-of-addb:active {
+background: var(--of-redfaint);
+}
+/* UNDER THE TIMELINE: LIVE, THEN THE BUTTONS, WRAPPING INSIDE THE COLUMN (nothing ever runs out of the window) */
+.bd-of-side > .bd-of-acts {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 6px;
+margin: 8px 14px 0;
+min-width: 0;
+}
+.bd-of-side > .bd-of-acts .bd-of-status {
+flex: 1 0 100%;
+margin: 0;
+}
+.bd-of-side > .bd-of-acts .bd-of-btns {
+display: flex;
+flex-wrap: wrap;
+gap: 6px;
+width: 100%;
+min-width: 0;
+}
+.bd-of-side > .bd-of-acts .bd-of-btns .bd-of-chip:not(.bd-of-icon) {
+flex: 1 1 auto;
+min-width: 0;
+}
+.bd-of-side > .bd-of-acts .bd-nt-btn {
+position: relative;
+}
+.bd-of-side > .bd-of-acts .bd-nt-c {
+margin-left: 4px;
+}
+/* SWITCH SITE AT THE END OF THE TOOLS */
+.bd-of-swap:empty {
+display: none;
+}
+.bd-of-swap {
+display: flex;
+flex-direction: column;
+gap: 4px;
+margin: 10px 0 0;
+}
+.bd-of-swap .bd-of-siteopt {
+width: 100%;
+border-radius: 8px;
+background: var(--of-card);
+}
+/* THE VIEW SLIDER: A RED TRIANGLE POINTING UP, OVERLAPPING THE FOOT OF THE VIEW BUTTONS, SLID BETWEEN THEM */
+.bd-of-main > .bd-of-head {
+padding-bottom: 10px;
+}
+.bd-of-head .bd-of-rule {
+display: block;
+top: calc(100% - 6px);
+height: 14px;
+margin: 0;
+background: none;
+}
+.bd-of-head .bd-of-rule::-webkit-slider-runnable-track {
+height: 14px;
+background: none;
+border: 0;
+}
+.bd-of-head .bd-of-rule::-moz-range-track {
+height: 14px;
+background: none;
+border: 0;
+}
+.bd-of-head .bd-of-rule::-webkit-slider-thumb {
+-webkit-appearance: none;
+appearance: none;
+width: 16px;
+height: 11px;
+margin-top: 2px;
+border: 0;
+border-radius: 0;
+background: var(--of-red);
+box-shadow: none;
+clip-path: polygon(50% 0, 100% 100%, 0 100%);
+cursor: grab;
+}
+.bd-of-head .bd-of-rule::-moz-range-thumb {
+width: 16px;
+height: 11px;
+border: 0;
+border-radius: 0;
+background: var(--of-red);
+clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
 @media (max-width: 760px) {

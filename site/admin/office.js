@@ -177,10 +177,11 @@ if (db) db.disabled = !E.hasDraft() || !!U.busy;
 function draw() {
 if (!U.ready) return;
 var app = $("bd-of-app");
-if (!$("bd-of-map")) app.innerHTML = '<aside class="bd-of-side" id="bd-of-side"></aside><section class="bd-of-main"><div class="bd-of-head" id="bd-of-head"></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><div class="bd-of-brand" id="bd-of-brand"></div><div class="bd-of-panel"><nav class="bd-of-crumbs" id="bd-of-tabs" aria-label="Where you are"></nav><div class="bd-of-bar" id="bd-of-bar"></div></div><div class="bd-of-acts" id="bd-of-acts"></div></div>';
+if (!$("bd-of-map")) app.innerHTML = '<aside class="bd-of-side" id="bd-of-side"></aside><section class="bd-of-main"><div class="bd-of-head" id="bd-of-head"></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><div class="bd-of-brand" id="bd-of-brand"></div><div class="bd-of-panel"><nav class="bd-of-crumbs" id="bd-of-tabs" aria-label="Where you are"></nav><div class="bd-of-bar" id="bd-of-bar"></div></div><div class="bd-of-swap" id="bd-of-swap"></div></div>';
 app.className = "bd-of-app is-" + mode();
 var keep = $("bd-of-list") ? $("bd-of-list").scrollTop : 0;
 $("bd-of-side").innerHTML = sideHTML();
+if (window.bdNtBtn) window.bdNtBtn();
 $("bd-of-list").scrollTop = keep;
 fitLabels();
 heads();
@@ -193,8 +194,11 @@ sayDraw();
 }
 function sideHTML() {
 var cur = (window.BD_SITES || []).filter(function (s) { return E.REPO && E.REPO.repo === s.repo; })[0] || { name: site().name };
-var h = '<div class="bd-of-add"><button class="bd-of-chip is-quiet" data-do="add-page"><span class="bd-of-plus" aria-hidden="true">+</span>page</button><button class="bd-of-chip is-quiet" data-do="add-sheet"><span class="bd-of-plus" aria-hidden="true">+</span>sheet</button></div>';
+/* + PAGE AND + SHEET SIT EITHER SIDE OF THE RED LINE, AS ICONS ON FADED RED */
+var h = '<div class="bd-of-add"><button class="bd-of-addb is-pg" data-do="add-page" aria-label="Add a page" title="Add a page"><svg viewBox="0 0 28 20" width="28" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 6v8M1 10h8"/><rect x="14" y="2.5" width="11" height="15" rx="1"/></svg></button><button class="bd-of-addb is-sh" data-do="add-sheet" aria-label="Add a sheet" title="Add a sheet"><svg viewBox="0 0 34 20" width="34" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 6v8M1 10h8"/><rect x="13" y="5" width="19" height="10" rx="1"/></svg></button></div>';
 h += '<div class="bd-of-list" id="bd-of-list">' + listHTML() + "</div>";
+/* LIVE · NOTES · UNDO · REDO · DISCARD · PUBLISH UNDER THE TIMELINE */
+h += '<div class="bd-of-acts" id="bd-of-acts">' + actsHTML() + "</div>";
 return h;
 }
 function sitePanelHTML(cur) {
@@ -203,7 +207,6 @@ var h = '<div class="bd-of-stabs">' + seg("stab", U.stab || "type", [["type", "T
 var r = B(siteBar());
 if (r.name) h += '<div class="bd-of-name">' + r.name + "</div>";
 SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + x[0] + '"><h3>' + (r.heads && r.heads[x[0]] || x[1]) + "</h3>" + r[x[0]] + "</section>"; });
-if (others.length) h += '<div class="bd-of-sites">' + others.map(function (x) { return '<button class="bd-of-siteopt" data-do="site-go" data-v="' + esc(x.repo) + '">Switch to ' + esc(x.name) + "<span>" + esc(x.domain) + "</span></button>"; }).join("") + "</div>";
 return h;
 }
 /* THE SITE BUTTON: FULL WIDTH AT THE TOP OF THE TOOLS; TAPPED, THE SITE'S TOOLS TAKE OVER THE TOOLS PANEL (tap it again to go back) */
@@ -212,6 +215,8 @@ function drawSite() {
 var b = $("bd-of-brand"), cur = curSite();
 if (b) b.innerHTML = '<button class="bd-of-switch' + (U.pop ? " is-on" : "") + '" data-do="switch" aria-expanded="' + !!U.pop + '"><strong>' + esc(cur.name) + "</strong><span>" + esc(cur.domain || "") + '</span><i aria-hidden="true">' + (U.pop ? "✕" : "›") + "</i></button>";
 $("bd-of-tools") && $("bd-of-tools").classList.toggle("is-site", !!U.pop);
+var sw = $("bd-of-swap");
+if (sw) sw.innerHTML = (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; }).map(function (x) { return '<button class="bd-of-siteopt" data-do="site-go" data-v="' + esc(x.repo) + '">Switch to ' + esc(x.name) + "<span>" + esc(x.domain) + "</span></button>"; }).join("");
 }
 function headHTML() {
 return '<div class="bd-of-views"><div class="bd-of-seg"><button data-do="view" data-v="explode">Explode</button><button data-do="view" data-v="flat">Flat</button><button data-do="view" data-v="isolate">Isolate</button><button data-do="view" data-v="window">Window</button></div><input type="range" class="bd-of-rule" id="bd-of-rule" min="0" max="300" step="1" value="' + U.r + '" aria-label="Explode, flat, isolate, window"></div><div class="bd-of-seg bd-of-eyes"><button class="bd-of-eye bd-of-ico' + (U.eye ? " is-on" : "") + '" data-do="eye" aria-pressed="' + !!U.eye + '" aria-label="Real pages, moving and clickable" title="Real pages"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="bd-of-pen bd-of-ico' + (U.pen ? " is-on" : "") + '" data-do="pen" aria-pressed="' + !!U.pen + '" aria-label="Edit what you tap" title="Edit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button></div><div class="bd-of-seg"><button class="bd-of-homev' + (U.homev ? " is-on" : "") + '" data-do="homev" aria-pressed="' + !!U.homev + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 6c-2-1.4-5-2-8-2v14c3 0 6 .6 8 2 2-1.4 5-2 8-2V4c-3 0-6 .6-8 2z"/><path d="M12 6v14"/></svg>Cover</button>' + (U.homev ? (U.homeEdit ? '<button class="is-on" data-do="home-yes">Save</button><button data-do="home-no">Cancel</button>' : '<button class="bd-of-ico" data-do="home-edit" aria-label="Choose the cover: move around the site, then Save" title="Choose the cover"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button>') : "") + '</div><span class="bd-of-space"></span><div class="bd-of-seg"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + '>Desktop</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + '>Phone</button></div>';
@@ -223,7 +228,7 @@ var st = '<span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + "
 if (U.confirm === "discard") return st + '<span class="bd-of-btns"><button class="bd-of-chip is-main" data-do="discard-yes">Discard changes</button><button class="bd-of-chip is-quiet" data-do="no-head">Keep</button></span>';
 return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard"' + (E.hasDraft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
 }
-function heads() { $("bd-of-head").innerHTML = headHTML(); $("bd-of-acts").innerHTML = actsHTML(); }
+function heads() { $("bd-of-head").innerHTML = headHTML(); var a = $("bd-of-acts"); if (a) a.innerHTML = actsHTML(); if (window.bdNtBtn) window.bdNtBtn(); }
 function drawList() { var n = $("bd-of-list"); if (n) { var k = n.scrollTop; n.innerHTML = listHTML(); n.scrollTop = k; fitLabels(); } }
 function drawTabs() { var n = $("bd-of-tabs"); if (n) n.innerHTML = U.pop ? "" : tabsHTML(); }
 function drawBar() { var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; n.innerHTML = U.pop ? sitePanelHTML(curSite()) : barHTML(); if (U.pop) n.scrollTop = k; } drawTabs(); drawSite(); }
@@ -682,7 +687,6 @@ var g = [];
 var p = page(U.p), top = p ? (p.parent ? page(p.parent) : p) : (U.tab === "posts" || U.tab === "blog") ? page(U.blog) : null;
 var blog = top && isBlog(top) ? top : null, k = selK() || (top ? sheetOf(top.id) : null), e = mode() === "window" && p ? elOf(U.el) : null;
 var here = function (id) { return U.p === id && !U.tab && !e; };
-g.push(group(crumb("Site", "switch", null, !!U.pop, "is-root")));
 if (k) {
 g.push(group(crumb(esc(k.name || "Sheet"), "sheet", k.id, !U.p && !U.tab, "is-root")));
 g.push(group((k.pages || []).map(function (id) { var q = page(id); return q ? crumb(esc(nameOf(q)), "page", id, here(id)) : ""; }).join("")));
