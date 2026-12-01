@@ -11,7 +11,8 @@ if (k.out === "posts" && (f.k < 0 || n < f.k) && k.rest !== "still") return { st
 /* THE BLOG ANIMATION TOOL: A POST OF THIS SHEET'S BLOG OPENS UNDERNEATH, SO THE SHEET LEAVES TO THE CHOSEN SIDE */
 if (k.pe && f.k < 0 && f.par && (k.blogs || []).indexOf(f.par) > -1) return { st: "hidden", i: pane };
 /* A STILL SHEET BELOW THE PAGE THAT OPENS STAYS WHERE IT IS: THAT PAGE ALREADY LIES OVER IT */
-if (k.rest === "still") return { st: cov || (f.k > -1 && n > f.k) ? "open" : "hidden", i: pane };
+/* A PAGE UNDERNEATH OPENS → EVERY SHEET THAT IS NOT PINNED STEPS AWAY, STILL ONES TOO (Walid, 1 Dec: a page he added underneath lay unseen under the Reading sheet) */
+if (k.rest === "still") return { st: f.k < 0 ? "hidden" : cov || n > f.k ? "open" : "hidden", i: pane };
 if (f.k > -1 && n > f.k && p) return { st: p.st, i: p.i };
 if (!cov) return { st: "hidden", i: pane };
 if (k.rest === "open") return { st: f.k < 0 || n < f.k ? "tuck" : "open", i: pane };
@@ -674,7 +675,9 @@ var BD_DATA = {"site":"Samt","menu":false,"groups":[{"label":"","items":[{"title
 {"section":"","slug":"art-in-times-of-crisis","num":"","title":"Art In Times Of Crisis"},
 {"section":"","slug":"library","num":"","title":"Library"},
 {"section":"","slug":"about","num":"","title":"About"},
-{"section":"","slug":"f","num":"","title":"FISH BIRD"}],"externals":[],"gDur":450};
+{"section":"","slug":"f","num":"","title":"FISH BIRD"},
+{"section":"","slug":"new-page","num":"","title":"New page"},
+{"section":"","slug":"new-page-2","num":"","title":"New page"}],"externals":[],"gDur":450};
 
 /* CHROME */
 function bdChrome(root, data, nav) {

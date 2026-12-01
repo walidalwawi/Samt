@@ -1,4 +1,4 @@
-/* PUBLISHED mx4ylg0c */
+/* PUBLISHED mx4zjnzm */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&family=Courier+Prime:ital,wght@0,400;1,400&display=swap");
 
@@ -2243,6 +2243,34 @@ color: #000000;
 max-width: 600px;
 }
 
+/* PAGE: NEW PAGE */
+
+.bd-e-lgyas2gf {
+font-size: 13px;
+line-height: 20px;
+}
+.bd-site .bd-e-lgyas2gf,
+.bd-site .bd-e-lgyas2gf a {
+color: #000000;
+}
+.bd-e-lgyas2gf {
+max-width: 600px;
+}
+
+/* PAGE: NEW PAGE */
+
+.bd-e-38mivk93 {
+font-size: 13px;
+line-height: 20px;
+}
+.bd-site .bd-e-38mivk93,
+.bd-site .bd-e-38mivk93 a {
+color: #000000;
+}
+.bd-e-38mivk93 {
+max-width: 600px;
+}
+
 /* LAYERS */
 :root {
 --ly-dur: 500ms;
@@ -2430,9 +2458,21 @@ left: 0px;
 --k-strip: 0px;
 --k-nudge: 0px;
 box-shadow: none;
-z-index: 3;
+z-index: 4;
 }
 .bd-ly-k[data-k="glg17d2m"] {
+top: 0px;
+right: 0px;
+bottom: 0px;
+left: 0px;
+--k-peek: 200px;
+--k-sliver: -12px;
+--k-strip: 0px;
+--k-nudge: 0px;
+box-shadow: none;
+z-index: 3;
+}
+.bd-ly-k[data-k="ys6fwrqk"] {
 top: 0px;
 right: 0px;
 bottom: 0px;
@@ -2691,6 +2731,13 @@ box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
 }
 .bd-ly-art[data-id="co7ol2c0"] > .bd-panel {
 padding-left: calc(128px + max(0px, calc(var(--bd-pin-left, 0px) - 128px)) + var(--bd-wl));
+background: rgba(219, 230, 243, 1);
+}
+.bd-ly-art[data-id="co7ol2c0"] > .bd-panel {
+background: repeating-linear-gradient(180deg, transparent 0, transparent 27px, rgba(0, 0, 0, 0.14) 27px, rgba(0, 0, 0, 0.14) 28px) local, rgba(219, 230, 243, 1);
+}
+.bd-ly-art[data-id="30834nkf"] > .bd-panel {
+padding-left: calc(128px + max(0px, calc(var(--bd-pin-left, 0px) - 128px)) + var(--bd-wl));
 }
 .bd-ly-k[data-k="menu"] > .bd-ly-blur {
 position: absolute;
@@ -2808,6 +2855,33 @@ display: none;
 .bd-ly-pane[data-page="b2lr3tkr"] > .bd-ly-paper > .bd-panel {
 flex: none;
 height: auto;
+}
+.bd-ly-k[data-k="ys6fwrqk"] > .bd-ly-blur {
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+pointer-events: none;
+-webkit-backdrop-filter: blur(5px);
+backdrop-filter: blur(5px);
+}
+.bd-ly-pane[data-page="z03mkx2c"] > .bd-ly-paper {
+margin: 0px 0px 0 calc(max(128px, var(--bd-pin-left, 0px)) + 0px);
+min-height: calc(100% - 0px - 0px);
+box-shadow: 0 0 28px rgba(0, 0, 0, 0.16);
+}
+.bd-ly-pane[data-page="z03mkx2c"] {
+--pm-b: 0px;
+}
+.bd-ly-pane[data-page="z03mkx2c"] > .bd-ly-paper {
+background: rgba(255, 255, 255, 1);
+}
+.bd-ly-pane[data-page="z03mkx2c"] > .bd-ly-paper > .bd-panel {
+padding-top: var(--bd-wt);
+padding-right: var(--bd-wr);
+padding-bottom: var(--bd-wb);
+padding-left: var(--bd-wl);
 }
 .is-t-unfold .bd-ly-art.is-enter {
 transform-origin: 50% 0;
@@ -3313,6 +3387,18 @@ line-height: 20px;
 font-size: 13px;
 line-height: 20px;
 }
+/* PAGE: NEW PAGE */
+
+.bd-e-lgyas2gf {
+font-size: 13px;
+line-height: 20px;
+}
+/* PAGE: NEW PAGE */
+
+.bd-e-38mivk93 {
+font-size: 13px;
+line-height: 20px;
+}
 /* LAYERS */
 .bd-ly-art > .bd-panel {
 padding-top: calc(78px + var(--bd-wt));
@@ -3352,6 +3438,17 @@ left: 0px;
 box-shadow: none;
 }
 .bd-ly-k[data-k="glg17d2m"] {
+top: 0px;
+right: 0px;
+bottom: 0px;
+left: 0px;
+--k-peek: 52px;
+--k-sliver: -12px;
+--k-strip: 0px;
+--k-nudge: 0px;
+box-shadow: none;
+}
+.bd-ly-k[data-k="ys6fwrqk"] {
 top: 0px;
 right: 0px;
 bottom: 0px;
@@ -3715,6 +3812,9 @@ padding-left: 30px;
 .bd-ly-art[data-id="co7ol2c0"] > .bd-panel {
 padding-top: calc(78px + var(--bd-wt));
 }
+.bd-ly-art[data-id="30834nkf"] > .bd-panel {
+padding-top: calc(78px + var(--bd-wt));
+}
 .bd-ly-pane[data-page="nsye72w3"] > .bd-ly-paper {
 margin: 0px 0 0 0;
 min-height: calc(100% - 0px - 0px);
@@ -3802,6 +3902,20 @@ display: none;
 .bd-ly-pane[data-page="b2lr3tkr"] > .bd-ly-paper > .bd-panel {
 flex: none;
 height: auto;
+}
+.bd-ly-pane[data-page="z03mkx2c"] > .bd-ly-paper {
+margin: calc(max(78px, var(--bd-pin-top, 0px)) + 0px) 0px 0 0px;
+min-height: calc(100% - calc(max(78px, var(--bd-pin-top, 0px)) + 0px) - 0px);
+box-shadow: 0 0 28px rgba(0, 0, 0, 0.16);
+}
+.bd-ly-pane[data-page="z03mkx2c"] {
+--pm-b: 0px;
+}
+.bd-ly-pane[data-page="z03mkx2c"] > .bd-ly-paper > .bd-panel {
+padding-top: var(--bd-wt);
+padding-right: var(--bd-wr);
+padding-bottom: var(--bd-wb);
+padding-left: var(--bd-wl);
 }
 /* CUSTOM */
 .bd-e-lb31qsc3 {

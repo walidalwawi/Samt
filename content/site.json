@@ -699,6 +699,39 @@
     "rim": {
      "sides": "trbl"
     }
+   },
+   {
+    "id": "ys6fwrqk",
+    "name": "Sheet 3",
+    "pages": [
+     "z03mkx2c"
+    ],
+    "restPage": "",
+    "edge": "left",
+    "edgeM": "top",
+    "rest": "still",
+    "peek": 200,
+    "peekM": 52,
+    "axis": "y",
+    "covers": "all",
+    "coverPages": [],
+    "color": "#ffffff",
+    "alpha": 0,
+    "blur": 0,
+    "shadow": "soft",
+    "grain": 0,
+    "nudge": 0,
+    "dur": "",
+    "box": {},
+    "pattern": "",
+    "patColor": "#000000",
+    "patSize": 28,
+    "patAlpha": 14,
+    "out": "hide",
+    "lv": "",
+    "arrive": "slide",
+    "main": "",
+    "hover": ""
    }
   ],
   "editor": {
@@ -851,7 +884,9 @@
   "1bp9xrs5",
   "b2lr3tkr",
   "nsye72w3",
-  "co7ol2c0"
+  "co7ol2c0",
+  "30834nkf",
+  "z03mkx2c"
  ],
  "pages": {
   "fji5ongj": {
@@ -4681,6 +4716,22 @@
       "indent": false,
       "align": "left"
      }
+    },
+    {
+     "id": "gqwvu4fa",
+     "type": "embed",
+     "d": {
+      "x": 0,
+      "y": 7,
+      "w": 12,
+      "h": 40
+     },
+     "m": null,
+     "props": {
+      "url": "",
+      "title": "Video",
+      "radius": ""
+     }
     }
    ],
    "kind": "page",
@@ -4689,8 +4740,107 @@
     "place": "top",
     "fixed": false,
     "show": "all",
-    "pages": []
-   }
+    "pages": [],
+    "h": "",
+    "hM": "",
+    "gap": "",
+    "gapM": ""
+   },
+   "box": {
+    "card": "#dbe6f3"
+   },
+   "pattern": "lined",
+   "ownLayout": false
+  },
+  "30834nkf": {
+   "id": "30834nkf",
+   "title": "New page",
+   "h1": "",
+   "num": "",
+   "slug": "new-page",
+   "section": "",
+   "desc": "",
+   "header": true,
+   "layout": "master",
+   "css": "",
+   "els": [
+    {
+     "id": "lgyas2gf",
+     "type": "text",
+     "d": {
+      "x": 0,
+      "y": 0,
+      "w": 12,
+      "h": 4
+     },
+     "m": null,
+     "props": {
+      "html": "<p>Text to come.</p>",
+      "font": "sans",
+      "size": "body",
+      "indent": false,
+      "align": "left"
+     }
+    }
+   ],
+   "kind": "page",
+   "stack": [],
+   "pin": {
+    "place": "top",
+    "fixed": false,
+    "show": "all",
+    "pages": [],
+    "h": "",
+    "hM": "",
+    "gap": "",
+    "gapM": ""
+   },
+   "box": {}
+  },
+  "z03mkx2c": {
+   "id": "z03mkx2c",
+   "title": "New page",
+   "h1": "",
+   "num": "",
+   "slug": "new-page-2",
+   "section": "",
+   "desc": "",
+   "header": true,
+   "layout": "master",
+   "css": "",
+   "els": [
+    {
+     "id": "38mivk93",
+     "type": "text",
+     "d": {
+      "x": 0,
+      "y": 0,
+      "w": 12,
+      "h": 4
+     },
+     "m": null,
+     "props": {
+      "html": "<p>Text to come.</p>",
+      "font": "sans",
+      "size": "body",
+      "indent": false,
+      "align": "left"
+     }
+    }
+   ],
+   "kind": "page",
+   "stack": [],
+   "pin": {
+    "place": "top",
+    "fixed": false,
+    "show": "all",
+    "pages": [],
+    "h": "",
+    "hM": "",
+    "gap": "",
+    "gapM": ""
+   },
+   "box": {}
   }
  }
 }
