@@ -1834,17 +1834,32 @@ etab: function (v) { U.etab = v; drawBar(); },
 "cols-n": function (v) { var a = v.split("|"), L = colsOf(a[0]), n = +a[1]; if (!L || L.cols === n) return; change(function () { L.cols = n; L.spans = E.SPAN_PRESETS[n][0].slice(); if (n === 1) L.colsM = 1; }, true); restage(); },
 "cols-m": function (v) { var a = v.split("|"), L = colsOf(a[0]); if (!L) return; change(function () { L.colsM = +a[1]; }, true); restage(); },
 "cols-al": function (v) { var a = v.split("|"), L = colsOf(a[0]); if (!L) return; change(function () { L.align = a[1]; }, true); restage(); },
+/* SHEET | CARD AND SITE | CARD ONLY SWITCH (Walid, 1 Dec): NOTHING IS DELETED. WHAT THE PAGE SET IS PUT ASIDE (page.keepLook / page.keepLay) AND COMES BACK WITH CARD */
 lookmode: function (v) {
 var p = page(U.p); if (!p) return;
-if (v === "card") { U.cardOpen = p.id; drawBar(); return; }
+var kl = p.keepLook || {}, b = p.box || {};
+var cardVals = ["card", "cardA", "blur", "radius", "shadow", "rim"].some(function (x) { return b[x] != null && b[x] !== "" && b[x] !== "none"; });
+if (v === "card") {
+U.cardOpen = p.id;
+if (cardVals || kl.pattern) change(function () { if (cardVals) p.mode = "card"; else delete p.mode; if (kl.pattern) p.pattern = kl.pattern; delete p.keepLook; });
+else drawBar();
+return;
+}
 U.cardOpen = "";
-if (hasLook(p)) DO["look-reset"](); else drawBar();
+if (!hasLook(p)) { drawBar(); return; }
+change(function () { p.mode = "sheet"; if (p.pattern) { p.keepLook = { pattern: p.pattern }; delete p.pattern; } });
 },
 laymode: function (v) {
 var p = page(U.p); if (!p) return;
-if (v === "card") { U.layOpen = p.id; drawBar(); return; }
+var keys = PADK.concat(MARK);
+if (v === "card") {
+U.layOpen = p.id;
+if (p.keepLay) change(function () { var b = p.box = p.box || {}, kl = p.keepLay; keys.forEach(function (x) { if (kl[x] != null) b[x] = kl[x]; }); if (kl.ownLayout) p.ownLayout = true; delete p.keepLay; });
+else drawBar();
+} else {
 U.layOpen = "";
-change(function () { var b = p.box || {}; PADK.concat(MARK).forEach(function (x) { delete b[x]; }); p.ownLayout = false; });
+change(function () { var b = p.box || {}, kl = {}; keys.forEach(function (x) { if (b[x] != null && b[x] !== "") kl[x] = b[x]; delete b[x]; }); if (p.ownLayout) kl.ownLayout = true; p.ownLayout = false; if (Object.keys(kl).length) p.keepLay = kl; });
+}
 if (mode() === "window") restage(); else draw();
 },
 "look-reset": function () { var p = page(U.p); change(function () { var b = p.box || {}; delete p.mode; ["card", "cardA", "blur", "radius", "shadow", "shadowSize", "shadowA", "rim"].forEach(function (x) { delete b[x]; }); delete p.pattern; if (E.pageMode(p) !== "sheet") p.mode = "sheet"; }); say("Back to the sheet’s look"); },
