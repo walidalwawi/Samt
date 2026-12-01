@@ -2391,6 +2391,25 @@ background-image: repeating-linear-gradient(135deg, rgba(20, 20, 20, 0.08) 0 1px
 .bd-of-u.is-sel {
 background-image: none;
 }
+/* THE EYE SITS BETWEEN TWO DOTS, NOT LINES (note 38) */
+.bd-of-vseg button[data-v=win-view]::before,
+.bd-of-vseg button[data-v=cover-view]::before {
+top: 50%;
+bottom: auto;
+left: -2.5px;
+width: 3px;
+height: 3px;
+margin-top: -1.5px;
+border-radius: 50%;
+background: rgba(0, 0, 0, 0.22);
+opacity: 1;
+}
+.bd-of-vseg button[data-v=win-view].is-on::before,
+.bd-of-vseg button[data-v=cover-view].is-on::before,
+.bd-of-vseg button.is-on + button[data-v=win-view]::before,
+.bd-of-vseg button.is-on + button[data-v=cover-view]::before {
+opacity: 0;
+}
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,

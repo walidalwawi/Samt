@@ -99,3 +99,4 @@ Rules Walid set. Each one comes from something he said or showed. Read this befo
 ## Sheets (Walid, 1 Dec)
 - No peeks and no edges: a sheet that steps aside always slides fully away.
 - Only one page on the whole site may be pinned ("Always on screen"). A pinned sheet always rests on its pinned page; the cover only chooses where the site opens.
+- A page’s Style and Layout each start with a two-way choice: Style Sheet | Card, Layout Site | Card. Following shows no fields; Card shows them.

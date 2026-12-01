@@ -911,12 +911,21 @@ if ((k.pages || []).map(page).filter(isBlog).length) {
 r.end = confirmBtn("dissolve", "Dissolve", "dissolve-yes");
 return r;
 }
+var PADK = ["pt", "pr", "pb", "pl", "ptM", "prM", "pbM", "plM"], MARK = ["mt", "mr", "mb", "ml", "mtM", "mrM", "mbM", "mlM"];
+function layOwn(p) { var b = p.box || {}; return !!p.ownLayout || PADK.some(function (x) { return b[x] != null && b[x] !== ""; }); }
 function pageBar(p) {
 var k = sheetOf(p.id), r = B({ name: nameField("Page", "page.title", p.title || "") });
-r.style = styleFields(pageLook(p, k)) + lookState(k ? hasLook(p) : undefined);
-r.layout = padFields("pbox", p.box || {}) + pageCols(p);
-var cpm = k ? curPM(geo(k), p.id) : null;
-if (cpm && (cpm.l || cpm.r || cpm.t || cpm.b)) r.layout += F("Margins", '<button class="bd-of-chip is-quiet" data-do="pm0">Clear margins</button>');
+/* STYLE (note 39): A PAGE ON A SHEET IS EITHER THE SHEET (borrows its look, no fields) OR A CARD (its own look, the fields show) */
+if (k) { var cardOn = hasLook(p) || U.cardOpen === p.id; r.style = seg("lookmode", cardOn ? "card" : "sheet", [["sheet", "Sheet"], ["card", "Card"]]) + (cardOn ? styleFields(pageLook(p, k)) : ""); }
+else r.style = styleFields(pageLook(p, k));
+/* LAYOUT (note 40): THE PAGE FOLLOWS THE SITE (no fields) OR HAS ITS OWN (padding, columns, margins show) */
+var cpm = k ? curPM(geo(k), p.id) : null, hasM = !!(cpm && (cpm.l || cpm.r || cpm.t || cpm.b));
+var layOn = U.layOpen === p.id || layOwn(p) || hasM;
+r.layout = seg("laymode", layOn ? "card" : "site", [["site", "Site"], ["card", "Card"]]);
+if (layOn) {
+r.layout += padFields("pbox", p.box || {}) + pageCols(p);
+if (hasM) r.layout += F("Margins", '<button class="bd-of-chip is-quiet" data-do="pm0">Clear margins</button>');
+}
 /* PIN (Walid, 1 Dec): ONE PAGE ON THE WHOLE SITE MAY ALWAYS STAY ON SCREEN; ITS SHEET SLIDES AWAY AROUND IT */
 if (k && !p.parent && (k.pages || []).length === 2) r.behave += F("Always on screen", seg("pin", E.sheetPin(k) === p.id ? "1" : "0", [["0", "Off"], ["1", "On"]]));
 if (!isFrame(p)) r.behave += F("Type", seg("type", isBlog(p) ? "blog" : libEl(p) ? "library" : "page", [["page", "Page"], ["blog", "Blog"], ["library", "Library"]]));
@@ -1825,6 +1834,19 @@ etab: function (v) { U.etab = v; drawBar(); },
 "cols-n": function (v) { var a = v.split("|"), L = colsOf(a[0]), n = +a[1]; if (!L || L.cols === n) return; change(function () { L.cols = n; L.spans = E.SPAN_PRESETS[n][0].slice(); if (n === 1) L.colsM = 1; }, true); restage(); },
 "cols-m": function (v) { var a = v.split("|"), L = colsOf(a[0]); if (!L) return; change(function () { L.colsM = +a[1]; }, true); restage(); },
 "cols-al": function (v) { var a = v.split("|"), L = colsOf(a[0]); if (!L) return; change(function () { L.align = a[1]; }, true); restage(); },
+lookmode: function (v) {
+var p = page(U.p); if (!p) return;
+if (v === "card") { U.cardOpen = p.id; drawBar(); return; }
+U.cardOpen = "";
+if (hasLook(p)) DO["look-reset"](); else drawBar();
+},
+laymode: function (v) {
+var p = page(U.p); if (!p) return;
+if (v === "card") { U.layOpen = p.id; drawBar(); return; }
+U.layOpen = "";
+change(function () { var b = p.box || {}; PADK.concat(MARK).forEach(function (x) { delete b[x]; }); p.ownLayout = false; });
+if (mode() === "window") restage(); else draw();
+},
 "look-reset": function () { var p = page(U.p); change(function () { var b = p.box || {}; delete p.mode; ["card", "cardA", "blur", "radius", "shadow", "shadowSize", "shadowA", "rim"].forEach(function (x) { delete b[x]; }); delete p.pattern; if (E.pageMode(p) !== "sheet") p.mode = "sheet"; }); say("Back to the sheet’s look"); },
 pm0: function () { var p = page(U.p), M = phone() ? "M" : "", k = sheetOf(p.id); change(function () { p.box = p.box || {}; ["l", "r", "t", "b"].forEach(function (s) { if (M) p.box["m" + s + M] = "0"; else delete p.box["m" + s]; }); }); },
 arrows: function (v) { var s = site(); change(function () { s.postArrows = Object.assign({}, s.postArrows || {}, { on: !!v }, v ? { look: v } : {}); }); },
