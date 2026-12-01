@@ -67,6 +67,7 @@ function say(m) { U.say = m || ""; clearTimeout(U.sayT); if (U.say && !DRAG) U.s
 /* WHAT THE ENGINE HAS TO SAY (its toasts: a failed publish, an upload that did not go, "Published") SHOWS IN THE READING LINE */
 function note(m, warn) { U.note = String(m || ""); U.noteWarn = warn !== false; clearTimeout(U.noteT); sayDraw(); U.noteT = setTimeout(function () { U.note = ""; sayDraw(); }, 7000); }
 /* OFFICE LOOK: Clean (default) | Drawing (dotted paper, mono labels, dot grid; html.is-th-draw). Per browser, kept with the UI. */
+function DRW() { return U.theme === "draw"; }
 function themeOn() { document.documentElement.classList.toggle("is-th-draw", U.theme === "draw"); }
 function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye, pen: U.pen, theme: U.theme || "" })); } catch (err) {} }
 
@@ -177,7 +178,9 @@ if (db) db.disabled = !E.hasDraft() || !!U.busy;
 function draw() {
 if (!U.ready) return;
 var app = $("bd-of-app");
-if (!$("bd-of-map")) app.innerHTML = '<aside class="bd-of-side" id="bd-of-side"></aside><section class="bd-of-main"><div class="bd-of-head" id="bd-of-head"></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><div class="bd-of-brand" id="bd-of-brand"></div><div class="bd-of-panel"><nav class="bd-of-crumbs" id="bd-of-tabs" aria-label="Where you are"></nav><div class="bd-of-bar" id="bd-of-bar"></div></div><div class="bd-of-swap" id="bd-of-swap"></div></div>';
+/* DRAWING: LIVE · UNDO · PUBLISH SIT AT THE FOOT OF THE TOOLS, ABOVE THE SITE SWITCH; THE TIMELINE STANDS ON ITS OWN */
+var th = DRW() ? "draw" : "";
+if (!$("bd-of-map") || app.getAttribute("data-th") !== th) { app.setAttribute("data-th", th); app.innerHTML = '<aside class="bd-of-side" id="bd-of-side"></aside><section class="bd-of-main"><div class="bd-of-head" id="bd-of-head"></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><div class="bd-of-brand" id="bd-of-brand"></div><div class="bd-of-panel"><nav class="bd-of-crumbs" id="bd-of-tabs" aria-label="Where you are"></nav><div class="bd-of-bar" id="bd-of-bar"></div></div>' + (th ? '<div class="bd-of-acts" id="bd-of-acts"></div>' : "") + '<div class="bd-of-swap" id="bd-of-swap"></div></div>'; }
 app.className = "bd-of-app is-" + mode();
 var keep = $("bd-of-list") ? $("bd-of-list").scrollTop : 0;
 $("bd-of-side").innerHTML = sideHTML();
@@ -198,7 +201,7 @@ var cur = (window.BD_SITES || []).filter(function (s) { return E.REPO && E.REPO.
 var h = '<div class="bd-of-add"><button class="bd-of-addb is-pg" data-do="add-page" aria-label="Add a page" title="Add a page"><svg viewBox="0 0 28 20" width="28" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 6v8M1 10h8"/><rect x="14" y="2.5" width="11" height="15" rx="1"/></svg></button><button class="bd-of-addb is-sh" data-do="add-sheet" aria-label="Add a sheet" title="Add a sheet"><svg viewBox="0 0 34 20" width="34" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 6v8M1 10h8"/><rect x="13" y="5" width="19" height="10" rx="1"/></svg></button></div>';
 h += '<div class="bd-of-list" id="bd-of-list">' + listHTML() + "</div>";
 /* LIVE · NOTES · UNDO · REDO · DISCARD · PUBLISH UNDER THE TIMELINE */
-h += '<div class="bd-of-acts" id="bd-of-acts">' + actsHTML() + "</div>";
+if (!DRW()) h += '<div class="bd-of-acts" id="bd-of-acts">' + actsHTML() + "</div>";
 return h;
 }
 function sitePanelHTML(cur) {
@@ -213,7 +216,8 @@ return h;
 function curSite() { return (window.BD_SITES || []).filter(function (x) { return E.REPO && E.REPO.repo === x.repo; })[0] || { name: site().name }; }
 function drawSite() {
 var b = $("bd-of-brand"), cur = curSite();
-if (b) b.innerHTML = '<button class="bd-of-switch' + (U.pop ? " is-on" : "") + '" data-do="switch" aria-expanded="' + !!U.pop + '"><strong>' + esc(cur.name) + "</strong><span>" + esc(cur.domain || "") + '</span><i aria-hidden="true">' + (U.pop ? "✕" : "›") + "</i></button>";
+if (b && DRW()) b.innerHTML = treeHTML(cur);
+else if (b) b.innerHTML = '<button class="bd-of-switch' + (U.pop ? " is-on" : "") + '" data-do="switch" aria-expanded="' + !!U.pop + '"><strong>' + esc(cur.name) + "</strong><span>" + esc(cur.domain || "") + '</span><i aria-hidden="true">' + (U.pop ? "✕" : "›") + "</i></button>";
 $("bd-of-tools") && $("bd-of-tools").classList.toggle("is-site", !!U.pop);
 var sw = $("bd-of-swap");
 if (sw) sw.innerHTML = !U.pop ? "" : (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; }).map(function (x) { return '<button class="bd-of-siteopt" data-do="site-go" data-v="' + esc(x.repo) + '">Switch to ' + esc(x.name) + "<span>" + esc(x.domain) + "</span></button>"; }).join("");
@@ -338,7 +342,29 @@ return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-i
 }
 function heads() { $("bd-of-head").innerHTML = headHTML(); $("bd-of-head").classList.toggle("is-home", !!U.homev); rulerSync(); var mp = $("bd-of-map"); if (mp) mp.classList.toggle("is-homeedit", !!U.homev && !!U.homeEdit); $("bd-of-head").classList.toggle("is-homeedit", !!U.homev && !!U.homeEdit); var a = $("bd-of-acts"); if (a) a.innerHTML = actsHTML(); if (window.bdNtBtn) window.bdNtBtn(); }
 function drawList() { var n = $("bd-of-list"); if (n) { var k = n.scrollTop; n.innerHTML = listHTML(); n.scrollTop = k; fitLabels(); } }
-function drawTabs() { var n = $("bd-of-tabs"); if (n) n.innerHTML = U.pop ? "" : tabsHTML(); }
+function drawTabs() { var n = $("bd-of-tabs"); if (n) n.innerHTML = U.pop || DRW() ? "" : tabsHTML(); }
+/* DRAWING: THE PATH AS A TREE — the site (its tools), every sheet (only the one you are in is open), its pages, a blog's posts, a library's books, then Underneath */
+function tnode(label, act, v, on, cls, small) { return '<button class="bd-of-tn' + (on ? " is-on" : "") + (cls ? " " + cls : "") + '"' + (act ? ' data-do="' + act + '"' : "") + (v != null ? ' data-v="' + esc(v) + '"' : "") + ">" + label + (small ? "<small>" + small + "</small>" : "") + "</button>"; }
+function treeHTML(cur) {
+var p = page(U.p), top = p ? (p.parent ? page(p.parent) : p) : (U.tab === "posts" || U.tab === "blog") ? page(U.blog) : null;
+var fk = selK() || (top ? sheetOf(top.id) : null);
+var kids = function (q) {
+var h = "", n;
+if (isBlog(q)) { n = posts(q.id).length; h += "<li>" + tnode(n + (n === 1 ? " post" : " posts"), "posts", q.id, U.tab === "posts" && U.blog === q.id && !(p && p.parent)) + (p && p.parent === q.id ? "<ul><li>" + tnode(esc(p.h1 || p.title || "Post"), "page", p.id, !U.tab && !skOn()) + "</li></ul>" : "") + "</li>"; }
+var lb = !isBlog(q) ? libEl(q) : null;
+if (lb) { n = (lb.props.items || []).length; h += "<li>" + tnode(n + (n === 1 ? " book" : " books"), "books", q.id, U.tab === "books" && U.p === q.id) + "</li>"; }
+return h ? "<ul>" + h + "</ul>" : "";
+};
+var pg = function (id) { var q = page(id); if (!q) return ""; var open = top && top.id === id; return "<li>" + tnode(esc(nameOf(q)), "page", id, U.p === id && !U.tab && !skOn() && !(p && p.parent)) + (open ? kids(q) : "") + "</li>"; };
+var h = '<ul class="bd-of-tree"><li>' + tnode(esc(cur.name), "switch", null, !!U.pop, "is-root", esc(cur.domain || "")) + "<ul>";
+K().forEach(function (k) {
+var open = fk && fk.id === k.id && !U.pop, n = (k.pages || []).filter(page).length;
+h += "<li>" + tnode(esc(k.name || "Sheet"), "sheet", k.id, open && skOn() && !U.tab, open ? "is-open" : "", open || !n ? "" : "+ " + n) + (open ? "<ul>" + (k.pages || []).map(pg).join("") + "</ul>" : "") + "</li>";
+});
+var un = under(), uo = !U.pop && !fk && !!top;
+if (un.length) h += "<li>" + tnode("Underneath", "desel", null, false, uo ? "is-open" : "", uo ? "" : "+ " + un.length) + (uo ? "<ul>" + un.map(function (q) { return pg(q.id); }).join("") + "</ul>" : "") + "</li>";
+return h + "</ul></li></ul>";
+}
 function drawBar() { var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; n.innerHTML = U.pop ? sitePanelHTML(curSite()) : barHTML(); if (U.pop) n.scrollTop = k; } drawTabs(); drawSite(); }
 
 /* LEFT: EVERY SHEET SMALL AT ITS TRUE SHAPE ON THE RED LINE */
@@ -745,17 +771,52 @@ T = t;
 var v = V(), Ex = exAmt(), I = isoAmt(), W = winAmt(), fk = focusK(), sel = U.k, h = "", top = "";
 var names = Math.max(0, 1 - Ex / 0.4).toFixed(2);
 var gap = Math.min(box.clientHeight * 0.13, v.h * t.s * 0.16);
+/* DRAWING (Walid's mockup, 1 Dec): THE LAYERS LIE STRAIGHT ABOVE EACH OTHER, EACH ONE STEP OF 22% OF THE MAP HIGHER, ORTHOGRAPHIC (rotateX 58 · rotateZ −45). EXPLODE → FLAT GOES IN TWO STEPS: FIRST THEY LAND ON EACH OTHER (sp), THEN THE STACK TURNS FLAT (ro) */
+var D = DRW(), ro = D ? Math.min(1, Ex * 2) : Ex, sp = D ? Math.max(0, Ex * 2 - 1) : Ex, sc = 1, zStep = 0;
+var tx = 0, ty = 0;
+if (D) {
+/* FIT THE REAL STACK (every sheet and the screen, as they are drawn) INSIDE THE MAP: STEPS OF 22% OF ITS HEIGHT WHILE THE DRAWING STAYS BIG, TIGHTER (never under 12%) WITH MORE SHEETS; CENTRED */
+var cw = box.clientWidth, ch = box.clientHeight, S8 = Math.sin(58 * Math.PI / 180), C8 = Math.cos(58 * Math.PI / 180), pts = [];
+var add = function (r, hL) { [[r.l, r.t], [r.r, r.t], [r.r, r.b], [r.l, r.b]].forEach(function (c) { var X = t.ox + c[0] * t.s - cw / 2, Y = t.oy + c[1] * t.s - ch / 2; pts.push([0.7071 * (X + Y), 0.7071 * C8 * (Y - X), hL]); }); };
+add({ l: 0, r: v.w, t: 0, b: v.h }, 0);
+K().forEach(function (k, i) { add(E.sheetGeo(i, phone()).rect, K().length - i); });
+var ext = function (a, st) { var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; pts.forEach(function (q) { var x = a * q[0], y = a * q[1] - q[2] * st; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); return { x0: x0, x1: x1, y0: y0, y1: y1 }; };
+var e1 = ext(1, 0), scW = (cw - 140) / Math.max(1, e1.x1 - e1.x0), stp = ch * 0.22, scH;
+for (;;) {
+var lo = 0.02, hi = scW;
+for (var it = 0; it < 30; it++) { var mid = (lo + hi) / 2, em = ext(mid, stp); if (em.y1 - em.y0 <= ch * 0.84) lo = mid; else hi = mid; }
+scH = lo;
+if (scH >= scW * 0.75 || stp <= ch * 0.12) break;
+stp = Math.max(ch * 0.12, stp - ch * 0.02);
+}
+sc = Math.min(scW, scH);
+var ef = ext(sc, stp * sp);
+tx = -(ef.x0 + ef.x1) / 2 * ro;
+ty = -(ef.y0 + ef.y1) / 2 * ro;
+zStep = stp / (S8 * sc);
+}
+var pnames = D ? "1" : names;
 /* EXPLODE (Walid, 1 Dec): EVERY LAYER EXACTLY ONE TIGHT STEP APART — underneath · sheets from the bottom · the window */
 var ZS = {}, zN = K().length;
-for (var zi = 0; zi < zN; zi++) ZS[zi] = gap * (zN - zi);
-var zTop = gap * (zN + 1);
-var ZL = function (z) { return Ex > 0 ? '<div class="bd-of-layer" style="transform:translateZ(' + (z * Ex).toFixed(1) + 'px)">' : ""; }, ZE = Ex > 0 ? "</div>" : "";
+for (var zi = 0; zi < zN; zi++) ZS[zi] = D ? zStep * (zN - zi) : gap * (zN - zi);
+var zTop = D ? 0 : gap * (zN + 1);
+var ZL = function (z) { return Ex > 0 ? '<div class="bd-of-layer" style="transform:translateZ(' + (z * sp).toFixed(1) + 'px)">' : ""; }, ZE = Ex > 0 ? "</div>" : "";
+var GC = function (r, tag) { return [[r.l, r.t], [r.r, r.t], [r.r, r.b], [r.l, r.b]].map(function (c, n) { return '<i class="bd-of-gc" data-g="' + tag + n + '" style="left:' + (t.ox + c[0] * t.s).toFixed(1) + "px;top:" + (t.oy + c[1] * t.s).toFixed(1) + 'px"></i>'; }).join(""); };
+var blogs = [];
 var fade = function (on) { return I > 0 && !on ? "opacity:" + (1 - I).toFixed(2) + ";" : ""; };
-h += ZL(0) + '<div class="bd-of-mu" data-do="desel" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + fade(false) + '"><span style="opacity:' + names + '">underneath</span></div>' + ZE;
+h += ZL(0) + '<div class="bd-of-mu" data-do="desel" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + fade(false) + '"><span style="opacity:' + names + '">underneath</span></div>';
+if (D && W === 0) {
+/* THE POSTS OPEN UNDERNEATH, ON THE SCREEN: ONE PAGE-SIZED STACK OF THREE, PALE, TIGHT */
+var bl = P().order.map(page).filter(function (q) { return q && !q.parent && isBlog(q) && posts(q.id).length; }), np = bl.reduce(function (a, q) { return a + posts(q.id).length; }, 0);
+if (np) [2, 1, 0].forEach(function (n) { var d = n * 14; h += '<div class="bd-of-post' + (n ? "" : " is-top") + '" style="' + pos({ l: d, r: v.w + d, t: -d, b: v.h - d }, t) + fade(false) + '">' + (n ? "" : "<span>" + (bl.length === 1 ? esc(nameOf(bl[0])) + " · " : "") + np + (np === 1 ? " post" : " posts") + "</span>") + "</div>"; });
+if (np) h += '<i class="bd-of-gc" data-g="pq" style="left:' + (t.ox + v.w * t.s).toFixed(1) + "px;top:" + t.oy.toFixed(1) + 'px"></i>';
+if (Ex > 0) h += GC({ l: 0, r: v.w, t: 0, b: v.h }, "b");
+}
+h += ZE;
 var list = K().map(function (k, i) { return i; }).reverse();
 if (sel && Ex === 0) list.sort(function (a, b) { return (K()[a].id === sel) - (K()[b].id === sel); });
 list.forEach(function (i) {
-var k = K()[i], g = E.sheetGeo(i, phone()), dy = lift(i), on = fk && k.id === fk.id;
+var k = K()[i], g = E.sheetGeo(i, phone()), dy = D ? 0 : lift(i), on = fk && k.id === fk.id;
 if (I >= 1 && !on) return;
 var org = { l: t.ox + g.rect.l * t.s, t: t.oy + (g.rect.t + dy) * t.s };
 var lk = sheetLook(k);
@@ -768,26 +829,67 @@ if (r.r - r.l > 0.5 && r.b - r.t > 0.5) h += '<div class="bd-of-mg" style="' + p
 });
 var q = sl.q, pl = pageLook(q, k);
 var look = edgeCSS(pl.edge) + fillCSS(pl.color, pl.see, pl.deco) + (ownLook(q) ? "" : "box-shadow:inset 0 0 0 999px " + (dark(pl.color) ? "rgba(255,255,255,.08)" : "rgba(60,60,67,.07)") + ";");
-h += '<div class="bd-of-mp' + (U.p === q.id ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" data-k="' + k.id + '" style="' + pos(pb, t, dy, org) + look + '"><em style="opacity:' + names + '">' + esc(nameOf(q)) + "</em></div>";
+h += '<div class="bd-of-mp' + (U.p === q.id ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" data-k="' + k.id + '" style="' + pos(pb, t, dy, org) + look + '"><em style="opacity:' + pnames + '">' + esc(nameOf(q)) + "</em></div>";
 });
 if (g.N > 1) {
 var j = (1 - g.star) * g.L;
 if (g.ax === "x" ? j > g.rect.l && j < g.rect.r : j > g.rect.t && j < g.rect.b) h += '<div class="bd-of-join" style="' + (g.ax === "x" ? "left:" + (t.ox + j * t.s - org.l - 0.5).toFixed(1) + "px;top:0;width:1px;height:100%" : "top:" + (t.oy + (j + dy) * t.s - org.t - 0.5).toFixed(1) + "px;left:0;height:1px;width:100%") + '"></div>';
 }
-h += '<div class="bd-of-mn" style="opacity:' + names + '">' + esc(k.name || "") + "</div></div>" + ZE;
+h += '<div class="bd-of-mn" style="opacity:' + names + '">' + esc(k.name || "") + "</div></div>";
+if (D && Ex > 0) {
+/* EVERY LAYER CARRIES A FAINT SCREEN; THE TOP ONE MARKS ITS CORNERS FOR THE GUIDES; A BLOG PAGE MARKS ITS TOP CORNER FOR THE LINE TO ITS POSTS */
+h += '<div class="bd-of-sg" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + fade(on) + '"></div>';
+if (i === 0) h += GC({ l: 0, r: v.w, t: 0, b: v.h }, "t");
+g.slots.forEach(function (sl) { if (isBlog(sl.q) && posts(sl.q.id).length) h += '<i class="bd-of-gc" data-g="lc" style="left:' + (t.ox + sl.box.r * t.s).toFixed(1) + "px;top:" + (t.oy + sl.box.t * t.s).toFixed(1) + 'px"></i>'; });
+}
+h += ZE;
 if (Ex === 0 && W === 0 && k.id === sel) {
 if (!skOn() && (k.pages || []).indexOf(U.p) > -1) g.slots.forEach(function (sl) { if (sl.q.id === U.p) top += handles(sl.box, t, "page") + sizeTag(sl.box, t, dy); });
 else if (skOn()) { top += handles(g.rect, t, "sheet") + sizeTag(g.rect, t, dy); top += guide(k, g, t); }
 }
 });
-var frame = '<div class="bd-of-scr' + (I > 0 ? " is-plain" : "") + '" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + (W > 0 ? "box-shadow:0 0 0 9999px rgba(255,255,255," + (W * 0.92).toFixed(2) + ");" : "") + '"><i></i><i></i><i></i><i></i>' + (I > 0 && W === 0 ? '<b class="bd-of-scrl">Screen</b>' : "") + "</div>";
+var frame = '<div class="bd-of-scr' + (I > 0 ? " is-plain" : "") + '" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + (W > 0 ? "box-shadow:0 0 0 9999px rgba(255,255,255," + (W * 0.92).toFixed(2) + ");" : "") + '"><i></i><i></i><i></i><i></i>' + ((I > 0 || (D && Ex > 0)) && W === 0 ? '<b class="bd-of-scrl">Screen</b>' : "") + "</div>";
 h += ZL(zTop) + frame + ZE;
-if (Ex > 0) h = '<div class="bd-of-stage3" style="transform:translateY(' + (gap * (K().length + 1) * 0.23 * Ex).toFixed(1) + "px) scale(" + (1 - 0.44 * Ex).toFixed(3) + ") rotateX(" + (56 * Ex).toFixed(1) + "deg) rotateZ(" + (-38 * Ex).toFixed(1) + 'deg)">' + h + "</div>";
+if (Ex > 0 && D) h = '<div class="bd-of-stage3" style="transform:translate(' + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) scale(" + (1 + (sc - 1) * ro).toFixed(4) + ") rotateX(" + (58 * ro).toFixed(2) + "deg) rotateZ(" + (-45 * ro).toFixed(2) + 'deg)">' + h + "</div>";
+else if (Ex > 0) h = '<div class="bd-of-stage3" style="transform:translateY(' + (gap * (K().length + 1) * 0.23 * Ex).toFixed(1) + "px) scale(" + (1 - 0.44 * Ex).toFixed(3) + ") rotateX(" + (56 * Ex).toFixed(1) + "deg) rotateZ(" + (-38 * Ex).toFixed(1) + 'deg)">' + h + "</div>";
 else h = (I > 0 && fk ? '<div class="bd-of-grid" style="' + pos(matOf(geo(fk)), t) + '"></div><div style="opacity:' + (1 - I).toFixed(2) + '">' + gridHTML(t) + "</div>" : gridHTML(t)) + h;
 $("bd-of-draw").innerHTML = h + top;
 if (Ex === 0 && I < 0.5) unclash($("bd-of-draw"));
-if (Ex > 0.5 && fk) leader(box, fk);
+if (D && Ex > 0) guides(box, sp);
+if (Ex > 0.5 && fk) (D ? leaderD : leader)(box, fk);
 realPages(box, t, fk);
+}
+/* DRAWING: THE SCREEN'S FOUR CORNERS JOINED STRAIGHT DOWN THROUGH EVERY LAYER (red, dotted), AND A LOOSE LINE FROM EACH BLOG PAGE'S TOP CORNER TO THE TOP CORNER OF ITS POSTS, BOWING GENTLY TO THE LEFT */
+function guides(box, a) {
+var d = $("bd-of-draw"), b = box.getBoundingClientRect();
+var at = function (n) { var r = n.getBoundingClientRect(); return [r.left - b.left, r.top - b.top]; };
+var one = function (g) { var n = d.querySelector('[data-g="' + g + '"]'); return n ? at(n) : null; };
+var out = "", i, p, q;
+for (i = 0; i < 4; i++) { p = one("t" + i); q = one("b" + i); if (p && q) out += '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '"/>'; }
+q = one("pq");
+if (q) d.querySelectorAll('[data-g="lc"]').forEach(function (n) {
+p = at(n);
+var dx = -(q[1] - p[1]) * 0.16;
+out += '<path d="M' + p[0].toFixed(1) + " " + p[1].toFixed(1) + " Q" + ((p[0] + q[0]) / 2 + dx).toFixed(1) + " " + ((p[1] + q[1]) / 2).toFixed(1) + " " + q[0].toFixed(1) + " " + q[1].toFixed(1) + '"/><circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.5"/><circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.5"/>';
+});
+if (!out) return;
+var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+s.setAttribute("class", "bd-of-guides");
+s.setAttribute("viewBox", "0 0 " + box.clientWidth + " " + box.clientHeight);
+s.style.opacity = Math.max(0, Math.min(1, a * 1.4)).toFixed(2);
+s.innerHTML = out;
+d.appendChild(s);
+}
+/* DRAWING: THE CHOSEN SHEET'S NAME ABOVE IT, A RED LINE STRAIGHT DOWN TO ITS CENTRE */
+function leaderD(box, k) {
+var ms = $("bd-of-draw").querySelector('.bd-of-ms[data-v="' + k.id + '"]');
+if (!ms) return;
+var r = ms.getBoundingClientRect(), b = box.getBoundingClientRect();
+var cx = r.left + r.width / 2 - b.left, cy = r.top + r.height / 2 - b.top, top = Math.max(34, r.top - b.top - 56);
+var d = document.createElement("div");
+d.className = "bd-of-leadv";
+d.innerHTML = '<span style="left:' + cx.toFixed(1) + "px;top:" + top.toFixed(1) + 'px">' + esc(k.name || "Sheet") + '</span><i style="left:' + cx.toFixed(1) + "px;top:" + (top + 17).toFixed(1) + "px;height:" + Math.max(16, cy - top - 17).toFixed(1) + 'px"></i>';
+$("bd-of-draw").appendChild(d);
 }
 /* EXPLODE: ONE THIN LINE FROM THE CHOSEN SHEET OUT TO ITS NAME AT THE SIDE OF THE MAP */
 function leader(box, k) {
@@ -807,6 +909,7 @@ sheets.sort(function (a, b) { return kIndex(sheet(a.getAttribute("data-v"))) - k
 var list = [];
 sheets.forEach(function (ms) { ms.querySelectorAll(".bd-of-mp em").forEach(function (n) { list.push([n, 1, n.parentNode]); }); });
 sheets.forEach(function (ms) { var n = ms.querySelector(".bd-of-mn"); if (n) list.push([n, -1, ms]); });
+root.querySelectorAll(".bd-of-post span").forEach(function (n) { list.push([n, 1, n.parentNode]); });
 var mu = root.querySelector(".bd-of-mu span");
 if (mu) list.push([mu, -1, mu.parentNode]);
 /* THE SIZE TAG AND THE RED BARS KEEP THEIR PLACE: NAMES STEP AROUND THEM */

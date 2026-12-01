@@ -2647,6 +2647,333 @@ background-color: rgba(255, 255, 255, 0.86);
 html.is-th-draw .bd-of-side > .bd-of-acts {
 margin: 0;
 }
+/* DRAWING · AS THE MOCKUP (Walid's artifact "Office · drawing style", 1 Dec): the map on the ground with only its ruler; square paper (no sheet or page of the site sets a radius); no squares before labels; the tree in the tools; the timeline on the ground, its red line starting at a dot between + page and + sheet; Live · Undo · Publish at the foot of the tools */
+html.is-th-draw .bd-of-map {
+border-radius: 0;
+background: transparent;
+box-shadow: none;
+}
+html.is-th-draw .bd-of-mn::before,
+html.is-th-draw .bd-of-sec h3::before {
+display: none;
+}
+html.is-th-draw .bd-of-ms,
+html.is-th-draw .bd-of-ms.is-sel,
+html.is-th-draw .bd-of-ms.is-sel::after,
+html.is-th-draw .bd-of-map.is-iso .bd-of-ms.is-sel::after,
+html.is-th-draw .bd-of-mp,
+html.is-th-draw .bd-of-mu,
+html.is-th-draw .bd-of-map .bd-of-mu,
+html.is-th-draw .bd-of-map.is-iso .bd-of-mu,
+html.is-th-draw .bd-of-mini,
+html.is-th-draw .bd-of-mat,
+html.is-th-draw .bd-of-u {
+border-radius: 0;
+}
+html.is-th-draw .bd-of-ms {
+border: 2px dotted rgba(20, 20, 20, 0.7);
+}
+html.is-th-draw .bd-of-ms.is-sel {
+border: 2px solid #141414;
+}
+html.is-th-draw .bd-of-mp {
+border: 1.5px dotted rgba(20, 20, 20, 0.42);
+}
+html.is-th-draw .bd-of-mp em {
+color: rgba(20, 20, 20, 0.55);
+}
+html.is-th-draw .bd-of-ms.is-sel .bd-of-mp {
+border: 1.5px solid rgba(20, 20, 20, 0.5);
+}
+html.is-th-draw .bd-of-ms.is-sel .bd-of-mp em {
+color: #141414;
+}
+html.is-th-draw .bd-of-mp.is-sel,
+html.is-th-draw .bd-of-ms.is-sel .bd-of-mp.is-sel {
+border: 1.5px solid var(--of-red);
+}
+html.is-th-draw .bd-of-mp.is-sel em {
+color: var(--of-red);
+}
+html.is-th-draw .bd-of-map .bd-of-mu,
+html.is-th-draw .bd-of-map.is-iso .bd-of-mu {
+border: 1.5px dashed rgba(20, 20, 20, 0.35);
+background-color: transparent !important;
+background-image: repeating-linear-gradient(135deg, rgba(20, 20, 20, 0.07) 0 1px, transparent 1px 7px) !important;
+}
+html.is-th-draw .bd-of-map:not(.is-win) .bd-of-scr {
+border: 1.5px dashed var(--of-red);
+}
+html.is-th-draw .bd-of-map:not(.is-win) .bd-of-scr i {
+display: none;
+}
+/* THE POSTS: ONE PAGE-SIZED STACK OF THREE ON THE SCREEN, VERY PALE, TIGHT */
+.bd-of-post {
+position: absolute;
+border: 1px solid rgba(20, 20, 20, 0.22);
+background: rgba(255, 255, 255, 0.28);
+pointer-events: none;
+}
+.bd-of-post.is-top {
+background: rgba(255, 255, 255, 0.42);
+border-color: rgba(20, 20, 20, 0.32);
+}
+.bd-of-post span {
+position: absolute;
+left: 10px;
+top: 8px;
+font: 400 11px/1.1 var(--of-mono, ui-monospace, monospace);
+letter-spacing: 0.06em;
+text-transform: uppercase;
+white-space: nowrap;
+color: #3a3a38;
+}
+/* A FAINT SCREEN ON EVERY LAYER; CORNER MARKS (invisible) FOR THE GUIDES */
+.bd-of-sg {
+position: absolute;
+border: 1px dashed rgba(224, 49, 43, 0.45);
+pointer-events: none !important;
+}
+.bd-of-gc {
+position: absolute;
+width: 0;
+height: 0;
+pointer-events: none !important;
+}
+.bd-of-guides {
+position: absolute;
+left: 0;
+top: 0;
+width: 100%;
+height: 100%;
+pointer-events: none;
+z-index: 4;
+}
+.bd-of-guides line {
+stroke: var(--of-red);
+stroke-width: 1;
+stroke-dasharray: 2 4;
+opacity: 0.7;
+}
+.bd-of-guides path {
+fill: none;
+stroke: rgba(20, 20, 20, 0.55);
+stroke-width: 1;
+stroke-linecap: round;
+}
+.bd-of-guides circle {
+fill: rgba(20, 20, 20, 0.7);
+}
+/* THE CHOSEN SHEET'S NAME, A RED LINE STRAIGHT DOWN TO ITS CENTRE */
+.bd-of-leadv {
+position: absolute;
+inset: 0;
+pointer-events: none;
+z-index: 5;
+}
+.bd-of-leadv span {
+position: absolute;
+transform: translateX(-50%);
+font: 500 11px/1 var(--of-mono, ui-monospace, monospace);
+letter-spacing: 0.08em;
+text-transform: uppercase;
+white-space: nowrap;
+color: var(--of-red);
+}
+.bd-of-leadv i {
+position: absolute;
+width: 0;
+border-left: 1px solid var(--of-red);
+}
+.bd-of-leadv i::after {
+content: "";
+position: absolute;
+left: -3.5px;
+bottom: -3px;
+width: 6px;
+height: 6px;
+border-radius: 50%;
+background: var(--of-red);
+}
+/* THE VIEW BAR: ONE SOLID THIN LINE UNDER IT, NOT A RULER */
+html.is-th-draw .bd-of-vticks {
+background: linear-gradient(rgba(20, 20, 20, 0.28), rgba(20, 20, 20, 0.28)) 0 0 / 100% 1px no-repeat;
+}
+html.is-th-draw .bd-of-vticks span {
+display: none;
+}
+/* THE TREE: THE SITE, EVERY SHEET (only the open one unfolded), ITS PAGES, POSTS AND BOOKS */
+html.is-th-draw .bd-of-tools > .bd-of-brand {
+padding: 22px 18px 4px;
+border-radius: 8px 8px 0 0;
+background: rgba(255, 255, 255, 0.86);
+}
+html.is-th-draw .bd-of-tools > .bd-of-brand + .bd-of-panel {
+border-radius: 0;
+}
+.bd-of-tree,
+.bd-of-tree ul {
+margin: 0;
+padding: 0;
+list-style: none;
+}
+.bd-of-tree {
+margin: 0 0 10px;
+font: 400 12px/1 var(--of-mono, ui-monospace, monospace);
+}
+.bd-of-tree ul {
+padding: 0 0 0 18px;
+}
+.bd-of-tree li {
+position: relative;
+padding: 0 0 0 14px;
+}
+.bd-of-tree li::before {
+content: "";
+position: absolute;
+left: 0;
+top: 0;
+bottom: 0;
+border-left: 1px solid #3a3a38;
+}
+.bd-of-tree li:last-child::before {
+bottom: auto;
+height: 15px;
+}
+.bd-of-tree li::after {
+content: "";
+position: absolute;
+left: 0;
+top: 15px;
+width: 10px;
+border-top: 1px solid #3a3a38;
+}
+.bd-of-tree > li {
+padding: 0;
+}
+.bd-of-tree > li::before,
+.bd-of-tree > li::after {
+display: none;
+}
+.bd-of-tn {
+display: inline-flex;
+align-items: center;
+height: 30px;
+min-height: 30px;
+padding: 0 10px;
+border-radius: 7px;
+background: none;
+box-shadow: none;
+font: inherit;
+color: #3a3a38;
+}
+.bd-of-tn.is-root,
+.bd-of-tn.is-open {
+font-weight: 500;
+color: #141414;
+}
+.bd-of-tn small {
+margin-left: 8px;
+font-size: 10px;
+color: var(--of-mute);
+}
+.bd-of-tn.is-on {
+background: var(--of-red);
+color: #fff;
+}
+.bd-of-tn.is-on small {
+color: rgba(255, 255, 255, 0.85);
+}
+/* LIVE · UNDO · REDO · PUBLISH AT THE FOOT OF THE TOOLS CARD, ABOVE THE SITE SWITCH */
+html.is-th-draw .bd-of-tools > .bd-of-panel {
+border-radius: 0;
+}
+html.is-th-draw .bd-of-tools > .bd-of-acts {
+justify-content: space-between;
+margin: 0;
+padding: 12px 14px;
+border-radius: 0 0 8px 8px;
+background: rgba(255, 255, 255, 0.86);
+box-shadow: inset 0 1px 0 #ececea;
+flex-wrap: wrap;
+row-gap: 10px;
+}
+html.is-th-draw .bd-of-tools > .bd-of-acts .bd-of-status {
+flex: 1 1 100%;
+font-family: var(--of-mono, ui-monospace, monospace);
+letter-spacing: 0.04em;
+text-transform: uppercase;
+}
+html.is-th-draw .bd-of-tools > .bd-of-acts .bd-of-btns {
+flex: 1 1 100%;
+margin: 0;
+}
+html.is-th-draw .bd-of-tools > .bd-of-acts #bd-of-pub {
+flex: 1;
+}
+/* THE TIMELINE ON THE GROUND: NO MAT, NO DOT GRID; THE RED LINE STARTS AT A DOT BETWEEN + PAGE AND + SHEET */
+html.is-th-draw .bd-of-side > .bd-of-add,
+html.is-th-draw .bd-of-side > .bd-of-list {
+background: none !important;
+background-image: none !important;
+box-shadow: none;
+-webkit-backdrop-filter: none;
+backdrop-filter: none;
+}
+html.is-th-draw .bd-of-side > .bd-of-add::after {
+content: "";
+position: absolute;
+left: calc(116px + var(--of-dx, 0px) - 3.25px);
+top: calc(50% - 4px);
+width: 8px;
+height: 8px;
+border-radius: 50%;
+background: var(--of-red);
+}
+html.is-th-draw .bd-of-side > .bd-of-add::before {
+content: "";
+position: absolute;
+left: calc(116px + var(--of-dx, 0px));
+top: calc(50% + 4px);
+bottom: 0;
+width: 1.5px;
+background: var(--of-red);
+}
+/* DRAWING: THE TOOLS COLUMN IS NOT A CARD ITSELF (its parts are), SO IT KEEPS THE SAME 16px FROM THE WINDOW EDGE AS THE OTHER TWO */
+html.is-th-draw .bd-of-tools {
+background: none;
+box-shadow: none;
+-webkit-backdrop-filter: none;
+backdrop-filter: none;
+border-radius: 0;
+}
+html.is-th-draw .bd-of-tools > .bd-of-panel {
+background: rgba(255, 255, 255, 0.86);
+}
+html.is-th-draw .bd-of-tools > .bd-of-acts .bd-of-btns {
+gap: 6px;
+min-width: 0;
+}
+html.is-th-draw .bd-of-tools > .bd-of-acts .bd-of-btns > * {
+flex: 0 0 auto;
+}
+html.is-th-draw .bd-of-tools > .bd-of-acts .bd-of-btns > #bd-of-disc,
+html.is-th-draw .bd-of-tools > .bd-of-acts .bd-of-btns > #bd-of-pub {
+flex: 1 1 0;
+min-width: 0;
+padding: 0 8px;
+}
+/* DRAWING: "SCREEN" IS PLAIN RED CAPITALS ON THE FRAME, NOT A TAB */
+html.is-th-draw .bd-of-map:not(.is-win) .bd-of-scrl {
+padding: 0;
+background: none;
+box-shadow: none;
+font: 500 10px/1 var(--of-mono, ui-monospace, monospace);
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: var(--of-red);
+margin-bottom: 6px;
+}
 @media (max-width: 760px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,
