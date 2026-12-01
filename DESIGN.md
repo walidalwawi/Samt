@@ -16,6 +16,12 @@ Rules Walid set. Each one comes from something he said or showed. Read this befo
 - **Icons are 16px, sized to the text line, centred with equal space each side.**
   Why: the input reference ("match icon size to line-height", "centre icons in the caps").
   <!-- 2026-12-01: reference recording of an input -->
+- **Colour means one thing each: red = selected / on / editing; blue (#2d6be4) = eye mode (looking, not editing). No other colour ever means "selected".**
+  Why: Walid's own choice (note 22).
+  <!-- 2026-12-01: "default is always pen which is red fill… if I click eye… blue" -->
+- **Familiar tools are icons with no words**: undo, redo, notes, + page, + sheet.
+  Why: *inferred* — fewer words, less clutter.
+  <!-- 2026-12-01: notes 13, 20 -->
 - **Hover styles only for a real pointer** (`@media (hover: hover) and (pointer: fine)`). A finger never leaves a hover behind.
   Why: *inferred* — Walid works on an iPad.
 
@@ -30,3 +36,47 @@ Rules Walid set. Each one comes from something he said or showed. Read this befo
 - **Formatting floats right above the text being typed** (Text · Heading · B · I · U · S · Link), below it only when there is no room above. Formatting buttons never sit in the side tools panel.
   Why: the floating text-bar reference picture.
   <!-- 2026-12-01: reference picture of a floating text toolbar -->
+
+## Layout and placement
+
+- **Nothing ever sits partly outside the window, at any iPad size, portrait or landscape. A row that does not fit wraps.**
+  Why: "how the hell do you ship a button that can be half out of window… what kind of recklessness is this"
+  <!-- 2026-12-01: note 18 -->
+- **Every control lives beside what it controls**: view buttons inside the viewer's mat above its ruler; + page / + sheet by the timeline; site settings and Switch site only under the site button; Live · Notes · Undo · Redo · Discard · Publish under the timeline.
+  Why: *inferred* — Walid always knows where to look.
+  <!-- 2026-12-01: notes 12, 16, 17, 18, 20 -->
+- **Never repeat a word or a control that is already on screen. Secondary controls appear only once their parent is tapped.**
+  Why: *inferred* — every repeat is clutter ("I don't need the word site here").
+  <!-- 2026-12-01: notes 19, 24 -->
+- **Gaps come from one formula, equal and tight, never placed by eye.**
+  Why: "it seems random… there has to be a rule for the gaps"
+  <!-- 2026-12-01: notes 10, 14 -->
+- **Placement follows the geometry: a blog's posts hang across its sheet's direction** (beside a tall sheet, under a wide one). Think it through once so it does not need correcting.
+  Why: "it just makes sense… think logically so there is not so much back and forth"
+  <!-- 2026-12-01: note 23 -->
+
+## Views and modes
+
+- **Only one view is on at a time** (Explode · Flat · Isolate · Window · Cover). Turning one on turns the others off. A control that belongs to one view shows only in that view (eye and pen only in Window).
+  Why: "it makes no sense to have them both on"
+  <!-- 2026-12-01: notes 11, 15, 28 -->
+- **Editing (pen) is the default; looking (eye) is second.** Pen = tap to edit, no navigation, no motion. Eye = navigate only, nothing editable.
+  Why: Walid's own choice (notes 6, 7, 22, 26).
+- **Tapping something in the timeline picks it; it never changes the view.**
+  Why: *inferred* — a view change loses his place.
+  <!-- 2026-12-01: note 25 -->
+
+## Surfaces
+
+- **No fake realism**: no stacked pages behind, no crease, no paper curl. At most one soft drop shadow.
+  Why: *inferred* — decoration hides the real thing ("just drop shadow behind the cover is good").
+  <!-- 2026-12-01: note 29 -->
+- **When Walid draws something, build that drawing, in his marks and colours, before anything cleverer.**
+  Why: the tilted map that was not his sketch (30 Nov).
+
+## Words
+
+- **Use Walid's words only: the timeline (the pages panel), the cover (the state the site opens in), sheet, page, post, blog.** Never "home", "layers", "strip" for a page.
+  Why: Walid's own words (notes 2, 3).
+- **No instruction or help text anywhere in the office.** A control explains itself or it is wrong.
+  Why: *inferred* — Walid asked for it in chat.
