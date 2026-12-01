@@ -832,7 +832,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2,
+  "pubDot": 0,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -4748,8 +4748,10 @@
     "rim": {
      "shape": "line"
     },
-    "pt": "90",
-    "pr": "900"
+    "mt": "80",
+    "mb": "80",
+    "ml": "80",
+    "mr": "80"
    },
    "pattern": "dots",
    "ownLayout": true,
