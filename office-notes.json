@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 32,
+ "next": 33,
  "items": [
   {
    "n": 1,
@@ -911,6 +911,34 @@
    "vh": 1106,
    "office": "45",
    "at": "2026-12-01T10:08:27.456Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 32,
+   "text": "Can you not center the arrow better wth is this mess also when window is in eye view the circle is smaller and doesnt overlap with the button .. and if I click any other view circle is back to arrow red",
+   "site": "walidalwawi",
+   "view": "window",
+   "device": "phone",
+   "path": "[Cover] › Menu › Index",
+   "area": "map bar",
+   "el": {
+    "tag": "INPUT",
+    "text": "Explode, flat, isolate, window",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-rule",
+    "field": ""
+   },
+   "anchor": "#bd-of-head",
+   "px": 25.6,
+   "py": 91.5,
+   "where": "walidalwawi · window · phone · [Cover] › Menu › Index · map bar · Explode, flat, isolate, window",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "45",
+   "at": "2026-12-01T10:10:08.214Z",
    "status": "open",
    "reply": ""
   }
