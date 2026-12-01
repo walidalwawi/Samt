@@ -1092,7 +1092,8 @@ n.querySelectorAll("li").forEach(function (li, r) { editable(li, e, function () 
 if (U.el === e.id) n.open = true;
 } else n.classList.add("bd-of-can");
 });
-fd.defaultView.addEventListener("click", function (ev) {
+/* ONE CLICK LISTENER PER FRAME: WITH REAL PAGES ON THE SAME FRAME CARRIES ON TO OTHER PAGES AND IS HOOKED AGAIN FOR EACH */
+if (!fd.bdClick) fd.defaultView.addEventListener("click", function (ev) {
 var t = ev.target, blk = t.closest ? t.closest("[data-of]") : null, a = t.closest ? t.closest("a[href]") : null;
 if (blk) {
 var e = elOf(blk.getAttribute("data-of"));
@@ -1116,11 +1117,30 @@ var href = a.getAttribute("href") || "";
 if (/^https?:|^mailto:|^#/.test(href)) return;
 var slug = href.replace(/^\/+|\/+$/g, "").replace(/\.html$/, "");
 var q = P().order.map(page).filter(function (x) { return x && x.kind !== "pin" && (x.slug || "") === slug; })[0];
+/* REAL PAGES ON: THE SITE MOVES ITSELF (SHEETS SLIDE AS ON THE WEBSITE); THE OFFICE FOLLOWS WITHOUT REDRAWING THE FRAME */
+var w = fd.defaultView, u = "";
+try { u = new URL(href, "https://office.invalid/").href; } catch (err) {}
+if (q && q.id !== U.p && U.eye && u && w.bdLayerOpen && w.bdLayerOpen(u)) {
+fr.bdFor = q.id + "|" + U.device + "|" + (E.S.undo ? E.S.undo.length : 0) + "|" + (P().__v || 0);
+pick(q.id); draw();
+return;
+}
 if (q && q.id !== U.p) { pick(q.id); draw(); }
 return;
 }
 if (U.el) { U.el = ""; U.item = -1; U.linking = false; drawBar(); mark(); }
 }, true);
+/* REAL PAGES ON: WHATEVER MOVES THE SITE (A LINK, A TAPPED STRIP, ESCAPE) THE OFFICE FOLLOWS TO THAT PAGE */
+if (!fd.bdClick && window.MutationObserver) {
+var ly = fd.getElementById("bd-ly");
+if (ly) new MutationObserver(function () {
+var id = ly.getAttribute("data-focus");
+if (!U.eye || mode() !== "window" || !id || id === U.p || !page(id) || $("bd-of-prev") !== fr) return;
+fr.bdFor = id + "|" + U.device + "|" + (E.S.undo ? E.S.undo.length : 0) + "|" + (P().__v || 0);
+pick(id); draw();
+}).observe(ly, { attributes: true, attributeFilter: ["data-focus"] });
+}
+fd.bdClick = true;
 mark();
 var fx = U.focusNew && mine[U.focusNew] ? mine[U.focusNew] : null;
 if (fx && U.focusCell) fx = fx.querySelectorAll(U.focusCell)[U.focusAt || 0] || fx;
