@@ -832,7 +832,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -840,7 +840,8 @@
    "color": "",
    "hover": "dim",
    "gap": "5"
-  }
+  },
+  "backdrop": "#ecebe8"
  },
  "order": [
   "56ud3gky",
@@ -4708,22 +4709,6 @@
      }
     },
     {
-     "id": "gqwvu4fa",
-     "type": "embed",
-     "d": {
-      "x": 0,
-      "y": 7,
-      "w": 12,
-      "h": 40
-     },
-     "m": null,
-     "props": {
-      "url": "",
-      "title": "Video",
-      "radius": ""
-     }
-    },
-    {
      "id": "awka2di2",
      "type": "sheetmenu",
      "d": {
@@ -4762,10 +4747,23 @@
     "card": "#dbe6f3",
     "rim": {
      "shape": "line"
-    }
+    },
+    "pt": "90",
+    "pr": "900"
    },
    "pattern": "dots",
-   "ownLayout": false
+   "ownLayout": true,
+   "colset": {
+    "cols": 2,
+    "align": "spread",
+    "spans": [
+     6,
+     6
+    ],
+    "colsM": 1,
+    "gutter": 40,
+    "gutterM": 24
+   }
   }
  }
 }

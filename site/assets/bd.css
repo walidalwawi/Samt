@@ -1,4 +1,4 @@
-/* PUBLISHED mx540757 */
+/* PUBLISHED mx54dptf */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=DM+Mono:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #ffffff;
+background: #8c8c8c;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -1551,6 +1551,10 @@ column-gap: 50px;
 .bd-cols.bd-cl-nsye72w3 {
 grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
 column-gap: 30px;
+}
+.bd-cols.bd-cl-co7ol2c0 {
+grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+column-gap: 40px;
 }
 
 /* PAGE: HOW TO DESEED A WATERMELON FOR SAFE CONSUMPTION */
@@ -2693,6 +2697,8 @@ background: transparent;
 box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
 }
 .bd-ly-art[data-id="co7ol2c0"] > .bd-panel {
+padding-top: 90px;
+padding-right: 900px;
 padding-left: calc(128px + max(0px, calc(var(--bd-pin-left, 0px) - 128px)) + var(--bd-wl));
 background: rgba(219, 230, 243, 1);
 }
@@ -3080,6 +3086,10 @@ grid-template-columns: minmax(0, 1fr);
 column-gap: 24px;
 }
 .bd-cols.bd-cl-nsye72w3 {
+grid-template-columns: minmax(0, 1fr);
+column-gap: 24px;
+}
+.bd-cols.bd-cl-co7ol2c0 {
 grid-template-columns: minmax(0, 1fr);
 column-gap: 24px;
 }
@@ -3737,7 +3747,8 @@ padding-top: calc(78px + var(--bd-wt));
 padding-left: 30px;
 }
 .bd-ly-art[data-id="co7ol2c0"] > .bd-panel {
-padding-top: calc(78px + var(--bd-wt));
+padding-top: calc(78px + 90px);
+padding-right: 900px;
 }
 .bd-ly-pane[data-page="nsye72w3"] > .bd-ly-paper {
 margin: 0px 0 0 0;
