@@ -804,7 +804,7 @@ var cw = box.clientWidth, ch = box.clientHeight, S8 = Math.sin(58 * Math.PI / 18
 var add = function (r, hL) { [[r.l, r.t], [r.r, r.t], [r.r, r.b], [r.l, r.b]].forEach(function (c) { var X = t.ox + c[0] * t.s - cw / 2, Y = t.oy + c[1] * t.s - ch / 2; pts.push([0.7071 * (X + Y), 0.7071 * C8 * (Y - X), hL]); }); };
 add({ l: 0, r: v.w, t: 0, b: v.h }, 0);
 add({ l: 0, r: v.w, t: 0, b: v.h }, K().length + 1);
-postStacks(v).forEach(function (st, j) { add({ l: 0, r: v.w + 28, t: -28, b: v.h }, -j); });
+under().filter(function (q) { return !isBlog(q); }).concat(postStacks(v)).forEach(function (st, j) { add({ l: 0, r: v.w + 28, t: -28, b: v.h }, -j); });
 K().forEach(function (k, i) { add(E.sheetGeo(i, phone()).rect, K().length - i); });
 var ext = function (a, st) { var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; pts.forEach(function (q) { var x = a * q[0], y = a * q[1] - q[2] * st; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); return { x0: x0, x1: x1, y0: y0, y1: y1 }; };
 var e1 = ext(1, 0), scW = (cw - 140) / Math.max(1, e1.x1 - e1.x0), stp = ch * 0.22, scH;
@@ -836,13 +836,22 @@ if (D && W === 0) {
 /* THE POSTS OPEN UNDERNEATH, ON THE SCREEN: ONE PAGE-SIZED STACK OF THREE, PALE, TIGHT */
 /* ONE STACK PER BLOG (Walid: two blogs are two stacks of pages), ALL ON THE SCREEN'S PLACE, ONE UNDER THE OTHER: the first lies on Underneath, each next one a step lower */
 var stk = postStacks(v), low = "";
-stk.forEach(function (st, j) {
-var n0 = posts(st.q.id).length, sh = "";
+/* PAGES UNDERNEATH ARE PAPER TOO (Walid: "how am I supposed to see a page I just added"): each plain page underneath is one sheet on the screen's place, above the posts stacks, a step apart, tappable, washed when it is the one being edited */
+var items = under().filter(function (q) { return !isBlog(q); }).map(function (q) { return { pg: q }; }).concat(stk.map(function (st) { return { st: st }; }));
+items.forEach(function (it, j) {
+var sh = "";
+if (it.pg) {
+var q = it.pg, on = U.p === q.id && !skOn() && U.tab !== "posts";
+sh += '<div class="bd-of-post is-top is-page' + (on ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" role="button" aria-label="' + esc(nameOf(q)) + '" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + fade(false) + '"><span>' + esc(nameOf(q)) + "</span></div>";
+} else {
+var st = it.st, n0 = posts(st.q.id).length;
 [2, 1, 0].forEach(function (n) { var d = n * 14; sh += '<div class="bd-of-post' + (n ? "" : " is-top") + (U.tab === "posts" && U.blog === st.q.id ? " is-sel" : "") + '" data-do="posts" data-v="' + st.q.id + '" role="button" aria-label="' + esc(nameOf(st.q)) + ' posts" style="' + pos({ l: d, r: v.w + d, t: -d, b: v.h - d }, t) + fade(false) + '">' + (n ? "" : "<span>" + esc(nameOf(st.q)) + " · " + n0 + (n0 === 1 ? " post" : " posts") + "</span>") + "</div>"; });
 sh += '<i class="bd-of-gc" data-g="pq" data-b="' + st.q.id + '" style="left:' + t.ox.toFixed(1) + "px;top:" + t.oy.toFixed(1) + 'px"></i>';
-if (Ex > 0 && j === stk.length - 1) sh += GC({ l: 0, r: v.w, t: 0, b: v.h }, "b");
+}
+if (Ex > 0 && j === items.length - 1) sh += GC({ l: 0, r: v.w, t: 0, b: v.h }, "b");
 if (j === 0) h += sh; else low += ZL(-j * zStep) + sh + ZE;
 });
+stk = items;
 if (Ex > 0 && !stk.length) h += GC({ l: 0, r: v.w, t: 0, b: v.h }, "b");
 }
 h += ZE;
@@ -1906,8 +1915,10 @@ var last = P().order[P().order.length - 1];
 E.S.pageId = last;
 E.addPage("page");
 pick(E.curPage().id);
-say("New page, underneath");
+say("New page, underneath. Type on it here; drag it in the timeline to put it on a sheet");
 draw();
+/* A NEW PAGE OPENS IN WINDOW, PEN ON: it is empty, so the first thing to do is write on it */
+if (stNow() !== "win-edit") { stGo("win-edit"); heads(); }
 },
 "add-sheet": function () {
 var last = P().order[P().order.length - 1];

@@ -3548,7 +3548,8 @@ if (k.out === "posts" && (f.k < 0 || n < f.k) && k.rest !== "still") return { st
 /* THE BLOG ANIMATION TOOL: A POST OF THIS SHEET'S BLOG OPENS UNDERNEATH, SO THE SHEET LEAVES TO THE CHOSEN SIDE */
 if (k.pe && f.k < 0 && f.par && (k.blogs || []).indexOf(f.par) > -1) return { st: "hidden", i: pane };
 /* A STILL SHEET BELOW THE PAGE THAT OPENS STAYS WHERE IT IS: THAT PAGE ALREADY LIES OVER IT */
-if (k.rest === "still") return { st: cov || (f.k > -1 && n > f.k) ? "open" : "hidden", i: pane };
+/* A PAGE UNDERNEATH OPENS → EVERY SHEET THAT IS NOT PINNED STEPS AWAY, STILL ONES TOO (Walid, 1 Dec: a page he added underneath lay unseen under the Reading sheet) */
+if (k.rest === "still") return { st: f.k < 0 ? "hidden" : cov || n > f.k ? "open" : "hidden", i: pane };
 if (f.k > -1 && n > f.k && p) return { st: p.st, i: p.i };
 if (!cov) return { st: "hidden", i: pane };
 if (k.rest === "open") return { st: f.k < 0 || n < f.k ? "tuck" : "open", i: pane };
@@ -5843,7 +5844,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#be123c";
+var BD_BUILD = "#7e22ce";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;
