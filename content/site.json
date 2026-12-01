@@ -21,7 +21,7 @@
    "ink": "#16140F",
    "rule": "#16140F"
   },
-  "sans": "Instrument Sans",
+  "sans": "Inter",
   "mono": "Courier Prime",
   "fs": 23.5,
   "lh": 29.6,
@@ -42,9 +42,9 @@
   "zoom": true,
   "styles": {
    "body": {
-    "font": "mono",
+    "font": "sans",
     "size": 12,
-    "lh": 20,
+    "lh": 22,
     "sizeM": "",
     "lhM": 18,
     "weight": 400,
@@ -54,7 +54,7 @@
     "color": "#000000"
    },
    "heading": {
-    "font": "mono",
+    "font": "sans",
     "size": 15,
     "lh": 22,
     "sizeM": 16,
@@ -836,8 +836,14 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
-  "home": "fji5ongj"
+  "pubDot": 1,
+  "home": "fji5ongj",
+  "link": {
+   "line": "line",
+   "thick": "1",
+   "color": "",
+   "hover": "dim"
+  }
  },
  "order": [
   "56ud3gky",

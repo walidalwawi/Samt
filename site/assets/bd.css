@@ -1,6 +1,6 @@
-/* PUBLISHED mx4ej593 */
+/* PUBLISHED mx4fvmvq */
 /* FONTS */
-@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;1,400&family=Courier+Prime:ital,wght@0,400;1,400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&family=Courier+Prime:ital,wght@0,400;1,400&display=swap");
 
 /* TOKENS */
 :root {
@@ -8,7 +8,7 @@
 --bd-panel: #ffffff;
 --bd-ink: #16140F;
 --bd-rule: #16140F;
---bd-sans: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+--bd-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
 --bd-mono: "Courier Prime", Menlo, Consolas, monospace;
 --bd-w: 100%;
 --bd-wt: 50px;
@@ -23,7 +23,7 @@
 --bd-indent: 0px;
 --bd-label: 100px;
 --bd-fs: 12px;
---bd-lh: 20px;
+--bd-lh: 22px;
 --bd-ms: 12px;
 --bd-ml: 15px;
 --bd-ls: 15px;
@@ -1269,21 +1269,21 @@ margin-top: calc(var(--bd-space) * 2);
 .bd-site,
 .bd-ts-body,
 .bd-list.is-body ul {
-font-family: var(--bd-mono);
+font-family: var(--bd-sans);
 font-weight: 400;
 font-style: normal;
 text-transform: none;
 letter-spacing: 0em;
 color: #000000;
 font-size: 12px;
-line-height: 20px;
+line-height: 22px;
 }
 .bd-text.is-heading,
 .bd-text.is-large,
 .bd-ptitle.is-heading,
 .bd-ts-heading,
 .bd-list.is-heading ul {
-font-family: var(--bd-mono);
+font-family: var(--bd-sans);
 font-weight: 400;
 font-style: normal;
 text-transform: none;
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #000000;
+background: #ffffff;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -1518,6 +1518,25 @@ margin-left: 0;
 .bd-post-arrows .bd-pagerbar svg {
 width: 22px;
 height: 22px;
+}
+.bd-site .bd-text a,
+.bd-site .bd-quote a,
+.bd-site .bd-list a,
+.bd-site .bd-tog a,
+.bd-site .bd-notes a {
+border-bottom: 0;
+text-decoration-line: underline;
+text-decoration-style: solid;
+text-decoration-thickness: 1px;
+text-underline-offset: 3px;
+transition: opacity 0.15s;
+}
+.bd-site .bd-text a:hover,
+.bd-site .bd-quote a:hover,
+.bd-site .bd-list a:hover,
+.bd-site .bd-tog a:hover,
+.bd-site .bd-notes a:hover {
+opacity: 0.55;
 }
 
 /* COLUMNS */
