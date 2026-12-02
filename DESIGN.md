@@ -57,7 +57,7 @@ Every number comes from the published standards, so nothing is a matter of taste
 - **On = a fill. Nothing else changes when a control turns on or is pressed**: never its size, padding, weight or border. Pressed is only darker.
 - **Choices and tabs sit in a track; the chosen one is a raised chip inside it.** A track in a side panel is one row, full width, never wrapped.
 - **One main action per card**: at most one filled button. Close and Back are always quiet outlined buttons.
-- **One icon set per project, never mixed, never an emoji, never a word or a home-made drawing in an icon's place.** The office uses Google Material Symbols (Outlined, weight 300, no fill, 16px, centred); Body — Dept. uses its own hairline BD icons. Text marks › ✕ ★ ☆ are fine.
+- **Icons are one mix in every project: a BD icon when the BD library has one, otherwise a Google Material Symbol** (Outlined, no fill). Both are drawn at the same size (1em of the control's icon size, 16px in a control) and the same hairline weight (BD stroke 1.25px, Material weight 200), centred, so the two sets read as one. The BD library (`bd-icons.js`, `<bd-icon name>`) is the same file in every repo; each project maps a Material name to its BD twin in one table (office: `BDI` in office.js). Never an emoji, never a word or a home-made drawing in an icon's place. Text marks › ✕ ★ ☆ are fine.
 - **Every button has a name** (its text, or `aria-label` + `title` for an icon).
 - **Familiar tools are icons with no words**: undo, redo, notes, add.
 - **Something that takes something away is never one tap and never a browser dialog.** It is held to confirm, or asked in place ("Delete · Keep"); the project says which.

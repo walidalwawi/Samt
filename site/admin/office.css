@@ -3068,7 +3068,8 @@ text-transform: none;
 white-space: nowrap;
 -webkit-font-feature-settings: "liga";
 font-feature-settings: "liga";
-font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 20;
+font-variation-settings: "FILL" 0, "wght" 200, "GRAD" 0, "opsz" 20;
+--bd-icon-stroke: 1.25px;
 }
 .bd-of-seg.is-icons button {
 display: inline-flex;
@@ -3616,6 +3617,13 @@ background: var(--of-redfaint);
 color: var(--of-red);
 }
 
+/* BD ICONS · the hairline library beside Material Symbols: same box, same size (1em of the icon's font size), same line */
+bd-icon.bd-of-ic {
+display: inline-block;
+width: 1em;
+height: 1em;
+flex: 0 0 auto;
+}
 /* HOVER: ONLY FOR A REAL POINTER */
 @media (hover: hover) and (pointer: fine) {
 .bd-of-app .bd-of-chip:not(.is-on):not(.is-main):not(:disabled):hover,

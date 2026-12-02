@@ -229,6 +229,7 @@ var VSPAN = { "win-view": ["win-edit", "win-view"], "cover-view": ["win-view", "
 var VRED = [224, 49, 43], VBLUE = [45, 107, 228], VDRAG = null;
 /* THE VIEW FILL TAKES THE OFFICE'S OWN EDITING / LOOKING COLOURS (--of-red / --of-look), SO A THEME THAT CHANGES THEM CHANGES IT TOO */
 function vcols() { var d = document.createElement("i"), out = function (v, fb) { d.style.color = "var(" + v + ")"; document.body.appendChild(d); var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(d).color); d.remove(); return m ? [+m[1], +m[2], +m[3]] : fb; }; VRED = out("--of-red", VRED); VBLUE = out("--of-look", VBLUE); }
+var BDI = { add: "plus", edit: "edit", arrow_upward: "arrow-up", arrow_downward: "arrow-down", visibility: "view", undo: "undo", redo: "redo", smartphone: "mobile", text_fields: "type", crop_free: "frame", link: "link", close: "close", search: "search", image: "image", delete: "trash", content_copy: "copy", check: "check" };
 var EYE_SVG = MS("visibility");
 var PEN_SVG = MS("edit");
 var BOOK_SVG = MS("menu_book");
@@ -1039,7 +1040,8 @@ var SECS = [["style", "Style"], ["layout", "Layout"], ["behave", "Behaviour"], [
 function B(o) { return Object.assign({ name: "", style: "", layout: "", behave: "", content: "", details: "", end: "", add: "", tabs: false, block: false }, o || {}); }
 function F(label, inner, cls) { return '<div class="bd-of-f' + (cls ? " " + cls : "") + '">' + (label === "&nbsp;" ? "" : "<label>" + label + "</label>") + inner + "</div>"; }
 /* ICONS ARE ALWAYS GOOGLE MATERIAL SYMBOLS (DESIGN.md); an icon button keeps its word as aria-label and title */
-function MS(n) { return '<span class="bd-of-ic" aria-hidden="true">' + n + "</span>"; }
+/* ICONS (DESIGN.md §4): a BD icon when the library has one, a Google Material Symbol for everything else; both drawn at the same size and line weight */
+function MS(n) { if (BDI[n] && window.BD_ICONS && window.BD_ICONS[BDI[n]]) return '<bd-icon class="bd-of-ic is-bd" name="' + BDI[n] + '" aria-hidden="true"></bd-icon>'; return '<span class="bd-of-ic" aria-hidden="true">' + n + "</span>"; }
 function seg(act, cur, opts) { var ic = opts.some(function (o) { return o[2]; }); return '<div class="bd-of-seg' + (ic ? " is-icons" : "") + '">' + opts.map(function (o) { return '<button data-do="' + act + '" data-v="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) ? ' class="is-on"' : "") + (o[2] ? ' aria-label="' + esc(o[1]) + '" title="' + esc(o[1]) + '">' + MS(o[2]) : ">" + esc(o[1])) + "</button>"; }).join("") + "</div>"; }
 function txt(set, v, ph, wide) { return '<input type="text" class="bd-of-in' + (wide ? " is-wide" : "") + '" data-set="' + set + '" value="' + esc(v) + '" placeholder="' + esc(ph || "") + '">'; }
 function num(set, v, ph) { return '<input type="text" inputmode="decimal" class="bd-of-in is-num" data-set="' + set + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(ph || "") + '">'; }
