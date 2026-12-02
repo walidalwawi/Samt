@@ -200,9 +200,8 @@ sayDraw();
 function sideHTML() {
 var cur = (window.BD_SITES || []).filter(function (s) { return E.REPO && E.REPO.repo === s.repo; })[0] || { name: site().name };
 /* THE TREE SITS ABOVE THE TIMELINE (Walid, 2 Dec): tree and timeline are one column on the right; the tools stand alone on the left */
-var h = '<div class="bd-of-stree" id="bd-of-stree"></div>';
-/* + PAGE AND + SHEET SIT EITHER SIDE OF THE RED LINE, AS ICONS ON FADED RED */
-h += '<div class="bd-of-add"><button class="bd-of-addb is-pg" data-do="add-page" aria-label="Add a page" title="Add a page">' + MS("add") + MS("crop_portrait") + '</button><button class="bd-of-addb is-sh" data-do="add-sheet" aria-label="Add a sheet" title="Add a sheet">' + MS("add") + MS("crop_landscape") + '</button></div>';
+/* THE HEAD OF THE TIMELINE (Walid, 2 Dec, option H): the site, then + page and + sheet, on one row across the three columns; the red line hangs from the site */
+var h = '<div class="bd-of-add bd-of-thead"><button class="bd-of-site' + (U.pop ? " is-on" : "") + '" data-do="switch" aria-expanded="' + !!U.pop + '"><strong>' + esc(cur.name) + "</strong><span>" + esc(cur.domain || "") + '</span></button><button class="bd-of-addt" data-do="add-page">+ page</button><button class="bd-of-addt" data-do="add-sheet">+ sheet</button></div>';
 h += '<div class="bd-of-list" id="bd-of-list">' + listHTML() + "</div>";
 /* LIVE · NOTES · UNDO · REDO · DISCARD · PUBLISH UNDER THE TIMELINE */
 if (!DRW()) h += '<div class="bd-of-acts" id="bd-of-acts">' + actsHTML() + "</div>";
@@ -220,8 +219,8 @@ return h;
 /* THE SITE BUTTON: FULL WIDTH AT THE TOP OF THE TOOLS; TAPPED, THE SITE'S TOOLS TAKE OVER THE TOOLS PANEL (tap it again to go back) */
 function curSite() { return (window.BD_SITES || []).filter(function (x) { return E.REPO && E.REPO.repo === x.repo; })[0] || { name: site().name }; }
 function drawSite() {
-var b = $("bd-of-stree"), cur = curSite();
-if (b) { var tk = b.scrollTop; b.innerHTML = treeHTML(cur); b.scrollTop = tk; }
+var b = document.querySelector(".bd-of-site"), cur = curSite();
+if (b) { b.classList.toggle("is-on", !!U.pop); b.setAttribute("aria-expanded", !!U.pop); }
 $("bd-of-tools") && $("bd-of-tools").classList.toggle("is-site", !!U.pop);
 var sw = $("bd-of-swap");
 if (sw) sw.innerHTML = !U.pop ? "" : (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; }).map(function (x) { return '<button class="bd-of-siteopt" data-do="site-go" data-v="' + esc(x.repo) + '">Switch to ' + esc(x.name) + "<span>" + esc(x.domain) + "</span></button>"; }).join("");
@@ -384,6 +383,14 @@ if (isBlog(q)) { n = posts(q.id).length; return { act: "posts", lab: n + (n === 
 /* A LIBRARY OPENS NO PAGES, SO IT HAS NO STACK: ITS BOOK COUNT IS WRITTEN IN ITS OWN BOX (bookMark) */
 return null;
 }
+/* A PAGE CARRIES ONLY ITS NAME; A BLOG A TAG WITH ITS POSTS, A LIBRARY A TAG WITH ITS BOOKS (Walid, 2 Dec) */
+function pageTag(q) {
+var n;
+if (isBlog(q)) { n = posts(q.id).length; return '<button class="bd-of-ptag' + (U.tab === "posts" && U.blog === q.id ? " is-on" : "") + '" data-do="posts" data-v="' + q.id + '">' + n + (n === 1 ? " post" : " posts") + "</button>"; }
+var lb = libEl(q);
+if (lb) { n = (lb.props.items || []).length; return '<button class="bd-of-ptag is-books' + (U.tab === "books" && U.p === q.id ? " is-on" : "") + '" data-do="books" data-v="' + q.id + '">' + n + (n === 1 ? " book" : " books") + "</button>"; }
+return "";
+}
 function bookMark(q) { var lb = libEl(q); if (!lb) return ""; var n = (lb.props.items || []).length; return "<b>" + n + (n === 1 ? " book" : " books") + "</b>"; }
 /* THE TIMELINE IS A DIAGRAM, NOT A SCALE DRAWING (Walid, note 31): EVERY WINDOW IS ONE TILE (the same on desktop and phone), A FULL PAGE FILLS ITS TILE,
 A STRIP (a page under half a window) IS A THIRD OF A TILE. WHICH PAGE LIES WHERE, THEIR ORDER AND THE SCREEN'S PLACE STAY TRUE (from sheetGeo); THE MAP KEEPS THE TRUE SIZES */
@@ -423,35 +430,22 @@ var g = schem(geo(k)), left = LX + g.rect.l * m, w = (g.rect.r - g.rect.l) * m, 
 /* THE PLACEMAT: THE TWO WINDOWS THE SHEET CAN LIE ON (side by side for a sheet that spreads sideways, one above the other for a stacked one); THE SHEET LIES ON IT AT ITS TRUE PLACE */
 var mt = g.mat, off = Math.max(0, (g.rect.t - mt.t) * m);
 h += '<div class="bd-of-row' + (U.k === k.id && skOn() ? " is-sel" : "") + '" data-sheet="' + k.id + '">';
-h += '<div class="bd-of-cap" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + Math.max(8, left).toFixed(1) + 'px">' + esc(k.name || "Sheet") + "</div>";
+var kon = !U.pop && (U.k === k.id && skOn() || (k.pages || []).indexOf(U.p) > -1 || (k.pages || []).indexOf((page(U.p) || {}).parent) > -1);
+h += '<div class="bd-of-cap' + (kon ? " is-on" : "") + '" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + (LX - sw) + 'px">' + esc(k.name || "Sheet") + "</div>";
 h += '<div class="bd-of-hold"><div class="bd-of-mat" aria-hidden="true" style="left:' + (LX + mt.l * m).toFixed(1) + "px;top:0;width:" + ((mt.r - mt.l) * m).toFixed(1) + "px;height:" + ((mt.b - mt.t) * m).toFixed(1) + 'px"></div><div class="bd-of-mini" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + left.toFixed(1) + "px;margin-top:" + off.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + Math.max(10, hh).toFixed(1) + "px;margin-bottom:" + Math.max(0, (mt.b - g.rect.b) * m).toFixed(1) + 'px">';
 g.slots.forEach(function (sl) {
 var b = sl.box, q = sl.q, off = b.r <= 1 || b.l >= T0.w - 1 || b.b <= 1 || b.t >= T0.h - 1;
-h += '<div class="bd-of-p' + (U.p === q.id && !skOn() ? " is-sel" : "") + (off ? " is-off" : "") + '" data-drag="page" data-pg="' + q.id + '" style="left:' + ((b.l - g.rect.l) * m + 2).toFixed(1) + "px;top:" + ((b.t - g.rect.t) * m + 2).toFixed(1) + "px;width:" + Math.max(6, (b.r - b.l) * m - 6).toFixed(1) + "px;height:" + Math.max(6, (b.b - b.t) * m - 6).toFixed(1) + 'px">' + (E.sheetPin(k) === q.id ? '<span class="bd-of-pin" title="Always on screen">' + MS("push_pin") + "</span>" : "") + '<span class="bd-of-pl">' + esc(nameOf(q)) + (isBlog(q) ? "<b>blog</b>" : bookMark(q)) + "</span></div>";
+h += '<div class="bd-of-p' + (U.p === q.id && !skOn() ? " is-sel" : "") + (off ? " is-off" : "") + '" data-drag="page" data-pg="' + q.id + '" style="left:' + ((b.l - g.rect.l) * m + 2).toFixed(1) + "px;top:" + ((b.t - g.rect.t) * m + 2).toFixed(1) + "px;width:" + Math.max(6, (b.r - b.l) * m - 6).toFixed(1) + "px;height:" + Math.max(6, (b.b - b.t) * m - 6).toFixed(1) + 'px">' + (E.sheetPin(k) === q.id ? '<span class="bd-of-pin" title="Always on screen">' + MS("push_pin") + "</span>" : "") + '<span class="bd-of-pl">' + esc(nameOf(q)) + "</span>" + pageTag(q) + "</div>";
 });
 h += "</div>";
-/* A BLOG'S POSTS HANG STRAIGHT OFF ITS PAGE, ACROSS THE SHEET'S DIRECTION: BESIDE IT ON A VERTICAL SHEET, BELOW IT ON A SIDEWAYS ONE */
-var under1 = false;
-g.slots.forEach(function (sl) {
-var st = stackOf(sl.q);
-if (!st) return;
-var b = sl.box, sel = st.sel, lab = st.lab, stH = 22;
-var bl = left + (b.l - g.rect.l) * m + 2, bw = 58;
-/* A SHEET OF STACKED PAGES (VERTICAL) HANGS ITS POSTS TO THE SIDE; SIDE-BY-SIDE PAGES HANG THEM BELOW, WHEN NO OTHER PAGE LIES UNDER IT */
-var free = g.ax === "x" && !g.slots.some(function (o) { return o !== sl && o.box.t >= b.b - 1 && o.box.l < b.r - 1 && o.box.r > b.l + 1; });
-if (free) { under1 = true; h += '<button class="bd-of-stack is-below' + sel + '" data-do="' + st.act + '" data-v="' + sl.q.id + '" style="--lk:' + (Math.max(0, (mt.b - g.rect.b) * m) + 14).toFixed(1) + "px;left:" + bl.toFixed(1) + "px;top:" + (off + Math.max(10, hh) + Math.max(0, (mt.b - g.rect.b) * m) + 14).toFixed(1) + "px;width:" + bw.toFixed(1) + "px;height:" + stH.toFixed(1) + 'px">' + lab + "</button>"; return; }
-var sw2 = bw, onL = left >= sw2 + 26, top = off + (b.t - g.rect.t) * m + 2 + Math.max(0, ((b.b - b.t) * m - 6 - stH) / 2);
-var x = onL ? left - 18 - sw2 : left + w + 18;
-h += '<button class="bd-of-stack is-side' + (onL ? " is-l" : " is-r") + sel + '" data-do="' + st.act + '" data-v="' + sl.q.id + '" style="left:' + x.toFixed(1) + "px;top:" + top.toFixed(1) + "px;width:" + sw2.toFixed(1) + "px;height:" + stH.toFixed(1) + 'px">' + lab + "</button>";
-});
-if (under1) h += '<div class="bd-of-stackroom" style="height:' + (22 + 20).toFixed(1) + 'px"></div>';
 h += "</div></div>";
 });
 h += '<div class="bd-of-under" data-under="1">';
+/* A PAGE UNDERNEATH IS DRAWN AT ITS TRUE SIZE AND PLACE (its margins) INSIDE A FAINT DOTTED WINDOW: the most it could fill (Walid, 2 Dec) */
+var V0 = V();
 under().forEach(function (q) {
-h += '<div class="bd-of-u' + (U.p === q.id ? " is-sel" : "") + '" data-drag="page" data-pg="' + q.id + '" style="width:' + sw.toFixed(1) + "px;height:" + sh.toFixed(1) + 'px">' + esc(nameOf(q)) + (bookMark(q) ? '<span class="bd-of-pl">' + bookMark(q) + "</span>" : "") + "</div>";
-var st = stackOf(q);
-if (st) h += '<button class="bd-of-stack' + st.sel + '" data-do="' + st.act + '" data-v="' + q.id + '" style="width:58px;height:22px">' + st.lab + "</button>";
+var bx = looseBox(q), fx = sw / V0.w, fy = sh / V0.h, l = bx.l * fx, t = bx.t * fy, w = Math.max(8, (bx.r - bx.l) * fx), hh = Math.max(8, (bx.b - bx.t) * fy), big = w >= 64;
+h += '<div class="bd-of-u" data-drag="page" data-pg="' + q.id + '" style="width:' + sw.toFixed(1) + "px;height:" + sh.toFixed(1) + 'px"><div class="bd-of-ub' + (U.p === q.id ? " is-sel" : "") + '" style="left:' + l.toFixed(1) + "px;top:" + t.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + hh.toFixed(1) + 'px">' + (big ? '<span class="bd-of-pl">' + esc(nameOf(q)) + "</span>" + pageTag(q) : "") + "</div>" + (big ? "" : '<span class="bd-of-ul" style="right:' + (sw - l + 6).toFixed(1) + "px;top:" + (t + hh / 2).toFixed(1) + 'px">' + esc(nameOf(q)) + "</span>") + "</div>";
 });
 return h + "</div>";
 }
@@ -486,7 +480,7 @@ lo = Math.min(lo, r.left - r0.left); hi = Math.max(hi, r.right - r0.left);
 /* THE RED LINE STAYS PUT WHEN YOU SWITCH DESKTOP ↔ PHONE: the timeline is centred on what BOTH layouts need (the other one is drawn unseen and measured), and on the + buttons */
 var meas = function (root) { Array.prototype.forEach.call(root.querySelectorAll(".bd-of-mini, .bd-of-mat, .bd-of-stack, .bd-of-cap, .bd-of-u"), function (e) { var r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return; lo = Math.min(lo, r.left - r0.left); hi = Math.max(hi, r.right - r0.left); }); };
 /* (Walid, 1 Dec night: no unused band at the screen edge — the column now fits the layout shown, so the red line may shift when Desktop ↔ Phone changes) */
-Array.prototype.forEach.call(side.querySelectorAll(".bd-of-addb"), function (e) { var r = e.getBoundingClientRect(); if (r.width) { lo = Math.min(lo, r.left - r0.left); hi = Math.max(hi, r.right - r0.left); } });
+Array.prototype.forEach.call(side.querySelectorAll(".bd-of-addb, .bd-of-thead"), function (e) { var r = e.getBoundingClientRect(); if (r.width) { lo = Math.min(lo, r.left - r0.left); hi = Math.max(hi, r.right - r0.left); } });
 if (!(hi > lo)) return;
 /* NOTHING OUTSIDE ITS COLUMN: when the timeline needs more room than its column (a two-window sheet on a narrow iPad), the column widens to fit and the map gives way */
 var app = side.closest(".bd-of-app"), need = Math.ceil(hi - lo + 24);
@@ -2389,7 +2383,7 @@ var f = DO[b.getAttribute("data-do")];
 if (!f && /^bs\./.test(b.getAttribute("data-do"))) { var bp = b.getAttribute("data-do"); f = function (v) { change(function () { setPath(bp, v); }); }; }
 if (f) f(b.getAttribute("data-v"));
 /* Walid: a sheet goes to Flat, a page (or its posts / books) to Isolate; Explode stays */
-if (f && b.closest(".bd-of-tree") && /^(sheet|page|posts|books|under)$/.test(b.getAttribute("data-do")) && stNow() !== "explode") { var want = b.getAttribute("data-do") === "sheet" ? "flat" : "isolate"; if (stNow() !== want) { stGo(want); heads(); } }
+if (f && b.closest(".bd-of-tree, .bd-of-ptag") && /^(sheet|page|posts|books|under)$/.test(b.getAttribute("data-do")) && stNow() !== "explode") { var want = b.getAttribute("data-do") === "sheet" ? "flat" : "isolate"; if (stNow() !== want) { stGo(want); heads(); } }
 });
 document.addEventListener("mousedown", function (ev) { if (ev.target.closest("[data-cmd], [data-do=link]")) ev.preventDefault(); });
 
@@ -2515,7 +2509,7 @@ DRAG = { type: "h", kind: a[0], side: a[1], x: ev.clientX, y: ev.clientY, t: T, 
 ev.preventDefault();
 return;
 }
-if (dEl) DRAG = { type: dEl.getAttribute("data-drag"), id: dEl.getAttribute("data-pg") || dEl.getAttribute("data-id"), x: ev.clientX, y: ev.clientY, moved: false };
+if (dEl && !ev.target.closest("[data-do]")) DRAG = { type: dEl.getAttribute("data-drag"), id: dEl.getAttribute("data-pg") || dEl.getAttribute("data-id"), x: ev.clientX, y: ev.clientY, moved: false };
 });
 function target(ev) {
 var el = document.elementFromPoint(ev.clientX, ev.clientY);

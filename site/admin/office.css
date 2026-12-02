@@ -3692,6 +3692,205 @@ padding: 16px 16px 16px 0;
 html.is-th-draw .bd-of-side > .bd-of-acts {
 margin-right: 0;
 }
+/* THE TIMELINE AS ONE DRAWING (Walid, 2 Dec, option H): the site heads it with + page and + sheet beside it; no tree, no mat; a sheet is named by a small label and drawn as one outline round its pages; a faint dotted frame is the most it could fill; a page carries only its name, a blog a posts tag, a library a books tag; a page underneath lies at its true size in a dotted window */
+html .bd-of-side > .bd-of-list,
+html .bd-of-side > .bd-of-add.bd-of-thead {
+background: none !important;
+box-shadow: none !important;
+}
+html .bd-of-side > .bd-of-add.bd-of-thead {
+position: relative;
+display: flex;
+align-items: center;
+gap: var(--of-s2);
+width: 336px;
+height: auto;
+margin: 0 0 16px calc(4px + var(--of-dx, 0px));
+padding: 0;
+border-radius: 0;
+}
+html .bd-of-side > .bd-of-add.bd-of-thead::after {
+content: "";
+position: absolute;
+left: 108.75px;
+top: calc(100% - 4px);
+width: 8px;
+height: 8px;
+border-radius: 50%;
+background: var(--of-red);
+}
+html .bd-of-side > .bd-of-add.bd-of-thead::before {
+content: "";
+position: absolute;
+left: 112px;
+top: 100%;
+bottom: auto;
+width: 1.5px;
+height: 16px;
+background: var(--of-red);
+}
+.bd-of-site {
+display: flex;
+flex: 1 1 auto;
+align-items: center;
+gap: var(--of-s2);
+min-width: 0;
+height: var(--of-ctl);
+padding: 0 12px;
+border: 1.5px solid var(--of-red);
+border-radius: var(--of-cr);
+background: var(--of-card);
+font-family: inherit;
+font-size: var(--of-fs);
+font-weight: 500;
+line-height: 1;
+color: var(--of-ink);
+white-space: nowrap;
+overflow: hidden;
+}
+.bd-of-site strong {
+font-weight: 500;
+}
+.bd-of-site span {
+font-size: var(--of-fs-s);
+font-weight: 400;
+color: var(--of-mute);
+overflow: hidden;
+text-overflow: ellipsis;
+}
+.bd-of-site.is-on {
+background: var(--of-red);
+color: #fff;
+}
+.bd-of-site.is-on span {
+color: rgba(255, 255, 255, 0.8);
+}
+.bd-of-addt {
+flex: none;
+height: var(--of-ctl);
+padding: 0 12px;
+border: 0;
+border-radius: var(--of-cr);
+background: var(--of-track, #f1f1ef);
+font-family: inherit;
+font-size: var(--of-fs);
+font-weight: 500;
+line-height: 1;
+color: var(--of-ink);
+white-space: nowrap;
+}
+html .bd-of-side .bd-of-list .bd-of-cap {
+padding: 0 0 6px;
+font: 500 var(--of-fs-s) / 16px var(--of-mono, ui-monospace, monospace);
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(--of-mute);
+}
+html .bd-of-side .bd-of-list .bd-of-cap.is-on {
+color: var(--of-red);
+}
+html .bd-of-side .bd-of-list .bd-of-mini {
+border: 1.5px solid var(--of-ink);
+border-radius: 4px;
+background: transparent;
+box-shadow: none;
+}
+html .bd-of-side .bd-of-list .bd-of-row.is-sel .bd-of-mini,
+html .bd-of-side .bd-of-list .bd-of-row:has(.bd-of-cap.is-on) .bd-of-mini {
+border-color: var(--of-red);
+}
+html .bd-of-side .bd-of-list .bd-of-row.is-drop .bd-of-mini {
+box-shadow: 0 0 0 2.5px var(--of-red);
+}
+html .bd-of-side .bd-of-list .bd-of-mat {
+border: 1px dotted #9a9a9e;
+border-radius: 3px;
+background: none;
+}
+html .bd-of-side .bd-of-list .bd-of-bcol {
+border-color: transparent;
+}
+html .bd-of-side .bd-of-list .bd-of-p {
+border: 1px solid rgba(20, 20, 20, 0.35);
+border-radius: 3px;
+background: #fff;
+padding: 6px 7px;
+font-family: inherit;
+font-size: var(--of-fs-s);
+font-weight: 500;
+line-height: 1.25;
+color: var(--of-ink);
+}
+html .bd-of-side .bd-of-list .bd-of-p.is-off {
+border-style: dashed;
+background: #fafaf8;
+color: var(--of-mute);
+opacity: 1;
+}
+html .bd-of-side .bd-of-list .bd-of-p.is-sel,
+html .bd-of-side .bd-of-list .bd-of-ub.is-sel {
+border-color: var(--of-red);
+background: var(--of-red);
+color: #fff;
+}
+.bd-of-ptag {
+position: absolute;
+left: 6px;
+bottom: 8px;
+padding: 4px 6px;
+border: 0;
+border-radius: 3px;
+background: var(--of-ink);
+color: #fff;
+font-family: inherit;
+font-size: var(--of-fs-s);
+font-weight: 600;
+line-height: 1;
+white-space: nowrap;
+box-shadow: 2px 2px 0 #9a9a9e, 4px 4px 0 #cfcfcf;
+}
+.bd-of-p.is-sel .bd-of-ptag,
+.bd-of-ub.is-sel .bd-of-ptag,
+.bd-of-ptag.is-on {
+background: #fff;
+color: var(--of-red);
+box-shadow: 2px 2px 0 rgba(255, 255, 255, 0.55), 4px 4px 0 rgba(255, 255, 255, 0.3);
+}
+html .bd-of-side .bd-of-list .bd-of-u {
+position: relative;
+padding: 0;
+border: 1px dotted #9a9a9e;
+border-left: 0;
+border-radius: 0 3px 3px 0;
+background: none;
+overflow: visible;
+}
+.bd-of-ub {
+position: absolute;
+box-sizing: border-box;
+padding: 6px 7px;
+border: 1px solid rgba(4, 0, 246, 0.35);
+border-color: color-mix(in srgb, var(--of-red) 35%, transparent);
+border-radius: 2px;
+background: repeating-linear-gradient(135deg, #fff 0 5px, color-mix(in srgb, var(--of-red) 12%, #fff) 5px 6px);
+font-family: inherit;
+font-size: var(--of-fs-s);
+font-weight: 500;
+line-height: 1.25;
+color: var(--of-ink);
+overflow: hidden;
+}
+.bd-of-ul {
+position: absolute;
+transform: translateY(-50%);
+font-family: inherit;
+font-size: var(--of-fs-s);
+font-weight: 500;
+line-height: 1.2;
+color: var(--of-ink);
+white-space: nowrap;
+pointer-events: none;
+}
 @media (hover: hover) and (pointer: fine) {
 .bd-of-app .bd-of-chip:not(.is-on):not(.is-main):not(:disabled):hover,
 .bd-of-app .bd-of-cr:not(.is-on):hover {

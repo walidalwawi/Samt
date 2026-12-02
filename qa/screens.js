@@ -58,7 +58,7 @@ const click=(p,sel,i)=>p.evaluate(([sel,i])=>{const l=[...document.querySelector
 const view=v=>p=>click(p,'[data-do=st][data-v="'+v+'"]');
 const tab=v=>async p=>{if(!await click(p,'[data-do=st][data-v=flat]'))return false;await W(900);if(!await click(p,'.bd-of-mp',0))return false;await W(900);await click(p,'.bd-of-mp',0);await W(900); /* the first tap picks the sheet, the second its page */return click(p,'[data-do=ttab][data-v='+v+']');};
 /* THE SITE IS CHOSEN ON LOAD; TAP THE TREE'S ROOT ONLY IF IT IS NOT */
-const siteOn=p=>p.evaluate(()=>{if(document.querySelector('.bd-of-tn.is-root.is-on'))return true;const e=document.querySelector('[data-do=switch]');if(!e)return false;e.click();return true;});
+const siteOn=p=>p.evaluate(()=>{if(document.querySelector('.bd-of-site.is-on,.bd-of-tn.is-root.is-on'))return true;const e=document.querySelector('[data-do=switch]');if(!e)return false;e.click();return true;});
 const STATES=[
 {id:'explode',go:view('explode')},
 {id:'flat',go:view('flat')},
@@ -66,7 +66,7 @@ const STATES=[
 {id:'window editing',go:view('win-edit')},
 {id:'window looking',go:view('win-view')},
 {id:'cover',go:view('cover-view')},
-{id:'sheet chosen',go:p=>click(p,'.bd-of-tree [data-do=sheet],.bd-of-list [data-do=sheet]')},
+{id:'sheet chosen',go:p=>p.evaluate(()=>{const e=document.querySelector('.bd-of-list .bd-of-cap');if(!e)return false;const r=e.getBoundingClientRect(),o={bubbles:true,clientX:r.left+4,clientY:r.top+4,pointerId:1};e.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));return true;})},
 {id:'page · look',go:tab('look')},
 {id:'page · space',go:tab('space')},
 {id:'page · content',go:tab('content')},
