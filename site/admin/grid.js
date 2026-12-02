@@ -5876,7 +5876,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#15803d";
+var BD_BUILD = "#0e7490";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;
@@ -7594,7 +7594,9 @@ var L = ax === "x" ? v.w : v.h;
 var C = ax === "x" ? v.h : v.w;
 var pages = phone && sheetRev(k) ? sheetPanes(k, true) : (k.pages || []).map(sheetPage).filter(Boolean);
 var N = Math.max(1, pages.length);
-var star = layStar(k, phone);
+/* THE SCREEN'S PAGE IS COUNTED IN THE ORDER DRAWN: ON A PHONE WITH ITS TWO PAGES SWAPPED (revM) THE ★ PAGE IS FOUND IN THE SWAPPED ORDER, NOT THE DESKTOP ONE */
+var sid = k.rest === "peek" ? (sheetStrip(k) || {}).id : sheetMain(k, phone);
+var star = Math.max(0, pages.map(function (q) { return q.id; }).indexOf(sid));
 var ins = sheetBoxIns(k, n, phone);
 var m = {};
 ["l", "r", "t", "b"].forEach(function (s) { m[s] = layM(v, phone, k.box, s); });
