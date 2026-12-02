@@ -384,16 +384,23 @@ return null;
 function bookMark(q) { var lb = libEl(q); if (!lb) return ""; var n = (lb.props.items || []).length; return "<b>" + n + (n === 1 ? " book" : " books") + "</b>"; }
 /* THE TIMELINE IS A DIAGRAM, NOT A SCALE DRAWING (Walid, note 31): EVERY WINDOW IS ONE TILE (the same on desktop and phone), A FULL PAGE FILLS ITS TILE,
 A STRIP (a page under half a window) IS A THIRD OF A TILE. WHICH PAGE LIES WHERE, THEIR ORDER AND THE SCREEN'S PLACE STAY TRUE (from sheetGeo); THE MAP KEEPS THE TRUE SIZES */
-var TILE = { w: 96, h: 60 };
+/* A PHONE'S WINDOW IS A LITTLE NARROWER THAN A DESKTOP'S (Walid, 2 Dec), SO ITS TILE IS TOO */
+var TILES = { desk: { w: 112, h: 100 }, phone: { w: 92, h: 100 } };
+function tile() { return phone() ? TILES.phone : TILES.desk; }
 function schem(g) {
-var v = V(), T = TILE, x = g.ax === "x";
+var v = V(), T = tile(), x = g.ax === "x";
+/* EVERY WINDOW IS FOUR STRIPS EACH WAY (Walid, 2 Dec): a page under half a window = 1 strip, exactly half = 2, over half but not full = 3, full = 4; the same along and across the sheet */
+var quarter = function (f) { return f >= 0.97 ? 4 : f > 0.53 ? 3 : f >= 0.47 ? 2 : 1; };
 var one = function (a, b, V1, T1) {
-var c = Math.floor((a + b) / 2 / V1), f = (b - a) / V1, len = f >= 0.5 ? T1 : Math.max(26, T1 / 3);
+var c = Math.floor((a + b) / 2 / V1), f = (b - a) / V1, len = quarter(f) / 4 * T1;
 var s0 = Math.abs(a - c * V1) < 2 ? c * T1 : Math.abs(b - (c + 1) * V1) < 2 ? (c + 1) * T1 - len : c * T1 + (a - c * V1) / V1 * T1;
+var q4 = T1 / 4, c0 = c * T1;
+s0 = c0 + Math.round((s0 - c0) / q4) * q4;
+s0 = Math.min(Math.max(s0, c0), c0 + T1 - len);
 return [s0, s0 + len];
 };
 var slots = g.slots.map(function (sl) {
-var b = sl.box, h = x ? one(b.l, b.r, v.w, T.w) : [0, T.w], w = x ? [0, T.h] : one(b.t, b.b, v.h, T.h);
+var b = sl.box, h = one(b.l, b.r, v.w, T.w), w = one(b.t, b.b, v.h, T.h);
 return { q: sl.q, box: { l: h[0], r: h[1], t: w[0], b: w[1] } };
 });
 var r = { l: 1e9, r: -1e9, t: 1e9, b: -1e9 };
@@ -404,8 +411,9 @@ mt.r = mt.l + (x ? 2 : 1) * T.w; mt.b = mt.t + (x ? 1 : 2) * T.h;
 return { ax: g.ax, rect: r, slots: slots, mat: mt };
 }
 function listHTML() {
-var m = 1, sw = TILE.w, sh = TILE.h;
-var h = '<div class="bd-of-redline" aria-hidden="true"></div>';
+var m = 1, T0 = tile(), sw = T0.w, sh = T0.h;
+/* THE SCREEN IS A LANE, ONE WINDOW WIDE (Walid, 2 Dec): the red line is its left edge, a dotted line its right edge, a faint wash between; a page outside the lane is off the screen and is drawn faded and dashed */
+var h = '<div class="bd-of-lane" aria-hidden="true" style="width:' + sw + 'px"></div><div class="bd-of-redline" aria-hidden="true"></div>';
 K().forEach(function (k) {
 var g = schem(geo(k)), left = LX + g.rect.l * m, w = (g.rect.r - g.rect.l) * m, hh = (g.rect.b - g.rect.t) * m;
 /* THE PLACEMAT: THE TWO WINDOWS THE SHEET CAN LIE ON (side by side for a sheet that spreads sideways, one above the other for a stacked one); THE SHEET LIES ON IT AT ITS TRUE PLACE */
@@ -414,8 +422,8 @@ h += '<div class="bd-of-row' + (U.k === k.id && skOn() ? " is-sel" : "") + '" da
 h += '<div class="bd-of-cap" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + Math.max(8, left).toFixed(1) + 'px">' + esc(k.name || "Sheet") + "</div>";
 h += '<div class="bd-of-hold"><div class="bd-of-mat" aria-hidden="true" style="left:' + (LX + mt.l * m).toFixed(1) + "px;top:0;width:" + ((mt.r - mt.l) * m).toFixed(1) + "px;height:" + ((mt.b - mt.t) * m).toFixed(1) + 'px"></div><div class="bd-of-mini" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + left.toFixed(1) + "px;margin-top:" + off.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + Math.max(10, hh).toFixed(1) + "px;margin-bottom:" + Math.max(0, (mt.b - g.rect.b) * m).toFixed(1) + 'px">';
 g.slots.forEach(function (sl) {
-var b = sl.box, q = sl.q;
-h += '<div class="bd-of-p' + (U.p === q.id && !skOn() ? " is-sel" : "") + '" data-drag="page" data-pg="' + q.id + '" style="left:' + ((b.l - g.rect.l) * m + 2).toFixed(1) + "px;top:" + ((b.t - g.rect.t) * m + 2).toFixed(1) + "px;width:" + Math.max(6, (b.r - b.l) * m - 6).toFixed(1) + "px;height:" + Math.max(6, (b.b - b.t) * m - 6).toFixed(1) + 'px">' + (E.sheetPin(k) === q.id ? '<span class="bd-of-pin" title="Always on screen">' + MS("push_pin") + "</span>" : "") + '<span class="bd-of-pl">' + esc(nameOf(q)) + (isBlog(q) ? "<b>blog</b>" : bookMark(q)) + "</span></div>";
+var b = sl.box, q = sl.q, off = b.r <= 1 || b.l >= T0.w - 1 || b.b <= 1 || b.t >= T0.h - 1;
+h += '<div class="bd-of-p' + (U.p === q.id && !skOn() ? " is-sel" : "") + (off ? " is-off" : "") + '" data-drag="page" data-pg="' + q.id + '" style="left:' + ((b.l - g.rect.l) * m + 2).toFixed(1) + "px;top:" + ((b.t - g.rect.t) * m + 2).toFixed(1) + "px;width:" + Math.max(6, (b.r - b.l) * m - 6).toFixed(1) + "px;height:" + Math.max(6, (b.b - b.t) * m - 6).toFixed(1) + 'px">' + (E.sheetPin(k) === q.id ? '<span class="bd-of-pin" title="Always on screen">' + MS("push_pin") + "</span>" : "") + '<span class="bd-of-pl">' + esc(nameOf(q)) + (isBlog(q) ? "<b>blog</b>" : bookMark(q)) + "</span></div>";
 });
 h += "</div>";
 /* A BLOG'S POSTS HANG STRAIGHT OFF ITS PAGE, ACROSS THE SHEET'S DIRECTION: BESIDE IT ON A VERTICAL SHEET, BELOW IT ON A SIDEWAYS ONE */

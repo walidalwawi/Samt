@@ -270,6 +270,22 @@ background: linear-gradient(var(--of-red), var(--of-red)) top / 100% calc(100% -
 pointer-events: none;
 z-index: 2;
 }
+/* SCREEN LANE (2 Dec): one window wide, right of the red line; a page outside it is off the screen */
+.bd-of-lane {
+position: absolute;
+left: 116px;
+top: 0;
+bottom: 0;
+background: color-mix(in srgb, var(--of-red) 5%, transparent);
+border-right: 1px dashed color-mix(in srgb, var(--of-red) 55%, transparent);
+pointer-events: none;
+mix-blend-mode: multiply;
+z-index: 1;
+}
+.bd-of-p.is-off:not(.is-sel) {
+border-style: dashed;
+opacity: 0.55;
+}
 .bd-of-row {
 position: relative;
 margin: 0 0 16px;
@@ -2678,6 +2694,9 @@ position: relative;
 left: var(--of-dx, 0px);
 }
 .bd-of-side .bd-of-redline {
+left: calc(116px + var(--of-dx, 0px));
+}
+.bd-of-side .bd-of-lane {
 left: calc(116px + var(--of-dx, 0px));
 }
 .bd-of-side > .bd-of-add .bd-of-addb.is-pg {
