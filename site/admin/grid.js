@@ -2358,13 +2358,17 @@ ins = ins || { top: 0, right: 0, bottom: 0, left: 0 };
 var def = { t: "var(--bd-wt)", r: "var(--bd-wr)", b: "var(--bd-wb)", l: "var(--bd-wl)" };
 var d = [];
 var sideM = false;
+/* A LOOSE PAGE (Walid, 3 Dec): its margins are measured from the window's edges, as drawn in the office, never added to a pinned strip; with a top and a bottom margin it is exactly that tall (its content scrolls past) */
+var loose = !onSh && passed && !q.parent && layersOn();
+var lm = {};
 BOX_SIDES.forEach(function (sd) {
 var M = noMargin ? null : boxLen(boxVal(b, "m" + sd[0], phone), sd[0]);
 var P = boxLen(boxVal(b, "p" + sd[0], phone), sd[0]);
 var I = ins[sd[1]] || 0;
 if (M != null) {
 anyM = true;
-d.push("margin-" + sd[1] + ": " + (I ? "calc(" + I + "px" + pinGrow(sd[1], phone) + " + " + M + ")" : M) + ";");
+d.push("margin-" + sd[1] + ": " + (I && !loose ? "calc(" + I + "px" + pinGrow(sd[1], phone) + " + " + M + ")" : M) + ";");
+if (loose) lm[sd[0]] = M;
 if (sd[0] === "l" || sd[0] === "r") sideM = true;
 if (P == null && I) d.push("padding-" + sd[1] + ": " + def[sd[0]] + ";");
 }
@@ -2373,6 +2377,7 @@ else if (onSh && passed) d.push("padding-" + sd[1] + ": " + (I ? "calc(" + I + "
 else if (!onSh && M == null && I) d.push("padding-" + sd[1] + ": calc(" + I + "px" + pinGrow(sd[1], phone) + " + " + def[sd[0]] + ");");
 });
 var w = boxLen(boxVal(b, "maxW", phone), "l");
+if (loose && lm.t != null && lm.b != null && !b.fit) d.push("box-sizing: border-box;", "min-height: calc(" + (BOX_VIEW ? BOX_VIEW.h + "px" : "var(--bd-vh, 1vh) * 100") + " - " + lm.t + " - " + lm.b + ");");
 if (sideM) d.push("width: auto;");
 if (w) d.push("max-width: " + w + ";");
 if (w && onSh && !anyM) d.push("margin: 0;");
@@ -5876,7 +5881,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#0e7490";
+var BD_BUILD = "#a16207";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;
