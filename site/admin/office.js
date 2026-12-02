@@ -422,8 +422,6 @@ var mt = g.mat, off = Math.max(0, (g.rect.t - mt.t) * m);
 h += '<div class="bd-of-row' + (U.k === k.id && skOn() ? " is-sel" : "") + '" data-sheet="' + k.id + '">';
 h += '<div class="bd-of-cap" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + Math.max(8, left).toFixed(1) + 'px">' + esc(k.name || "Sheet") + "</div>";
 h += '<div class="bd-of-hold"><div class="bd-of-mat" aria-hidden="true" style="left:' + (LX + mt.l * m).toFixed(1) + "px;top:0;width:" + ((mt.r - mt.l) * m).toFixed(1) + "px;height:" + ((mt.b - mt.t) * m).toFixed(1) + 'px"></div><div class="bd-of-mini" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + left.toFixed(1) + "px;margin-top:" + off.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + Math.max(10, hh).toFixed(1) + "px;margin-bottom:" + Math.max(0, (mt.b - g.rect.b) * m).toFixed(1) + 'px">';
-/* WHICH WAY IT SLIDES OUT: a small mark on the edge it leaves by (not on a sheet held by a pinned page) */
-if (!E.sheetPin(k, phone())) { var ed = (phone() ? k.edgeM : k.edge) || k.edge || "left"; h += '<span class="bd-of-out is-' + ed + '" aria-hidden="true" title="Slides out to the ' + ed + '"></span>'; }
 g.slots.forEach(function (sl) {
 var b = sl.box, q = sl.q, off = b.r <= 1 || b.l >= T0.w - 1 || b.b <= 1 || b.t >= T0.h - 1;
 h += '<div class="bd-of-p' + (U.p === q.id && !skOn() ? " is-sel" : "") + (off ? " is-off" : "") + '" data-drag="page" data-pg="' + q.id + '" style="left:' + ((b.l - g.rect.l) * m + 2).toFixed(1) + "px;top:" + ((b.t - g.rect.t) * m + 2).toFixed(1) + "px;width:" + Math.max(6, (b.r - b.l) * m - 6).toFixed(1) + "px;height:" + Math.max(6, (b.b - b.t) * m - 6).toFixed(1) + 'px">' + (E.sheetPin(k) === q.id ? '<span class="bd-of-pin" title="Always on screen">' + MS("push_pin") + "</span>" : "") + '<span class="bd-of-pl">' + esc(nameOf(q)) + (isBlog(q) ? "<b>blog</b>" : bookMark(q)) + "</span></div>";
@@ -2576,20 +2574,18 @@ else if (t.under) t.under.classList.add("is-drop");
 /* A SHEET DRAGGED SIDEWAYS BY MORE THAN HALF A TILE GOES TO THAT SIDE COLUMN */
 function bleedTo(ev, d) {
 var dx = ev.clientX - d.x, dy = ev.clientY - d.y;
-return d.type === "sheet" && Math.abs(dx) > tile().w / 2 && Math.abs(dx) > Math.abs(dy) * 1.5 ? (dx < 0 ? "left" : "right") : "";
+var k = d.type === "sheet" && sheet(d.id);
+return k && (k.pages || []).length === 2 && E.sheetAx(k, phone()) === "x" && Math.abs(dx) > tile().w / 2 && Math.abs(dx) > Math.abs(dy) * 1.5 ? (dx < 0 ? "left" : "right") : "";
 }
-/* BLEED: the page that is off the screen lies on that side (the screen keeps its page), and the sheet slides in and out on that side (Walid, 2 Dec). Desktop and phone each keep their own: the desktop swaps the page order (and the phone's swap flag with it, so the phone stays as it was); the phone only swaps its own. */
+/* BLEED (Walid, 2 Dec): on a sideways sheet with two pages, the page that starts on the screen stays in the screen column and the other page moves to the side it is dropped on. Its side alone decides the slide (on the left = the sheet slides right to bring it in). Desktop swaps the page order (and the phone's swap flag with it, so the phone stays as it was); the phone only swaps its own. Any other sheet is left as it is. */
 function bleed(k, side) {
 if (!k) return;
-var ph = phone(), two = (k.pages || []).length === 2 && E.sheetAx(k, ph) === "x";
-change(function () {
-if (two) {
+var ph = phone();
+if ((k.pages || []).length !== 2 || E.sheetAx(k, ph) !== "x") return;
 var star = E.sheetMain(k, ph) || k.pages[0], order = ph && E.sheetRev(k) ? k.pages.slice().reverse() : k.pages.slice(), want = side === "right" ? 0 : 1;
-if (order.indexOf(star) !== want) { if (ph) k.revM = !k.revM; else { k.pages.reverse(); if (k.pages.length === 2) k.revM = !k.revM; } }
-}
-if (ph) k.edgeM = side; else k.edge = side;
-}, true);
-say((k.name || "Sheet") + (two ? " bleeds to the " + side + " and" : "") + " slides out to the " + side);
+if (order.indexOf(star) === want) return;
+change(function () { if (ph) k.revM = !k.revM; else { k.pages.reverse(); k.revM = !k.revM; } }, true);
+say(nameOf(page(order[1 - order.indexOf(star)])) + " now lies to the " + side);
 }
 function endDrag(ev) {
 if (!DRAG) return;
