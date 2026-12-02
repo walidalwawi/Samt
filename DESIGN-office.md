@@ -2,13 +2,14 @@
 
 Read DESIGN.md first; this file only adds what belongs to the office. Same copy in Samt and Walidalwawi.
 
-## Tokens (office.css :root)
+## Tokens (office.css :root) · the shared industry set (DESIGN.md §2) under office names
 
-- `--of-ctl` 30 (a choice inside a track 26) · `--of-fs` 13 · small 11.
-- Spacing steps `--of-s1` 4 · `--of-s2` 8 · `--of-s3` 16 (16 round the window, 10 between the columns).
-- Corners: controls 5, inside a track 3, surfaces 5 (Walid's own theme, 1 Dec).
-- `--of-red` is the EDITING accent (#0400f6, the name is old); `--of-look` is LOOKING (#474747). Real red (`--of-danger`) only for delete / discard / remove.
-- Phone breakpoint 760px (it matches the sites the office edits).
+- `--of-ctl` 32 (inside a track 28) · `--of-fs` 14 · `--of-fs-s` 12 · `--of-fs-in` 16 (fields).
+- Spacing `--of-s1` 4 · `--of-s2` 8 · `--of-s3` 16 · `--of-gap` 12 (between cards and columns; 16 round the window).
+- Corners `--of-cr` 8 · `--of-cir` 6 (inside a track) · `--of-sr` 12 (surfaces), in both themes.
+- `--of-ease` cubic-bezier(0.2, 0, 0, 1) · 200 / 300 ms.
+- `--of-red` is the EDITING accent (#0400f6, the name is old); `--of-look` is LOOKING (#474747); `--of-danger` (#d92d20) only for delete / dissolve / discard.
+- The office's own phone layout starts at 600. The sites it edits keep their own breakpoint (760), which is the sites', not the office's.
 
 ## Words
 
@@ -45,7 +46,7 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 
 ## The Drawing theme (Walid's own, 1 Dec)
 
-- Ground white → #d6d6d6, square paper, dotted sheets with the chosen one solid + wash, mono capitals for labels only (JetBrains Mono), dot-grid timeline.
+- Ground white → #d6d6d6 (colours and labels only: sizes, corners and weights are the shared set), square paper, dotted sheets with the chosen one solid + wash, mono capitals for labels only (JetBrains Mono), dot-grid timeline.
 - Explode: layers straight above each other (rotateX 58 · rotateZ −45), steps of 22% of the map height while they fit (never under 12%), the screen its own layer on top, dotted corner guides, a loose line from each blog page to its posts.
 - It changes only the look; layout, sizes and the colour rules stay.
 
@@ -55,7 +56,7 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 
 ## Motion exceptions
 
-- The view bar fill and the map glide in 320ms on the shared curve; the site's own sheet motion (site.layers) is the site's, not the office's.
+- The view bar fill and the map glide in 300ms on the shared curve; the site's own sheet motion (site.layers) is the site's, not the office's.
 
 ## Gate exceptions (allow-list in qa/screens.js)
 

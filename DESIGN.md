@@ -19,22 +19,29 @@ One file, the same copy in every repo (Bodydept, Samt, Walidalwawi). It holds ev
 - **Every number the gate checks comes from the tokens** (§2), read at run time.
 - **An exception is a line in the project's allow-list with one sentence saying why.** Nothing else passes. A fault caused by Walid's own saved CSS still fails and says so: he decides.
 
-## 2 · Sizes (the tokens)
+## 2 · Sizes (the tokens) · the industry set
 
-| Token | Value | What it is |
-|---|---|---|
-| control height | **30px** | every button, tag, chip, field, dropdown and choice track (a choice inside a track 26); an icon-only button is a 30 × 30 square |
-| text | **13px** | everything you read or type in a control or a row |
-| small text | 11px | counts, captions, section headings; nothing smaller |
-| display | the project's own (Body — Dept. 24 / 48) | big figures and titles only, never a control |
-| weight | 400 for text, 500 for a chosen tab | one weight per role |
-| corners | one for controls, one for surfaces, set per project | never a loose number |
-| spacing | one scale of steps per project | every gap is a step |
-| line | 1px | hairlines and outlines |
+Every number comes from the published standards, so nothing is a matter of taste: **Material 3** (type scale, shape, motion), **Apple's Human Interface Guidelines** (tap areas), **WCAG 2.2 AA** (target size, contrast, focus, zoom) and the **4 px grid** everything sits on. One set for every project; a project may change colours and fonts, never these.
+
+| Token | Value | Standard | What it is |
+|---|---|---|---|
+| control height | **32** | Material 3 compact density | every button, tag, chip, field, dropdown and choice track; a choice inside a track is 28; an icon-only button is a 32 × 32 square |
+| tap area | **44 × 44** on touch | Apple HIG, WCAG 2.5.5 | an invisible area round every control on iPad and phone (WCAG 2.5.8's 24 × 24 is the floor) |
+| small text | **12** / line 16 | Material Body small · Label medium | counts, captions, section headings; nothing smaller in a control |
+| text | **14** / line 20 | Material Body medium · Label large | everything you read or tap in a control or a row |
+| field text | **16** / line 24 | Material Body large | what you type, so the iPhone and iPad never zoom (no `maximum-scale`, people may pinch) |
+| title | **24** / line 32 | Material Headline small | a figure or heading that matters |
+| display | **45** / line 52 | Material Display medium | the one big number or date on a screen |
+| weight | 400 text, **500** buttons, tabs and labels | Material Label | one weight per role |
+| corners | **8** controls (6 inside a track), **12** surfaces | Material shape: small / medium | never a loose number |
+| spacing | **4 · 8 · 12 · 16 · 24 · 32** | the 4 px grid | every gap and padding is one of these |
+| line | 1 | | hairlines and outlines; focus ring 2 |
+| phone | **600** and below | Material compact window | the one phone block |
 
 - **Never a bare number** for a height, corner, gap or text size in a component: use the token, so changing it changes everything.
 - **One set of controls.** A new control uses the shared control rules; it never gets its own height, corners or weight.
-- **On iPad, a page with fields sets `maximum-scale=1`** so a 13px field does not zoom.
+- **Line heights are multiples of 4.**
+- **Contrast (WCAG 2.2 AA):** text 4.5 : 1, large text (24+) and the edges of controls and the focus ring 3 : 1.
 
 ## 3 · Colour
 
@@ -69,7 +76,7 @@ One file, the same copy in every repo (Bodydept, Samt, Walidalwawi). It holds ev
 
 ## 6 · Motion
 
-- **Two speeds: 200ms small, 320ms big. One curve: `cubic-bezier(.2, .8, .2, 1)`.** Exceptions are listed in the project file with a reason.
+- **Two speeds: 200ms small (a control changing), 300ms big (a card, a page, a panel). One curve, Material's standard: `cubic-bezier(0.2, 0, 0, 1)`.** Exceptions are listed in the project file with a reason.
 - **Move with transform, opacity and clip-path only**, never left / top / width / height / margin / padding (width only where a shape must keep its corners). No `transition: all`.
 - **The work first, then the motion**: a tap draws the final state at once and the motion plays after.
 - **Something that only changes place travels to its new place; things with the same purpose morph into each other; nothing disappears and reappears needlessly.** Clean, steady, fast, never fluffy.

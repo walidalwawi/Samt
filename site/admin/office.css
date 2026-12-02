@@ -22,16 +22,17 @@ NO SHADOWS, NO OUTLINES ON PANELS, SMALL CORNERS. */
 --of-pink: #f1b3b6;
 --of-blue: color-mix(in srgb, var(--of-look) 10%, transparent);
 --of-r: 6px;
---of-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
---of-ctl: 30px;
---of-fs: 13px;
---of-fs-s: 11px;
+--of-ease: cubic-bezier(0.2, 0, 0, 1);
+--of-ctl: 32px;
+--of-fs: 14px;
+--of-fs-s: 12px;
+--of-fs-in: 16px;
 --of-s1: 4px;
 --of-s2: 8px;
 --of-s3: 16px;
---of-gap: 10px;
+--of-gap: 12px;
 --of-bw: 1px;
---of-sr: var(--of-r);
+--of-sr: 12px;
 }
 
 /* BASE */
@@ -47,7 +48,7 @@ body {
 background: var(--of-ground);
 color: var(--of-ink);
 font-family: Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-font-size: 13px;
+font-size: var(--of-fs);
 line-height: 1.3;
 letter-spacing: -0.005em;
 -webkit-font-smoothing: antialiased;
@@ -185,12 +186,12 @@ background: var(--of-card);
 text-align: left;
 }
 .bd-of-switch strong {
-font-size: 14px;
+font-size: var(--of-fs);
 font-weight: 600;
 }
 .bd-of-switch span {
 grid-column: 1;
-font-size: 11px;
+font-size: var(--of-fs-s);
 color: var(--of-mute);
 }
 .bd-of-switch i {
@@ -225,7 +226,7 @@ text-align: left;
 font-weight: 500;
 }
 .bd-of-siteopt span {
-font-size: 11px;
+font-size: var(--of-fs-s);
 font-weight: 400;
 color: var(--of-mute);
 }
@@ -276,7 +277,7 @@ margin: 0 0 16px;
 .bd-of-cap {
 display: inline-block;
 padding: 2px 0 5px 6px;
-font-size: 11px;
+font-size: var(--of-fs-s);
 font-weight: 500;
 letter-spacing: 0.04em;
 text-transform: uppercase;
@@ -474,7 +475,7 @@ padding: 5px 10px;
 border-radius: 5px;
 background: var(--of-red);
 color: var(--of-redsoft);
-font-size: 12px;
+font-size: var(--of-fs-s);
 font-weight: 500;
 pointer-events: none;
 transform: translate(-50%, -150%);
@@ -519,7 +520,7 @@ padding: 0 12px 0 10px;
 display: inline-flex;
 align-items: center;
 gap: 6px;
-font-size: 11px;
+font-size: var(--of-fs-s);
 color: var(--of-mute);
 white-space: nowrap;
 }
@@ -680,7 +681,7 @@ position: absolute;
 left: 6px;
 right: 8px;
 bottom: 6px;
-font-size: 11px;
+font-size: var(--of-fs-s);
 color: rgba(0, 0, 0, 0.65);
 text-align: right;
 white-space: nowrap;
@@ -709,7 +710,7 @@ pointer-events: none;
 position: absolute;
 padding: 5px 7px;
 border: 1px solid var(--of-ink);
-font-size: 11px;
+font-size: var(--of-fs-s);
 overflow: hidden;
 }
 .bd-of-mp.is-sel {
@@ -726,7 +727,7 @@ text-overflow: ellipsis;
 position: absolute;
 left: 5px;
 bottom: 3px;
-font-size: 11px;
+font-size: var(--of-fs-s);
 font-weight: 600;
 color: var(--of-mute);
 pointer-events: none;
@@ -866,7 +867,7 @@ top: 100%;
 padding: 3px 8px;
 background: var(--of-red);
 color: #fff;
-font-size: 11px;
+font-size: var(--of-fs-s);
 font-weight: 600;
 line-height: 1.2;
 border-radius: 0 0 4px 4px;
@@ -919,7 +920,7 @@ left: 16px;
 right: 32px;
 bottom: 20px;
 z-index: 6;
-font-size: 11px;
+font-size: var(--of-fs-s);
 color: var(--of-mute);
 font-variant-numeric: tabular-nums;
 white-space: nowrap;
@@ -1076,7 +1077,7 @@ min-width: 0;
 }
 .bd-of-f label {
 margin: 0 0 6px;
-font-size: 11px;
+font-size: var(--of-fs-s);
 font-weight: 500;
 color: var(--of-mute);
 white-space: nowrap;
@@ -1127,7 +1128,7 @@ height: 32px;
 margin: 0;
 }
 .bd-of-range span {
-font-size: 11px;
+font-size: var(--of-fs-s);
 color: var(--of-mute);
 }
 .bd-of-range span:last-child {
@@ -1200,11 +1201,11 @@ text-overflow: ellipsis;
 display: inline-flex;
 align-items: center;
 height: 30px;
-font-size: 11px;
+font-size: var(--of-fs-s);
 color: var(--of-mute);
 }
 .bd-of-tag.is-ink {
-font-size: 13px;
+font-size: var(--of-fs);
 font-weight: 600;
 color: var(--of-ink);
 }
@@ -1232,7 +1233,7 @@ height: 16px;
 border-radius: 50%;
 background: var(--of-ink);
 color: var(--of-card);
-font-size: 11px;
+font-size: var(--of-fs-s);
 }
 
 .bd-of-addr {
@@ -1249,7 +1250,7 @@ padding: 6px 10px;
 border: 0;
 border-radius: var(--of-r);
 background: var(--of-track);
-font: 13px/1.45 var(--of-mono, ui-monospace, Menlo, monospace);
+font: 14px/1.45 var(--of-mono, ui-monospace, Menlo, monospace);
 resize: none;
 outline: none;
 white-space: pre;
@@ -1294,7 +1295,7 @@ color: var(--of-mute);
 width: 100%;
 }
 .bd-of-note {
-font-size: 12px;
+font-size: var(--of-fs-s);
 color: var(--of-red);
 }
 
@@ -1307,7 +1308,7 @@ padding: 2px 6px;
 border-radius: 3px;
 background: var(--of-red);
 color: var(--of-redsoft);
-font-size: 11px;
+font-size: var(--of-fs-s);
 font-weight: 500;
 font-variant-numeric: tabular-nums;
 white-space: nowrap;
@@ -1340,7 +1341,7 @@ border-top: 0;
 }
 .bd-of-sec h3 {
 margin: 0;
-font-size: 11px;
+font-size: var(--of-fs-s);
 font-weight: 600;
 letter-spacing: 0.08em;
 text-transform: uppercase;
@@ -1537,7 +1538,7 @@ background: var(--of-ground);
 transform: scale(0.74);
 border-radius: 2px;
 box-shadow: 0 30px 60px rgba(0, 0, 0, 0.22), 0 8px 18px rgba(0, 0, 0, 0.12);
-transition: transform 0.32s var(--of-ease), box-shadow 0.32s var(--of-ease);
+transition: transform 0.3s var(--of-ease), box-shadow 0.3s var(--of-ease);
 overflow: hidden;
 }
 .bd-of-map.is-home #bd-of-winf {
@@ -1589,7 +1590,7 @@ background: var(--of-red);
 }
 .bd-of-lead span {
 position: absolute;
-font-size: 13px;
+font-size: var(--of-fs);
 font-weight: 600;
 color: var(--of-red);
 white-space: nowrap;
@@ -1672,7 +1673,7 @@ box-shadow: 0 0 0 1px var(--of-line);
 }
 .bd-of-fonts p {
 margin: 8px 8px 2px;
-font-size: 11px;
+font-size: var(--of-fs-s);
 font-weight: 600;
 letter-spacing: 0.06em;
 text-transform: uppercase;
@@ -1694,7 +1695,11 @@ color: var(--of-red);
 .bd-of-trio {
 display: grid;
 grid-template-columns: repeat(3, minmax(0, 1fr));
-gap: 8px;
+align-items: end;
+gap: var(--of-s2);
+}
+.bd-of-trio .bd-of-f label {
+white-space: normal;
 }
 .bd-of-trio .bd-of-f {
 min-width: 0;
@@ -1778,7 +1783,7 @@ align-items: center;
 justify-content: center;
 height: 40px;
 padding: 0 10px;
-border-radius: var(--of-r);
+border-radius: var(--of-cr);
 background: var(--of-redsoft);
 color: var(--of-red);
 }
@@ -1989,7 +1994,7 @@ border: 0;
 border-radius: var(--of-cr);
 background: var(--of-track);
 color: var(--of-ink);
-font-size: 13px;
+font-size: var(--of-fs);
 font-weight: 500;
 line-height: var(--of-ch);
 box-shadow: none;
@@ -2037,7 +2042,7 @@ padding: 0 10px;
 border-radius: var(--of-cir);
 background: transparent;
 color: var(--of-mute);
-font-size: 13px;
+font-size: var(--of-fs);
 font-weight: 500;
 box-shadow: none;
 transition: background 0.2s var(--of-ease), color 0.2s var(--of-ease), box-shadow 0.2s var(--of-ease);
@@ -2153,7 +2158,7 @@ height: 30px;
 padding: 0 8px;
 border-radius: var(--of-cir);
 color: var(--of-ink);
-font-size: 14px;
+font-size: var(--of-fs);
 font-weight: 500;
 }
 .bd-of-ftb button.is-on {
@@ -2217,7 +2222,7 @@ opacity: 1;
 .bd-of-app .bd-of-bar .bd-of-seg:has(> button:nth-child(4)) button,
 .bd-of-app .bd-of-stabs .bd-of-seg button {
 padding: 0 3px;
-font-size: 12px;
+font-size: var(--of-fs-s);
 letter-spacing: -0.01em;
 }
 /* THE SCREEN TAB SITS ABOVE THE FRAME'S TOP LEFT CORNER, CLEAR OF THE SIZE TAGS UNDER THE PAGES */
@@ -2279,7 +2284,7 @@ padding: 0 10px;
 border-radius: var(--of-cir, 6px);
 background: transparent;
 color: var(--of-mute);
-font-size: 13px;
+font-size: var(--of-fs);
 font-weight: 500;
 transition: color 0.2s var(--of-ease);
 touch-action: manipulation;
@@ -2313,7 +2318,7 @@ height: 28px;
 border-radius: var(--of-cir, 6px);
 background: var(--of-red);
 box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
-transition: transform 0.32s var(--of-ease), width 0.32s var(--of-ease), background-color 0.32s var(--of-ease);
+transition: transform 0.3s var(--of-ease), width 0.3s var(--of-ease), background-color 0.3s var(--of-ease);
 }
 .bd-of-vrail {
 position: absolute;
@@ -2350,7 +2355,7 @@ height: 7px;
 margin-left: -5px;
 background: var(--of-red);
 clip-path: polygon(50% 0, 100% 100%, 0 100%);
-transition: transform 0.32s var(--of-ease), background-color 0.32s var(--of-ease);
+transition: transform 0.3s var(--of-ease), background-color 0.3s var(--of-ease);
 pointer-events: none;
 }
 .bd-of-vpill.is-drag,
@@ -2374,7 +2379,7 @@ padding: 3px 8px;
 border-radius: 4px 4px 0 0;
 background: var(--of-red);
 color: #fff;
-font-size: 11px;
+font-size: var(--of-fs-s);
 font-weight: 600;
 line-height: 1.2;
 }
@@ -2549,7 +2554,7 @@ border: 1.5px solid var(--of-red);
 background-color: color-mix(in srgb, var(--of-red) 8%, transparent);
 }
 html.is-th-draw .bd-of-mp em {
-font: 400 11px/1.2 var(--of-mono);
+font: 400 12px/1.2 var(--of-mono);
 letter-spacing: 0.06em;
 text-transform: uppercase;
 font-style: normal;
@@ -2566,7 +2571,7 @@ html.is-th-draw .bd-of-mn {
 display: flex;
 align-items: center;
 gap: 6px;
-font: 500 11px/1 var(--of-mono);
+font: 500 12px/1 var(--of-mono);
 letter-spacing: 0.08em;
 text-transform: uppercase;
 color: #141414;
@@ -2585,7 +2590,7 @@ html.is-th-draw .bd-of-sec h3 {
 display: flex;
 align-items: center;
 gap: 8px;
-font: 500 11px/1 var(--of-mono);
+font: 500 12px/1 var(--of-mono);
 letter-spacing: 0.08em;
 }
 html.is-th-draw .bd-of-sec h3::before {
@@ -2778,7 +2783,7 @@ color: var(--of-red);
 position: absolute;
 left: 10px;
 top: 8px;
-font: 400 11px/1.1 var(--of-mono, ui-monospace, monospace);
+font: 400 12px/1.1 var(--of-mono, ui-monospace, monospace);
 letter-spacing: 0.06em;
 text-transform: uppercase;
 white-space: nowrap;
@@ -2830,7 +2835,7 @@ z-index: 5;
 .bd-of-leadv span {
 position: absolute;
 transform: translateX(-50%);
-font: 500 11px/1 var(--of-mono, ui-monospace, monospace);
+font: 500 12px/1 var(--of-mono, ui-monospace, monospace);
 letter-spacing: 0.08em;
 text-transform: uppercase;
 white-space: nowrap;
@@ -2938,7 +2943,7 @@ color: #141414;
 }
 .bd-of-tn small {
 margin-left: 8px;
-font-size: 11px;
+font-size: var(--of-fs-s);
 color: var(--of-mute);
 }
 .bd-of-tn.is-on {
@@ -3103,12 +3108,6 @@ min-width: 36px;
 padding: 0 8px;
 }
 /* DRAWING: CORNERS FOLLOW THE BODY — DEPT. RULE — ONE CORNER FOR EVERY SURFACE (10), ONE FOR EVERY CONTROL (6); A CONTROL INSIDE A TRACK = THE CONTROL CORNER MINUS THE TRACK'S 2px */
-html.is-th-draw {
---of-cr: 6px;
---of-cir: 4px;
---of-r: 6px;
---of-sr: 10px;
-}
 html.is-th-draw .bd-of-tools > .bd-of-brand {
 border-radius: var(--of-sr) var(--of-sr) 0 0;
 }
@@ -3136,24 +3135,13 @@ html.is-th-draw {
 --of-track: color-mix(in srgb, var(--of-ink) 5%, transparent);
 --of-page: #ebebeb;
 --of-post: #858585;
---of-ch: 30px;
---of-cr: 5px;
---of-cir: 3px;
---of-r: 5px;
---of-sr: 5px;
 }
 html.is-th-draw body,
 html.is-th-draw .bd-of-app {
 background: linear-gradient(180deg, #ffffff 0%, #d6d6d6 100%) fixed;
 }
-html.is-th-draw .bd-of-app .bd-of-chip,
-html.is-th-draw .bd-of-app .bd-of-cr,
-html.is-th-draw .bd-of-seg button,
-html.is-th-draw .bd-of-vseg button {
-font-weight: 400;
-}
 html.is-th-draw .bd-of-tree {
-font-size: 11px;
+font-size: var(--of-fs-s);
 }
 html.is-th-draw .bd-of-tools > .bd-of-panel,
 html.is-th-draw .bd-of-tools > .bd-of-brand,
@@ -3177,7 +3165,7 @@ display: flex;
 align-items: center;
 justify-content: center;
 gap: 3px;
-font-size: 12px;
+font-size: var(--of-fs-s);
 overflow: hidden;
 border-radius: 6px;
 font-weight: 500;
@@ -3198,7 +3186,7 @@ border-top: 0;
 }
 .bd-of-hint {
 margin: 2px 0 10px;
-font-size: 12px;
+font-size: var(--of-fs-s);
 line-height: 1.4;
 color: var(--of-mute);
 }
@@ -3233,7 +3221,7 @@ background: var(--of-redfaint);
 color: var(--of-red);
 }
 .bd-of-src.is-own span {
-font-size: 12px;
+font-size: var(--of-fs-s);
 }
 /* SPACE: THE PAPER DRAWN WITH A NUMBER ON EACH SIDE */
 .bd-of-boxd {
@@ -3247,7 +3235,7 @@ background: repeating-linear-gradient(45deg, var(--of-redfaint) 0 4px, transpare
 position: absolute;
 left: 8px;
 top: 7px;
-font-size: 11px;
+font-size: var(--of-fs-s);
 letter-spacing: 0.06em;
 text-transform: uppercase;
 color: var(--of-mute);
@@ -3325,10 +3313,10 @@ min-width: 0;
 }
 .bd-of-tile b {
 font-weight: 500;
-font-size: 13px;
+font-size: var(--of-fs);
 }
 .bd-of-tile small {
-font-size: 11px;
+font-size: var(--of-fs-s);
 line-height: 1.3;
 color: var(--of-mute);
 }
@@ -3409,7 +3397,7 @@ padding: 4px 9px;
 border-radius: 99px;
 background: var(--of-red);
 color: #fff;
-font-size: 11px;
+font-size: var(--of-fs-s);
 font-weight: 500;
 white-space: nowrap;
 }
@@ -3425,7 +3413,7 @@ pointer-events: none;
 }
 .bd-of-pin .bd-of-ic,
 .bd-of-tpin .bd-of-ic {
-font-size: 13px;
+font-size: var(--of-fs);
 font-variation-settings: "FILL" 1;
 }
 .bd-of-tpin {
@@ -3463,14 +3451,14 @@ stroke-width: 1.5;
 /* 45: THE FONT BUTTON IN NORMAL TEXT SIZE */
 .bd-of-font,
 .bd-of-app .bd-of-font {
-font-size: 14px;
+font-size: var(--of-fs);
 min-width: 0;
 overflow: hidden;
 white-space: nowrap;
 text-overflow: ellipsis;
 }
 .bd-of-fonts button {
-font-size: 14px;
+font-size: var(--of-fs);
 }
 /* 47: ADD IS ONE BIG BUTTON UNDER LOOK · SPACE · CONTENT */
 .bd-of-addbig {
@@ -3484,7 +3472,7 @@ margin: 6px 0 2px;
 border-radius: var(--of-cr);
 background: color-mix(in srgb, var(--of-red) 10%, #fff);
 color: var(--of-red);
-font-size: 14px;
+font-size: var(--of-fs);
 font-weight: 500;
 }
 .bd-of-addbig.is-on {
@@ -3500,14 +3488,14 @@ align-items: center;
 padding: 6px;
 }
 .bd-of-tile b {
-font-size: 12px;
+font-size: var(--of-fs-s);
 }
 .bd-of-tpic {
 height: 36px;
 margin-bottom: 5px;
 }
 
-/* ONE HEIGHT, ONE TEXT SIZE (Walid, 1 Dec night): every field, button, chip and track is 30px high with 13px text; a track (seg, tabs, view bar) is 30 outside, its buttons 26 inside. Tags, swatches, tree rows, tiles and the stacks are not controls and keep their own size. iPad does not zoom into 13px fields because office.html sets maximum-scale=1. */
+/* ONE HEIGHT, ONE TEXT SIZE (DESIGN.md §2, the industry set, 2 Dec): every field, button, chip and track is --of-ctl (32) high; buttons and chips 14 at weight 500, fields 16 (so the iPad never zooms, with no maximum-scale); a track is 32 outside, its buttons 28 inside. Tags, swatches, tree rows, tiles and the stacks are not controls and keep their own size. */
 html body .bd-of-app .bd-of-in:not(textarea):not(.is-code),
 html body .bd-of-app select.bd-of-in,
 html body .bd-of-app .bd-of-in.is-name,
@@ -3529,9 +3517,20 @@ html body .bd-of-app .bd-of-in.is-name {
 padding-top: 0;
 padding-bottom: 0;
 font-weight: 400;
+font-size: var(--of-fs-in);
+}
+html body .bd-of-app .bd-of-chip,
+html body .bd-of-app .bd-of-addbig,
+html body .bd-of-app .bd-of-addb,
+html body .bd-of-app .bd-of-acts button,
+html body .bd-of-app .bd-of-btns button,
+html body .bd-of-app .bd-of-seg button,
+html body .bd-of-app .bd-of-ttabs button,
+html body .bd-of-app .bd-of-vseg button {
+font-weight: 500;
 }
 html body .bd-of-app textarea.bd-of-in:not(.is-code) {
-font-size: var(--of-fs);
+font-size: var(--of-fs-in);
 }
 html body .bd-of-app .bd-of-seg,
 html body .bd-of-app .bd-of-ttabs,
@@ -3639,7 +3638,7 @@ scroll-behavior: auto !important;
 }
 }
 /* PHONE */
-@media (max-width: 760px) {
+@media (max-width: 600px) {
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,
 .bd-of-app > .bd-of-tools {

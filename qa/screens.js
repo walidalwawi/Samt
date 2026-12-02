@@ -3,9 +3,9 @@
 /* THE CONFIG · token names and where the office's parts are. The map and the timeline drawings are drawings, not controls: they are skipped. */
 const NONE='#bd-of-none';
 const C={
-tok:{ctl:'--of-ctl',s1:'--of-s1',s2:'--of-s2',s3:'--of-s3',rad:'--of-cr',r:'--of-sr',gap:'--of-gap',f:['--of-fs-s','--of-fs'],bw:'--of-bw'},
+tok:{ctl:'--of-ctl',s1:'--of-s1',s2:'--of-s2',s3:'--of-s3',rad:'--of-cr',r:'--of-sr',gap:'--of-gap',f:['--of-fs-s','--of-fs','--of-fs-in'],bw:'--of-bw'},
 weights:[400,500],
-phone:760,
+phone:600,
 root:'.bd-of-app',
 float:'',
 sheets:NONE,
