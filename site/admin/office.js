@@ -2584,7 +2584,11 @@ var ph = phone();
 if ((k.pages || []).length !== 2 || E.sheetAx(k, ph) !== "x") return;
 var star = E.sheetMain(k, ph) || k.pages[0], order = ph && E.sheetRev(k) ? k.pages.slice().reverse() : k.pages.slice(), want = side === "right" ? 0 : 1;
 if (order.indexOf(star) === want) return;
-change(function () { if (ph) k.revM = !k.revM; else { k.pages.reverse(); k.revM = !k.revM; } }, true);
+change(function () {
+/* A NEW SHEET HAS NO STARTING PAGE SAVED (the first one is used); save it first, or the swap would put the other page on the screen */
+if (!E.sheetMain(k, ph)) { if (ph) k.mainM = star; else k.main = star; }
+if (ph) k.revM = !k.revM; else { k.pages.reverse(); k.revM = !k.revM; }
+}, true);
 say(nameOf(page(order[1 - order.indexOf(star)])) + " now lies to the " + side);
 }
 function endDrag(ev) {
