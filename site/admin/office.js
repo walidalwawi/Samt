@@ -2493,7 +2493,7 @@ document.addEventListener("pointerup", ptrUp, true);
 document.addEventListener("pointercancel", ptrUp, true);
 
 /* DRAGGING: THE RED BARS ON THE MAP, PAGES AND SHEETS IN THE LEFT PANEL */
-function snapTo(val, dim) { var st = dim * 0.05; return Math.round(val / st) * st; }
+function snapTo(val, dim, q) { var st = dim * (q || 0.05); return Math.round(val / st) * st; }
 document.addEventListener("pointerdown", function (ev) {
 if (!E) return;
 var hEl = ev.target.closest("[data-h]"), dEl = ev.target.closest("[data-drag]");
@@ -2521,9 +2521,10 @@ if (!DRAG) return;
 if (DRAG.type === "h") {
 var v = V(), side = DRAG.side, horiz = side === "l" || side === "r", dim = horiz ? v.w : v.h, names = { l: "left", r: "right", t: "top", b: "bottom" };
 var dpx = (horiz ? ev.clientX - DRAG.x : ev.clientY - DRAG.y) / DRAG.t.s, sign = side === "l" || side === "t" ? 1 : -1;
-var val = Math.max(0, snapTo(DRAG.start[side] + sign * dpx, dim)), opp = { l: "r", r: "l", t: "b", b: "t" }[side];
+/* A LOOSE PAGE SNAPS TO QUARTERS OF THE WINDOW (Walid, 2 Dec, Page grid RULE_01): never free sizes */
+var val = Math.max(0, snapTo(DRAG.start[side] + sign * dpx, dim, DRAG.kind === "loose" ? 0.25 : 0.05)), opp = { l: "r", r: "l", t: "b", b: "t" }[side];
 var g = DRAG.g, along = (horiz && g.ax === "x") || (!horiz && g.ax === "y"), two = g.N > 1, m = {};
-["l", "r", "t", "b"].forEach(function (s) { m[s] = DRAG.start[s]; });
+["l", "r", "t", "b"].forEach(function (s) { m[s] = DRAG.kind === "loose" ? snapTo(DRAG.start[s], s === "l" || s === "r" ? v.w : v.h, 0.25) : DRAG.start[s]; });
 if (DRAG.first) { E.snap(); DRAG.first = false; }
 var one = false;
 if (DRAG.kind === "sheet") {
@@ -2532,11 +2533,13 @@ if (along && two) { var want = g.N * dim - dim - m[opp]; if (want >= 0 && Math.a
 sheetEdges(DRAG.k, m);
 say((DRAG.k.name || "Sheet") + " · " + names[side] + " edge " + Math.round(m[side] / dim * 100) + "%" + (one ? " · 1 window" : ""));
 } else {
-var sl = DRAG.start.slot, room = (horiz ? sl.r - sl.l : sl.b - sl.t) - dim * 0.1 - m[opp];
+var sl = DRAG.start.slot, room = (horiz ? sl.r - sl.l : sl.b - sl.t) - dim * (DRAG.kind === "loose" ? 0.25 : 0.1) - m[opp];
 m[side] = Math.min(val, Math.max(0, room));
 var p = page(U.p), M = phone() ? "M" : "";
 p.box = p.box || {};
 p.box["m" + side + M] = pct(m[side], side);
+/* A LOOSE PAGE: ALL FOUR EDGES SIT ON QUARTERS, SO AN OLD FREE SIZE (20 × 40%) LANDS ON THE GRID AT THE FIRST DRAG */
+if (DRAG.kind === "loose") ["l", "r", "t", "b"].forEach(function (s2) { if (s2 !== side) p.box["m" + s2 + M] = pct(m[s2], s2); });
 /* A DESKTOP DRAG STAYS ON THE DESKTOP WHEN THE PHONE LAYS THE SHEET THE OTHER WAY (samt Cover: side by side on desktop, stacked on a phone) */
 if (!M && DRAG.k && E.sheetAx(DRAG.k, true) !== E.sheetAx(DRAG.k, false) && (p.box["m" + side + "M"] === "" || p.box["m" + side + "M"] == null)) p.box["m" + side + "M"] = "0";
 say(nameOf(p) + " · " + names[side] + " margin " + Math.round(m[side] / dim * 100) + "%");
