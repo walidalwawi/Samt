@@ -413,7 +413,8 @@ return { ax: g.ax, rect: r, slots: slots, mat: mt };
 function listHTML() {
 var m = 1, T0 = tile(), sw = T0.w, sh = T0.h;
 /* THE SCREEN IS A LANE, ONE WINDOW WIDE (Walid, 2 Dec): the red line is its left edge, a dotted line its right edge, a faint wash between; a page outside the lane is off the screen and is drawn faded and dashed */
-var h = '<div class="bd-of-lane" aria-hidden="true" style="width:' + sw + 'px"></div><div class="bd-of-redline" aria-hidden="true"></div>';
+/* THREE COLUMNS (Walid, 2 Dec): the screen in the middle, a column on each side for a page that bleeds off to the left or the right */
+var h = '<div class="bd-of-bcol is-l" aria-hidden="true" data-bleed="left" style="width:' + sw + 'px"></div><div class="bd-of-bcol is-r" aria-hidden="true" data-bleed="right" style="width:' + sw + 'px"></div><div class="bd-of-lane" aria-hidden="true" style="width:' + sw + 'px"></div><div class="bd-of-redline" aria-hidden="true"></div>';
 K().forEach(function (k) {
 var g = schem(geo(k)), left = LX + g.rect.l * m, w = (g.rect.r - g.rect.l) * m, hh = (g.rect.b - g.rect.t) * m;
 /* THE PLACEMAT: THE TWO WINDOWS THE SHEET CAN LIE ON (side by side for a sheet that spreads sideways, one above the other for a stacked one); THE SHEET LIES ON IT AT ITS TRUE PLACE */
@@ -421,6 +422,8 @@ var mt = g.mat, off = Math.max(0, (g.rect.t - mt.t) * m);
 h += '<div class="bd-of-row' + (U.k === k.id && skOn() ? " is-sel" : "") + '" data-sheet="' + k.id + '">';
 h += '<div class="bd-of-cap" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + Math.max(8, left).toFixed(1) + 'px">' + esc(k.name || "Sheet") + "</div>";
 h += '<div class="bd-of-hold"><div class="bd-of-mat" aria-hidden="true" style="left:' + (LX + mt.l * m).toFixed(1) + "px;top:0;width:" + ((mt.r - mt.l) * m).toFixed(1) + "px;height:" + ((mt.b - mt.t) * m).toFixed(1) + 'px"></div><div class="bd-of-mini" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + left.toFixed(1) + "px;margin-top:" + off.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + Math.max(10, hh).toFixed(1) + "px;margin-bottom:" + Math.max(0, (mt.b - g.rect.b) * m).toFixed(1) + 'px">';
+/* WHICH WAY IT SLIDES OUT: a small mark on the edge it leaves by (not on a sheet held by a pinned page) */
+if (!E.sheetPin(k, phone())) { var ed = (phone() ? k.edgeM : k.edge) || k.edge || "left"; h += '<span class="bd-of-out is-' + ed + '" aria-hidden="true" title="Slides out to the ' + ed + '"></span>'; }
 g.slots.forEach(function (sl) {
 var b = sl.box, q = sl.q, off = b.r <= 1 || b.l >= T0.w - 1 || b.b <= 1 || b.t >= T0.h - 1;
 h += '<div class="bd-of-p' + (U.p === q.id && !skOn() ? " is-sel" : "") + (off ? " is-off" : "") + '" data-drag="page" data-pg="' + q.id + '" style="left:' + ((b.l - g.rect.l) * m + 2).toFixed(1) + "px;top:" + ((b.t - g.rect.t) * m + 2).toFixed(1) + "px;width:" + Math.max(6, (b.r - b.l) * m - 6).toFixed(1) + "px;height:" + Math.max(6, (b.b - b.t) * m - 6).toFixed(1) + 'px">' + (E.sheetPin(k) === q.id ? '<span class="bd-of-pin" title="Always on screen">' + MS("push_pin") + "</span>" : "") + '<span class="bd-of-pl">' + esc(nameOf(q)) + (isBlog(q) ? "<b>blog</b>" : bookMark(q)) + "</span></div>";
@@ -472,7 +475,7 @@ function centreList() {
 var side = $("bd-of-side"), list = $("bd-of-list");
 if (!side || !list) return;
 side.style.setProperty("--of-dx", "0px");
-var r0 = list.getBoundingClientRect(), lo = Infinity, hi = -Infinity;
+var r0 = list.getBoundingClientRect(), lo = LX - tile().w, hi = LX + 2 * tile().w;
 Array.prototype.forEach.call(list.querySelectorAll(".bd-of-mini, .bd-of-mat, .bd-of-stack, .bd-of-cap, .bd-of-u"), function (e) {
 if (e.closest(".bd-of-redline")) return;
 var r = e.getBoundingClientRect();
@@ -2566,9 +2569,28 @@ if (tk && t.pg && t.pg.getAttribute("data-pg") !== DRAG.id && tk !== sheetOf(DRA
 else if (tk && mini) mini.classList.add("is-drop-" + sideOf(ev, mini));
 else if (t.u && t.u.getAttribute("data-pg") !== DRAG.id) { var ru = t.u.getBoundingClientRect(); t.u.classList.add(ev.clientY < ru.top + ru.height / 2 ? "is-drop-t" : "is-drop-b"); }
 else if (t.under) t.under.classList.add("is-drop");
-} else if (t.row && t.row.getAttribute("data-sheet") !== DRAG.id) t.row.classList.add("is-drop");
+} else if (bleedTo(ev, DRAG)) { var bc = document.querySelector('.bd-of-bcol[data-bleed="' + bleedTo(ev, DRAG) + '"]'); if (bc) bc.classList.add("is-drop"); }
+else if (t.row && t.row.getAttribute("data-sheet") !== DRAG.id) t.row.classList.add("is-drop");
 else if (t.under) t.under.classList.add("is-drop");
 });
+/* A SHEET DRAGGED SIDEWAYS BY MORE THAN HALF A TILE GOES TO THAT SIDE COLUMN */
+function bleedTo(ev, d) {
+var dx = ev.clientX - d.x, dy = ev.clientY - d.y;
+return d.type === "sheet" && Math.abs(dx) > tile().w / 2 && Math.abs(dx) > Math.abs(dy) * 1.5 ? (dx < 0 ? "left" : "right") : "";
+}
+/* BLEED: the page that is off the screen lies on that side (the screen keeps its page), and the sheet slides in and out on that side (Walid, 2 Dec). Desktop and phone each keep their own: the desktop swaps the page order (and the phone's swap flag with it, so the phone stays as it was); the phone only swaps its own. */
+function bleed(k, side) {
+if (!k) return;
+var ph = phone(), two = (k.pages || []).length === 2 && E.sheetAx(k, ph) === "x";
+change(function () {
+if (two) {
+var star = E.sheetMain(k, ph) || k.pages[0], order = ph && E.sheetRev(k) ? k.pages.slice().reverse() : k.pages.slice(), want = side === "right" ? 0 : 1;
+if (order.indexOf(star) !== want) { if (ph) k.revM = !k.revM; else { k.pages.reverse(); if (k.pages.length === 2) k.revM = !k.revM; } }
+}
+if (ph) k.edgeM = side; else k.edge = side;
+}, true);
+say((k.name || "Sheet") + (two ? " bleeds to the " + side + " and" : "") + " slides out to the " + side);
+}
 function endDrag(ev) {
 if (!DRAG) return;
 var d = DRAG;
@@ -2594,7 +2616,7 @@ else if (tk && mini) { E.snap(); if (placeSide(d.id, tk, sideOf(ev, mini))) E.ch
 else if (t.u && t.u.getAttribute("data-pg") !== d.id) { var ru2 = t.u.getBoundingClientRect(), tid = t.u.getAttribute("data-pg"), below = ev.clientY > ru2.top + ru2.height / 2; change(function () { if (sheetOf(d.id)) offSheets(d.id); var o = P().order, i = o.indexOf(d.id); if (i > -1) o.splice(i, 1); var j = o.indexOf(tid); o.splice(j + (below ? 1 : 0), 0, d.id); }, true); say(nameOf(page(d.id)) + " now lies " + (below ? "below " : "above ") + nameOf(page(tid))); }
 else if (t.under && sheetOf(d.id)) { change(function () { offSheets(d.id); }, true); say(nameOf(page(d.id)) + " now lies underneath"); }
 pick(d.id);
-} else {
+} else if (bleedTo(ev, d)) { bleed(sheet(d.id), bleedTo(ev, d)); } else {
 var all = site().sheets, from = all.indexOf(sheet(d.id)), to = -1;
 if (t.row) { to = all.indexOf(sheet(t.row.getAttribute("data-sheet"))); var r = t.row.getBoundingClientRect(); if (ev.clientY > r.top + r.height / 2) to++; }
 else if (t.under) to = all.length;

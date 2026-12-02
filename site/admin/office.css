@@ -270,6 +270,54 @@ background: linear-gradient(var(--of-red), var(--of-red)) top / 100% calc(100% -
 pointer-events: none;
 z-index: 2;
 }
+/* BLEED COLUMNS (2 Dec): one window wide either side of the screen lane */
+.bd-of-bcol {
+position: absolute;
+top: 0;
+bottom: 0;
+pointer-events: none;
+z-index: 0;
+}
+.bd-of-bcol.is-l {
+left: calc(116px - var(--of-bw, 0px));
+border-left: 1px dotted color-mix(in srgb, var(--of-ink) 18%, transparent);
+}
+.bd-of-bcol.is-r {
+left: 116px;
+border-right: 1px dotted color-mix(in srgb, var(--of-ink) 18%, transparent);
+}
+.bd-of-bcol.is-drop {
+background: color-mix(in srgb, var(--of-red) 10%, transparent);
+}
+/* WHICH WAY A SHEET SLIDES OUT: a small triangle on that edge */
+.bd-of-out {
+position: absolute;
+z-index: 3;
+width: 0;
+height: 0;
+border: 5px solid transparent;
+pointer-events: none;
+}
+.bd-of-out.is-left {
+left: -11px;
+top: calc(50% - 5px);
+border-right-color: var(--of-red);
+}
+.bd-of-out.is-right {
+right: -11px;
+top: calc(50% - 5px);
+border-left-color: var(--of-red);
+}
+.bd-of-out.is-top {
+top: -11px;
+left: calc(50% - 5px);
+border-bottom-color: var(--of-red);
+}
+.bd-of-out.is-bottom {
+bottom: -11px;
+left: calc(50% - 5px);
+border-top-color: var(--of-red);
+}
 /* SCREEN LANE (2 Dec): one window wide, right of the red line; a page outside it is off the screen */
 .bd-of-lane {
 position: absolute;
@@ -1775,7 +1823,7 @@ gap: 0;
 }
 .bd-of-main > .bd-of-head {
 margin: 0;
-padding: 12px 14px 10px;
+padding: 12px 14px;
 border-radius: 8px 8px 0 0;
 background: var(--of-card);
 }
@@ -2698,6 +2746,14 @@ left: calc(116px + var(--of-dx, 0px));
 }
 .bd-of-side .bd-of-lane {
 left: calc(116px + var(--of-dx, 0px));
+}
+.bd-of-side .bd-of-bcol.is-l {
+left: calc(116px + var(--of-dx, 0px));
+transform: translateX(-100%);
+}
+.bd-of-side .bd-of-bcol.is-r {
+left: calc(116px + var(--of-dx, 0px));
+transform: translateX(100%);
 }
 .bd-of-side > .bd-of-add .bd-of-addb.is-pg {
 right: calc(100% - 116px - var(--of-dx, 0px) + 6px);
