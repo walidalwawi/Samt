@@ -201,7 +201,7 @@ function sideHTML() {
 var cur = (window.BD_SITES || []).filter(function (s) { return E.REPO && E.REPO.repo === s.repo; })[0] || { name: site().name };
 /* THE TREE SITS ABOVE THE TIMELINE (Walid, 2 Dec): tree and timeline are one column on the right; the tools stand alone on the left */
 /* THE HEAD OF THE TIMELINE (Walid, 2 Dec, option H): the site, then + page and + sheet, on one row across the three columns; the red line hangs from the site */
-var h = '<div class="bd-of-add bd-of-thead"><button class="bd-of-site' + (U.pop ? " is-on" : "") + '" data-do="switch" aria-expanded="' + !!U.pop + '"><strong>' + esc(cur.name) + "</strong><span>" + esc(cur.domain || "") + '</span></button><button class="bd-of-addt" data-do="add-page">+ page</button><button class="bd-of-addt" data-do="add-sheet">+ sheet</button></div>';
+var h = '<div class="bd-of-add bd-of-thead"><button class="bd-of-site' + (U.pop ? " is-on" : "") + '" data-do="switch" aria-expanded="' + !!U.pop + '" title="' + esc(cur.domain || "") + '"><strong>' + esc(cur.name) + "</strong></button>" + '<button class="bd-of-addt" data-do="add-page">+ page</button><button class="bd-of-addt" data-do="add-sheet">+ sheet</button></div>';
 h += '<div class="bd-of-list" id="bd-of-list">' + listHTML() + "</div>";
 /* LIVE · NOTES · UNDO · REDO · DISCARD · PUBLISH UNDER THE TIMELINE */
 if (!DRW()) h += '<div class="bd-of-acts" id="bd-of-acts">' + actsHTML() + "</div>";
@@ -2083,7 +2083,7 @@ var last = P().order[P().order.length - 1];
 E.S.pageId = last;
 E.addPage("page");
 pick(E.curPage().id);
-say("New page, underneath. Type on it here; drag it in the timeline to put it on a sheet");
+say("New page, underneath");
 draw();
 /* A NEW PAGE OPENS IN WINDOW, PEN ON: it is empty, so the first thing to do is write on it */
 if (stNow() !== "win-edit") { stGo("win-edit"); heads(); }
