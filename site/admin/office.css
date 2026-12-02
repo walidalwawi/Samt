@@ -3671,6 +3671,27 @@ height: 1em;
 flex: 0 0 auto;
 }
 /* HOVER: ONLY FOR A REAL POINTER */
+/* THE TREE AND THE TIMELINE ON THE LEFT, THE TOOLS ON THE RIGHT (Walid, 2 Dec) */
+.bd-of-app {
+grid-template-columns: var(--of-sidew, clamp(230px, 21vw, 290px)) minmax(0, 1fr) clamp(264px, 24vw, 300px);
+}
+.bd-of-app > .bd-of-side {
+grid-column: 1;
+padding: 16px 0 16px 16px;
+}
+.bd-of-app > .bd-of-main {
+grid-column: 2;
+}
+.bd-of-app > .bd-of-tools {
+grid-column: 3;
+padding: 16px 16px 16px 0;
+}
+.bd-of-side > .bd-of-stree,
+.bd-of-side > .bd-of-stree + .bd-of-add,
+.bd-of-side > .bd-of-add,
+html.is-th-draw .bd-of-side > .bd-of-acts {
+margin-right: 0;
+}
 @media (hover: hover) and (pointer: fine) {
 .bd-of-app .bd-of-chip:not(.is-on):not(.is-main):not(:disabled):hover,
 .bd-of-app .bd-of-cr:not(.is-on):hover {
