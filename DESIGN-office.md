@@ -36,7 +36,8 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 - One top band: the site button, the view bar and the + page / + sheet mat are the same height and start on one line.
 - Tools on the left (the tree, then Look · Space · Content · Add), map in the middle, timeline on the right; Live · Notes · Undo · Redo · Discard · Publish under the timeline (Drawing theme: at the tools' foot).
 - The timeline column is exactly as wide as the timeline it shows.
-- Sliders have five steps with a tick under each.
+- A five-step setting (Thickness, Speed) is a track of five dots, empty → full, with its two end words under it; no slider.
+- **The tools stand on the ground, never on a card.** Each setting is its own card (12 corners, a hairline, no card inside a card); its label is a ■ mono capital with the source tag (Sheet / Site / Own ↺) on the right. Decoration choices show their paper; Space is the box drawing (four shaded sides, the content in the middle).
 
 ## Sheets
 
@@ -44,7 +45,7 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 - Only one page on the whole site may be pinned ("Always on screen"). A pinned sheet always rests on its pinned page.
 - A page becomes a Card when it gets its own colour, thickness or edge; giving the last one back returns it to the sheet's paper. Every look field shows where it comes from (Sheet / Site / Own ↺).
 
-## The Drawing theme (Walid's own, 1 Dec)
+## The Drawing theme (Walid's own, 1 Dec) · the only look since 3 Dec
 
 - Ground white → #d6d6d6 (colours and labels only: sizes, corners and weights are the shared set), square paper, dotted sheets with the chosen one solid + wash, mono capitals for labels only (JetBrains Mono), dot-grid timeline.
 - Explode: layers straight above each other (rotateX 58 · rotateZ −45), steps of 22% of the map height while they fit (never under 12%), the screen its own layer on top, dotted corner guides, a loose line from each blog page to its posts.

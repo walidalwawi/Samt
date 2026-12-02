@@ -1061,10 +1061,11 @@ return '<div class="bd-of-sw">' + COLORS.map(function (x) { return '<button data
 /* WHERE A VALUE COMES FROM (Walid, 1 Dec): A GREY TAG = IT FOLLOWS (the sheet, the site, all blocks of its kind); A BLUE "OWN" = SET HERE, TAP IT TO FOLLOW AGAIN */
 function srcTag(own, from, act, key) { return own ? '<button class="bd-of-src is-own" data-do="' + act + '" data-v="' + esc(key) + '" title="Follow ' + esc(from) + ' again">Own<span aria-hidden="true">\u21BA</span></button>' : '<span class="bd-of-src">' + esc(from) + "</span>"; }
 function FT(label, tag, inner, cls) { return '<div class="bd-of-f' + (cls ? " " + cls : "") + '"><label class="has-src"><span>' + label + "</span>" + (tag || "") + "</label>" + inner + "</div>"; }
-/* EVERY SETTINGS SLIDER HAS FIVE STEPS, A TICK UNDER EACH (Walid, 1 Dec) */
+/* A FIVE-STEP SETTING IS A TRACK OF FIVE DOTS, EMPTY → FULL (Walid, 3 Dec; was a slider with five ticks) */
 function steps5(set, lo, hi, v, label, a, b) {
-var st = (hi - lo) / 4, at = lo + Math.round((Math.max(lo, Math.min(hi, +v || lo)) - lo) / st) * st;
-return '<div class="bd-of-range"><input type="range" min="' + lo + '" max="' + hi + '" step="' + st + '" data-set="' + set + '" value="' + at + '" aria-label="' + esc(label) + ', five steps"><i class="bd-of-steps" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span>' + esc(a) + "</span><span>" + esc(b) + "</span></div>";
+var st = (hi - lo) / 4, at = lo + Math.round((Math.max(lo, Math.min(hi, +v || lo)) - lo) / st) * st, h = "";
+for (var i = 0; i < 5; i++) { var x = lo + i * st; h += '<button data-do="step5" data-v="' + set + "|" + x + '"' + (x === at ? ' class="is-on"' : "") + ' aria-label="' + esc(label) + " " + (i === 0 ? a : i === 4 ? b : i * 25 + "%") + '" title="' + esc(i === 0 ? a : i === 4 ? b : String(x)) + '"><i style="--of-dot:' + (i * 25) + '%"></i></button>'; }
+return '<div class="bd-of-seg bd-of-dots5">' + h + '</div><div class="bd-of-ends"><span>' + esc(a) + "</span><span>" + esc(b) + "</span></div>";
 }
 function styleFields(look, src) {
 var h = "", t = function (k) { return src ? src(k) : ""; };
@@ -1274,7 +1275,7 @@ var lk = s.link || {}, line = lk.line || (s.link ? "line" : "");
 r.behave = F("Line under links", seg("lnk", "line=" + (line || "line"), [["line=none", "None"], ["line=line", "Line"], ["line=dotted", "Dotted"], ["line=dashed", "Dashed"]]));
 r.behave += '<div class="bd-of-trio">' + F("Thickness", seg("lnk", "thick=" + (parseFloat(lk.thick) || 1), [["thick=1", "1"], ["thick=2", "2"], ["thick=3", "3"]])) + F("Gap", num("link.gap", lk.gap, "3")) + "</div>";
 r.behave += F("Colour", '<div class="bd-of-chips">' + '<button class="bd-of-chip ' + (lk.color ? "is-quiet" : "is-on") + '" data-do="lnk" data-v="color=">As the text</button></div>' + swatches("link.color", lk.color || ""));
-r.behave += F("When touched", seg("lnk", "hover=" + (lk.hover || "none"), [["hover=none", "Nothing"], ["hover=dim", "Fades"], ["hover=line", "Line changes"]]));
+r.behave += F("When touched", seg("lnk", "hover=" + (lk.hover || "none"), [["hover=none", "Nothing"], ["hover=dim", "Fades"], ["hover=line", "Line"]]));
 }
 if (U.stab === "colours") r.style = F("Backdrop", backdropPick()) + F("Page", '<input type="color" class="bd-of-pick is-big" data-set="color.page" value="' + esc(c.page || "#ffffff") + '">') + F("Text", '<input type="color" class="bd-of-pick is-big" data-set="color.ink" value="' + esc(c.ink || "#111111") + '">') + F("Lines", '<input type="color" class="bd-of-pick is-big" data-set="color.rule" value="' + esc(c.rule || "#111111") + '">');
 if (U.stab === "frame") {
@@ -2169,6 +2170,7 @@ if (v !== "blog" && p.blog === false && cur !== "blog") delete p.blog;
 if (mode() === "window") restage();
 },
 "look.color": function (v) { change(function () { setLook("color", v); }); },
+step5: function (v) { var i = v.lastIndexOf("|"); change(function () { setPath(v.slice(0, i), v.slice(i + 1)); }); },
 "look.deco": function (v) { change(function () { setLook("deco", v); }); },
 "look.edge": function (v) { change(function () { setLook("edge", v); }); },
 "look.line": function (v) { change(function () { setLook("line", v); }); },
