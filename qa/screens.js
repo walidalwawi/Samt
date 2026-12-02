@@ -73,10 +73,6 @@ const STATES=[
 {id:'page · add',go:async p=>{if(!await click(p,'[data-do=st][data-v=flat]'))return false;for(let i=0;i<12;i++){await W(800);if(await click(p,'.bd-of-addbig'))return true;if(i===10)await click(p,'[data-do=under],[data-do=add-page]');else await click(p,'.bd-of-mp',i>>1);}return false;}},
 {id:'site tools',go:siteOn},
 {id:'site tools · colours',go:async p=>await siteOn(p)&&(await W(600),click(p,'.bd-of-stabs button',1))},
-{id:'block chosen',go:async p=>await click(p,'[data-do=st][data-v=win-edit]')&&(await W(1800),click(p,'.bd-of-otag',0))},
-{id:'clean theme',theme:'',go:view('flat')},
-{id:'instrument · flat',theme:'inst',go:view('flat')},
-{id:'instrument · page look',theme:'inst',go:tab('look')},
-{id:'instrument · site tools',theme:'inst',go:siteOn}
+{id:'block chosen',go:async p=>await click(p,'[data-do=st][data-v=win-edit]')&&(await W(1800),click(p,'.bd-of-otag',0))}
 ];
 module.exports={C,ALLOW,STATES,W,click};
