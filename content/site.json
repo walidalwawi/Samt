@@ -610,7 +610,7 @@
     "nudge": 0,
     "dur": "",
     "box": {
-     "ml": "10%",
+     "ml": "",
      "mr": "90%",
      "mt": "",
      "mb": "",
@@ -832,7 +832,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -4745,9 +4745,9 @@
     "rim": {
      "shape": "line"
     },
-    "ml": "40%",
-    "mr": "30%",
-    "mt": "35%",
+    "ml": "20%",
+    "mr": "55%",
+    "mt": "10%",
     "mb": "20%"
    },
    "pattern": "dots",
