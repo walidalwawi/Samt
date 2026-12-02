@@ -24,7 +24,7 @@ popCard:NONE,
 ticket:NONE,
 head:'.bd-of-head,.bd-of-ttabs,.bd-of-vseg,.bd-of-seg',
 floatSheet:NONE,
-surf:'.bd-of-tools,.bd-of-side,.bd-of-main,.bd-of-brand,.bd-of-panel,.bd-of-acts',
+surf:'.bd-of-tools,.bd-of-side,.bd-of-main,.bd-of-stree,.bd-of-panel,.bd-of-acts',
 ctl:'button,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]):not([type=color]),select,[role=button],.bd-of-in',
 stuck:'button',
 stage:'.bd-of-panel',
@@ -41,7 +41,7 @@ const ALLOW=[
 {rule:'R6',sel:'.bd-of-seg>button,.bd-of-ttabs>button,.bd-of-vseg>button',why:'DESIGN.md §2: a choice inside a track is the control height minus 4 (it follows the token).'},
 {rule:'R8',sel:'.bd-of-vpill,.bd-of-vtri',why:'DESIGN-office.md, the view bar: one fill lies behind the stops and the triangle rides under them on purpose.'},
 {rule:'R8',sel:'.bd-of-acts,#bd-of-swap,.bd-of-siteopt',why:'The tools panel scrolls under its own foot (Live, Undo, Publish, Switch site): what lies under it is reached by scrolling.'},
-{rule:'R4',sel:'.bd-of-panel,.bd-of-acts,#bd-of-brand',why:'DESIGN-office.md: the site button, the tools and their foot are one card, joined by a hairline (Walid, note 33).'},
+{rule:'R4',sel:'.bd-of-panel,.bd-of-acts,#bd-of-stree,.bd-of-add',why:'DESIGN-office.md: the site button, the tools and their foot are one card, joined by a hairline (Walid, note 33).'},
 {rule:'R5',sel:'.bd-of-main',why:'The map fills the rest of the main column; it is a drawing and the gate does not measure inside it.'},
 {rule:'R6',sel:'.bd-of-siteopt',why:'A site to switch to is drawn like the site button: its name over its domain.'},
 {rule:'R3',sel:'.bd-of-tools,.bd-of-side',why:'A column carries the window margin (16) on its outer side only; the cards inside it are measured.'},
@@ -57,6 +57,8 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
 const click=(p,sel,i)=>p.evaluate(([sel,i])=>{const l=[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length&&!e.disabled);const e=l[i==null?0:(i<0?l.length+i:i)];if(!e)return false;e.click();return true;},[sel,i]);
 const view=v=>p=>click(p,'[data-do=st][data-v="'+v+'"]');
 const tab=v=>async p=>{if(!await click(p,'[data-do=st][data-v=flat]'))return false;await W(900);if(!await click(p,'.bd-of-mp',0))return false;await W(900);await click(p,'.bd-of-mp',0);await W(900); /* the first tap picks the sheet, the second its page */return click(p,'[data-do=ttab][data-v='+v+']');};
+/* THE SITE IS CHOSEN ON LOAD; TAP THE TREE'S ROOT ONLY IF IT IS NOT */
+const siteOn=p=>p.evaluate(()=>{if(document.querySelector('.bd-of-tn.is-root.is-on'))return true;const e=document.querySelector('[data-do=switch]');if(!e)return false;e.click();return true;});
 const STATES=[
 {id:'explode',go:view('explode')},
 {id:'flat',go:view('flat')},
@@ -69,8 +71,8 @@ const STATES=[
 {id:'page · space',go:tab('space')},
 {id:'page · content',go:tab('content')},
 {id:'page · add',go:async p=>{if(!await click(p,'[data-do=st][data-v=flat]'))return false;for(let i=0;i<12;i++){await W(800);if(await click(p,'.bd-of-addbig'))return true;if(i===10)await click(p,'[data-do=under]');else await click(p,'.bd-of-mp',i>>1);}return false;}},
-{id:'site tools',go:p=>click(p,'[data-do=switch]')},
-{id:'site tools · colours',go:async p=>await click(p,'[data-do=switch]')&&(await W(600),click(p,'.bd-of-stabs button',1))},
+{id:'site tools',go:siteOn},
+{id:'site tools · colours',go:async p=>await siteOn(p)&&(await W(600),click(p,'.bd-of-stabs button',1))},
 {id:'block chosen',go:async p=>await click(p,'[data-do=st][data-v=win-edit]')&&(await W(1800),click(p,'.bd-of-otag',0))},
 {id:'clean theme',theme:'',go:view('flat')}
 ];

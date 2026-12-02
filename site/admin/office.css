@@ -1377,7 +1377,7 @@ border-top: 0;
 .bd-of-sec h3 {
 margin: 0;
 font-size: var(--of-fs-s);
-font-weight: 600;
+font-weight: 500;
 letter-spacing: 0.08em;
 text-transform: uppercase;
 color: var(--of-ink);
@@ -3774,4 +3774,34 @@ width: 100%;
 .bd-of-f.is-wide {
 flex: 1 1 100%;
 }
+}
+/* THE TREE ABOVE THE TIMELINE (Walid, 2 Dec): tree, + page / + sheet, timeline and the buttons under it are one card on the right; the tools stand alone on the left */
+.bd-of-side > .bd-of-stree {
+flex: none;
+max-height: 40%;
+margin: 0 16px 0 0;
+padding: 12px 14px 4px;
+overflow-y: auto;
+overscroll-behavior: contain;
+border-radius: var(--of-sr) var(--of-sr) 0 0;
+background: var(--of-card);
+}
+.bd-of-side > .bd-of-stree .bd-of-tree {
+margin: 0 0 8px;
+}
+.bd-of-side > .bd-of-stree + .bd-of-add {
+height: 48px;
+margin: 0 16px 0 0;
+border-radius: 0;
+box-shadow: inset 0 1px 0 #ececea, inset 0 -1px 0 #ececea;
+}
+.bd-of-tools > .bd-of-panel {
+border-radius: var(--of-sr);
+}
+html.is-th-draw .bd-of-side > .bd-of-stree {
+background: rgba(255, 255, 255, 0.86);
+box-shadow: 0 0 0 0.5px rgba(20, 20, 20, 0.14);
+}
+html.is-th-draw .bd-of-tools > .bd-of-panel {
+border-radius: var(--of-sr) var(--of-sr) 0 0;
 }

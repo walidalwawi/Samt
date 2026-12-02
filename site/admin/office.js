@@ -139,6 +139,8 @@ if (ok) {
 clearInterval(t);
 E = w;
 U.ready = true;
+/* ON LOAD THE SITE IS CHOSEN, SO THE TOOLS SHOW THE SITE'S OWN (Walid, 2 Dec) */
+U.pop = true;
 var t0 = w.toast;
 if (typeof t0 === "function") w.toast = function (m) { note(m, !/^Published/.test(String(m))); return t0.apply(this, arguments); };
 if (!U.device) U.device = window.innerWidth < 760 ? "phone" : "desk";
@@ -180,7 +182,7 @@ if (!U.ready) return;
 var app = $("bd-of-app");
 /* DRAWING: LIVE · UNDO · PUBLISH SIT AT THE FOOT OF THE TOOLS, ABOVE THE SITE SWITCH; THE TIMELINE STANDS ON ITS OWN */
 var th = DRW() ? "draw" : "";
-if (!$("bd-of-map") || app.getAttribute("data-th") !== th) { app.setAttribute("data-th", th); app.innerHTML = '<aside class="bd-of-side" id="bd-of-side"></aside><section class="bd-of-main"><div class="bd-of-head" id="bd-of-head"></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><div class="bd-of-brand" id="bd-of-brand"></div><div class="bd-of-panel"><nav class="bd-of-crumbs" id="bd-of-tabs" aria-label="Where you are"></nav><div class="bd-of-bar" id="bd-of-bar"></div></div>' + (th ? '<div class="bd-of-acts" id="bd-of-acts"></div>' : "") + '<div class="bd-of-swap" id="bd-of-swap"></div></div>'; }
+if (!$("bd-of-map") || app.getAttribute("data-th") !== th) { app.setAttribute("data-th", th); app.innerHTML = '<aside class="bd-of-side" id="bd-of-side"></aside><section class="bd-of-main"><div class="bd-of-head" id="bd-of-head"></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><div class="bd-of-panel"><nav class="bd-of-crumbs" id="bd-of-tabs" aria-label="Where you are"></nav><div class="bd-of-bar" id="bd-of-bar"></div></div>' + (th ? '<div class="bd-of-acts" id="bd-of-acts"></div>' : "") + '<div class="bd-of-swap" id="bd-of-swap"></div></div>'; }
 app.className = "bd-of-app is-" + mode();
 var keep = $("bd-of-list") ? $("bd-of-list").scrollTop : 0;
 $("bd-of-side").innerHTML = sideHTML();
@@ -197,8 +199,10 @@ sayDraw();
 }
 function sideHTML() {
 var cur = (window.BD_SITES || []).filter(function (s) { return E.REPO && E.REPO.repo === s.repo; })[0] || { name: site().name };
+/* THE TREE SITS ABOVE THE TIMELINE (Walid, 2 Dec): tree and timeline are one column on the right; the tools stand alone on the left */
+var h = '<div class="bd-of-stree" id="bd-of-stree"></div>';
 /* + PAGE AND + SHEET SIT EITHER SIDE OF THE RED LINE, AS ICONS ON FADED RED */
-var h = '<div class="bd-of-add"><button class="bd-of-addb is-pg" data-do="add-page" aria-label="Add a page" title="Add a page">' + MS("add") + MS("crop_portrait") + '</button><button class="bd-of-addb is-sh" data-do="add-sheet" aria-label="Add a sheet" title="Add a sheet">' + MS("add") + MS("crop_landscape") + '</button></div>';
+h += '<div class="bd-of-add"><button class="bd-of-addb is-pg" data-do="add-page" aria-label="Add a page" title="Add a page">' + MS("add") + MS("crop_portrait") + '</button><button class="bd-of-addb is-sh" data-do="add-sheet" aria-label="Add a sheet" title="Add a sheet">' + MS("add") + MS("crop_landscape") + '</button></div>';
 h += '<div class="bd-of-list" id="bd-of-list">' + listHTML() + "</div>";
 /* LIVE · NOTES · UNDO · REDO · DISCARD · PUBLISH UNDER THE TIMELINE */
 if (!DRW()) h += '<div class="bd-of-acts" id="bd-of-acts">' + actsHTML() + "</div>";
@@ -216,9 +220,8 @@ return h;
 /* THE SITE BUTTON: FULL WIDTH AT THE TOP OF THE TOOLS; TAPPED, THE SITE'S TOOLS TAKE OVER THE TOOLS PANEL (tap it again to go back) */
 function curSite() { return (window.BD_SITES || []).filter(function (x) { return E.REPO && E.REPO.repo === x.repo; })[0] || { name: site().name }; }
 function drawSite() {
-var b = $("bd-of-brand"), cur = curSite();
-if (b && DRW()) b.innerHTML = treeHTML(cur);
-else if (b) b.innerHTML = '<button class="bd-of-switch' + (U.pop ? " is-on" : "") + '" data-do="switch" aria-expanded="' + !!U.pop + '"><strong>' + esc(cur.name) + "</strong><span>" + esc(cur.domain || "") + '</span><i aria-hidden="true">' + (U.pop ? "✕" : "›") + "</i></button>";
+var b = $("bd-of-stree"), cur = curSite();
+if (b) { var tk = b.scrollTop; b.innerHTML = treeHTML(cur); b.scrollTop = tk; }
 $("bd-of-tools") && $("bd-of-tools").classList.toggle("is-site", !!U.pop);
 var sw = $("bd-of-swap");
 if (sw) sw.innerHTML = !U.pop ? "" : (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; }).map(function (x) { return '<button class="bd-of-siteopt" data-do="site-go" data-v="' + esc(x.repo) + '">Switch to ' + esc(x.name) + "<span>" + esc(x.domain) + "</span></button>"; }).join("");
@@ -348,7 +351,7 @@ return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-i
 }
 function heads() { $("bd-of-head").innerHTML = headHTML(); $("bd-of-head").classList.toggle("is-home", !!U.homev); rulerSync(); var mp = $("bd-of-map"); if (mp) mp.classList.toggle("is-homeedit", !!U.homev && !!U.homeEdit); $("bd-of-head").classList.toggle("is-homeedit", !!U.homev && !!U.homeEdit); var a = $("bd-of-acts"); if (a) a.innerHTML = actsHTML(); if (window.bdNtBtn) window.bdNtBtn(); }
 function drawList() { var n = $("bd-of-list"); if (n) { var k = n.scrollTop; n.innerHTML = listHTML(); n.scrollTop = k; fitLabels(); } }
-function drawTabs() { var n = $("bd-of-tabs"); if (n) n.innerHTML = U.pop || DRW() ? "" : tabsHTML(); }
+function drawTabs() { var n = $("bd-of-tabs"); if (n) n.innerHTML = ""; }
 /* DRAWING: THE PATH AS A TREE — the site (its tools), every sheet (only the one you are in is open), its pages, a blog's posts, a library's books, then Underneath */
 function tnode(label, act, v, on, cls, small) { return '<button class="bd-of-tn' + (on ? " is-on" : "") + (cls ? " " + cls : "") + '"' + (act ? ' data-do="' + act + '"' : "") + (v != null ? ' data-v="' + esc(v) + '"' : "") + ">" + label + (small ? "<small>" + small + "</small>" : "") + "</button>"; }
 function treeHTML(cur) {
@@ -2443,7 +2446,7 @@ if (t.id === "bd-of-rule") { ANIM++; setR(+t.value); return; }
 if (!t.hasAttribute("data-set") || t.tagName === "SELECT") return;
 var key = t.getAttribute("data-set");
 typed(key, function () { setPath(key, t.value); });
-if (/^(look\.|sheet\.name|page\.title|page\.h1|site\.name)/.test(key)) { drawList(); if (mode() !== "window") drawMap(); var tb = $("bd-of-tabs"); if (tb && /name|title|h1/.test(key)) tb.innerHTML = tabsHTML(); }
+if (/^(look\.|sheet\.name|page\.title|page\.h1|site\.name)/.test(key)) { drawList(); if (mode() !== "window") drawMap(); if (/name|title|h1/.test(key)) drawSite(); }
 });
 document.addEventListener("change", function (ev) {
 var t = ev.target;
