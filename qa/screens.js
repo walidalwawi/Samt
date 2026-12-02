@@ -1,0 +1,77 @@
+/* SCREENS · /office (samt.co and walidalwawi.com) · what the shared gate (qa/gate.js, DESIGN.md §1) visits, the office's config, and the allow-list (DESIGN-office.md) */
+
+/* THE CONFIG · token names and where the office's parts are. The map and the timeline drawings are drawings, not controls: they are skipped. */
+const NONE='#bd-of-none';
+const C={
+tok:{ctl:'--of-ctl',s1:'--of-s1',s2:'--of-s2',s3:'--of-s3',rad:'--of-cr',r:'--of-sr',gap:'--of-gap',f:['--of-fs-s','--of-fs'],bw:'--of-bw'},
+weights:[400,500],
+phone:760,
+root:'.bd-of-app',
+float:'',
+sheets:NONE,
+skip:'#bd-of-map,.bd-of-list,#bd-of-engine,#bd-of-tags,#bd-of-ftb',
+fabs:NONE,
+card:'.bd-of-tools,.bd-of-side,.bd-of-main',
+cardType:'bd-of-(tools|side|main)',
+popup:'',
+popupTitle:NONE,
+cardish:'.bd-of-tools,.bd-of-side,.bd-of-main',
+surfBase:'.bd-of-tools,.bd-of-side,.bd-of-main',
+parts:'.bd-of-tools,.bd-of-side,.bd-of-main',
+fixed:'.bd-of-tools,.bd-of-side,.bd-of-main',
+unfixed:NONE,
+popCard:NONE,
+ticket:NONE,
+head:'.bd-of-head,.bd-of-ttabs,.bd-of-vseg,.bd-of-seg',
+floatSheet:NONE,
+surf:'.bd-of-tools,.bd-of-side,.bd-of-main,.bd-of-brand,.bd-of-panel,.bd-of-acts',
+ctl:'button,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]):not([type=color]),select,[role=button],.bd-of-in',
+stuck:'button',
+stage:'.bd-of-panel',
+floatBody:'',
+floatEls:NONE
+};
+
+/* ALLOW-LIST · each entry is a rule, a selector the element (or its holder) matches, and the one sentence that justifies it */
+const ALLOW=[
+{rule:'R6',sel:'.bd-of-tn,.bd-of-tree,.bd-of-tile,.bd-of-pal,.bd-of-sw,.bd-of-tag,.bd-of-src,.bd-of-cell,.bd-of-mini,.bd-of-p,.bd-of-u,.bd-of-stack,.bd-of-post,.bd-of-boxd,.bd-of-steps,.bd-of-pick',why:'DESIGN-office.md: tree rows, swatches, tiles, source tags, picture cells, timeline boxes, stacks and the drawn padding box are content, not controls.'},
+{rule:'R6',sel:'.bd-of-switch,.bd-of-brand',why:'DESIGN-office.md: the site button is the top band (74 high), the same height as the view bar mat and the + mat.'},
+{rule:'R6',sel:'input[type=range]',why:'A slider is a track, not a control-high box.'},
+{rule:'R1',sel:'.bd-of-seg>button,.bd-of-ttabs>button,.bd-of-vseg>button',why:'DESIGN.md §2: a choice inside a track is 26 in the 30 track, 2 px all round.'},
+{rule:'R6',sel:'.bd-of-seg>button,.bd-of-ttabs>button,.bd-of-vseg>button',why:'DESIGN.md §2: a choice inside a track is the control height minus 4 (it follows the token).'},
+{rule:'R8',sel:'.bd-of-vpill,.bd-of-vtri',why:'DESIGN-office.md, the view bar: one fill lies behind the stops and the triangle rides under them on purpose.'},
+{rule:'R8',sel:'.bd-of-acts,#bd-of-swap,.bd-of-siteopt',why:'The tools panel scrolls under its own foot (Live, Undo, Publish, Switch site): what lies under it is reached by scrolling.'},
+{rule:'R4',sel:'.bd-of-panel,.bd-of-acts,#bd-of-brand',why:'DESIGN-office.md: the site button, the tools and their foot are one card, joined by a hairline (Walid, note 33).'},
+{rule:'R5',sel:'.bd-of-main',why:'The map fills the rest of the main column; it is a drawing and the gate does not measure inside it.'},
+{rule:'R6',sel:'.bd-of-siteopt',why:'A site to switch to is drawn like the site button: its name over its domain.'},
+{rule:'R3',sel:'.bd-of-tools,.bd-of-side',why:'A column carries the window margin (16) on its outer side only; the cards inside it are measured.'},
+{rule:'R5',sel:'.bd-of-tools,.bd-of-side,.bd-of-panel',why:'The columns run the full window height so their foot (Live, Undo, Publish) stays at the bottom.'},
+{rule:'R4',sel:'#bd-of-swap,.bd-of-siteopt',why:'Cards in a column sit one card gap apart (--of-gap 10), the same as between the columns.'},
+{rule:'R2',sel:'.bd-of-main,.bd-of-side,.bd-of-tools',why:'The three columns are columns, not items on one line.'},
+{rule:'R1',sel:'.bd-of-tile',why:'An Add tile is a picture over its name, not a control with one thing inside.'},
+{rule:'R7',sel:'.bd-of-font',why:'A font name is the owner data: one line with … when the column is narrow (DESIGN.md §1 R7).'}
+];
+
+/* THE STATES · each one starts from the office loaded fresh; a state that cannot be reached is itself a failure */
+const W=ms=>new Promise(r=>setTimeout(r,ms));
+const click=(p,sel,i)=>p.evaluate(([sel,i])=>{const l=[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length&&!e.disabled);const e=l[i==null?0:(i<0?l.length+i:i)];if(!e)return false;e.click();return true;},[sel,i]);
+const view=v=>p=>click(p,'[data-do=st][data-v="'+v+'"]');
+const tab=v=>async p=>{if(!await click(p,'[data-do=st][data-v=flat]'))return false;await W(900);if(!await click(p,'.bd-of-mp',0))return false;await W(900);await click(p,'.bd-of-mp',0);await W(900); /* the first tap picks the sheet, the second its page */return click(p,'[data-do=ttab][data-v='+v+']');};
+const STATES=[
+{id:'explode',go:view('explode')},
+{id:'flat',go:view('flat')},
+{id:'isolate',go:view('isolate')},
+{id:'window editing',go:view('win-edit')},
+{id:'window looking',go:view('win-view')},
+{id:'cover',go:view('cover-view')},
+{id:'sheet chosen',go:p=>click(p,'.bd-of-tree [data-do=sheet],.bd-of-list [data-do=sheet]')},
+{id:'page · look',go:tab('look')},
+{id:'page · space',go:tab('space')},
+{id:'page · content',go:tab('content')},
+{id:'page · add',go:async p=>{if(!await click(p,'[data-do=st][data-v=flat]'))return false;for(let i=0;i<12;i++){await W(800);if(await click(p,'.bd-of-addbig'))return true;if(i===10)await click(p,'[data-do=under]');else await click(p,'.bd-of-mp',i>>1);}return false;}},
+{id:'site tools',go:p=>click(p,'[data-do=switch]')},
+{id:'site tools · colours',go:async p=>await click(p,'[data-do=switch]')&&(await W(600),click(p,'.bd-of-stabs button',1))},
+{id:'block chosen',go:async p=>await click(p,'[data-do=st][data-v=win-edit]')&&(await W(1800),click(p,'.bd-of-otag',0))},
+{id:'clean theme',theme:'',go:view('flat')}
+];
+module.exports={C,ALLOW,STATES,W,click};

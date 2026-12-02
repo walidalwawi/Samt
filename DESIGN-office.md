@@ -1,0 +1,64 @@
+# DESIGN-office.md · rules only for /office (samt.co and walidalwawi.com)
+
+Read DESIGN.md first; this file only adds what belongs to the office. Same copy in Samt and Walidalwawi.
+
+## Tokens (office.css :root)
+
+- `--of-ctl` 30 (a choice inside a track 26) · `--of-fs` 13 · small 11.
+- Spacing steps `--of-s1` 4 · `--of-s2` 8 · `--of-s3` 16 (16 round the window, 10 between the columns).
+- Corners: controls 5, inside a track 3, surfaces 5 (Walid's own theme, 1 Dec).
+- `--of-red` is the EDITING accent (#0400f6, the name is old); `--of-look` is LOOKING (#474747). Real red (`--of-danger`) only for delete / discard / remove.
+- Phone breakpoint 760px (it matches the sites the office edits).
+
+## Words
+
+- The timeline (the pages panel), the cover (the state the site opens in), sheet, page, post, blog. Never "home", "layers", "strip" for a page.
+
+## The view bar
+
+- **One mat of seven stops, in this order: Explode · Flat · Isolate · Window · eye · Cover · pen.** One fill sits behind them and one small triangle (10 × 7) rides a faint ruler under the mat, never touching it. Faint dividers between buttons, except Window–eye and Cover–pen (pairs), never beside the fill.
+- **Accent = editing, grey = looking**, for the fill and the triangle alike; the triangle stays a triangle. Looking at the window stretches the Window fill over the eye; editing the cover stretches the Cover fill over the pen. Explode is looking.
+- **The bar scrubs**: dragging the triangle or the fill moves through all seven stops, size and colour blend between stops, it settles on the nearest stop on release. A tap without a slide is a tap.
+- **The window carries an outline that says what you are doing**: accent with "Editing", grey with "Looking". The cover being chosen gets the editing one.
+
+## Views and modes
+
+- **Only one view is on at a time** (Explode · Flat · Isolate · Window · Cover). A control that belongs to one view shows only there (eye and pen only in Window).
+- **Editing (pen) is the default; looking (eye) is second.** Pen = tap to edit, no navigation, no motion. Eye = navigate only.
+- **Tapping a sheet in the tree goes to Flat, a page (or its posts / books) to Isolate; Explode stays. A tap in the timeline picks; it never changes the view.**
+- The map ruler is faint dashes (one every 5% of the window, longer every 25%, accent on each window edge), in every view except the cover, and it zooms with the view.
+- In Flat and Isolate what is selected gets a low accent wash (not in Window, which has its outline). Pages underneath are very light grey with fine hatching.
+- A blog's posts hang across its sheet's direction (beside a tall sheet, under a wide one). A posts stack always lies straight under its blog sheet.
+
+## Placement
+
+- One top band: the site button, the view bar and the + page / + sheet mat are the same height and start on one line.
+- Tools on the left (the tree, then Look · Space · Content · Add), map in the middle, timeline on the right; Live · Notes · Undo · Redo · Discard · Publish under the timeline (Drawing theme: at the tools' foot).
+- The timeline column is exactly as wide as the timeline it shows.
+- Sliders have five steps with a tick under each.
+
+## Sheets
+
+- No peeks and no edges: a sheet that steps aside slides fully away.
+- Only one page on the whole site may be pinned ("Always on screen"). A pinned sheet always rests on its pinned page.
+- A page becomes a Card when it gets its own colour, thickness or edge; giving the last one back returns it to the sheet's paper. Every look field shows where it comes from (Sheet / Site / Own ↺).
+
+## The Drawing theme (Walid's own, 1 Dec)
+
+- Ground white → #d6d6d6, square paper, dotted sheets with the chosen one solid + wash, mono capitals for labels only (JetBrains Mono), dot-grid timeline.
+- Explode: layers straight above each other (rotateX 58 · rotateZ −45), steps of 22% of the map height while they fit (never under 12%), the screen its own layer on top, dotted corner guides, a loose line from each blog page to its posts.
+- It changes only the look; layout, sizes and the colour rules stay.
+
+## Destructive actions
+
+- Asked in place: the button turns into "Delete · Keep" side by side. Never held, never a dialog.
+
+## Motion exceptions
+
+- The view bar fill and the map glide in 320ms on the shared curve; the site's own sheet motion (site.layers) is the site's, not the office's.
+
+## Gate exceptions (allow-list in qa/screens.js)
+
+- The timeline boxes, posts / books stacks, tree rows, swatches, tiles and source tags are content, not controls (R6).
+- Map drawings (sheets, pages, frames, guides) are drawings: R3 / R4 / R5 / R8 do not apply inside the map.
+- The page frames in Window are the real site, judged by the site, not the office.

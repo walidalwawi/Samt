@@ -14,14 +14,24 @@ NO SHADOWS, NO OUTLINES ON PANELS, SMALL CORNERS. */
 --of-hover: #f3f3f1;
 --of-page: #e2e3e5;
 --of-post: #737377;
---of-red: #e0312b;
---of-look: #2d6be4;
+--of-red: #0400f6;
+--of-look: #474747;
+--of-danger: #d92d20;
 --of-redsoft: #fff0ee;
 --of-redfaint: color-mix(in srgb, var(--of-red) 12%, transparent);
 --of-pink: #f1b3b6;
 --of-blue: color-mix(in srgb, var(--of-look) 10%, transparent);
 --of-r: 6px;
 --of-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+--of-ctl: 30px;
+--of-fs: 13px;
+--of-fs-s: 11px;
+--of-s1: 4px;
+--of-s2: 8px;
+--of-s3: 16px;
+--of-gap: 10px;
+--of-bw: 1px;
+--of-sr: var(--of-r);
 }
 
 /* BASE */
@@ -98,7 +108,7 @@ border-radius: var(--of-r);
 background: var(--of-card);
 font-weight: 500;
 white-space: nowrap;
-transition: background 0.15s, color 0.15s;
+transition: background 0.2s var(--of-ease), color 0.2s var(--of-ease);
 }
 .bd-of-chip:hover {
 background: var(--of-hover);
@@ -110,7 +120,7 @@ background: var(--of-track);
 background: #e4e4e1;
 }
 .bd-of-chip.is-red {
-color: var(--of-red);
+color: var(--of-danger);
 }
 .bd-of-chip.is-off {
 color: var(--of-mute);
@@ -142,7 +152,7 @@ border-radius: 5px;
 font-weight: 500;
 color: var(--of-mute);
 white-space: nowrap;
-transition: background 0.15s, color 0.15s;
+transition: background 0.2s var(--of-ease), color 0.2s var(--of-ease);
 }
 .bd-of-seg button:hover {
 color: var(--of-ink);
@@ -284,7 +294,7 @@ border-radius: 2px;
 background: var(--of-card);
 touch-action: none;
 cursor: grab;
-transition: box-shadow 0.12s;
+transition: box-shadow 0.2s var(--of-ease);
 }
 .bd-of-row.is-sel .bd-of-mini {
 box-shadow: 0 0 0 1.5px var(--of-red);
@@ -482,7 +492,7 @@ padding: 16px 18px 10px 4px;
 .bd-of-head {
 display: flex;
 flex-wrap: wrap;
-align-items: center;
+align-items: flex-start;
 gap: 24px 10px;
 min-height: 34px;
 margin-bottom: 14px;
@@ -1012,7 +1022,7 @@ font-weight: 500;
 white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
-transition: background 0.15s, color 0.15s;
+transition: background 0.2s var(--of-ease), color 0.2s var(--of-ease);
 }
 .bd-of-cr:hover {
 background: #e4e4e1;
@@ -1088,7 +1098,7 @@ background: var(--of-track);
 outline: none;
 -webkit-user-select: text;
 user-select: text;
-transition: background 0.15s, box-shadow 0.15s;
+transition: background 0.2s var(--of-ease), box-shadow 0.2s var(--of-ease);
 }
 .bd-of-in.is-wide {
 width: 100%;
@@ -1527,7 +1537,7 @@ background: var(--of-ground);
 transform: scale(0.74);
 border-radius: 2px;
 box-shadow: 0 30px 60px rgba(0, 0, 0, 0.22), 0 8px 18px rgba(0, 0, 0, 0.12);
-transition: transform 0.34s var(--of-ease), box-shadow 0.34s var(--of-ease);
+transition: transform 0.32s var(--of-ease), box-shadow 0.32s var(--of-ease);
 overflow: hidden;
 }
 .bd-of-map.is-home #bd-of-winf {
@@ -1645,7 +1655,7 @@ text-align: left;
 }
 .bd-of-font i {
 font-family: Inter, system-ui, sans-serif;
-font-size: 12px;
+font-size: var(--of-fs-s);
 font-style: normal;
 color: var(--of-mute);
 }
@@ -1744,7 +1754,7 @@ gap: 0;
 }
 .bd-of-main > .bd-of-head {
 margin: 0;
-padding: 12px 14px 2px;
+padding: 12px 14px 10px;
 border-radius: 8px 8px 0 0;
 background: var(--of-card);
 }
@@ -1786,7 +1796,7 @@ background: var(--of-redfaint);
 display: flex;
 flex-wrap: wrap;
 align-items: center;
-gap: 6px;
+gap: var(--of-s2);
 margin: 8px 14px 0;
 min-width: 0;
 }
@@ -1797,7 +1807,7 @@ margin: 0;
 .bd-of-side > .bd-of-acts .bd-of-btns {
 display: flex;
 flex-wrap: wrap;
-gap: 6px;
+gap: var(--of-s2);
 width: 100%;
 min-width: 0;
 }
@@ -1827,9 +1837,6 @@ border-radius: 8px;
 background: var(--of-card);
 }
 /* THE VIEW SLIDER: A RED TRIANGLE POINTING UP, OVERLAPPING THE FOOT OF THE VIEW BUTTONS, SLID BETWEEN THEM */
-.bd-of-main > .bd-of-head {
-padding-bottom: 10px;
-}
 .bd-of-head .bd-of-rule {
 display: block;
 top: calc(100% - 6px);
@@ -1986,11 +1993,21 @@ font-size: 13px;
 font-weight: 500;
 line-height: var(--of-ch);
 box-shadow: none;
-transition: background 0.12s, color 0.12s, box-shadow 0.12s;
+transition: background 0.2s var(--of-ease), color 0.2s var(--of-ease), box-shadow 0.2s var(--of-ease);
 }
-.bd-of-app .bd-of-chip.is-red,
 .bd-of-app .bd-of-cr.is-root {
 color: var(--of-red);
+}
+/* RED ONLY TAKES SOMETHING AWAY (DESIGN.md §3): delete, remove, dissolve, discard */
+.bd-of-app .bd-of-chip.is-red {
+color: var(--of-danger);
+}
+.bd-of-app .bd-of-chip.is-danger {
+background: var(--of-danger);
+color: #fff;
+}
+.bd-of-app .bd-of-chip.is-danger:not(:disabled):active {
+background: color-mix(in srgb, var(--of-danger) 80%, #000);
 }
 .bd-of-app .bd-of-chip.is-on,
 .bd-of-app .bd-of-chip.is-main,
@@ -2023,7 +2040,7 @@ color: var(--of-mute);
 font-size: 13px;
 font-weight: 500;
 box-shadow: none;
-transition: background 0.12s, color 0.12s, box-shadow 0.12s;
+transition: background 0.2s var(--of-ease), color 0.2s var(--of-ease), box-shadow 0.2s var(--of-ease);
 }
 .bd-of-app .bd-of-seg button.is-on {
 background: var(--of-red);
@@ -2264,7 +2281,7 @@ background: transparent;
 color: var(--of-mute);
 font-size: 13px;
 font-weight: 500;
-transition: color 0.18s;
+transition: color 0.2s var(--of-ease);
 touch-action: manipulation;
 }
 .bd-of-vseg button.is-ico {
@@ -2281,7 +2298,7 @@ top: 8px;
 bottom: 8px;
 width: 1px;
 background: rgba(0, 0, 0, 0.1);
-transition: opacity 0.18s;
+transition: opacity 0.2s var(--of-ease);
 }
 .bd-of-vseg button.is-join::before,
 .bd-of-vseg button.is-on::before,
@@ -2296,7 +2313,7 @@ height: 28px;
 border-radius: var(--of-cir, 6px);
 background: var(--of-red);
 box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
-transition: transform 0.34s var(--of-ease), width 0.34s var(--of-ease), background-color 0.3s;
+transition: transform 0.32s var(--of-ease), width 0.32s var(--of-ease), background-color 0.32s var(--of-ease);
 }
 .bd-of-vrail {
 position: absolute;
@@ -2333,7 +2350,7 @@ height: 7px;
 margin-left: -5px;
 background: var(--of-red);
 clip-path: polygon(50% 0, 100% 100%, 0 100%);
-transition: transform 0.34s var(--of-ease), background-color 0.3s;
+transition: transform 0.32s var(--of-ease), background-color 0.32s var(--of-ease);
 pointer-events: none;
 }
 .bd-of-vpill.is-drag,
@@ -2586,6 +2603,9 @@ html.is-th-draw .bd-of-status {
 font-family: var(--of-mono);
 font-weight: 400;
 letter-spacing: 0.03em;
+}
+html.is-th-draw .bd-of-trio .bd-of-f label {
+letter-spacing: 0;
 }
 html.is-th-draw .bd-of-addb {
 font-family: var(--of-mono);
@@ -2840,7 +2860,7 @@ display: none;
 }
 /* THE TREE: THE SITE, EVERY SHEET (only the open one unfolded), ITS PAGES, POSTS AND BOOKS */
 html.is-th-draw .bd-of-tools > .bd-of-brand {
-padding: 22px 18px 4px;
+padding: 14px 18px 4px;
 border-radius: 8px 8px 0 0;
 background: rgba(255, 255, 255, 0.86);
 }
@@ -2940,7 +2960,7 @@ border-radius: 0 0 8px 8px;
 background: rgba(255, 255, 255, 0.86);
 box-shadow: inset 0 1px 0 #ececea;
 flex-wrap: wrap;
-row-gap: 10px;
+row-gap: var(--of-s2);
 }
 html.is-th-draw .bd-of-tools > .bd-of-acts .bd-of-status {
 flex: 1 1 100%;
@@ -2951,6 +2971,9 @@ text-transform: uppercase;
 html.is-th-draw .bd-of-tools > .bd-of-acts .bd-of-btns {
 flex: 1 1 100%;
 margin: 0;
+gap: var(--of-s2);
+min-width: 0;
+flex-wrap: wrap;
 }
 html.is-th-draw .bd-of-tools > .bd-of-acts #bd-of-pub {
 flex: 1;
@@ -2993,11 +3016,6 @@ border-radius: 0;
 }
 html.is-th-draw .bd-of-tools > .bd-of-panel {
 background: rgba(255, 255, 255, 0.86);
-}
-html.is-th-draw .bd-of-tools > .bd-of-acts .bd-of-btns {
-gap: 6px;
-min-width: 0;
-flex-wrap: wrap;
 }
 html.is-th-draw .bd-of-tools > .bd-of-acts .bd-of-btns > * {
 flex: 0 0 auto;
@@ -3141,12 +3159,6 @@ html.is-th-draw .bd-of-tools > .bd-of-panel,
 html.is-th-draw .bd-of-tools > .bd-of-brand,
 html.is-th-draw .bd-of-tools > .bd-of-acts {
 border-radius: 0;
-}
-html.is-th-draw .bd-of-tools > .bd-of-brand {
-border-radius: var(--of-sr) var(--of-sr) 0 0;
-}
-html.is-th-draw .bd-of-tools > .bd-of-acts {
-border-radius: 0 0 var(--of-sr) var(--of-sr);
 }
 /* TOOLS TABS: LOOK · SPACE · CONTENT · ADD, THE SAME ON EVERY SHEET, PAGE, POST AND BLOCK */
 .bd-of-ttabs {
@@ -3469,7 +3481,7 @@ gap: 6px;
 width: 100%;
 height: 44px;
 margin: 6px 0 2px;
-border-radius: 6px;
+border-radius: var(--of-cr);
 background: color-mix(in srgb, var(--of-red) 10%, #fff);
 color: var(--of-red);
 font-size: 14px;
@@ -3506,10 +3518,11 @@ html body .bd-of-app .bd-of-addb,
 html body .bd-of-app .bd-of-acts button,
 html body .bd-of-app .bd-of-btns button {
 box-sizing: border-box;
-height: 30px;
-min-height: 30px;
-font-size: 13px;
+height: var(--of-ctl);
+min-height: var(--of-ctl);
+font-size: var(--of-fs);
 line-height: 1;
+white-space: nowrap;
 }
 html body .bd-of-app .bd-of-in:not(textarea):not(.is-code),
 html body .bd-of-app .bd-of-in.is-name {
@@ -3518,23 +3531,29 @@ padding-bottom: 0;
 font-weight: 400;
 }
 html body .bd-of-app textarea.bd-of-in:not(.is-code) {
-font-size: 13px;
+font-size: var(--of-fs);
 }
 html body .bd-of-app .bd-of-seg,
 html body .bd-of-app .bd-of-ttabs,
 html body .bd-of-app .bd-of-vseg {
 box-sizing: border-box;
-height: 30px;
-min-height: 30px;
+height: var(--of-ctl);
+min-height: var(--of-ctl);
 padding: 2px;
+border-radius: var(--of-cr);
 align-items: stretch;
 }
 html body .bd-of-app .bd-of-seg button,
 html body .bd-of-app .bd-of-ttabs button,
 html body .bd-of-app .bd-of-vseg button {
-height: 26px;
-min-height: 26px;
-font-size: 13px;
+height: calc(var(--of-ctl) - 4px);
+min-height: calc(var(--of-ctl) - 4px);
+padding-top: 0;
+padding-bottom: 0;
+border-radius: var(--of-cir);
+font-size: var(--of-fs);
+line-height: calc(var(--of-ctl) - 4px);
+white-space: nowrap;
 }
 html body .bd-of-app .bd-of-ttabs button .bd-of-ic,
 html body .bd-of-app .bd-of-addbig .bd-of-ic,
@@ -3550,7 +3569,7 @@ html body .bd-of-app .bd-of-bar .bd-of-seg:has(> button) button,
 html body .bd-of-app .bd-of-stabs .bd-of-seg:has(> button) button {
 min-width: 0;
 padding: 0 6px;
-font-size: 13px !important;
+font-size: var(--of-fs) !important;
 }
 
 /* THICKNESS: FIVE STEPS, A TICK UNDER EACH */
@@ -3655,9 +3674,24 @@ padding: 4px 12px 10px;
 flex-wrap: wrap;
 row-gap: 22px;
 }
+.bd-of-main > .bd-of-head {
+padding-bottom: 12px;
+}
 .bd-of-views .bd-of-seg button {
 min-width: 0;
 padding: 0 10px;
+}
+.bd-of-views,
+.bd-of-vseg {
+width: 100%;
+max-width: 100%;
+}
+.bd-of-vseg button,
+html body .bd-of-app .bd-of-vseg button {
+flex: 1 1 auto;
+min-width: 0;
+padding-left: 4px;
+padding-right: 4px;
 }
 .bd-of-map {
 flex: none;

@@ -108,7 +108,7 @@ if (from === to) return setR(to);
 if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return setR(to);
 (function step(now) {
 if (id !== ANIM) return;
-var p = Math.min(1, (now - t0) / 340);
+var p = Math.min(1, (now - t0) / 320);
 var e = 1 - Math.pow(1 - p, 3);
 setR(from + (to - from) * e);
 if (p < 1) requestAnimationFrame(step);
@@ -342,7 +342,7 @@ document.addEventListener("pointercancel", vend);
 function actsHTML() {
 /* ASKING TO DISCARD: ONLY THE QUESTION'S TWO ANSWERS SHOW, SO PUBLISH (ALSO RED) NEVER SITS BESIDE IT */
 var st = '<span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + "</span>";
-if (U.confirm === "discard") return st + '<span class="bd-of-btns"><button class="bd-of-chip is-main" data-do="discard-yes">Discard changes</button><button class="bd-of-chip is-quiet" data-do="no-head">Keep</button></span>';
+if (U.confirm === "discard") return st + '<span class="bd-of-btns"><button class="bd-of-chip is-main is-danger" data-do="discard-yes">Discard changes</button><button class="bd-of-chip is-quiet" data-do="no-head">Keep</button></span>';
 return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button><button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard"' + (E.hasDraft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
 }
 function heads() { $("bd-of-head").innerHTML = headHTML(); $("bd-of-head").classList.toggle("is-home", !!U.homev); rulerSync(); var mp = $("bd-of-map"); if (mp) mp.classList.toggle("is-homeedit", !!U.homev && !!U.homeEdit); $("bd-of-head").classList.toggle("is-homeedit", !!U.homev && !!U.homeEdit); var a = $("bd-of-acts"); if (a) a.innerHTML = actsHTML(); if (window.bdNtBtn) window.bdNtBtn(); }
@@ -1093,7 +1093,7 @@ if (own === false) return F("&nbsp;", '<span class="bd-of-tag">sheet’s look</s
 if (own === true) return F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="look-reset">Back to the sheet’s look</button>');
 return "";
 }
-function confirmBtn(key, label, yes) { return '<div class="bd-of-chips">' + (U.confirm === key ? '<button class="bd-of-chip is-main" data-do="' + yes + '">' + label + '</button><button class="bd-of-chip is-quiet" data-do="no">Keep</button>' : '<button class="bd-of-chip is-quiet is-red" data-do="ask" data-v="' + key + '">' + label + "</button>") + "</div>"; }
+function confirmBtn(key, label, yes) { return '<div class="bd-of-chips">' + (U.confirm === key ? '<button class="bd-of-chip is-main is-danger" data-do="' + yes + '">' + label + '</button><button class="bd-of-chip is-quiet" data-do="no">Keep</button>' : '<button class="bd-of-chip is-quiet is-red" data-do="ask" data-v="' + key + '">' + label + "</button>") + "</div>"; }
 /* EVERY SHEET, PAGE, POST AND BLOCK HAS THE SAME TABS (Walid, 1 Dec): LOOK · SPACE · CONTENT, AND ADD FOR A PAGE */
 var TTABS = [["look", "Look", "palette"], ["space", "Space", "crop_free"], ["content", "Content", "tune"], ["add", "Add", "add"]];
 function barHTML() {
@@ -1172,7 +1172,7 @@ function colsOf(who) { if (who === "site") return site().layout; var p = page(U.
 function colsCtl(who, L) {
 var h = "", ph = phone();
 if (!ph) {
-h += F("Columns · desktop", seg("cols-n", who + "|" + L.cols, [1, 2, 3].map(function (n) { return [who + "|" + n, String(n)]; })));
+h += F("Columns", seg("cols-n", who + "|" + L.cols, [1, 2, 3].map(function (n) { return [who + "|" + n, String(n)]; })));
 if (L.cols === 1) h += F("Sits", seg("cols-al", who + "|" + (L.align || "center"), [[who + "|center", "Centred"], [who + "|spread", "Full width"]]));
 else h += F("Widths", '<select class="bd-of-in" data-set="col.' + who + '.spans" aria-label="Column widths">' + E.SPAN_PRESETS[L.cols].map(function (sp) { var v = sp.join("-"); return '<option value="' + v + '"' + (L.spans.join("-") === v ? " selected" : "") + ">" + sp.join(" · ") + "</option>"; }).join("") + "</select>") + F("Gap", num("col." + who + ".gutter", L.gutter, "px"));
 } else if (L.cols < 2) h += F("Columns · phone", '<span class="bd-of-tag is-ink">1</span>');
@@ -1285,7 +1285,7 @@ function typeRole(role, st, dev) {
 var f = fontOfRole(role), ph = phone(), open = U.fontOpen === role, h = "";
 var fbtn = '<button class="bd-of-font' + (open ? " is-on" : "") + '" data-do="fontopen" data-v="' + role + '" style="font-family:\'' + esc(f) + '\'">' + esc(f || "Choose") + '<i aria-hidden="true">' + (open ? "⌃" : "⌄") + "</i></button>";
 if (open) h += '<div class="bd-of-fonts">' + FONT_GROUPS.map(function (g) { return '<p>' + g[0] + "</p>" + g[1].map(function (n) { return '<button class="' + (n === f ? "is-on" : "") + '" data-do="fontset" data-v="' + role + "|" + esc(n) + '" style="font-family:\'' + esc(n) + '\'">' + esc(n) + "</button>"; }).join(""); }).join("") + "</div>";
-h += '<div class="bd-of-trio">' + F("Size · " + dev, num(ph ? "style." + role + ".sizeM" : "style." + role + ".size", ph ? st.sizeM : st.size, ph ? String(st.size || "") : "px")) + F("Line height", num(ph ? "style." + role + ".lhM" : "style." + role + ".lh", ph ? st.lhM : st.lh, ph ? String(st.lh || "") : "px")) + F("Spacing", num("style." + role + ".tracking", st.tracking || "", "0")) + "</div>";
+h += '<div class="bd-of-trio">' + F("Size", num(ph ? "style." + role + ".sizeM" : "style." + role + ".size", ph ? st.sizeM : st.size, ph ? String(st.size || "") : "px")) + F("Line height", num(ph ? "style." + role + ".lhM" : "style." + role + ".lh", ph ? st.lhM : st.lh, ph ? String(st.lh || "") : "px")) + F("Spacing", num("style." + role + ".tracking", st.tracking || "", "0")) + "</div>";
 h = F("Font · letters", '<div class="bd-of-facerow">' + fbtn + seg("tcase", role + "|" + (st.textCase || "none"), [[role + "|none", "As typed", "match_case"], [role + "|uppercase", "Capitals", "uppercase"], [role + "|lowercase", "Lower case", "lowercase"]]) + "</div>") + h;
 return h;
 }

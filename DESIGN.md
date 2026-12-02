@@ -1,128 +1,109 @@
-# DESIGN.md · Walid's taste for the office (/office)
+# DESIGN.md · Walid's design rules for everything we build
 
-Rules Walid set. Each one comes from something he said or showed. Read this before building or changing anything in the office.
+One file, the same copy in every repo (Bodydept, Samt, Walidalwawi). It holds every rule about how things look, feel and move. A rule for one project only lives in that project's `DESIGN-<project>.md`. How a project is built, tested and shipped lives in its `CLAUDE.md` / `Claude.md`.
 
-## Controls
+**Keeping it true.** When Walid sets a new rule, it goes here (or in the project file) the same day. If it clashes with an older rule, the older one is rewritten or removed, never left beside it. After editing, copy this file to every repo.
 
-- **Icons are always Google Material Symbols** (Outlined, weight 300, no fill), never a word or a home-made drawing in their place. An icon-only button keeps its name as aria-label and title. Tabs that are a short set of places (Type · Colours · Frame · Motion · Vault) are icons.
-  Why: "better than using text please use google material icons and make it in the rules that we always use them"
-  <!-- 2026-12-01: mockup comment on the site tabs -->
-- **The first thing under the tree is naming.** Site tools start with Site name, then the tabs, the same order as a page or a sheet (name first, then its settings).
-  Why: "These go under the site name to maintain consistency with the pages and sheets settings"
-  <!-- 2026-12-01: mockup comment -->
-- **One button set for the whole office.** Every button, chip, path crumb and tab is 32px high with 8px corners (6px for a choice inside a track), 13px text at weight 500. A new control uses the ONE SET block at the end of site/admin/office.css; it never gets its own height, corners or weight.
-  Why: "Buttons styling and states is a mess" — one set reads as one tool.
-  <!-- 2026-12-01: reference recording "One set. Any shape." + note 27 -->
-- **On = red fill. Nothing else changes when a control turns on or is pressed**: never its size, padding, weight or border. Pressed is only a darker fill.
-  Why: "why the padding is gone so when clicked things jump, it's horrible"
-  <!-- 2026-12-01: note 27 -->
-- **Choices and tabs sit in a grey track; the chosen one is a raised red chip inside it.** In the tools panel a track is always one row, full width, never wrapped.
-  Why: the tabs reference (on-state is a raised chip); a wrapped row ("Ruled" alone on a second line) looks broken.
-  <!-- 2026-12-01: reference recording of tabs -->
-- **Icons are 16px, sized to the text line, centred with equal space each side.**
-  Why: the input reference ("match icon size to line-height", "centre icons in the caps").
-  <!-- 2026-12-01: reference recording of an input -->
-- **Colour means one thing each: red = selected / on / editing; blue (#2d6be4) = eye mode (looking, not editing). No other colour ever means "selected".**
-  Why: Walid's own choice (note 22).
-  <!-- 2026-12-01: "default is always pen which is red fill… if I click eye… blue" -->
-- **Familiar tools are icons with no words**: undo, redo, notes, + page, + sheet.
-  Why: *inferred* — fewer words, less clutter.
-  <!-- 2026-12-01: notes 13, 20 -->
-- **Hover styles only for a real pointer** (`@media (hover: hover) and (pointer: fine)`). A finger never leaves a hover behind.
-  Why: *inferred* — Walid works on an iPad.
+## 1 · The gate
 
-## The view bar
+- **Nothing ships until it passes the gate.** `qa/gate.js` (the same file in every repo) opens the real app on a phone and an iPad, visits every screen in that project's `qa/screens.js`, and measures every visible element against the nine checks:
+  - R1 fit: something inside a button or row has the same space above and below.
+  - R2 line: things side by side share one line.
+  - R3 padding: content sits the same distance from opposite edges.
+  - R4 gap: neighbours never touch, and the gap is one of the spacing steps.
+  - R5 room: no box is taller than what it holds.
+  - R6 control: every control follows the control height, the text sizes, the weight and the corner tokens (the probe raises the control height by 4px and every control must grow with it).
+  - R7 cut: no text is cut, except a one-line … on the owner's own data (names, emails, addresses).
+  - R8 overlap: nothing overlaps its neighbour or pokes out of its card or the window.
+  - R9 project checks: each project may add its own (Studio layers, map frames).
+- **Every number the gate checks comes from the tokens** (§2), read at run time.
+- **An exception is a line in the project's allow-list with one sentence saying why.** Nothing else passes. A fault caused by Walid's own saved CSS still fails and says so: he decides.
 
-- **The view bar is one mat of seven stops, in this order: Explode · Flat · Isolate · Window · eye · Cover · pen.** One fill sits behind them and one small triangle (10 × 7) rides a faint ruler just under the mat, never touching it. Short faint dividers sit between buttons, except Window–eye and Cover–pen, which are pairs, and never beside the filled part.
-  Why: Walid's own artifact "Office view bar" (1 Dec), approved: "amazing, apply this exactly".
-- **Red = editing, blue = looking, for the fill and the triangle alike; the triangle stays a triangle in every state.** Looking at the window stretches the Window fill over the eye (blue); editing the cover stretches the Cover fill over the pen (red).
-  Why: "the orange fill of Window just extends to also fill eye and becomes blue"; "keep the triangle a triangle in all states, just change its colour".
-- **The bar scrubs: dragging the triangle or the fill itself moves through all seven stops; between two stops the fill's size and colour blend, and it settles on the nearest stop on release.** A tap without a slide is still a tap.
-  Why: "can it slide/scrub with the triangle and change shape and colour dynamically as it moves"; "allow me to also scrub by moving the fill itself".
-- **The window carries an outline that says what you are doing: red with "Editing", blue with "Looking".** The cover being chosen gets the red one.
-  Why: "please do the outline with editing and viewing around the window, I love it".
+## 2 · Sizes (the tokens)
 
-- The map ruler is faint dashes, never dots: one every 5% of the window, longer every 25%, faint red on each window edge. It is there in every view except the cover, and it measures what that view shows (it zooms with the view).
-- Explode is looking (blue). Flat and Isolate are editing: what is selected gets a low red wash (not in Window, which has its frame).
-- Back pages (underneath) are very light grey with fine hatching, on the map and in the timeline.
+| Token | Value | What it is |
+|---|---|---|
+| control height | **30px** | every button, tag, chip, field, dropdown and choice track (a choice inside a track 26); an icon-only button is a 30 × 30 square |
+| text | **13px** | everything you read or type in a control or a row |
+| small text | 11px | counts, captions, section headings; nothing smaller |
+| display | the project's own (Body — Dept. 24 / 48) | big figures and titles only, never a control |
+| weight | 400 for text, 500 for a chosen tab | one weight per role |
+| corners | one for controls, one for surfaces, set per project | never a loose number |
+| spacing | one scale of steps per project | every gap is a step |
+| line | 1px | hairlines and outlines |
 
-## Fields
+- **Never a bare number** for a height, corner, gap or text size in a component: use the token, so changing it changes everything.
+- **One set of controls.** A new control uses the shared control rules; it never gets its own height, corners or weight.
+- **On iPad, a page with fields sets `maximum-scale=1`** so a 13px field does not zoom.
 
-- **Fields are white with a soft edge shadow, never a solid border. Focus draws a ring outside the field (2px gap, 2px ring), never a thicker border.** Field text is 16px.
-  Why: the input reference ("swap borders for shadows", "draw the focus ring as an outer shadow"); 16px stops the iPad zooming into a field.
-  <!-- 2026-12-01: reference recording of an input -->
+## 3 · Colour
 
-## Text editing
+- **Each colour means one thing.**
+  - The project's **accent** means selected, on or editing (the office: #0400f6).
+  - **Grey** (the office #474747) means looking, not editing.
+  - **Red** means money owed, or an action that takes something away: Cancel, No show, Archive, Delete, Discard, Remove. A switch (on / off) is never red.
+  - Status colours (green done, yellow waiting, lime VIP) mean only their status.
+- **Every colour comes from a token.** Pressed = the token mixed darker (`color-mix(in srgb, var(--token) 80%, #000)`), never a fixed hex.
 
-- **Formatting floats right above the text being typed** (Text · Heading · B · I · U · S · Link), below it only when there is no room above. Formatting buttons never sit in the side tools panel.
-  Why: the floating text-bar reference picture.
-  <!-- 2026-12-01: reference picture of a floating text toolbar -->
+## 4 · Controls
 
-## Layout and placement
+- **On = a fill. Nothing else changes when a control turns on or is pressed**: never its size, padding, weight or border. Pressed is only darker.
+- **Choices and tabs sit in a track; the chosen one is a raised chip inside it.** A track in a side panel is one row, full width, never wrapped.
+- **One main action per card**: at most one filled button. Close and Back are always quiet outlined buttons.
+- **One icon set per project, never mixed, never an emoji, never a word or a home-made drawing in an icon's place.** The office uses Google Material Symbols (Outlined, weight 300, no fill, 16px, centred); Body — Dept. uses its own hairline BD icons. Text marks › ✕ ★ ☆ are fine.
+- **Every button has a name** (its text, or `aria-label` + `title` for an icon).
+- **Familiar tools are icons with no words**: undo, redo, notes, add.
+- **Something that takes something away is never one tap and never a browser dialog.** It is held to confirm, or asked in place ("Delete · Keep"); the project says which.
+- **Hover styles only for a real pointer** (`@media (hover: hover) and (pointer: fine)`).
+- **Everything you can focus shows a ring outside it.** `outline: none` only where a ring replaces it.
 
-- **Nothing ever sits partly outside the window, at any iPad size, portrait or landscape. A row that does not fit wraps.**
-  Why: "how the hell do you ship a button that can be half out of window… what kind of recklessness is this"
-  <!-- 2026-12-01: note 18 -->
-- **Every control lives beside what it controls**: view buttons inside the viewer's mat above its ruler; + page / + sheet by the timeline; site settings and Switch site only under the site button; Live · Notes · Undo · Redo · Discard · Publish under the timeline.
-  Why: *inferred* — Walid always knows where to look.
-  <!-- 2026-12-01: notes 12, 16, 17, 18, 20 -->
-- **Never repeat a word or a control that is already on screen. Secondary controls appear only once their parent is tapped.**
-  Why: *inferred* — every repeat is clutter ("I don't need the word site here").
-  <!-- 2026-12-01: notes 19, 24 -->
-- **Gaps come from one formula, equal and tight, never placed by eye.**
-  Why: "it seems random… there has to be a rule for the gaps"
-  <!-- 2026-12-01: notes 10, 14 -->
-- **Placement follows the geometry: a blog's posts hang across its sheet's direction** (beside a tall sheet, under a wide one). Think it through once so it does not need correcting.
-  Why: "it just makes sense… think logically so there is not so much back and forth"
-  <!-- 2026-12-01: note 23 -->
+## 5 · Layout
 
-## Views and modes
+- **Nothing ever sits partly outside the window**, at any phone or iPad size, portrait or landscape. A row that does not fit wraps.
+- **Every control lives beside what it controls.**
+- **Never repeat a word or a control that is already on screen.** Secondary controls appear only once their parent is tapped.
+- **What you tap grows where it is.** No window, no overlay, no second copy of the same thing on screen. One open item per card; opening another closes the first. Edit lives only on an open item.
+- **Gaps come from the spacing steps, never placed by eye.**
+- **Grid columns are `minmax(0, 1fr)`**, never a bare `1fr`.
+- **Placement follows the geometry**: think it through once so it does not need correcting.
 
-- **Only one view is on at a time** (Explode · Flat · Isolate · Window · Cover). Turning one on turns the others off. A control that belongs to one view shows only in that view (eye and pen only in Window).
-  Why: "it makes no sense to have them both on"
-  <!-- 2026-12-01: notes 11, 15, 28 -->
-- **Editing (pen) is the default; looking (eye) is second.** Pen = tap to edit, no navigation, no motion. Eye = navigate only, nothing editable.
-  Why: Walid's own choice (notes 6, 7, 22, 26).
-- **Tapping something in the timeline picks it; it never changes the view.**
-  Why: *inferred* — a view change loses his place.
-  <!-- 2026-12-01: note 25 -->
+## 6 · Motion
 
-## Surfaces
+- **Two speeds: 200ms small, 320ms big. One curve: `cubic-bezier(.2, .8, .2, 1)`.** Exceptions are listed in the project file with a reason.
+- **Move with transform, opacity and clip-path only**, never left / top / width / height / margin / padding (width only where a shape must keep its corners). No `transition: all`.
+- **The work first, then the motion**: a tap draws the final state at once and the motion plays after.
+- **Something that only changes place travels to its new place; things with the same purpose morph into each other; nothing disappears and reappears needlessly.** Clean, steady, fast, never fluffy.
+- **A redraw never restarts a motion**: update in place, never replace.
+- **Reduce Motion stops everything** (one block at the end of the CSS sets every transition and animation to ~0; a motion started from JS checks it too).
+- **A new motion stays only after Walid has seen it on his device.**
 
-- **No fake realism**: no stacked pages behind, no crease, no paper curl. At most one soft drop shadow.
-  Why: *inferred* — decoration hides the real thing ("just drop shadow behind the cover is good").
-  <!-- 2026-12-01: note 29 -->
+## 7 · Speed
+
+- **A tap must never freeze the page.** No `:has()` on `html`, `body` or the app's root (it restyles everything): set a class instead.
+- **Read everything, then write everything** in any pass over many elements.
+- **Nothing is measured while something moves.**
+
+## 8 · Fields and text
+
+- **Fields have a soft edge (shadow or hairline), never a heavy border; focus is a ring outside.**
+- **Formatting floats right above the text being typed**, never in a side panel.
+- **Only fonts that are loaded are named.** A font that is not loaded silently falls back.
+
+## 9 · Surfaces
+
+- **No fake realism**: no stacked pages behind, no crease, no paper curl, no cards inside cards, no drawn browser windows, no purple-to-blue gradients. At most one soft shadow.
 - **When Walid draws something, build that drawing, in his marks and colours, before anything cleverer.**
-  Why: the tilted map that was not his sketch (30 Nov).
 
-## Words
+## 10 · Words
 
-- **Use Walid's words only: the timeline (the pages panel), the cover (the state the site opens in), sheet, page, post, blog.** Never "home", "layers", "strip" for a page.
-  Why: Walid's own words (notes 2, 3).
-- **No instruction or help text anywhere in the office.** A control explains itself or it is wrong.
-  Why: *inferred* — Walid asked for it in chat.
+- **Use Walid's words only** (each project lists its own: the office's timeline, cover, sheet, page, post; Body — Dept.'s page, never "tab").
+- **No instruction or help text.** A control explains itself or it is wrong.
+- **Sentence case** for buttons, labels and toasts. Small capitals only for labels where the project says so.
+- **Nothing invented**: no made-up numbers, quotes, logos or sample content shown as real. A fact not in the data is not shown.
 
-## Sheets (Walid, 1 Dec)
-- No peeks and no edges: a sheet that steps aside always slides fully away.
-- Only one page on the whole site may be pinned ("Always on screen"). A pinned sheet always rests on its pinned page; the cover only chooses where the site opens.
-- A page’s Style and Layout each start with a two-way choice: Style Sheet | Card, Layout Site | Card. Following shows no fields; Card shows them.
-- One top band: the site button, the view bar and the + page / + sheet mat are the same height and start on one line; what sits in them is centred. Controls on one row line up with each other.
-- Second theme, Drawing (Site tools → Vault → Office look): dotted paper, the chosen sheet solid, mono capitals for labels only, dot-grid timeline. It changes only the look; layout, sizes and the red / blue rules stay.
-- Drawing follows Walid's mockup "Office · drawing style" (1 Dec): the map sits on the ground with only its ruler (no border, square corners); paper is square unless the site sets a radius; no squares before labels; Explode = layers straight above each other (orthographic, rotateX 58 · rotateZ −45), steps of 22% of the map height while they fit (never under 12%), a faint red screen on every layer, red dotted lines from the screen corners through every layer, a loose dark line from each blog page to its posts (one pale, tight, page-sized stack of three on the screen), the chosen sheet named above it with a red line down to its centre; Explode → Flat first lands the layers on each other, then turns them flat. The tools start with a tree (site · sheets, only the open one unfolded · pages · posts / books · Underneath); Live · Undo · Publish sit at the foot of the tools above the site switch; the timeline stands on the ground, its red line starting at a dot between + page and + sheet.
+## 11 · Code shape (every project)
 
-## Checks (from Hallmark's slop test, 2 Dec)
-Walid had the office checked against Hallmark (usehallmark.com). These are the rules from it that fit his taste; every change to /office must pass them.
-- **No `transition: all`.** Name what moves.
-- **Move with transform, never with left / top / margin / padding.** Opacity and colours may fade; width only where a shape must keep its corners (the view bar fill).
-  Why: layout changes redraw the page on every frame and stutter on the iPad.
-- **Every colour of state comes from a token** (--of-red = editing, --of-look = looking). Pressed = the token mixed darker (`color-mix(in srgb, var(--of-red) 80%, #000)`), never a fixed hex.
-  Why: a fixed red flashed under the finger after editing turned blue.
-- **Reduce Motion stops everything.** One block near the end of office.css sets every transition and animation to ~0; a glide started from JS checks `prefers-reduced-motion` too.
-- **Grid columns are `minmax(0, 1fr)`, never a bare `1fr`,** so a long name can never push a column wider than its place.
-- **Everything you can focus shows a ring.** `outline: none` only where a box-shadow ring replaces it (fields).
-- **Text is never under 11px; what you read or type is 13px.** Only the tiny timeline boxes, stacks and marks (› ✕ ★) may be smaller.
-- **Only fonts that are loaded are named:** Inter, JetBrains Mono (--of-mono), Material Symbols. A font that is not loaded silently falls back to something else.
-- **Media blocks sit at the end of office.css, in this order:** hover (real pointer only), reduce motion, phone. Nowhere else.
-- **Nothing invented:** no made-up numbers, quotes, logos or sample content presented as real.
-- **No emoji icons** (icons are Material Symbols; the text marks › ✕ ★ ☆ are fine), **no purple-to-blue gradients, no cards inside cards, no drawn browser windows.**
-- **Not taken from Hallmark:** its ban on small tracked capitals (the Drawing theme uses mono capitals for labels), its hero / 80-words-per-screen rules (the office is a tool, not a landing page), and its stamp and waiver system.
+- Zero indentation, flush left. One property per line. `/* SECTION */` comments.
+- `bd-` for every class (a project may add its own prefix after it: `bd-of-`, `bds-`); `is-` / `has-` for state.
+- Desktop first. **Media blocks only at the end of the stylesheet, in this order: hover (a real pointer), touch (`pointer: coarse`, if needed), wider than a phone (if needed), reduce motion, then ONE phone block.** Nothing after the phone block.
+- When a rule overrides another, merge them; never append a second rule for the same selector.
