@@ -74,6 +74,9 @@ const STATES=[
 {id:'site tools',go:siteOn},
 {id:'site tools · colours',go:async p=>await siteOn(p)&&(await W(600),click(p,'.bd-of-stabs button',1))},
 {id:'block chosen',go:async p=>await click(p,'[data-do=st][data-v=win-edit]')&&(await W(1800),click(p,'.bd-of-otag',0))},
-{id:'clean theme',theme:'',go:view('flat')}
+{id:'clean theme',theme:'',go:view('flat')},
+{id:'instrument · flat',theme:'inst',go:view('flat')},
+{id:'instrument · page look',theme:'inst',go:tab('look')},
+{id:'instrument · site tools',theme:'inst',go:siteOn}
 ];
 module.exports={C,ALLOW,STATES,W,click};

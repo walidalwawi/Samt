@@ -3909,6 +3909,118 @@ cursor: pointer;
 border-color: var(--of-red);
 box-shadow: 0 0 0 1.5px var(--of-red);
 }
+/* THEME · INSTRUMENT (Walid, 3 Dec; artifact E4JWzaogKQNNYJz9SGJ192). Clean layout, drawing-instrument look:
+paper ground with a plus grid, lavender tools card, ink outlines, mono small-capitals labels, pill tags.
+Sizes, corners and the two state colours stay the DESIGN.md tokens. */
+html.is-th-inst {
+--of-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+--of-ground: #e9e8e3;
+--of-ink: #161616;
+--of-line: rgba(22, 22, 22, 0.14);
+--of-track: rgba(22, 22, 22, 0.06);
+--of-lav: #cdb8f6;
+--of-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 9v6M9 12h6' stroke='%23161616' stroke-opacity='0.22' stroke-width='1'/%3E%3C/svg%3E");
+}
+html.is-th-inst body,
+html.is-th-inst .bd-of-app {
+background: var(--of-ground);
+}
+html.is-th-inst .bd-of-tools {
+background: var(--of-lav);
+border-radius: var(--of-sr);
+}
+html.is-th-inst .bd-of-tools > *,
+html.is-th-inst .bd-of-tools .bd-of-panel {
+background: transparent;
+}
+html.is-th-inst .bd-of-tools .bd-of-swap,
+html.is-th-inst .bd-of-tools .bd-of-swap .bd-of-siteopt {
+background: transparent;
+}
+html.is-th-inst .bd-of-tools .bd-of-swap {
+border-top: 1px dashed rgba(22, 22, 22, 0.35);
+}
+html.is-th-inst .bd-of-tools .bd-of-sec {
+border-top: 1px dashed rgba(22, 22, 22, 0.35);
+}
+html.is-th-inst .bd-of-sec h3,
+html.is-th-inst .bd-of-f label,
+html.is-th-inst .bd-of-trio .bd-of-f label,
+html.is-th-inst .bd-of-cap {
+font-family: var(--of-mono);
+font-size: var(--of-fs-s);
+font-weight: 500;
+letter-spacing: 0.06em;
+text-transform: uppercase;
+}
+html.is-th-inst .bd-of-main > .bd-of-head,
+html.is-th-inst .bd-of-side > .bd-of-add,
+html.is-th-inst .bd-of-side > .bd-of-acts {
+background: #f3f2ee;
+}
+/* MAP: PAPER WITH A PLUS GRID, INK OUTLINES */
+html.is-th-inst .bd-of-map {
+background-color: #f3f2ee;
+background-image: var(--of-plus);
+background-size: 24px 24px;
+}
+html.is-th-inst .bd-of-map.is-win,
+html.is-th-inst .bd-of-map.is-home {
+background-image: none;
+}
+html.is-th-inst .bd-of-ms {
+border-color: var(--of-ink);
+}
+html.is-th-inst .bd-of-mp {
+background: #fbfaf7;
+border-color: var(--of-ink);
+}
+html.is-th-inst .bd-of-mp em {
+font-family: var(--of-mono);
+letter-spacing: 0.04em;
+text-transform: uppercase;
+}
+/* TIMELINE: INK CARDS, DASHED WHEN OFF THE SCREEN, PILL TAGS */
+html.is-th-inst .bd-of-side .bd-of-list .bd-of-p {
+border-color: var(--of-ink);
+border-radius: var(--of-r);
+background: #f3f2ee;
+}
+html.is-th-inst .bd-of-side .bd-of-list .bd-of-p.is-off {
+border-style: dashed;
+background: transparent;
+}
+html.is-th-inst .bd-of-side .bd-of-list .bd-of-p.is-sel,
+html.is-th-inst .bd-of-side .bd-of-list .bd-of-ub.is-sel {
+border-color: var(--of-red);
+background: var(--of-red);
+color: #fff;
+}
+html.is-th-inst .bd-of-side .bd-of-list .bd-of-mini {
+border-color: var(--of-ink);
+}
+html.is-th-inst .bd-of-ptag {
+border: 1px solid var(--of-ink);
+border-radius: 99px;
+background: #fff;
+color: var(--of-ink);
+font-family: var(--of-mono);
+font-weight: 500;
+box-shadow: none;
+}
+html.is-th-inst .bd-of-p.is-sel .bd-of-ptag,
+html.is-th-inst .bd-of-ub.is-sel .bd-of-ptag,
+html.is-th-inst .bd-of-ptag.is-on {
+border-color: #fff;
+background: #fff;
+color: var(--of-red);
+}
+html.is-th-inst .bd-of-site {
+font-family: var(--of-mono);
+letter-spacing: 0.04em;
+text-transform: uppercase;
+}
+
 @media (hover: hover) and (pointer: fine) {
 .bd-of-app .bd-of-chip:not(.is-on):not(.is-main):not(:disabled):hover,
 .bd-of-app .bd-of-cr:not(.is-on):hover {

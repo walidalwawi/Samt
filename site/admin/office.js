@@ -68,7 +68,7 @@ function say(m) { U.say = m || ""; clearTimeout(U.sayT); if (U.say && !DRAG) U.s
 function note(m, warn) { U.note = String(m || ""); U.noteWarn = warn !== false; clearTimeout(U.noteT); sayDraw(); U.noteT = setTimeout(function () { U.note = ""; sayDraw(); }, 7000); }
 /* OFFICE LOOK: Clean (default) | Drawing (dotted paper, mono labels, dot grid; html.is-th-draw). Per browser, kept with the UI. */
 function DRW() { return U.theme === "draw"; }
-function themeOn() { document.documentElement.classList.toggle("is-th-draw", U.theme === "draw"); if (document.body) vcols(); }
+function themeOn() { document.documentElement.classList.toggle("is-th-draw", U.theme === "draw"); document.documentElement.classList.toggle("is-th-inst", U.theme === "inst"); if (document.body) vcols(); }
 function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye, pen: U.pen, theme: U.theme || "" })); } catch (err) {} }
 
 /* THE RULER: 0 EXPLODE · 100 FLAT · 200 ISOLATE · 300 WINDOW */
@@ -1286,7 +1286,7 @@ var edges = K().map(function (k) { return phone() ? k.edgeM || k.edge : k.edge; 
 var same = edges.every(function (x) { return x === edges[0]; }) ? edges[0] : "";
 r.behave = F("Sheets leave by", seg("move", L.trans || "slide", MOVES)) + F("Towards · " + dev, seg("toward", same || "", SIDES)) + F("Speed", steps5("site.dur", 200, 1400, parseInt(L.dur, 10) || 700, "Speed", "quick", "slow"));
 }
-if (U.stab === "vault") r.style = F("Office look", seg("theme", U.theme === "draw" ? "draw" : "clean", [["clean", "Clean"], ["draw", "Drawing"]]));
+if (U.stab === "vault") r.style = F("Office look", seg("theme", U.theme === "draw" || U.theme === "inst" ? U.theme : "clean", [["clean", "Clean"], ["draw", "Drawing"], ["inst", "Instrument"]]));
 if (U.stab === "vault") r.behave = F("Vault", '<div class="bd-of-chips">' + VAULT.map(function (x) { return '<button class="bd-of-chip' + (U.back[x[0]] ? " is-on" : " is-quiet") + '" data-do="vault" data-v="' + x[0] + '">' + esc(x[1]) + "</button>"; }).join("") + "</div>");
 return r;
 }
@@ -2208,7 +2208,7 @@ change(function () { var b = p.box || {}, kl = {}; keys.forEach(function (x) { i
 }
 if (mode() === "window") restage(); else draw();
 },
-theme: function (v) { U.theme = v === "draw" ? "draw" : ""; themeOn(); keepUI(); drawBar(); draw(); },
+theme: function (v) { U.theme = v === "draw" || v === "inst" ? v : ""; themeOn(); keepUI(); drawBar(); draw(); },
 "look-reset": function () { var p = page(U.p); change(function () { var b = p.box || {}; delete p.mode; ["card", "cardA", "blur", "radius", "shadow", "shadowSize", "shadowA", "rim"].forEach(function (x) { delete b[x]; }); delete p.pattern; if (E.pageMode(p) !== "sheet") p.mode = "sheet"; }); say("Back to the sheet’s look"); },
 pm0: function () { var p = page(U.p), M = phone() ? "M" : "", k = sheetOf(p.id); change(function () { p.box = p.box || {}; ["l", "r", "t", "b"].forEach(function (s) { if (M) p.box["m" + s + M] = "0"; else delete p.box["m" + s]; }); }); },
 arrows: function (v) { var s = site(); change(function () { s.postArrows = Object.assign({}, s.postArrows || {}, { on: !!v }, v ? { look: v } : {}); }); },
