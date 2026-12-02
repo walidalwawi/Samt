@@ -109,3 +109,20 @@ Rules Walid set. Each one comes from something he said or showed. Read this befo
 - One top band: the site button, the view bar and the + page / + sheet mat are the same height and start on one line; what sits in them is centred. Controls on one row line up with each other.
 - Second theme, Drawing (Site tools → Vault → Office look): dotted paper, the chosen sheet solid, mono capitals for labels only, dot-grid timeline. It changes only the look; layout, sizes and the red / blue rules stay.
 - Drawing follows Walid's mockup "Office · drawing style" (1 Dec): the map sits on the ground with only its ruler (no border, square corners); paper is square unless the site sets a radius; no squares before labels; Explode = layers straight above each other (orthographic, rotateX 58 · rotateZ −45), steps of 22% of the map height while they fit (never under 12%), a faint red screen on every layer, red dotted lines from the screen corners through every layer, a loose dark line from each blog page to its posts (one pale, tight, page-sized stack of three on the screen), the chosen sheet named above it with a red line down to its centre; Explode → Flat first lands the layers on each other, then turns them flat. The tools start with a tree (site · sheets, only the open one unfolded · pages · posts / books · Underneath); Live · Undo · Publish sit at the foot of the tools above the site switch; the timeline stands on the ground, its red line starting at a dot between + page and + sheet.
+
+## Checks (from Hallmark's slop test, 2 Dec)
+Walid had the office checked against Hallmark (usehallmark.com). These are the rules from it that fit his taste; every change to /office must pass them.
+- **No `transition: all`.** Name what moves.
+- **Move with transform, never with left / top / margin / padding.** Opacity and colours may fade; width only where a shape must keep its corners (the view bar fill).
+  Why: layout changes redraw the page on every frame and stutter on the iPad.
+- **Every colour of state comes from a token** (--of-red = editing, --of-look = looking). Pressed = the token mixed darker (`color-mix(in srgb, var(--of-red) 80%, #000)`), never a fixed hex.
+  Why: a fixed red flashed under the finger after editing turned blue.
+- **Reduce Motion stops everything.** One block near the end of office.css sets every transition and animation to ~0; a glide started from JS checks `prefers-reduced-motion` too.
+- **Grid columns are `minmax(0, 1fr)`, never a bare `1fr`,** so a long name can never push a column wider than its place.
+- **Everything you can focus shows a ring.** `outline: none` only where a box-shadow ring replaces it (fields).
+- **Text is never under 11px; what you read or type is 13px.** Only the tiny timeline boxes, stacks and marks (› ✕ ★) may be smaller.
+- **Only fonts that are loaded are named:** Inter, JetBrains Mono (--of-mono), Material Symbols. A font that is not loaded silently falls back to something else.
+- **Media blocks sit at the end of office.css, in this order:** hover (real pointer only), reduce motion, phone. Nowhere else.
+- **Nothing invented:** no made-up numbers, quotes, logos or sample content presented as real.
+- **No emoji icons** (icons are Material Symbols; the text marks › ✕ ★ ☆ are fine), **no purple-to-blue gradients, no cards inside cards, no drawn browser windows.**
+- **Not taken from Hallmark:** its ban on small tracked capitals (the Drawing theme uses mono capitals for labels), its hero / 80-words-per-screen rules (the office is a tool, not a landing page), and its stamp and waiver system.

@@ -259,10 +259,10 @@ if (!p.length || !pl) return;
 var i = 0;
 while (i < p.length - 2 && x > p[i + 1]) i++;
 var t = Math.max(0, Math.min(1, (x - p[i]) / (p[i + 1] - p[i] || 1))), A = vgeo(VST[i]), B = vgeo(VST[i + 1]), m = function (a, b) { return a + (b - a) * t; }, c = A.c.map(function (v, k) { return m(v, B.c[k]); });
-pl.style.left = m(A.l, B.l).toFixed(1) + "px";
+pl.style.transform = "translateX(" + m(A.l, B.l).toFixed(1) + "px)";
 pl.style.width = m(A.w, B.w).toFixed(1) + "px";
 pl.style.backgroundColor = vrgb(c);
-tri.style.left = x.toFixed(1) + "px";
+tri.style.transform = "translateX(" + x.toFixed(1) + "px)"; tri.dataset.x = x.toFixed(1);
 tri.style.backgroundColor = vrgb(c);
 var k = vnear(x), sp = VSPAN[VST[k]] || [VST[k]];
 document.querySelectorAll("#bd-of-vseg [data-v]").forEach(function (b) { b.classList.toggle("is-on", sp.indexOf(b.getAttribute("data-v")) > -1); });
@@ -305,7 +305,7 @@ var rail = ev.target.closest && ev.target.closest("#bd-of-vrail"), seg = ev.targ
 if (!rail && !seg) return;
 var pl = $("bd-of-vpill"), pr = pl.getBoundingClientRect(), p = vxs(), tri = $("bd-of-vtri");
 if (seg && (ev.clientX < pr.left || ev.clientX > pr.right)) return;
-VDRAG = { x0: ev.clientX, m0: parseFloat(tri.style.left) || 0, rail: !!rail, moved: !!rail, id: ev.pointerId };
+VDRAG = { x0: ev.clientX, m0: parseFloat(tri.dataset.x) || 0, rail: !!rail, moved: !!rail, id: ev.pointerId };
 if (rail) { ev.preventDefault(); vdrag(ev); }
 });
 function vdrag(ev) {
