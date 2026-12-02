@@ -838,7 +838,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -1425,9 +1425,7 @@
     "gutter": 40,
     "gutterM": 24
    },
-   "box": {
-    "card": ""
-   },
+   "box": {},
    "header": false
   },
   "ipk7ns57": {
@@ -1878,7 +1876,8 @@
    "excerpt": "",
    "featured": false,
    "box": {
-    "shadow": "none"
+    "shadow": "none",
+    "card": "#f6f3ec"
    },
    "ownLayout": false,
    "sheetBg": "",
@@ -2291,7 +2290,9 @@
    "date": "",
    "excerpt": "",
    "featured": false,
-   "box": {},
+   "box": {
+    "card": "#f6f3ec"
+   },
    "ownLayout": false,
    "sheetBg": "#ffffff",
    "header": false
@@ -2558,7 +2559,9 @@
    "date": "",
    "excerpt": "",
    "featured": false,
-   "box": {},
+   "box": {
+    "card": "#f6f3ec"
+   },
    "ownLayout": false,
    "header": false
   },
@@ -2934,7 +2937,9 @@
     "gutter": 40,
     "gutterM": 24
    },
-   "box": {},
+   "box": {
+    "card": "#f6f3ec"
+   },
    "header": false
   },
   "b2lr3tkr": {
