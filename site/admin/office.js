@@ -385,7 +385,7 @@ function bookMark(q) { var lb = libEl(q); if (!lb) return ""; var n = (lb.props.
 /* THE TIMELINE IS A DIAGRAM, NOT A SCALE DRAWING (Walid, note 31): EVERY WINDOW IS ONE TILE (the same on desktop and phone), A FULL PAGE FILLS ITS TILE,
 A STRIP (a page under half a window) IS A THIRD OF A TILE. WHICH PAGE LIES WHERE, THEIR ORDER AND THE SCREEN'S PLACE STAY TRUE (from sheetGeo); THE MAP KEEPS THE TRUE SIZES */
 /* A PHONE'S WINDOW IS A LITTLE NARROWER THAN A DESKTOP'S (Walid, 2 Dec), SO ITS TILE IS TOO */
-var TILES = { desk: { w: 112, h: 100 }, phone: { w: 92, h: 100 } };
+var TILES = { desk: { w: 112, h: 100 }, phone: { w: 112, h: 100 } };
 function tile() { return phone() ? TILES.phone : TILES.desk; }
 function schem(g) {
 var v = V(), T = tile(), x = g.ax === "x";
