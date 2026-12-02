@@ -850,6 +850,8 @@ var GC = function (r, tag) { return [[r.l, r.t], [r.r, r.t], [r.r, r.b], [r.l, r
 var blogs = [];
 var fade = function (on) { return I > 0 && !on ? "opacity:" + (1 - I).toFixed(2) + ";" : ""; };
 h += ZL(0) + '<div class="bd-of-mu" data-do="desel" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + fade(false) + '"><span style="opacity:' + names + '">underneath</span></div>';
+/* EVERY PAGE UNDERNEATH LIES ON IT AT ITS TRUE SIZE AND PLACE, AS IN THE TIMELINE (not in the Drawing explode, which draws them as paper below) */
+if (!(D && W === 0)) under().forEach(function (q) { if (q.parent) return; h += '<div class="bd-of-mub' + (U.p === q.id && !skOn() ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" role="button" aria-label="' + esc(nameOf(q)) + '" style="' + pos(looseBox(q), t) + fade(false) + '"><span style="opacity:' + names + '">' + esc(nameOf(q)) + "</span></div>"; });
 if (D && W === 0) {
 /* THE POSTS OPEN UNDERNEATH, ON THE SCREEN: ONE PAGE-SIZED STACK OF THREE, PALE, TIGHT */
 /* ONE STACK PER BLOG (Walid: two blogs are two stacks of pages), ALL ON THE SCREEN'S PLACE, ONE UNDER THE OTHER: the first lies on Underneath, each next one a step lower */
@@ -860,7 +862,8 @@ items.forEach(function (it, j) {
 var sh = "", z = ZQ[(it.st ? "s" : "p") + (it.st ? it.st.q.id : it.pg.id)];
 if (it.pg) {
 var q = it.pg, on = U.p === q.id && !skOn() && U.tab !== "posts";
-sh += '<div class="bd-of-post is-top is-page' + (on ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" role="button" aria-label="' + esc(nameOf(q)) + '" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + fade(false) + '"><span>' + esc(nameOf(q)) + "</span></div>";
+/* A PAGE UNDERNEATH IS DRAWN AT ITS TRUE SIZE AND PLACE (its margins), THE SAME AS IN THE TIMELINE (Walid, 3 Dec) */
+sh += '<div class="bd-of-post is-top is-page' + (on ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" role="button" aria-label="' + esc(nameOf(q)) + '" style="' + pos(looseBox(q), t) + fade(false) + '"><span>' + esc(nameOf(q)) + "</span></div>";
 if (isBlog(q) && posts(q.id).length) sh += '<i class="bd-of-gc" data-g="lc" data-b="' + q.id + '" style="left:' + t.ox.toFixed(1) + "px;top:" + t.oy.toFixed(1) + 'px"></i>';
 } else {
 var st = it.st, n0 = posts(st.q.id).length;

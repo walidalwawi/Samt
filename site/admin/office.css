@@ -3891,6 +3891,24 @@ color: var(--of-ink);
 white-space: nowrap;
 pointer-events: none;
 }
+/* A PAGE UNDERNEATH ON THE MAP, AT ITS TRUE SIZE AND PLACE (Walid, 3 Dec) */
+.bd-of-mub {
+position: absolute;
+box-sizing: border-box;
+padding: var(--of-s1) var(--of-s2);
+border: 1px solid color-mix(in srgb, var(--of-red) 35%, transparent);
+border-radius: 2px;
+background: repeating-linear-gradient(135deg, #fff 0 5px, color-mix(in srgb, var(--of-red) 12%, #fff) 5px 6px);
+font-size: var(--of-fs-s);
+line-height: 16px;
+color: var(--of-ink);
+overflow: hidden;
+cursor: pointer;
+}
+.bd-of-mub.is-sel {
+border-color: var(--of-red);
+box-shadow: 0 0 0 1.5px var(--of-red);
+}
 @media (hover: hover) and (pointer: fine) {
 .bd-of-app .bd-of-chip:not(.is-on):not(.is-main):not(:disabled):hover,
 .bd-of-app .bd-of-cr:not(.is-on):hover {
