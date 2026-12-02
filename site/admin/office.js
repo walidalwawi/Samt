@@ -2577,19 +2577,17 @@ var dx = ev.clientX - d.x, dy = ev.clientY - d.y;
 var k = d.type === "sheet" && sheet(d.id);
 return k && (k.pages || []).length === 2 && E.sheetAx(k, phone()) === "x" && Math.abs(dx) > tile().w / 2 && Math.abs(dx) > Math.abs(dy) * 1.5 ? (dx < 0 ? "left" : "right") : "";
 }
-/* BLEED (Walid, 2 Dec): on a sideways sheet with two pages, the page that starts on the screen stays in the screen column and the other page moves to the side it is dropped on. Its side alone decides the slide (on the left = the sheet slides right to bring it in). Desktop swaps the page order (and the phone's swap flag with it, so the phone stays as it was); the phone only swaps its own. Any other sheet is left as it is. */
+/* BLEED (Walid, 2 Dec): a sideways sheet with two pages is dragged as a WHOLE. Dragged right, the sheet moves one window to the right: the page on the left comes onto the screen and the other one now lies off to the right. Dragged left, the opposite. The page order never changes; only which page rests on the screen (main on desktop, mainM on phone). A sheet held by a pinned page does not move. */
 function bleed(k, side) {
 if (!k) return;
 var ph = phone();
 if ((k.pages || []).length !== 2 || E.sheetAx(k, ph) !== "x") return;
-var star = E.sheetMain(k, ph) || k.pages[0], order = ph && E.sheetRev(k) ? k.pages.slice().reverse() : k.pages.slice(), want = side === "right" ? 0 : 1;
-if (order.indexOf(star) === want) return;
-change(function () {
-/* A NEW SHEET HAS NO STARTING PAGE SAVED (the first one is used); save it first, or the swap would put the other page on the screen */
-if (!E.sheetMain(k, ph)) { if (ph) k.mainM = star; else k.main = star; }
-if (ph) k.revM = !k.revM; else { k.pages.reverse(); k.revM = !k.revM; }
-}, true);
-say(nameOf(page(order[1 - order.indexOf(star)])) + " now lies to the " + side);
+if (E.sheetPin(k, ph)) { say((k.name || "Sheet") + " is held by its pinned page"); return; }
+var order = ph && E.sheetRev(k) ? k.pages.slice().reverse() : k.pages.slice(), cur = E.sheetMain(k, ph) || order[0], i = Math.max(0, order.indexOf(cur));
+var to = side === "right" ? 0 : 1;
+if (i === to) { say((k.name || "Sheet") + " can’t move further " + side); return; }
+change(function () { if (ph) k.mainM = order[to]; else k.main = order[to]; }, true);
+say(nameOf(page(order[to])) + " is on the screen, " + nameOf(page(order[1 - to])) + " lies to the " + (side === "right" ? "right" : "left"));
 }
 function endDrag(ev) {
 if (!DRAG) return;
