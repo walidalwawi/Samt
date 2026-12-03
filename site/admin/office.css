@@ -5,6 +5,8 @@ NO SHADOWS, NO OUTLINES ON PANELS, SMALL CORNERS. */
 /* TOKENS */
 :root {
 --of-ground: #f4f4f2;
+--of-k: 20, 20, 20;
+--of-w: 255, 255, 255;
 --of-card: #ffffff;
 --of-ink: #18181b;
 --of-mute: #66666b;
@@ -560,7 +562,7 @@ z-index: 3;
 }
 .bd-of-tk {
 position: absolute;
-background: rgba(20, 20, 20, 0.16);
+background: rgba(var(--of-k), 0.16);
 }
 .bd-of-tk.is-x {
 top: 12px;
@@ -575,7 +577,7 @@ height: 1px;
 margin-top: -0.5px;
 }
 .bd-of-tk.is-big {
-background: rgba(20, 20, 20, 0.28);
+background: rgba(var(--of-k), 0.28);
 }
 .bd-of-tk.is-x.is-big {
 height: 9px;
@@ -1553,7 +1555,7 @@ border-bottom-right-radius: 0;
 
 .bd-of-head.is-eye [data-do=view][data-v=window].is-on {
 background: var(--of-look);
-color: #fff;
+color: var(--of-ground);
 }
 .bd-of-map.is-eye #bd-of-winf,
 .bd-of-map.is-eye #bd-of-winf i {
@@ -1574,7 +1576,7 @@ border: 1px dashed color-mix(in srgb, var(--of-red) 55%, transparent);
 }
 /* BLOCKS OF ANOTHER PAGE IN THE WINDOW: A QUIETER GREY FRAME (a tap opens that page on the block) */
 .bd-of-otag.is-other {
-border: 1px dashed rgba(20, 20, 20, 0.28);
+border: 1px dashed rgba(var(--of-k), 0.28);
 }
 .bd-of-otag i {
 position: absolute;
@@ -2009,11 +2011,11 @@ background-color: color-mix(in srgb, var(--of-red) 8%, transparent);
 .bd-of-map .bd-of-mu,
 .bd-of-map.is-iso .bd-of-mu {
 background-color: #f4f4f5 !important;
-background-image: repeating-linear-gradient(135deg, rgba(20, 20, 20, 0.08) 0 1px, transparent 1px 7px) !important;
+background-image: repeating-linear-gradient(135deg, rgba(var(--of-k), 0.08) 0 1px, transparent 1px 7px) !important;
 }
 .bd-of-u {
 background-color: #f4f4f5;
-background-image: repeating-linear-gradient(135deg, rgba(20, 20, 20, 0.08) 0 1px, transparent 1px 6px);
+background-image: repeating-linear-gradient(135deg, rgba(var(--of-k), 0.08) 0 1px, transparent 1px 6px);
 }
 .bd-of-u.is-sel {
 background-image: none;
@@ -2060,7 +2062,7 @@ background: var(--of-card);
 only the look changes. Mono is for labels only, never for what is typed or tapped. */
 html.is-th-draw {
 --of-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
---of-dotc: rgba(20, 20, 20, 0.16);
+--of-dotc: rgba(var(--of-k), 0.16);
 }
 html.is-th-draw body,
 html.is-th-draw .bd-of-app {
@@ -2070,8 +2072,8 @@ html.is-th-draw .bd-of-tools,
 html.is-th-draw .bd-of-main > .bd-of-head,
 html.is-th-draw .bd-of-side > .bd-of-add,
 html.is-th-draw .bd-of-side > .bd-of-acts {
-background: rgba(255, 255, 255, 0.86);
-box-shadow: 0 0 0 0.5px rgba(20, 20, 20, 0.14);
+background: rgba(var(--of-w), 0.86);
+box-shadow: 0 0 0 0.5px rgba(var(--of-k), 0.14);
 -webkit-backdrop-filter: blur(10px);
 backdrop-filter: blur(10px);
 }
@@ -2094,18 +2096,18 @@ border-radius: 12px;
 html.is-th-draw .bd-of-map {
 border-radius: 12px;
 background: transparent;
-box-shadow: 0 0 0 0.5px rgba(20, 20, 20, 0.14);
+box-shadow: 0 0 0 0.5px rgba(var(--of-k), 0.14);
 }
 html.is-th-draw .bd-of-map.is-win {
-background: rgba(255, 255, 255, 0.5);
+background: rgba(var(--of-w), 0.5);
 }
 /* SHEETS: DOTTED PAPER, THE CHOSEN ONE IN ONE SOLID LINE WITH A RED WASH */
 html.is-th-draw .bd-of-ms {
-border: 2.5px dotted rgba(20, 20, 20, 0.7);
+border: 2.5px dotted rgba(var(--of-k), 0.7);
 border-radius: 12px;
 }
 html.is-th-draw .bd-of-ms.is-sel {
-border: 2px solid #141414;
+border: 2px solid rgb(var(--of-k));
 box-shadow: none;
 }
 html.is-th-draw .bd-of-ms.is-sel::after,
@@ -2114,9 +2116,9 @@ border-radius: 10px;
 background: color-mix(in srgb, var(--of-red) 8%, transparent);
 }
 html.is-th-draw .bd-of-mp {
-border: 1.5px dotted rgba(20, 20, 20, 0.55);
+border: 1.5px dotted rgba(var(--of-k), 0.55);
 border-radius: 8px;
-background-color: rgba(255, 255, 255, 0.22) !important;
+background-color: rgba(var(--of-w), 0.22) !important;
 }
 html.is-th-draw .bd-of-map.is-win .bd-of-mp {
 background-color: transparent !important;
@@ -2134,10 +2136,10 @@ font-style: normal;
 html.is-th-draw .bd-of-mu,
 html.is-th-draw .bd-of-map .bd-of-mu,
 html.is-th-draw .bd-of-map.is-iso .bd-of-mu {
-border: 1.5px dashed rgba(20, 20, 20, 0.35);
+border: 1.5px dashed rgba(var(--of-k), 0.35);
 border-radius: 12px;
-background-color: rgba(255, 255, 255, 0.25) !important;
-background-image: repeating-linear-gradient(135deg, rgba(20, 20, 20, 0.08) 0 1px, transparent 1px 7px) !important;
+background-color: rgba(var(--of-w), 0.25) !important;
+background-image: repeating-linear-gradient(135deg, rgba(var(--of-k), 0.08) 0 1px, transparent 1px 7px) !important;
 }
 html.is-th-draw .bd-of-mn {
 display: flex;
@@ -2146,7 +2148,7 @@ gap: 6px;
 font: 500 12px/1 var(--of-mono);
 letter-spacing: 0.08em;
 text-transform: uppercase;
-color: #141414;
+color: rgb(var(--of-k));
 }
 html.is-th-draw .bd-of-mn::before {
 content: "";
@@ -2169,7 +2171,7 @@ html.is-th-draw .bd-of-sec h3::before {
 content: "";
 width: 7px;
 height: 7px;
-background: #141414;
+background: rgb(var(--of-k));
 }
 html.is-th-draw .bd-of-sec {
 border-top-style: dashed;
@@ -2191,23 +2193,23 @@ background-size: 16px 16px;
 background-position: 8px 8px;
 }
 html.is-th-draw .bd-of-side {
-background: rgba(255, 255, 255, 0.55);
+background: rgba(var(--of-w), 0.55);
 border-radius: 12px;
 }
 html.is-th-draw .bd-of-mini {
-border: 0.75px solid rgba(20, 20, 20, 0.55);
+border: 0.75px solid rgba(var(--of-k), 0.55);
 border-radius: 6px;
 box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
 }
 html.is-th-draw .bd-of-row.is-sel .bd-of-mini {
-border-color: #141414;
+border-color: rgb(var(--of-k));
 box-shadow: 0 0 0 1.5px var(--of-red), 0 3px 10px rgba(0, 0, 0, 0.06);
 }
 html.is-th-draw .bd-of-mat {
 border-radius: 8px;
 border-style: dotted;
 border-width: 1.5px;
-background: rgba(255, 255, 255, 0.35);
+background: rgba(var(--of-w), 0.35);
 }
 html.is-th-draw .bd-of-u {
 border-radius: 6px;
@@ -2229,7 +2231,7 @@ padding: 16px 16px 16px 0;
 .bd-of-side > .bd-of-add {
 margin: 0;
 border-radius: 8px 8px 0 0;
-box-shadow: inset 0 -1px 0 #ececea;
+box-shadow: inset 0 -1px 0 var(--of-line);
 }
 .bd-of-side > .bd-of-list {
 background-color: var(--of-card);
@@ -2266,7 +2268,7 @@ background: none;
 }
 html.is-th-draw .bd-of-side > .bd-of-list,
 html.is-th-draw .bd-of-side > .bd-of-acts {
-background-color: rgba(255, 255, 255, 0.86);
+background-color: rgba(var(--of-w), 0.86);
 }
 html.is-th-draw .bd-of-side > .bd-of-acts {
 margin: 0;
@@ -2295,22 +2297,22 @@ html.is-th-draw .bd-of-u {
 border-radius: 0;
 }
 html.is-th-draw .bd-of-ms {
-border: 2px dotted rgba(20, 20, 20, 0.7);
+border: 2px dotted rgba(var(--of-k), 0.7);
 }
 html.is-th-draw .bd-of-ms.is-sel {
-border: 2px solid #141414;
+border: 2px solid rgb(var(--of-k));
 }
 html.is-th-draw .bd-of-mp {
-border: 1.5px dotted rgba(20, 20, 20, 0.42);
+border: 1.5px dotted rgba(var(--of-k), 0.42);
 }
 html.is-th-draw .bd-of-mp em {
-color: rgba(20, 20, 20, 0.55);
+color: rgba(var(--of-k), 0.55);
 }
 html.is-th-draw .bd-of-ms.is-sel .bd-of-mp {
-border: 1.5px solid rgba(20, 20, 20, 0.5);
+border: 1.5px solid rgba(var(--of-k), 0.5);
 }
 html.is-th-draw .bd-of-ms.is-sel .bd-of-mp em {
-color: #141414;
+color: rgb(var(--of-k));
 }
 html.is-th-draw .bd-of-mp.is-sel,
 html.is-th-draw .bd-of-ms.is-sel .bd-of-mp.is-sel {
@@ -2321,9 +2323,9 @@ color: var(--of-red);
 }
 html.is-th-draw .bd-of-map .bd-of-mu,
 html.is-th-draw .bd-of-map.is-iso .bd-of-mu {
-border: 1.5px dashed rgba(20, 20, 20, 0.35);
+border: 1.5px dashed rgba(var(--of-k), 0.35);
 background-color: transparent !important;
-background-image: repeating-linear-gradient(135deg, rgba(20, 20, 20, 0.07) 0 1px, transparent 1px 7px) !important;
+background-image: repeating-linear-gradient(135deg, rgba(var(--of-k), 0.07) 0 1px, transparent 1px 7px) !important;
 }
 html.is-th-draw .bd-of-map:not(.is-win) .bd-of-scr {
 border: 1.5px dashed var(--of-red);
@@ -2334,14 +2336,14 @@ display: none;
 /* THE POSTS: ONE PAGE-SIZED STACK OF THREE ON THE SCREEN, VERY PALE, TIGHT */
 .bd-of-post {
 position: absolute;
-border: 1px solid rgba(20, 20, 20, 0.22);
-background: rgba(255, 255, 255, 0.28);
+border: 1px solid rgba(var(--of-k), 0.22);
+background: rgba(var(--of-w), 0.28);
 pointer-events: auto;
 cursor: pointer;
 }
 .bd-of-post.is-top {
-background: rgba(255, 255, 255, 0.42);
-border-color: rgba(20, 20, 20, 0.32);
+background: rgba(var(--of-w), 0.42);
+border-color: rgba(var(--of-k), 0.32);
 }
 /* THE POSTS BEING EDITED: the stack takes the blue wash, not the blog page */
 .bd-of-post.is-sel {
@@ -2393,12 +2395,12 @@ opacity: 0.7;
 }
 .bd-of-guides path {
 fill: none;
-stroke: rgba(20, 20, 20, 0.55);
+stroke: rgba(var(--of-k), 0.55);
 stroke-width: 1;
 stroke-linecap: round;
 }
 .bd-of-guides circle {
-fill: rgba(20, 20, 20, 0.7);
+fill: rgba(var(--of-k), 0.7);
 }
 /* THE CHOSEN SHEET'S NAME, A RED LINE STRAIGHT DOWN TO ITS CENTRE */
 .bd-of-leadv {
@@ -2433,7 +2435,7 @@ background: var(--of-red);
 }
 /* THE VIEW BAR: ONE SOLID THIN LINE UNDER IT, NOT A RULER */
 html.is-th-draw .bd-of-vticks {
-background: linear-gradient(rgba(20, 20, 20, 0.28), rgba(20, 20, 20, 0.28)) 0 0 / 100% 1px no-repeat;
+background: linear-gradient(rgba(var(--of-k), 0.28), rgba(var(--of-k), 0.28)) 0 0 / 100% 1px no-repeat;
 }
 html.is-th-draw .bd-of-vticks span {
 display: none;
@@ -2448,8 +2450,8 @@ justify-content: space-between;
 margin: 0;
 padding: 12px 14px;
 border-radius: 0 0 8px 8px;
-background: rgba(255, 255, 255, 0.86);
-box-shadow: inset 0 1px 0 #ececea;
+background: rgba(var(--of-w), 0.86);
+box-shadow: inset 0 1px 0 var(--of-line);
 flex-wrap: wrap;
 row-gap: var(--of-s2);
 }
@@ -2506,7 +2508,7 @@ backdrop-filter: none;
 border-radius: 0;
 }
 html.is-th-draw .bd-of-tools > .bd-of-panel {
-background: rgba(255, 255, 255, 0.86);
+background: rgba(var(--of-w), 0.86);
 }
 html.is-th-draw .bd-of-tools > .bd-of-acts .bd-of-btns > * {
 flex: 0 0 auto;
@@ -2613,8 +2615,8 @@ backdrop-filter: none;
 html.is-th-draw {
 --of-red: #0400f6;
 --of-look: #474747;
---of-redsoft: color-mix(in srgb, var(--of-red) 7%, #ffffff);
---of-pink: color-mix(in srgb, var(--of-red) 35%, #ffffff);
+--of-redsoft: color-mix(in srgb, var(--of-red) 7%, var(--of-card));
+--of-pink: color-mix(in srgb, var(--of-red) 35%, var(--of-card));
 --of-track: color-mix(in srgb, var(--of-ink) 5%, transparent);
 --of-page: #ebebeb;
 --of-post: #858585;
@@ -2856,7 +2858,7 @@ font-variation-settings: "FILL" 1;
 /* 42: A PAGE UNDERNEATH THAT IS NOT CHOSEN: DENSER HATCHING IN THE EDIT COLOUR */
 .bd-of-u:not(.is-sel),
 html.is-th-draw .bd-of-u:not(.is-sel) {
-background-color: color-mix(in srgb, var(--of-red) 4%, #fff);
+background-color: color-mix(in srgb, var(--of-red) 4%, var(--of-card));
 background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--of-red) 30%, transparent) 0 1px, transparent 1px 4px);
 }
 /* 43: THE SHEET HOLDING THE CHOSEN PAGE IS WASHED, THE PAGE A LITTLE DARKER */
@@ -3126,7 +3128,7 @@ background: var(--of-red);
 color: #fff;
 }
 .bd-of-site.is-on span {
-color: rgba(255, 255, 255, 0.8);
+color: rgba(var(--of-w), 0.8);
 }
 .bd-of-addt {
 flex: none;
@@ -3174,9 +3176,9 @@ html .bd-of-side .bd-of-list .bd-of-bcol {
 border-color: transparent;
 }
 html .bd-of-side .bd-of-list .bd-of-p {
-border: 1px solid rgba(20, 20, 20, 0.35);
+border: 1px solid rgba(var(--of-k), 0.35);
 border-radius: 3px;
-background: #fff;
+background: var(--of-card);
 padding: 6px 7px;
 font-family: inherit;
 font-size: var(--of-fs-s);
@@ -3204,7 +3206,7 @@ padding: 4px 6px;
 border: 0;
 border-radius: 3px;
 background: var(--of-ink);
-color: #fff;
+color: var(--of-ground);
 font-family: inherit;
 font-size: var(--of-fs-s);
 font-weight: 600;
@@ -3215,9 +3217,9 @@ box-shadow: 2px 2px 0 #9a9a9e, 4px 4px 0 #cfcfcf;
 .bd-of-p.is-sel .bd-of-ptag,
 .bd-of-ub.is-sel .bd-of-ptag,
 .bd-of-ptag.is-on {
-background: #fff;
+background: var(--of-card);
 color: var(--of-red);
-box-shadow: 2px 2px 0 rgba(255, 255, 255, 0.55), 4px 4px 0 rgba(255, 255, 255, 0.3);
+box-shadow: 2px 2px 0 rgba(var(--of-w), 0.55), 4px 4px 0 rgba(var(--of-w), 0.3);
 }
 html .bd-of-side .bd-of-list .bd-of-u {
 position: relative;
@@ -3235,7 +3237,7 @@ padding: 6px 7px;
 border: 1px solid rgba(4, 0, 246, 0.35);
 border-color: color-mix(in srgb, var(--of-red) 35%, transparent);
 border-radius: 2px;
-background: repeating-linear-gradient(135deg, #fff 0 5px, color-mix(in srgb, var(--of-red) 12%, #fff) 5px 6px);
+background: repeating-linear-gradient(135deg, var(--of-card) 0 5px, color-mix(in srgb, var(--of-red) 12%, var(--of-card)) 5px 6px);
 font-family: inherit;
 font-size: var(--of-fs-s);
 font-weight: 500;
@@ -3251,7 +3253,7 @@ box-sizing: border-box;
 padding: var(--of-s1) var(--of-s2);
 border: 1px solid color-mix(in srgb, var(--of-red) 35%, transparent);
 border-radius: 2px;
-background: repeating-linear-gradient(135deg, #fff 0 5px, color-mix(in srgb, var(--of-red) 12%, #fff) 5px 6px);
+background: repeating-linear-gradient(135deg, var(--of-card) 0 5px, color-mix(in srgb, var(--of-red) 12%, var(--of-card)) 5px 6px);
 font-size: var(--of-fs-s);
 line-height: 16px;
 color: var(--of-ink);
@@ -3284,7 +3286,7 @@ margin: 0;
 padding: 0 var(--of-s2) var(--of-s2);
 border-radius: var(--of-sr);
 background: var(--of-card);
-box-shadow: 0 0 0 0.5px rgba(20, 20, 20, 0.12);
+box-shadow: 0 0 0 0.5px rgba(var(--of-k), 0.12);
 }
 html.is-th-draw .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-f > label {
 display: flex;
@@ -3334,7 +3336,7 @@ html.is-th-draw .bd-of-app .bd-of-tools .bd-of-sw button {
 width: 24px;
 height: 24px;
 border: 0;
-box-shadow: 0 0 0 1px rgba(20, 20, 20, 0.14);
+box-shadow: 0 0 0 1px rgba(var(--of-k), 0.14);
 }
 html.is-th-draw .bd-of-app .bd-of-tools .bd-of-sw button.is-on {
 box-shadow: 0 0 0 2px var(--of-card), 0 0 0 3.5px var(--of-red);
@@ -3365,7 +3367,7 @@ width: 32px;
 height: 24px;
 border-radius: var(--of-cir);
 background: var(--of-card);
-box-shadow: 0 0 0 1px rgba(20, 20, 20, 0.12);
+box-shadow: 0 0 0 1px rgba(var(--of-k), 0.12);
 }
 html.is-th-draw .bd-of-app .bd-of-tools .bd-of-seg > [data-do="look.deco"][data-v="lined"]::before {
 background: repeating-linear-gradient(0deg, #cfcfcf 0 1px, transparent 1px 6px), var(--of-card);
@@ -3383,7 +3385,7 @@ background: repeating-linear-gradient(0deg, #cfcfcf 0 1px, transparent 1px 6px),
 html.is-th-draw .bd-of-app .bd-of-boxd {
 border: 0;
 border-radius: var(--of-cr);
-background: conic-gradient(from -58deg at 50% 50%, rgba(20, 20, 20, 0.05) 0deg 116deg, rgba(20, 20, 20, 0.09) 116deg 180deg, rgba(20, 20, 20, 0.05) 180deg 296deg, rgba(20, 20, 20, 0.09) 296deg 360deg);
+background: conic-gradient(from -58deg at 50% 50%, rgba(var(--of-k), 0.05) 0deg 116deg, rgba(var(--of-k), 0.09) 116deg 180deg, rgba(var(--of-k), 0.05) 180deg 296deg, rgba(var(--of-k), 0.09) 296deg 360deg);
 }
 html.is-th-draw .bd-of-app .bd-of-boxd.is-m {
 background: conic-gradient(from -58deg at 50% 50%, color-mix(in srgb, var(--of-red) 6%, transparent) 0deg 116deg, color-mix(in srgb, var(--of-red) 11%, transparent) 116deg 180deg, color-mix(in srgb, var(--of-red) 6%, transparent) 180deg 296deg, color-mix(in srgb, var(--of-red) 11%, transparent) 296deg 360deg);
@@ -3416,16 +3418,16 @@ inset: 0;
 .bd-of-wc {
 position: absolute;
 box-sizing: border-box;
-border-left: 1px dotted rgba(20, 20, 20, 0.16);
-border-right: 1px dotted rgba(20, 20, 20, 0.16);
+border-left: 1px dotted rgba(var(--of-k), 0.16);
+border-right: 1px dotted rgba(var(--of-k), 0.16);
 background: color-mix(in srgb, var(--of-red) 3%, transparent);
 }
 .bd-of-wb {
 position: absolute;
 box-sizing: border-box;
-border: 1px dashed rgba(20, 20, 20, 0.4);
+border: 1px dashed rgba(var(--of-k), 0.4);
 border-radius: 2px;
-background: rgba(255, 255, 255, 0.6);
+background: rgba(var(--of-w), 0.6);
 touch-action: none;
 cursor: grab;
 -webkit-user-select: none;
@@ -3436,14 +3438,14 @@ user-select: none;
 .bd-of-wb.is-quote,
 .bd-of-wb.is-list,
 .bd-of-wb.is-toggle {
-background: repeating-linear-gradient(180deg, transparent 0 5px, rgba(20, 20, 20, 0.12) 5px 7px, transparent 7px 10px), rgba(255, 255, 255, 0.6);
+background: repeating-linear-gradient(180deg, transparent 0 5px, rgba(var(--of-k), 0.12) 5px 7px, transparent 7px 10px), rgba(var(--of-w), 0.6);
 }
 .bd-of-wb.is-image,
 .bd-of-wb.is-gallery,
 .bd-of-wb.is-video,
 .bd-of-wb.is-library,
 .bd-of-wb.is-posts {
-background: linear-gradient(to top right, transparent calc(50% - 0.5px), rgba(20, 20, 20, 0.2) 50%, transparent calc(50% + 0.5px)), linear-gradient(to bottom right, transparent calc(50% - 0.5px), rgba(20, 20, 20, 0.2) 50%, transparent calc(50% + 0.5px)), rgba(255, 255, 255, 0.6);
+background: linear-gradient(to top right, transparent calc(50% - 0.5px), rgba(var(--of-k), 0.2) 50%, transparent calc(50% + 0.5px)), linear-gradient(to bottom right, transparent calc(50% - 0.5px), rgba(var(--of-k), 0.2) 50%, transparent calc(50% + 0.5px)), rgba(var(--of-w), 0.6);
 }
 .bd-of-wb i {
 position: absolute;
@@ -3456,12 +3458,12 @@ font-style: normal;
 letter-spacing: 0.04em;
 text-transform: uppercase;
 white-space: nowrap;
-color: rgba(20, 20, 20, 0.6);
+color: rgba(var(--of-k), 0.6);
 pointer-events: none;
 }
 .bd-of-wb.is-on {
 border: 1.5px solid var(--of-red);
-background-color: color-mix(in srgb, var(--of-red) 10%, #fff);
+background-color: color-mix(in srgb, var(--of-red) 10%, var(--of-card));
 }
 .bd-of-wb.is-on i {
 color: var(--of-red);
@@ -3609,7 +3611,7 @@ width: 8px;
 height: 8px;
 border-radius: 50%;
 background: var(--of-build, transparent);
-box-shadow: 0 0 0 1px rgba(20, 20, 20, 0.18);
+box-shadow: 0 0 0 1px rgba(var(--of-k), 0.18);
 pointer-events: none;
 }
 /* SOLID ON: every page and the paper round it painted in its own colour, nothing under it shows; the page being edited keeps its wash on top */
@@ -3661,14 +3663,14 @@ pointer-events: none;
 
 /* THE MAP'S LINES (Walid, 4 Dec: "the borders and colouring are too messy"). ONE RULE: A LINE IS SOLID, AND ITS WEIGHT AND COLOUR SAY WHAT IT IS. sheet = one dark line · page = a faint line · block = a fainter line on white · the chosen page, or the chosen block, is the only blue thing, with one blue line and a blue wash · the screen is the only dashed line. No dots, no double lines */
 html.is-th-draw body .bd-of-app .bd-of-map .bd-of-ms {
-border: 1px solid rgba(20, 20, 20, 0.5);
+border: 1px solid rgba(var(--of-k), 0.5);
 }
 html.is-th-draw body .bd-of-app .bd-of-map .bd-of-ms.is-sel {
-border: 2px solid #141414;
+border: 2px solid rgb(var(--of-k));
 }
 html.is-th-draw body .bd-of-app .bd-of-map .bd-of-mp,
 html.is-th-draw body .bd-of-app .bd-of-map .bd-of-ms.is-sel .bd-of-mp {
-border: 1px solid rgba(20, 20, 20, 0.16);
+border: 1px solid rgba(var(--of-k), 0.16);
 }
 html.is-th-draw body .bd-of-app .bd-of-map .bd-of-mp.is-sel,
 html.is-th-draw body .bd-of-app .bd-of-map .bd-of-ms.is-sel .bd-of-mp.is-sel {
@@ -3676,18 +3678,18 @@ border: 2px solid var(--of-red);
 box-shadow: none;
 }
 html.is-th-draw body .bd-of-app .bd-of-map .bd-of-mu {
-border: 1px solid rgba(20, 20, 20, 0.16);
+border: 1px solid rgba(var(--of-k), 0.16);
 }
 html body .bd-of-app .bd-of-map .bd-of-wc {
 border: 0;
 }
 html body .bd-of-app .bd-of-map .bd-of-wb {
-border: 1px solid rgba(20, 20, 20, 0.14);
+border: 1px solid rgba(var(--of-k), 0.14);
 border-radius: 0;
 }
 html body .bd-of-app .bd-of-map .bd-of-wb.is-on {
 border: 2px solid var(--of-red);
-background-color: color-mix(in srgb, var(--of-red) 16%, #fff);
+background-color: color-mix(in srgb, var(--of-red) 16%, var(--of-card));
 }
 /* THE CHOSEN BLOCK IS OUTLINED ONCE: its own box carries the line, the bars' box draws none */
 html body .bd-of-app .bd-of-map .bd-of-bbox {
@@ -3722,8 +3724,8 @@ max-width: 100%;
 padding: 1px 4px;
 font: 500 9px / 12px var(--of-mono);
 letter-spacing: 0.04em;
-background: rgba(255, 255, 255, 0.85);
-color: rgba(20, 20, 20, 0.6);
+background: rgba(var(--of-w), 0.85);
+color: rgba(var(--of-k), 0.6);
 }
 html.is-th-draw body .bd-of-app .bd-of-map .bd-of-mp.is-sel > em {
 background: var(--of-red);
@@ -3763,7 +3765,7 @@ opacity: 0.6;
 }
 /* GREY WASH, NOT A FADE (Walid, 4 Dec): the whole field lies on grey while it follows */
 html body .bd-of-app .bd-of-tools .bd-of-f.is-follow {
-background: rgba(20, 20, 20, 0.06);
+background: rgba(var(--of-k), 0.06);
 }
 /* A CARD THAT HOLDS SEVERAL FIELDS (the library's tools) */
 html body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-card {
@@ -3774,7 +3776,7 @@ margin: 0;
 padding: 8px;
 border-radius: var(--of-sr);
 background: var(--of-card);
-box-shadow: 0 0 0 0.5px rgba(20, 20, 20, 0.12);
+box-shadow: 0 0 0 0.5px rgba(var(--of-k), 0.12);
 }
 html body .bd-of-app .bd-of-tools .bd-of-card > .bd-of-f {
 margin: 0;
@@ -3836,7 +3838,7 @@ min-height: 120px;
 padding: 0;
 border: 0;
 border-radius: 4px;
-background: rgba(20, 20, 20, 0.06);
+background: rgba(var(--of-k), 0.06);
 overflow: hidden;
 cursor: pointer;
 }
@@ -3901,20 +3903,20 @@ box-shadow: 0 0 0 1px var(--of-ink);
 }
 /* THE TOOLS AS A STICKER (Walid, 4 Dec: "I imagine the tools bar like this sticker … change the tools panel on the office, a very slight radius on all buttons and swatches; only the tools panel"). The tools are one black label made of joined panels: every card is a black panel, the panels touch, and their round corners make the notch between them. White on black, mono capitals for labels. A control is a white outline with a 3px corner; the chosen one is filled white. Red only for remove, delete, dissolve. Nothing outside .bd-of-tools is touched */
 html.is-th-draw body .bd-of-app .bd-of-tools {
---of-card: #111110;
---of-ink: #f4f2ec;
---of-mute: #a9a69e;
---of-faint: #6b6963;
---of-line: #3a3936;
---of-track: rgba(244, 242, 236, 0.12);
---of-hover: rgba(244, 242, 236, 0.16);
---of-red: #f4f2ec;
---of-redfaint: rgba(244, 242, 236, 0.16);
---of-redsoft: rgba(244, 242, 236, 0.12);
---of-danger: #ff6a4d;
+--of-st: #0400f6;
+--of-card: var(--of-st);
+--of-ink: #ffffff;
+--of-mute: rgba(255, 255, 255, 0.72);
+--of-faint: rgba(255, 255, 255, 0.45);
+--of-line: rgba(255, 255, 255, 0.22);
+--of-track: rgba(255, 255, 255, 0.14);
+--of-hover: rgba(255, 255, 255, 0.18);
+--of-red: #ffffff;
+--of-redfaint: rgba(255, 255, 255, 0.18);
+--of-redsoft: rgba(255, 255, 255, 0.14);
+--of-danger: #ffb0a1;
 --of-r: 3px;
 --of-sr: 20px;
---of-st: #111110;
 color: var(--of-ink);
 }
 html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-panel {
@@ -4039,7 +4041,7 @@ html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tile.is-on,
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg button[aria-pressed="true"] {
 border-color: var(--of-ink);
 background: var(--of-ink);
-color: #111110;
+color: var(--of-st);
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg button:disabled,
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chip:disabled {
@@ -4102,7 +4104,7 @@ border-radius: 3px;
 box-shadow: inset 0 0 0 1px var(--of-faint);
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sw button.is-on {
-box-shadow: inset 0 0 0 2px var(--of-ink), inset 0 0 0 3px #111110;
+box-shadow: inset 0 0 0 2px var(--of-ink), inset 0 0 0 3px var(--of-st);
 outline: none;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tag,
@@ -4165,7 +4167,7 @@ filter: invert(1);
 html.is-th-draw body .bd-of-app .bd-of-tools button.bd-of-bcover {
 border: 1px solid var(--of-ink);
 border-radius: 3px;
-background: repeating-linear-gradient(135deg, #111110 0 6px, #2a2927 6px 7px);
+background: repeating-linear-gradient(135deg, var(--of-st) 0 6px, var(--of-line) 6px 7px);
 color: var(--of-ink);
 }
 html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-acts {
@@ -4308,7 +4310,7 @@ top: calc(100% - var(--of-at, 0%));
 height: 2px;
 margin-top: -1px;
 background: var(--of-ink);
-box-shadow: 0 0 0 2px #111110;
+box-shadow: 0 0 0 2px var(--of-st);
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-meter {
 position: relative;
@@ -4325,19 +4327,20 @@ top: 0;
 bottom: 0;
 width: var(--of-at, 0%);
 border-radius: 8px;
-background: linear-gradient(to right, #8e8b84, var(--of-ink));
+background: linear-gradient(to right, color-mix(in srgb, var(--of-ink) 55%, var(--of-st)), var(--of-ink));
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mv {
 position: absolute;
-left: 12px;
-top: 0;
-bottom: 0;
+inset: 0;
 display: flex;
 align-items: center;
+padding-left: 12px;
 font: 400 28px / 1 Inter, sans-serif;
 letter-spacing: -0.02em;
-color: #f4f2ec;
-mix-blend-mode: difference;
+background: linear-gradient(to right, var(--of-st) var(--of-at, 0%), var(--of-ink) var(--of-at, 0%));
+-webkit-background-clip: text;
+background-clip: text;
+color: transparent;
 pointer-events: none;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-meter input.bd-of-rng {
@@ -4347,6 +4350,49 @@ width: 100%;
 height: 100%;
 opacity: 0;
 cursor: ew-resize;
+}
+/* DARK (Walid, 4 Dec: "dark mode the office, and in light mode make the tool bar blue not black"). The office follows the device: light by day, dark when the device is dark. Only tokens change. --of-k is the ink as three numbers and --of-w the paper, for every wash and hairline written as rgba(). The tools sticker is blue on the light office and black on the dark one */
+@media (prefers-color-scheme: dark) {
+:root,
+html.is-th-draw {
+color-scheme: dark;
+--of-k: 244, 242, 236;
+--of-w: 30, 30, 29;
+--of-ground: #0e0e0d;
+--of-card: #1e1e1d;
+--of-ink: #f4f2ec;
+--of-mute: #a9a69e;
+--of-faint: #5c5b57;
+--of-line: #30302e;
+--of-track: rgba(244, 242, 236, 0.08);
+--of-hover: rgba(244, 242, 236, 0.12);
+--of-page: #2b2b29;
+--of-post: #8e8b84;
+--of-red: #6a67ff;
+--of-look: #b5b4af;
+--of-danger: #ff6a4d;
+--of-redsoft: color-mix(in srgb, var(--of-red) 16%, var(--of-card));
+--of-pink: color-mix(in srgb, var(--of-red) 45%, var(--of-card));
+--of-redfaint: color-mix(in srgb, var(--of-red) 22%, transparent);
+--of-dotc: rgba(244, 242, 236, 0.18);
+}
+html.is-th-draw body,
+html.is-th-draw .bd-of-app {
+background: linear-gradient(180deg, #1a1a19 0%, #0b0b0a 100%) fixed;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools {
+--of-st: #000000;
+--of-ink: #f4f2ec;
+--of-mute: #a9a69e;
+--of-faint: #6b6963;
+--of-line: #3a3936;
+--of-track: rgba(244, 242, 236, 0.12);
+--of-hover: rgba(244, 242, 236, 0.16);
+--of-red: #f4f2ec;
+--of-redfaint: rgba(244, 242, 236, 0.16);
+--of-redsoft: rgba(244, 242, 236, 0.12);
+--of-danger: #ff6a4d;
+}
 }
 /* TABS: AN ICON, AND ITS NAME ONLY WHEN CHOSEN (DESIGN.md §4) · the tools tabs and the site tabs everywhere, the view bar on a phone (on a wider screen it keeps its words) */
 .bd-of-tn {

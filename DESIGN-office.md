@@ -51,11 +51,19 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 - **A field that follows its sheet (or the site, or all blocks of its kind) is grey and cannot be touched.** Its tag (Sheet / Site / All …) is a toggle: tapped, it reads Own and the field can be set; tapped again, the value goes back to the sheet.
 - New tools start at their top: the list scrolls back when what it edits changes.
 
+## Light and dark (4 Dec)
+
+- The office follows the device: light when the device is light, dark when it is dark. There is no switch in the office.
+- Only tokens change. Every wash and hairline is written from two number tokens: `--of-k` (the ink) and `--of-w` (the paper). No colour is written as a bare black or white wash.
+- In dark the accent is a lighter blue (#6a67ff), so lines and chosen things still read on a dark ground.
+- **The tools sticker is blue (#0400f6) on the light office and black on the dark one.** Its ground is one token, `--of-st`; white type on both.
+- The real page shown in Window keeps its own colours in both.
+
 ## The tools are a sticker (4 Dec)
 
 The tools panel is one black label made of joined panels, after a shipping sticker Walid chose. It applies to the tools only (iPad column and phone sheet); nothing else in the office wears it.
 
-- **Panels:** every card is a black panel (#111110) with a 20 px corner. Panels touch; their round corners make the notch between them. No gaps, no lines between panels.
+- **Panels:** every card is a panel in the sticker's ground (`--of-st`: blue by day, black in the dark) with a 20 px corner. Panels touch; their round corners make the notch between them. No gaps, no lines between panels.
 - **Type:** white on black. Labels and chips are mono capitals at 12 px; names and option buttons keep the office face.
 - **Controls:** a white 1 px outline with a **3 px corner** (buttons, swatches, tiles, the cover). The chosen one is filled white with black text. Fields are a single underline.
 - **Following** reads as an underlined grey word (Sheet / Site / All …) and a dimmed control; own reads white.
