@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 53,
+ "next": 54,
  "items": [
   {
    "n": 1,
@@ -1491,6 +1491,34 @@
    "vh": 1106,
    "office": "106",
    "at": "2026-12-03T07:57:26.815Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 53,
+   "text": "Move down the time line slightly so the top bar aligns with the buttons of the view buttons",
+   "site": "samt",
+   "view": "flat",
+   "device": "desktop_windows",
+   "path": "",
+   "area": "pages",
+   "el": {
+    "tag": "DIV",
+    "text": "Samt + page + sheet",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-add bd-of-thead",
+    "field": ""
+   },
+   "anchor": "#bd-of-side",
+   "px": 75.6,
+   "py": 3.1,
+   "where": "samt · flat · desktop_windows · pages · Samt + page + sheet",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "106",
+   "at": "2026-12-03T07:58:57.215Z",
    "status": "open",
    "reply": ""
   }
