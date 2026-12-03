@@ -3899,6 +3899,326 @@ border-radius: 50%;
 background: var(--of-ink);
 box-shadow: 0 0 0 1px var(--of-ink);
 }
+/* THE TOOLS AS A STICKER (Walid, 4 Dec: "I imagine the tools bar like this sticker … change the tools panel on the office, a very slight radius on all buttons and swatches; only the tools panel"). The tools are one black label made of joined panels: every card is a black panel, the panels touch, and their round corners make the notch between them. White on black, mono capitals for labels. A control is a white outline with a 3px corner; the chosen one is filled white. Red only for remove, delete, dissolve. Nothing outside .bd-of-tools is touched */
+html.is-th-draw body .bd-of-app .bd-of-tools {
+--of-card: #111110;
+--of-ink: #f4f2ec;
+--of-mute: #a9a69e;
+--of-faint: #6b6963;
+--of-line: #3a3936;
+--of-track: rgba(244, 242, 236, 0.12);
+--of-hover: rgba(244, 242, 236, 0.16);
+--of-red: #f4f2ec;
+--of-redfaint: rgba(244, 242, 236, 0.16);
+--of-redsoft: rgba(244, 242, 236, 0.12);
+--of-danger: #ff6a4d;
+--of-r: 3px;
+--of-sr: 20px;
+--of-st: #111110;
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-panel {
+background: none;
+border-radius: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bar {
+display: flex;
+flex-direction: column;
+gap: 0;
+padding: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec {
+display: flex;
+flex-direction: column;
+gap: 0;
+margin: 0;
+padding: 0;
+border: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bar > .bd-of-lv,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bar > .bd-of-name,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bar > .bd-of-end,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-f,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-card,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-trio,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > h3,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-namerow,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-pal,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-chips,
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-acts,
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-swap:not(:empty),
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-grab {
+margin: 0;
+border-radius: var(--of-sr);
+background: var(--of-st);
+box-shadow: none;
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bar > .bd-of-lv,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bar > .bd-of-name,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bar > .bd-of-end,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-namerow,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-pal,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-chips,
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-swap:not(:empty) {
+padding: 16px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-f,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-trio {
+padding: 8px 16px 16px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-card {
+padding: 16px;
+gap: 12px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card > .bd-of-f,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card > .bd-of-f.is-follow {
+padding: 0;
+background: none;
+border-radius: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > h3 {
+padding: 20px 16px 8px;
+border: 0;
+font: 500 12px / 16px var(--of-mono);
+letter-spacing: 0.14em;
+text-transform: uppercase;
+text-decoration: underline;
+text-underline-offset: 5px;
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > h3::before,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f > label::before,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f > label.has-src > span:first-child::before {
+content: none;
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f > label,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-trio .bd-of-f label {
+min-height: 32px;
+padding: 0;
+font: 400 12px / 16px var(--of-mono);
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(--of-mute);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-f.is-follow {
+background: var(--of-st);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f.is-follow > :not(label) {
+filter: none;
+opacity: 0.4;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg {
+gap: 6px;
+padding: 0;
+border-radius: 0;
+background: none;
+box-shadow: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg button,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chip,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-siteopt,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tile {
+border: 1px solid var(--of-ink);
+border-radius: 3px;
+background: none;
+box-shadow: none;
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chip {
+font-family: var(--of-mono);
+font-size: 12px;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg button.is-on,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chip.is-on,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chip.is-main,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tile.is-on,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg button[aria-pressed="true"] {
+border-color: var(--of-ink);
+background: var(--of-ink);
+color: #111110;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg button:disabled,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chip:disabled {
+border-color: var(--of-faint);
+background: none;
+color: var(--of-faint);
+opacity: 1;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chip.is-red,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chip.is-red.is-quiet {
+border-color: var(--of-danger);
+background: none;
+color: var(--of-danger);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-lv {
+height: auto;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bar > *,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > * {
+flex: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-lv button {
+border-color: var(--of-faint);
+color: var(--of-mute);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-lv button.is-on {
+border-color: var(--of-ink);
+background: none;
+color: var(--of-ink);
+text-decoration: underline;
+text-underline-offset: 4px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-in,
+html.is-th-draw body .bd-of-app .bd-of-tools textarea,
+html.is-th-draw body .bd-of-app .bd-of-tools select {
+border: 0;
+border-bottom: 1px solid var(--of-faint);
+border-radius: 0;
+background: none;
+box-shadow: none;
+color: var(--of-ink);
+padding-left: 0;
+padding-right: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-in::placeholder,
+html.is-th-draw body .bd-of-app .bd-of-tools textarea::placeholder {
+color: var(--of-mute);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-in:focus,
+html.is-th-draw body .bd-of-app .bd-of-tools textarea:focus {
+border-bottom-color: var(--of-ink);
+outline: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-name .bd-of-in {
+font-weight: 600;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sw button,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sw .bd-of-pick {
+border-radius: 3px;
+box-shadow: inset 0 0 0 1px var(--of-faint);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sw button.is-on {
+box-shadow: inset 0 0 0 2px var(--of-ink), inset 0 0 0 3px #111110;
+outline: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tag,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tag.is-ink,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-status,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gname,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-ends,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tile b {
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-ends {
+color: var(--of-mute);
+font: 400 12px / 16px var(--of-mono);
+letter-spacing: 0.1em;
+text-transform: uppercase;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools button.bd-of-src,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-src {
+padding: 0;
+height: auto;
+border: 0;
+border-radius: 0;
+background: none;
+font: 400 12px / 16px var(--of-mono);
+letter-spacing: 0.1em;
+text-transform: uppercase;
+text-decoration: underline;
+text-underline-offset: 4px;
+color: var(--of-mute);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools button.bd-of-src.is-own {
+background: none;
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools input.bd-of-rng::-webkit-slider-thumb {
+width: 16px;
+height: 16px;
+margin-top: -6px;
+border: 0;
+border-radius: 2px;
+background: var(--of-ink);
+box-shadow: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools input.bd-of-rng::-moz-range-thumb {
+width: 16px;
+height: 16px;
+border: 0;
+border-radius: 2px;
+background: var(--of-ink);
+box-shadow: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools input.bd-of-rng {
+background: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tile .bd-of-tpic {
+border-radius: 2px;
+background: var(--of-track);
+filter: invert(1);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools button.bd-of-bcover {
+border: 1px solid var(--of-ink);
+border-radius: 3px;
+background: repeating-linear-gradient(135deg, #111110 0 6px, #2a2927 6px 7px);
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-acts {
+padding: 16px;
+box-shadow: none;
+border-radius: var(--of-sr);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-acts .bd-of-status {
+font: 400 12px / 16px var(--of-mono);
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-ic,
+html.is-th-draw body .bd-of-app .bd-of-tools bd-icon {
+color: inherit;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-f > label:not(.has-src)::before,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-f > label.has-src > span:first-child::before,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card > .bd-of-f > label:not(.has-src)::before,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card > .bd-of-f > label.has-src > span:first-child::before,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > h3::before {
+content: none;
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg button .bd-of-ic,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chip .bd-of-ic {
+letter-spacing: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-boxc {
+border: 1px solid var(--of-ink);
+border-radius: 3px;
+background: none;
+color: var(--of-mute);
+font: 400 12px / 16px var(--of-mono);
+letter-spacing: 0.1em;
+text-transform: uppercase;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-boxd,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-boxcap {
+background: none;
+color: var(--of-mute);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-trio .bd-of-seg {
+gap: 4px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-trio .bd-of-seg button {
+min-width: 24px;
+padding: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-trio .bd-of-f label {
+letter-spacing: 0.02em;
+}
 /* TABS: AN ICON, AND ITS NAME ONLY WHEN CHOSEN (DESIGN.md §4) · the tools tabs and the site tabs everywhere, the view bar on a phone (on a wider screen it keeps its words) */
 .bd-of-tn {
 display: none;

@@ -171,7 +171,7 @@ const wt=st(document.body).fontWeight;ALLV.forEach(e=>{if(!hasText(e))return;con
 /* corners */
 ALLV.forEach(e=>{if(!painted(e))return;const s=st(e),r=rc(e),rad=parseFloat(s.borderTopLeftRadius)||0;if(rad<=E)return;
 if(rad>=Math.min(r.width,r.height)/2-E)return; /* full round */
-if(Math.abs(rad-T.rad)<=E||Math.abs(rad-T.r)<=E)return;
+if(Math.abs(rad-T.rad)<=E||Math.abs(rad-T.r)<=E)return;if((C.corners||[]).some(x=>Math.abs(rad-x)<=E))return;
 const h=holderOf(e);if(h&&h!==e){const hr=rc(h),hi=parseFloat(st(h).borderTopLeftRadius)||0,ins=Math.min(r.left-hr.left,r.top-hr.top);if(Math.abs(rad-(hi-ins))<=E+0.5)return;}
 add('R6',e,'corner '+f1(rad)+' (corner '+T.rad+')');});
 

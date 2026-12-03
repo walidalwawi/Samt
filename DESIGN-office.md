@@ -51,6 +51,18 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 - **A field that follows its sheet (or the site, or all blocks of its kind) is grey and cannot be touched.** Its tag (Sheet / Site / All …) is a toggle: tapped, it reads Own and the field can be set; tapped again, the value goes back to the sheet.
 - New tools start at their top: the list scrolls back when what it edits changes.
 
+## The tools are a sticker (4 Dec)
+
+The tools panel is one black label made of joined panels, after a shipping sticker Walid chose. It applies to the tools only (iPad column and phone sheet); nothing else in the office wears it.
+
+- **Panels:** every card is a black panel (#111110) with a 20 px corner. Panels touch; their round corners make the notch between them. No gaps, no lines between panels.
+- **Type:** white on black. Labels and chips are mono capitals at 12 px; names and option buttons keep the office face.
+- **Controls:** a white 1 px outline with a **3 px corner** (buttons, swatches, tiles, the cover). The chosen one is filled white with black text. Fields are a single underline.
+- **Following** reads as an underlined grey word (Sheet / Site / All …) and a dimmed control; own reads white.
+- **Red** only for remove, delete and dissolve, as an outline.
+- Sliders: a white line and a small square knob.
+- Control height and type sizes stay on the shared tokens. The gate accepts the sticker's corners (3 and 20) beside the two corner tokens.
+
 ## The map's lines (4 Dec)
 
 One rule: **a line is solid, and its weight and colour say what it is.**
