@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 51,
+ "next": 52,
  "items": [
   {
    "n": 1,
@@ -1435,6 +1435,34 @@
    "vh": 1106,
    "office": "106",
    "at": "2026-12-03T07:55:20.182Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 51,
+   "text": "Add eye for hide and show sheet next to every sheet or lose card name",
+   "site": "samt",
+   "view": "flat",
+   "device": "desktop_windows",
+   "path": "",
+   "area": "pages",
+   "el": {
+    "tag": "DIV",
+    "text": "READING Journal5 postsLibrary108 books",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-row",
+    "field": ""
+   },
+   "anchor": "#bd-of-side",
+   "px": 31.6,
+   "py": 20.9,
+   "where": "samt · flat · desktop_windows · pages · READING Journal5 postsLibrary108 books",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "106",
+   "at": "2026-12-03T07:56:34.670Z",
    "status": "open",
    "reply": ""
   }
