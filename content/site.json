@@ -583,7 +583,7 @@
    "lift": true,
    "reveal": "focus",
    "focusBlur": 5,
-   "trans": "slide"
+   "trans": "drop"
   },
   "motion": {
    "gDur": 450,
@@ -838,7 +838,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",
