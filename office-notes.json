@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 64,
+ "next": 65,
  "items": [
   {
    "n": 1,
@@ -1814,6 +1814,34 @@
    "vh": 1160,
    "office": "124",
    "at": "2026-12-03T21:42:16.831Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 64,
+   "text": "Remove this breadcrumbs section everywhere",
+   "site": "samt",
+   "view": "window",
+   "device": "desktop",
+   "path": "[Site]",
+   "area": "tools",
+   "el": {
+    "tag": "DIV",
+    "text": "Samt FISH BIRD",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-seg bd-of-lv",
+    "field": ""
+   },
+   "anchor": "#bd-of-tools",
+   "px": 44.5,
+   "py": 4.5,
+   "where": "samt · window · desktop · [Site] · tools · Samt FISH BIRD",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "126",
+   "at": "2026-12-03T22:14:44.791Z",
    "status": "open",
    "reply": ""
   }
