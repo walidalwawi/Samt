@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 55,
+ "next": 56,
  "items": [
   {
    "n": 1,
@@ -1554,6 +1554,34 @@
    "status": "done",
    "reply": "Done (v109): the count is a small badge on the corner of the Notes button.",
    "doneAt": "2026-12-03T08:16:30.531613+00:00"
+  },
+  {
+   "n": 55,
+   "text": "Move tabs above name",
+   "site": "samt",
+   "view": "window",
+   "device": "desktop",
+   "path": "[Site]",
+   "area": "tools",
+   "el": {
+    "tag": "BUTTON",
+    "text": "palette",
+    "do": "stab",
+    "v": "colours",
+    "cls": "",
+    "field": ""
+   },
+   "anchor": "#bd-of-tools",
+   "px": 23.3,
+   "py": 12.3,
+   "where": "samt · window · desktop · [Site] · tools · palette",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "120",
+   "at": "2026-12-03T15:45:52.977Z",
+   "status": "open",
+   "reply": ""
   }
  ]
 }
