@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 52,
+ "next": 53,
  "items": [
   {
    "n": 1,
@@ -1463,6 +1463,34 @@
    "vh": 1106,
    "office": "106",
    "at": "2026-12-03T07:56:34.670Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 52,
+   "text": "Add transparency slider to remove transparncy from all sheets and pages only in view for viewing pourposises ..",
+   "site": "samt",
+   "view": "flat",
+   "device": "desktop_windows",
+   "path": "",
+   "area": "map bar",
+   "el": {
+    "tag": "DIV",
+    "text": "Explode Flat Isolate Window menu_book Cover desktop_windows",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-head",
+    "field": ""
+   },
+   "anchor": "#bd-of-head",
+   "px": 68.3,
+   "py": 41.6,
+   "where": "samt · flat · desktop_windows · map bar · Explode Flat Isolate Window menu_book Co",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "106",
+   "at": "2026-12-03T07:57:26.815Z",
    "status": "open",
    "reply": ""
   }
