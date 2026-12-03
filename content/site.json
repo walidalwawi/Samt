@@ -838,7 +838,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 0,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -847,7 +847,7 @@
    "hover": "dim",
    "gap": "5"
   },
-  "backdrop": "#dbe6f3"
+  "backdrop": "#f6e9a8"
  },
  "order": [
   "56ud3gky",
@@ -1876,8 +1876,7 @@
    "excerpt": "",
    "featured": false,
    "box": {
-    "shadow": "none",
-    "card": "#f6f3ec"
+    "shadow": "none"
    },
    "ownLayout": false,
    "sheetBg": "",
@@ -2290,9 +2289,7 @@
    "date": "",
    "excerpt": "",
    "featured": false,
-   "box": {
-    "card": "#f6f3ec"
-   },
+   "box": {},
    "ownLayout": false,
    "sheetBg": "#ffffff",
    "header": false
@@ -2559,9 +2556,7 @@
    "date": "",
    "excerpt": "",
    "featured": false,
-   "box": {
-    "card": "#f6f3ec"
-   },
+   "box": {},
    "ownLayout": false,
    "header": false
   },
@@ -2937,9 +2932,7 @@
     "gutter": 40,
     "gutterM": 24
    },
-   "box": {
-    "card": "#f6f3ec"
-   },
+   "box": {},
    "header": false
   },
   "b2lr3tkr": {
@@ -4631,7 +4624,10 @@
       "padM": 16,
       "mark": "ص مت"
      },
-     "own": {}
+     "own": {
+      "x": 0,
+      "w": 12
+     }
     }
    ],
    "kind": "page",
