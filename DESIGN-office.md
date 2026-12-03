@@ -53,7 +53,7 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 
 ## Destructive actions
 
-- Asked in place: the button turns into "Delete · Keep" side by side. Never held, never a dialog.
+- Held to activate, as DESIGN.md §4 says: Delete, Dissolve, Discard, Remove, Unlink, Cancel (placing a block, a note) and the ✕ on a picture all carry `data-hold`; no "Delete · Keep" pair any more.
 
 ## Motion exceptions
 

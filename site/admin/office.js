@@ -385,8 +385,7 @@ document.addEventListener("pointercancel", vend);
 function actsHTML() {
 /* ASKING TO DISCARD: ONLY THE QUESTION'S TWO ANSWERS SHOW, SO PUBLISH (ALSO RED) NEVER SITS BESIDE IT */
 var st = '<span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + "</span>";
-if (U.confirm === "discard") return st + '<span class="bd-of-btns"><button class="bd-of-chip is-main is-danger" data-do="discard-yes">Discard changes</button><button class="bd-of-chip is-quiet" data-do="no-head">Keep</button></span>';
-return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button><button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard"' + (E.hasDraft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
+return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button><button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard-yes" data-hold="discard changes"' + (E.hasDraft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
 }
 function heads() { vforget(); $("bd-of-head").innerHTML = headHTML(); $("bd-of-head").classList.toggle("is-home", !!U.homev); rulerSync(); var mp = $("bd-of-map"); if (mp) mp.classList.toggle("is-homeedit", !!U.homev && !!U.homeEdit); $("bd-of-head").classList.toggle("is-homeedit", !!U.homev && !!U.homeEdit); var a = $("bd-of-acts"); if (a) a.innerHTML = actsHTML(); if (window.bdNtBtn) window.bdNtBtn(); }
 function drawList() { var n = $("bd-of-list"); if (n) { var k = n.scrollTop; n.innerHTML = listHTML(); n.scrollTop = k; fitLabels(); } }
@@ -563,7 +562,11 @@ var t = r.t < -1 ? -v.h : 0;
 return { l: 0, r: v.w, t: t, b: t + 2 * v.h };
 }
 function lift(i) { return (i + 1) * 0.2 * V().h * exAmt(); }
+/* ON A PHONE THE MAP KEEPS HALF THE ROOM ROUND WHAT IT DRAWS (Walid, 3 Dec: the screen is narrow, use all of it) */
+function narrow() { return innerWidth <= 600; }
+function pd(n) { return narrow() ? Math.round(n / 2) + 2 : n; }
 function fitTo(box, b, pad) {
+pad = pd(pad);
 var cw = box.clientWidth, ch = box.clientHeight;
 var s = Math.min((cw - pad * 2) / Math.max(1, b.r - b.l), (ch - pad * 2) / Math.max(1, b.b - b.t));
 return { s: s, ox: pad + (cw - pad * 2 - (b.r - b.l) * s) / 2 - b.l * s, oy: pad + (ch - pad * 2 - (b.b - b.t) * s) / 2 - b.t * s };
@@ -614,12 +617,12 @@ if (U.homev || !t || !(t.s > 0)) { el.innerHTML = ""; return; }
 var v = V(), cw = box.clientWidth, ch = box.clientHeight, h = "", i, x, c, sx = v.w * 0.05, sy = v.h * 0.05;
 var mark = function (i) { return i % 20 === 0 ? " is-edge" : i % 5 === 0 ? " is-big" : ""; };
 var px = sx * t.s >= 5 ? 1 : 5, py = sy * t.s >= 5 ? 1 : 5;
-for (i = Math.ceil(-t.ox / t.s / sx); (x = t.ox + i * sx * t.s) <= cw - 28; i++) { c = mark(i); if (x >= 12 && (i % px === 0 || c)) h += '<i class="bd-of-tk is-x' + c + '" style="left:' + x.toFixed(1) + 'px"></i>'; }
-for (i = Math.ceil(-t.oy / t.s / sy); (x = t.oy + i * sy * t.s) <= ch - 12; i++) { c = mark(i); if (x >= 28 && (i % py === 0 || c)) h += '<i class="bd-of-tk is-y' + c + '" style="top:' + x.toFixed(1) + 'px"></i>'; }
+for (i = Math.ceil(-t.ox / t.s / sx); (x = t.ox + i * sx * t.s) <= cw - pd(28); i++) { c = mark(i); if (x >= 12 && (i % px === 0 || c)) h += '<i class="bd-of-tk is-x' + c + '" style="left:' + x.toFixed(1) + 'px"></i>'; }
+for (i = Math.ceil(-t.oy / t.s / sy); (x = t.oy + i * sy * t.s) <= ch - 12; i++) { c = mark(i); if (x >= pd(28) && (i % py === 0 || c)) h += '<i class="bd-of-tk is-y' + c + '" style="top:' + x.toFixed(1) + 'px"></i>'; }
 el.innerHTML = h;
 }
 function stageT(box) {
-var v = V(), s = Math.min((box.clientWidth - 68) / v.w, (box.clientHeight - 68) / v.h);
+var v = V(), s = Math.min((box.clientWidth - pd(34) * 2) / v.w, (box.clientHeight - pd(34) * 2) / v.h);
 return { s: s, ox: (box.clientWidth - v.w * s) / 2, oy: (box.clientHeight - v.h * s) / 2 };
 }
 function gridHTML(t) {
@@ -1088,7 +1091,7 @@ if (t === "corners") sub = num("look.radius", l.radius, "0 px");
 if (t === "shadow") sub = seg("look.shadow", sh, [["none", "None"], ["soft", "Soft"]]) + (l.shadow !== "none" ? num("look.shadowSize", l.shadowSize, (l.card ? 50 : 28) + " px") + num("look.shadowA", l.shadowA, (l.card ? 12 : 16) + " %") : "");
 return FT("Edge", tag || "", '<div class="bd-of-edge">' + h + sub + "</div>");
 }
-function confirmBtn(key, label, yes) { return '<div class="bd-of-chips">' + (U.confirm === key ? '<button class="bd-of-chip is-main is-danger" data-do="' + yes + '">' + label + '</button><button class="bd-of-chip is-quiet" data-do="no">Keep</button>' : '<button class="bd-of-chip is-quiet is-red" data-do="ask" data-v="' + key + '">' + label + "</button>") + "</div>"; }
+function confirmBtn(key, label, yes) { return '<div class="bd-of-chips"><button class="bd-of-chip is-quiet is-red" data-do="' + yes + '" data-hold="' + esc(label.toLowerCase()) + '">' + label + "</button></div>"; }
 /* EVERY SHEET, PAGE, POST AND BLOCK HAS THE SAME TABS (Walid, 1 Dec): LOOK · SPACE · CONTENT, AND ADD FOR A PAGE */
 var TTABS = [["look", "Look", "palette"], ["space", "Space", "crop_free"], ["content", "Content", "tune"], ["add", "Add", "add"]];
 function barHTML() {
@@ -1213,7 +1216,7 @@ r.details = F("Heading", txt("page.h1", p.h1 || "", p.title || "", true));
 r.details += F("Date", '<input type="date" class="bd-of-in" data-set="page.date" value="' + esc(p.date || "") + '">');
 r.details += F("Short text", txt("page.excerpt", p.excerpt || "", "On the card", true));
 r.details += F("Featured", seg("feat", p.featured ? "1" : "0", [["0", "No"], ["1", "★ Yes"]]));
-r.details += F("Card image", chips(p.cover && (p.cover.assetId || p.cover.file) ? '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(p.cover, "edit")) + '" alt=""><button data-do="cover-del" aria-label="Remove the card image">✕</button></span>' : chip("cover-pick", null, "Own image")));
+r.details += F("Card image", chips(p.cover && (p.cover.assetId || p.cover.file) ? '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(p.cover, "edit")) + '" alt=""><button data-do="cover-del" data-hold="remove the card image" aria-label="Remove the card image">✕</button></span>' : chip("cover-pick", null, "Own image")));
 r.details += addrField(p);
 r.details += F("Order", '<div class="bd-of-seg"><button data-do="post-move" data-v="-1"' + (i > 0 ? "" : " disabled") + ' aria-label="Move up" title="Move up">' + MS("arrow_upward") + '</button><button data-do="post-move" data-v="1"' + (i < sib.length - 1 ? "" : " disabled") + ' aria-label="Move down" title="Move down">' + MS("arrow_downward") + "</button></div>");
 r.end = confirmBtn("del", "Delete post", "del-yes");
@@ -1293,7 +1296,7 @@ l.href = "https://fonts.googleapis.com/css2?" + n.map(function (x) { return "fam
 document.head.appendChild(l);
 }
 function elOf(id) { var p = page(U.p); return p ? p.els.filter(function (x) { return x.id === id; })[0] : null; }
-function chip(act, v, label, cls) { return '<button class="bd-of-chip ' + (cls || "is-quiet") + '" data-do="' + act + '"' + (v != null ? ' data-v="' + esc(v) + '"' : "") + ">" + label + "</button>"; }
+function chip(act, v, label, cls) { return '<button class="bd-of-chip ' + (cls || "is-quiet") + '" data-do="' + act + '"' + (v != null ? ' data-v="' + esc(v) + '"' : "") + (/\bis-red\b/.test(cls || "") ? ' data-hold="' + esc(String(label).replace(/<[^>]*>/g, "").toLowerCase()) + '"' : "") + ">" + label + "</button>"; }
 /* A LONG ROW OF CHOICES (108 books) SCROLLS ON ITS OWN, SO THE TOOLS UNDER IT STAY IN VIEW */
 function rail(inner) { return '<div class="bd-of-chips is-rail">' + inner + "</div>"; }
 function chips(inner) { return '<div class="bd-of-chips">' + inner + "</div>"; }
@@ -1353,7 +1356,7 @@ var gn = function (lab, key) { return F(lab + " · " + dv, num("el." + e.id + ".
 r.layout += F("Layout", seg("prop", "layout=" + gl, [["layout=grid", "Grid"], ["layout=columns", "Columns"], ["layout=justify", "Rows"], ["layout=free", "Free"], ["layout=slides", "Slides"]]));
 if (gl === "grid" || gl === "columns") r.layout += gn("Across", "cols") + gn("Gap", "gutter");
 if (gl === "justify") r.layout += gn("Row height", "rowH") + gn("Gap", "gutter");
-r.content += F("Pictures", chip("pick", e.id, "Add images")) + F("&nbsp;", '<span class="bd-of-strip">' + (pp.items || []).map(function (it) { return '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(it, "edit")) + '" alt=""><button data-do="item-del-id" data-v="' + e.id + "|" + it.id + '" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>");
+r.content += F("Pictures", chip("pick", e.id, "Add images")) + F("&nbsp;", '<span class="bd-of-strip">' + (pp.items || []).map(function (it) { return '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(it, "edit")) + '" alt=""><button data-do="item-del-id" data-v="' + e.id + "|" + it.id + '" data-hold="remove this image" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>");
 } else if (t === "embed") {
 r.content += F("Video link", txt("el." + e.id + ".url", pp.url || "", "Vimeo or YouTube", true));
 } else if (t === "list") {
@@ -1440,7 +1443,7 @@ return "";
 }
 function addHTML(p) {
 if (isFrame(p)) return "";
-var h = U.placing ? chips(chip("add-at", "end", "At the end") + chip("add-pick", "", "Cancel")) : "";
+var h = U.placing ? chips(chip("add-at", "end", "At the end") + chip("add-pick", "", "Cancel", "is-quiet is-red")) : "";
 h += '<div class="bd-of-pal">';
 ADD_GROUPS.forEach(function (g) { h += g[1].map(function (x) { return '<button class="bd-of-tile' + (U.placing === x[0] ? " is-on" : "") + '" data-do="add-pick" data-v="' + x[0] + '"><span class="bd-of-tpic" aria-hidden="true">' + tilePic(x[0]) + "</span><b>" + x[1] + "</b></button>"; }).join(""); });
 return h + "</div>";
@@ -1505,7 +1508,7 @@ var p = page(U.homev ? homeId() : U.p);
 box.classList.toggle("is-home", !!U.homev);
 if (!box || !p) return;
 var v = V();
-var s = Math.min((box.clientWidth - 68) / v.w, (box.clientHeight - 68) / v.h);
+var s = Math.min((box.clientWidth - pd(34) * 2) / v.w, (box.clientHeight - pd(34) * 2) / v.h);
 var W = v.w * s, H = v.h * s;
 layers(box);
 var wn = $("bd-of-win"), wf = $("bd-of-winf"), fr = $("bd-of-prev");
@@ -2401,6 +2404,53 @@ drawBar();
 "link-del": function () { linkDo(function (fd, sl) { if (U.linkA) { var r = fd.createRange(); r.selectNodeContents(U.linkA); sl.removeAllRanges(); sl.addRange(r); } fd.execCommand("unlink"); }); },
 "link-no": function () { U.linking = false; drawBar(); },
 };
+/* HOLD TO CONFIRM (DESIGN.md §4, as in the Body — Dept. office) · a button that takes something away or cancels carries data-hold="<what it does>" · it is held, not tapped: a fill in the button's own text colour sweeps across for 900 ms (an overlay repeating the label in the other colour, clipped) · let go early and it rewinds in 200 ms and nothing happens · a tap only says "Hold to …" · slide more than 24 px off and it cancels · a full hold clicks the button once */
+var HOLD = { ms: 900, slop: 24, cur: null, eat: 0 };
+function holdInk(el) { for (var n = el; n && n.nodeType === 1; n = n.parentNode) { var c = getComputedStyle(n).backgroundColor || "", m = c.match(/[\d.]+/g) || []; if (c && (m.length > 3 ? +m[3] : 1) > 0.6) return c; } return "#fff"; }
+function holdStart(el, e) {
+var cs = getComputedStyle(el), f = document.createElement("span");
+f.className = "bd-of-holdfill"; f.setAttribute("aria-hidden", "true");
+[].forEach.call(el.childNodes, function (n) { f.appendChild(n.cloneNode(true)); });
+f.style.background = cs.color; f.style.color = holdInk(el);
+el.appendChild(f); el.classList.add("is-holding");
+try { el.setPointerCapture(e.pointerId); } catch (x) {}
+var h = HOLD.cur = { el: el, id: e.pointerId, t: performance.now(), fill: f, anim: null };
+if (f.animate) h.anim = f.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: HOLD.ms, easing: "linear", fill: "both" });
+h.to = setTimeout(function () { holdDone(h); }, HOLD.ms);
+}
+function holdClear(h) { if (h.fill && h.fill.parentNode) h.fill.remove(); h.el.classList.remove("is-holding"); }
+function holdDone(h) {
+if (HOLD.cur !== h) return;
+HOLD.cur = null; HOLD.eat = performance.now(); holdClear(h);
+try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) {}
+if (!h.el.isConnected || h.el.disabled) return;
+h.el._held = 1; h.el.click(); h.el._held = 0;
+}
+function holdCancel(slid) {
+var h = HOLD.cur; if (!h) return;
+HOLD.cur = null; clearTimeout(h.to);
+var dt = performance.now() - h.t, p = Math.min(1, dt / HOLD.ms);
+if (slid || dt >= 250) HOLD.eat = performance.now();
+h.el.classList.remove("is-holding");
+if (!h.fill.animate || dt < 250) return holdClear(h);
+var back = h.fill.animate([{ clipPath: "inset(0 " + (100 - p * 100) + "% 0 0)" }, { clipPath: "inset(0 100% 0 0)" }], { duration: 200, easing: "cubic-bezier(0.2, 0, 0, 1)", fill: "forwards" });
+if (h.anim) h.anim.cancel();
+back.onfinish = back.oncancel = function () { holdClear(h); };
+}
+document.addEventListener("pointerdown", function (e) { var b = e.target.closest && e.target.closest("[data-hold]"); if (!b || b.disabled || (e.button || 0) > 0 || HOLD.cur) return; holdStart(b, e); }, true);
+document.addEventListener("pointermove", function (e) { var h = HOLD.cur; if (!h || e.pointerId !== h.id) return; var r = h.el.getBoundingClientRect(), dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom); if (Math.hypot(dx, dy) > HOLD.slop) holdCancel(true); }, true);
+document.addEventListener("pointerup", function (e) { var h = HOLD.cur; if (h && e.pointerId === h.id) holdCancel(false); }, true);
+document.addEventListener("pointercancel", function (e) { var h = HOLD.cur; if (h && e.pointerId === h.id) holdCancel(true); }, true);
+document.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest("[data-hold]")) e.preventDefault(); });
+document.addEventListener("click", function (e) {
+var b = e.target.closest && e.target.closest("[data-hold]");
+if (!b || b._held) return;
+e.preventDefault(); e.stopImmediatePropagation();
+if (HOLD.eat && performance.now() - HOLD.eat < 700) { HOLD.eat = 0; return; }
+say("Hold to " + b.getAttribute("data-hold"));
+}, true);
+window.bdHoldSay = function (m) { say(m); };
+
 document.addEventListener("click", function (ev) {
 if (EAT) { EAT = false; return; }
 var c = ev.target.closest("[data-cmd]");

@@ -3987,6 +3987,35 @@ html body .bd-of-app .bd-of-grab {
 display: none;
 }
 
+/* HOLD TO CONFIRM · a button that takes something away or cancels is held, not tapped · the fill sweeps in the button's own text colour, the label repeated in the other colour · no select, no callout, no scroll that starts on it (iOS) */
+[data-hold] {
+-webkit-touch-callout: none;
+-webkit-user-select: none;
+user-select: none;
+touch-action: none;
+}
+[data-hold].is-holding {
+position: relative;
+}
+html body [data-hold] > .bd-of-holdfill {
+position: absolute;
+top: 0;
+right: 0;
+bottom: 0;
+left: 0;
+box-sizing: border-box;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: inherit;
+padding: inherit;
+margin: 0;
+border: 0;
+border-radius: inherit;
+clip-path: inset(0 100% 0 0);
+pointer-events: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
 .bd-of-app .bd-of-chip:not(.is-on):not(.is-main):not(:disabled):hover,
 .bd-of-app .bd-of-cr:not(.is-on):hover {
@@ -4146,7 +4175,7 @@ flex: none;
 max-height: 46vh;
 }
 .bd-of-main {
-padding: 4px 12px 10px;
+padding: 4px 8px 6px;
 }
 .bd-of-head {
 flex-wrap: wrap;
@@ -4171,9 +4200,48 @@ min-width: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
+/* THE MAP TAKES ALL THE ROOM LEFT UNDER THE VIEW BAR, DOWN TO THE TOOLS SHEET'S HANDLE (Walid, 3 Dec: use the whole phone) */
+.bd-of-app:not(.is-tl) > .bd-of-main {
+display: flex;
+flex-direction: column;
+height: calc(100dvh - 56px - env(safe-area-inset-bottom));
+}
 .bd-of-map {
-flex: none;
-height: 64vh;
+flex: 1 1 auto;
+height: auto;
+min-height: 0;
+}
+.bd-of-tk.is-x {
+top: 2px;
+}
+.bd-of-tk.is-y {
+right: 2px;
+}
+/* ONE ROW UNDER THE VIEW BUTTONS: site + timeline, Desktop | Phone, solid */
+.bd-of-head {
+column-gap: var(--of-s2);
+row-gap: var(--of-s2);
+}
+html body .bd-of-head .bd-of-space {
+display: none;
+}
+html body .bd-of-head .is-device {
+order: 2;
+}
+html body .bd-of-head .is-device button {
+min-width: 40px;
+padding: 0 8px;
+}
+html body .bd-of-head .bd-of-solid {
+order: 3;
+margin-left: auto;
+}
+html body .bd-of-head .bd-of-solid button {
+min-width: 24px;
+padding: 0 4px;
+}
+.bd-of-mbtns button {
+padding: 0 var(--of-s2);
 }
 .bd-of-say {
 left: 24px;

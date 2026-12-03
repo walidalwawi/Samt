@@ -143,7 +143,7 @@ var b = NT.box, up = b.y > innerHeight * 0.55;
 bx.style.left = Math.round(Math.max(8, Math.min(innerWidth - 328, b.x - 160))) + "px";
 bx.style.top = up ? "" : Math.round(Math.min(innerHeight - 220, b.y + 18)) + "px";
 bx.style.bottom = up ? Math.round(innerHeight - b.y + 18) + "px" : "";
-bx.innerHTML = '<p class="bd-nt-t">' + (b.mode === "new" ? "New note" : "Note " + b.n) + '</p><p class="bd-nt-w">' + esc(b.ctx.where || "") + '</p><textarea id="bd-nt-text" rows="4" aria-label="Note">' + esc(b.text || "") + '</textarea><div class="bd-nt-acts">' + (b.mode === "edit" ? '<button class="bd-nt-del" data-nt="del">' + (b.sure ? "Delete it" : "Delete") + "</button>" : "") + '<span></span><button data-nt="cancel">Cancel</button><button class="is-main" data-nt="save">Save</button></div>';
+bx.innerHTML = '<p class="bd-nt-t">' + (b.mode === "new" ? "New note" : "Note " + b.n) + '</p><p class="bd-nt-w">' + esc(b.ctx.where || "") + '</p><textarea id="bd-nt-text" rows="4" aria-label="Note">' + esc(b.text || "") + '</textarea><div class="bd-nt-acts">' + (b.mode === "edit" ? '<button class="bd-nt-del" data-nt="del" data-hold="delete the note">Delete</button>' : "") + '<span></span><button data-nt="cancel" data-hold="cancel the note">Cancel</button><button class="is-main" data-nt="save">Save</button></div>';
 }
 pins();
 }
@@ -179,7 +179,6 @@ cancel: function () { NT.box = null; draw(); },
 edit: function (el) { var n = byN(+el.getAttribute("data-n")); if (!n) return; var s = spot(n); openBox({ mode: "edit", n: n.n, ctx: n, x: s ? s.x : innerWidth / 2, y: s ? s.y : 120, text: n.text }); },
 del: function () {
 var b = NT.box; if (!b) return;
-if (!b.sure) { b.sure = true; b.text = ($("bd-nt-text") || {}).value || b.text; draw(); return; }
 mutate(function (d) { d.items = d.items.filter(function (i) { return i.n !== b.n; }); }, "Note " + b.n + " deleted").then(function (ok) { if (ok) { NT.box = null; draw(); } });
 },
 save: function () {
