@@ -3632,6 +3632,26 @@ visibility: hidden;
 .bd-of-head .bd-of-solid button {
 min-width: 40px;
 }
+/* REFRESH, WITH THE BUILD DOT (as in the Body — Dept. office): the dot takes a new primary colour on every release */
+.bd-of-head .bd-of-rf {
+flex: none;
+margin-left: -2px;
+}
+.bd-of-head .bd-of-rf button {
+position: relative;
+min-width: 40px;
+}
+.bd-of-bdot {
+position: absolute;
+top: 3px;
+right: 3px;
+width: 8px;
+height: 8px;
+border-radius: 50%;
+background: var(--of-build, transparent);
+box-shadow: 0 0 0 1px rgba(20, 20, 20, 0.18);
+pointer-events: none;
+}
 /* SOLID ON: every page and the paper round it painted in its own colour, nothing under it shows; the page being edited keeps its wash on top */
 html.is-th-draw body .bd-of-map.is-solid .bd-of-mp,
 html.is-th-draw body .bd-of-map.is-solid .bd-of-mg {
@@ -3938,6 +3958,10 @@ padding: 0 8px;
 html body .bd-of-head .bd-of-solid {
 order: 3;
 margin-left: auto;
+}
+html body .bd-of-head .bd-of-rf {
+order: 4;
+margin-left: 0;
 }
 .bd-of-mbtns button {
 padding: 0 var(--of-s2);

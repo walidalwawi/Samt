@@ -77,6 +77,10 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 - **One way of working in every view (3 Dec):** Flat, Isolate and Window edit the same things the same way; only the drawing differs (wireframe or the real page). The chosen block has a bar left and right (its width and place on the page grid, in whole columns), a bar under it where a height means something (picture, video, code), and a move grip at its bottom-left corner (to another place, column or page).
 - **The office on a phone (3 Dec):** the view bar's second row starts with the site button joined to a timeline button (one split button). The site button brings the tools up as a sheet over the map (its own scroll); the timeline button shows the timeline in the map's place. Choosing a page or a sheet brings the tools sheet up too; its handle slides it down (a tap toggles, a drag follows the finger), like the Body — Dept. toolbar. iPad and desktop keep the three columns.
 
+## Refresh and the build dot
+
+- Refresh sits at the end of the view bar's second row (phone: its right end). It saves, then reloads. The dot in its corner is the build colour: a new primary colour on every release, as in the Body — Dept. office.
+
 ## Tabs
 
 - Icon only unless chosen (DESIGN.md §4): Look · Space · Content, the site tabs (Type · Colours · Frame · Motion · Vault), and on a phone the view bar (Explode layers · Flat grid_view · Isolate center_focus_strong · Window web_asset · Cover book). On iPad and desktop the view bar keeps its words. Add stays a big named button.

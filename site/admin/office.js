@@ -13,6 +13,8 @@ var $ = function (id) { return document.getElementById(id); };
 var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
+/* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
+var OF_BUILD = "#FFD600";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -78,7 +80,7 @@ function say(m) { U.say = m || ""; clearTimeout(U.sayT); if (U.say && !DRAG) U.s
 /* WHAT THE ENGINE HAS TO SAY (its toasts: a failed publish, an upload that did not go, "Published") SHOWS IN THE READING LINE */
 function note(m, warn) { U.note = String(m || ""); U.noteWarn = warn !== false; clearTimeout(U.noteT); sayDraw(); U.noteT = setTimeout(function () { U.note = ""; sayDraw(); }, 7000); }
 /* OFFICE LOOK: Drawing is the only look (Walid, 3 Dec: Clean and Instrument retired). html.is-th-draw is always on. */
-function themeOn() { document.documentElement.classList.add("is-th-draw"); if (document.body) vcols(); }
+function themeOn() { document.documentElement.classList.add("is-th-draw"); document.documentElement.style.setProperty("--of-build", OF_BUILD); if (document.body) vcols(); }
 function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye, pen: U.pen, theme: "draw", hid: U.hid || {}, solid: U.solid || 0 })); } catch (err) {} }
 
 /* THE RULER: 0 EXPLODE · 100 FLAT · 200 ISOLATE · 300 WINDOW */
@@ -286,7 +288,7 @@ return '<div class="bd-of-views" id="bd-of-views"><div class="bd-of-vseg' + (U.t
 '<button class="is-ico is-join" data-do="st" data-v="cover-edit" aria-label="Choose the cover" title="Choose the cover">' + PEN_SVG + "</button>" +
 '</div><div class="bd-of-vrail" id="bd-of-vrail" aria-label="Slide between views"><div class="bd-of-vticks" id="bd-of-vticks"></div><i class="bd-of-vtri" id="bd-of-vtri"></i></div></div>' +
 (U.homev && U.homeEdit ? '<div class="bd-of-seg bd-of-vsave"><button class="is-on" data-do="home-yes">Save cover</button></div>' : "") +
-'<div class="bd-of-mbtns"><button class="bd-of-msite' + (U.pop && U.sh ? " is-on" : "") + '" data-do="msite">' + esc(curSite().name || "Site") + '</button><button class="bd-of-tlb' + (U.tl ? " is-on" : "") + '" data-do="tl" aria-label="Timeline" title="Timeline">' + MS("account_tree") + "</button></div>" + '<span class="bd-of-space"></span>' + solidHTML() + '<div class="bd-of-seg is-icons is-device"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + ' aria-label="Desktop" title="Desktop">' + MS("desktop_windows") + '</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + ' aria-label="Phone" title="Phone">' + MS("smartphone") + "</button></div>";
+'<div class="bd-of-mbtns"><button class="bd-of-msite' + (U.pop && U.sh ? " is-on" : "") + '" data-do="msite">' + esc(curSite().name || "Site") + '</button><button class="bd-of-tlb' + (U.tl ? " is-on" : "") + '" data-do="tl" aria-label="Timeline" title="Timeline">' + MS("account_tree") + "</button></div>" + '<span class="bd-of-space"></span>' + solidHTML() + '<div class="bd-of-seg is-icons is-device"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + ' aria-label="Desktop" title="Desktop">' + MS("desktop_windows") + '</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + ' aria-label="Phone" title="Phone">' + MS("smartphone") + '</button></div><div class="bd-of-seg is-icons bd-of-rf"><button data-do="reload" aria-label="Refresh · load the newest office" title="Refresh">' + MS("refresh") + '<i class="bd-of-bdot" aria-hidden="true"></i></button></div>';
 }
 /* WHICH OF THE SEVEN THE OFFICE IS ON NOW */
 function stNow() {
@@ -2047,6 +2049,8 @@ return el;
 
 /* TAPS */
 var DO = {
+/* REFRESH: what is not saved yet is saved first, then the page loads again (the newest office, the dot in its new colour) */
+reload: function () { try { if (E && E.saveNow) E.saveNow(); } catch (err) {} location.reload(); },
 key: function () { var v = ($("bd-of-key").value || "").trim(); if (!v) return; try { localStorage.setItem(KEY, v); } catch (err) {} location.reload(); },
 "switch": function () { U.pop = !U.pop; if (U.pop) U.sh = true; draw(); },
 msite: function () { U.pop = true; U.sh = true; U.tl = false; draw(); },
