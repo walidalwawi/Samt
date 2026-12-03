@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#D50000";
+var OF_BUILD = "#00C853";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1603,6 +1603,8 @@ fr.style.transform = "scale(" + s + ")";
 var key = p.id + "|" + U.device + "|" + rev(), nx = wn.querySelector("iframe.is-next");
 if (fr.bdFor === key && fr.bdHooked !== p.id && !nx) hook();
 if (fr.bdFor === key || (nx && nx.bdFor === key)) { wn.classList.remove("is-wait"); return; }
+/* THE SAME PAGE, CHANGED: PATCHED AT ONCE, NO WAIT AND NO LOAD */
+if (!nx && !ANIMATING && patch(fr, p)) { wn.classList.remove("is-wait"); return; }
 winSoon(key, p);
 }
 /* WINDOW LOADS ITS PAGE ONLY ONCE IT HAS BEEN ON FOR HALF A SECOND (Walid, 3 Dec), so passing through Window on the way to another view loads nothing and nothing lags. An older drawing of the same page stays up meanwhile; another page's does not */
@@ -1617,19 +1619,108 @@ WIN_T = setTimeout(function () {
 WIN_K = "";
 var f = $("bd-of-prev"), q = page(U.homev ? homeId() : U.p);
 if (mode() !== "window" || ANIMATING || !f || !q || q.id !== p.id || f.bdFor === key) return;
-render(f, q);
+if (!patch(f, q)) render(f, q, String(f.bdFor || "").split("|")[0] === q.id ? scrolls() : null);
 }, 500);
 }
-function render(fr, p, keep) {
-var key = p.id + "|" + U.device + "|" + rev(), doc;
-try {
+function winDoc(p) {
+var doc;
 var css = siteCSS();
 var js = siteJS();
 doc = E.exportLayered(p, p.title + " — " + site().name);
 var body = E.layerDoc(p, "view");
-window.__bdOfKeep = keep || null;
 var back = "<script>try{var k=parent.__bdOfKeep;if(k){document.querySelectorAll(\".bd-ly-content, .bd-ly-pane\").forEach(function(x,i){if(k[i])x.scrollTop=k[i];});}}catch(e){}<\/script>";
 doc = doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + "\nhtml::after{display:none}\nhtml.bd-of-still *,html.bd-of-still *::before,html.bd-of-still *::after{transition:none !important;animation:none !important}\n.bd-of-can{cursor:pointer}\n[contenteditable]{cursor:text;-webkit-user-select:text;user-select:text;outline:none}\n</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n" + back + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
+return doc;
+}
+/* A CHANGE MADE IN WINDOW PATCHES THE PAGE THAT IS UP (Walid, 3 Dec: "this is unusable"): the page used to be loaded again from nothing after every change (every picture, the fonts, the site's script). Now the new drawing is compared with the last one; when only its styles, attributes or words differ, just those are written into the page that is already there. Anything else (a block added, moved or removed, an undo, another page or device) still loads the page again */
+var PATCHED = null, PATCHWHY = "";
+function why(t) { PATCHWHY = t; return false; }
+window.bdOfWhy = function () { return PATCHWHY; };
+function styleMap(v) { var d = document.createElement("i"), o = {}; d.style.cssText = v || ""; for (var i = 0; i < d.style.length; i++) o[d.style[i]] = d.style.getPropertyValue(d.style[i]) + (d.style.getPropertyPriority(d.style[i]) ? " !important" : ""); return o; }
+function patchOps(a, b, path, ops) {
+if (a.nodeType !== b.nodeType) return false;
+if (a.nodeType === 3 || a.nodeType === 8) { if (a.data !== b.data) ops.push({ path: path, text: b.data }); return true; }
+if (a.nodeType !== 1) return true;
+if (a.tagName !== b.tagName) return false;
+if (a.tagName === "SCRIPT" || a.tagName === "STYLE") return a.textContent === b.textContent;
+var at = {}, ch = null, i;
+for (i = 0; i < a.attributes.length; i++) at[a.attributes[i].name] = 1;
+for (i = 0; i < b.attributes.length; i++) at[b.attributes[i].name] = 1;
+Object.keys(at).forEach(function (n) { var x = a.getAttribute(n), y = b.getAttribute(n); if (x !== y) { ch = ch || {}; ch[n] = [x, y]; } });
+if (ch) ops.push({ path: path, attrs: ch });
+var A = a.childNodes, B = b.childNodes;
+if (A.length !== B.length) {
+/* SOMETHING WAS PUT IN OR TAKEN OUT IN ONE PLACE (a page's title, say): the children before and after it are the same ones; what was put in may hold no block (a block needs its hooks, so the page loads again) */
+var sig = function (n) { return n.nodeType + (n.nodeType === 1 ? n.tagName + "." + n.className : ""); }, pre = 0, suf = 0, m = Math.min(A.length, B.length);
+while (pre < m && sig(A[pre]) === sig(B[pre])) pre++;
+while (suf < m - pre && sig(A[A.length - 1 - suf]) === sig(B[B.length - 1 - suf])) suf++;
+if (pre + suf !== m) return false;
+for (i = 0; i < pre; i++) if (!patchOps(A[i], B[i], path.concat(i), ops)) return false;
+for (i = 0; i < suf; i++) if (!patchOps(A[A.length - 1 - i], B[B.length - 1 - i], path.concat(A.length - 1 - i), ops)) return false;
+if (A.length > B.length) for (i = pre; i < A.length - suf; i++) ops.push({ path: path.concat(i), out: true });
+else {
+var add = [];
+for (i = pre; i < B.length - suf; i++) { if (B[i].nodeType === 1 && (B[i].classList.contains("bd-el") || B[i].querySelector(".bd-el, script"))) return false; add.push(B[i]); }
+ops.push({ path: path, at: pre, add: add });
+}
+return true;
+}
+for (i = 0; i < A.length; i++) if (!patchOps(A[i], B[i], path.concat(i), ops)) return false;
+return true;
+}
+/* THE SAME NODE IN THE LIVE PAGE: the path is walked through the drawing's own children; the page's script may have added nodes of its own at the end, never in between (checked by tag) */
+function patchNode(root, ref, path) {
+var n = root, r = ref;
+for (var i = 0; i < path.length; i++) {
+r = r.childNodes[path[i]];
+n = n.childNodes[path[i]];
+if (!n || !r || n.nodeType !== r.nodeType || (n.nodeType === 1 && n.tagName !== r.tagName)) return null;
+}
+return n;
+}
+function patch(fr, p) {
+var L = PATCHED, fd = null;
+if (!L || L.fr !== fr || L.pid !== p.id || L.dev !== U.device || L.p !== p || L.els.length !== p.els.length || L.els.some(function (e, i) { return e !== p.els[i]; })) return why("another page, device, or new blocks");
+try { fd = fr.contentDocument; } catch (err) {}
+if (!fd || !fd.getElementById("bd-ly") || fr.parentNode.querySelector("iframe.is-next")) return why("a page is loading");
+var nd;
+try { nd = new DOMParser().parseFromString(winDoc(p), "text/html"); } catch (err) { return why("the page could not be drawn"); }
+var os = L.dom.head.querySelectorAll("style"), ns = nd.head.querySelectorAll("style"), ls = fd.head.querySelectorAll("style"), ops = [], i;
+if (os.length !== ns.length || ls.length < ns.length) return why("its styles are not as they were");
+if (!patchOps(L.dom.body, nd.body, [], ops)) return why("its structure changed");
+var todo = [];
+for (i = 0; i < ops.length; i++) { var n = patchNode(fd.body, L.dom.body, ops[i].path); if (!n) return why("the page is not as it was drawn"); todo.push([n, ops[i], ops[i].add ? n.childNodes[ops[i].at] || null : null]); }
+for (i = 0; i < ns.length; i++) if (os[i].textContent !== ns[i].textContent) ls[i].textContent = ns[i].textContent;
+todo.forEach(function (x) {
+var n = x[0], o = x[1];
+if (o.text != null) { n.data = o.text; return; }
+if (o.out) { n.remove(); return; }
+if (o.add) { o.add.forEach(function (c) { n.insertBefore(fd.importNode(c, true), x[2] && x[2].parentNode === n ? x[2] : null); }); return; }
+Object.keys(o.attrs).forEach(function (k) {
+var was = o.attrs[k][0], now = o.attrs[k][1];
+if (k === "class") { var A = (was || "").split(/\s+/), B = (now || "").split(/\s+/); A.forEach(function (c) { if (c && B.indexOf(c) < 0) n.classList.remove(c); }); B.forEach(function (c) { if (c && A.indexOf(c) < 0) n.classList.add(c); }); }
+else if (k === "style") { var S = styleMap(was), T = styleMap(now); Object.keys(S).forEach(function (q) { if (!(q in T)) n.style.removeProperty(q); }); Object.keys(T).forEach(function (q) { if (S[q] !== T[q]) n.style.setProperty(q, T[q].replace(/ !important$/, ""), / !important$/.test(T[q]) ? "important" : ""); }); }
+else if (now == null) n.removeAttribute(k);
+else n.setAttribute(k, now);
+});
+});
+PATCHWHY = "";
+L.dom = nd;
+fr.bdFor = p.id + "|" + U.device + "|" + rev();
+try { fd.defaultView.dispatchEvent(new Event("resize")); } catch (err) {}
+winHandles();
+tagsDraw();
+mark();
+return true;
+}
+/* FOR qa/patch.js: load the page again from nothing, to compare it with the patched one */
+window.bdOfFull = function () { PATCHED = null; restage(); };
+function render(fr, p, keep) {
+var key = p.id + "|" + U.device + "|" + rev(), doc, dom = null;
+try {
+doc = winDoc(p);
+window.__bdOfKeep = keep || null;
+try { dom = new DOMParser().parseFromString(doc, "text/html"); } catch (err2) {}
 } catch (err) {
 doc = "<p style=\"font:14px sans-serif;padding:20px\">The page could not be drawn: " + esc(err && err.message || err) + "</p>";
 note("The page could not be drawn: " + (err && err.message || err));
@@ -1647,6 +1738,7 @@ nf.style.visibility = "hidden";
 box.appendChild(nf);
 }
 nf.bdFor = key;
+PATCHED = dom ? { fr: nf, pid: p.id, dev: U.device, p: p, els: p.els.slice(), dom: dom } : null;
 var tries = 0;
 clearInterval(nf.bdT);
 nf.bdT = setInterval(function () {
@@ -1673,7 +1765,7 @@ var keep = null;
 try { var fd = $("bd-of-prev").contentDocument; keep = []; fd.querySelectorAll(".bd-ly-content, .bd-ly-pane").forEach(function (x, i) { keep[i] = x.scrollTop; }); } catch (err) {}
 return keep;
 }
-function restage() { var fr = $("bd-of-prev"), p = page(U.p); if (mode() === "window") { if (fr && p) render(fr, p, scrolls()); } else { drawList(); drawMap(); } drawBar(); }
+function restage() { var fr = $("bd-of-prev"), p = page(U.p); if (mode() === "window") { if (fr && p && !patch(fr, p)) render(fr, p, scrolls()); } else { drawList(); drawMap(); } drawBar(); }
 function mark() {
 try {
 var fd = $("bd-of-prev").contentDocument;
@@ -1754,7 +1846,10 @@ if (bel && !skOn()) {
 var bfd = null;
 try { bfd = fr.contentDocument; } catch (err) {}
 var bn = bfd && bfd.querySelector(".bd-e-" + bel.id);
-if (bn) { var bb = bn.getBoundingClientRect(); if (bb.width > 1 && bb.bottom > 0) { var isF = bn.parentNode && bn.parentNode.classList && bn.parentNode.classList.contains("bd-flow"); out += blockBars(bel, { l: bb.left, r: bb.right, t: bb.top, b: bb.bottom }, isF, WT); } }
+if (bn) { var bb = bn.getBoundingClientRect(); if (bb.width > 1 && bb.bottom > 0) { var isF = bn.parentNode && bn.parentNode.classList && bn.parentNode.classList.contains("bd-flow"); out += blockBars(bel, { l: bb.left, r: bb.right, t: bb.top, b: bb.bottom }, isF, WT); } 
+/* ONE THING AT A TIME (Walid, 3 Dec): while a block is chosen only its own bars can be dragged; the page's edges come back when the block is let go */
+if (bn && !(DRAG && DRAG.wr)) r = null;
+}
 }
 if (r) {
 out = out + '<div class="bd-of-lbox" style="left:' + (r.l * s).toFixed(1) + "px;top:" + (r.t * s).toFixed(1) + "px;width:" + ((r.r - r.l) * s).toFixed(1) + "px;height:" + ((r.b - r.t) * s).toFixed(1) + 'px"></div>' + handles(r, WT, kind) + (kind === "loose" ? grip(r, WT) : "");
@@ -1810,6 +1905,8 @@ var fr = $("bd-of-prev"), p = page(U.p), fd = null;
 try { fd = fr.contentDocument; } catch (err) {}
 if (!fd || !p || !fd.getElementById("bd-ly")) return;
 fr.bdHooked = p.id;
+/* THE PAGE MEASURES ITS PINNED STRIP AS IT LOADS; MEASURED BEFORE ITS FONT HAS COME, THE STRIP STAYED A FEW PX SHORT. ONCE THE FONTS ARE IN, IT MEASURES AGAIN */
+try { fd.fonts.ready.then(function () { try { fd.defaultView.dispatchEvent(new Event("resize")); } catch (err) {} }); } catch (err) {}
 fd.documentElement.classList.toggle("bd-of-still", !!U.pen && !U.homev);
 var mine = {};
 p.els.forEach(function (e) {

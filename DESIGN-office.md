@@ -49,6 +49,13 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 - **A field that follows its sheet (or the site, or all blocks of its kind) is grey and cannot be touched.** Its tag (Sheet / Site / All …) is a toggle: tapped, it reads Own and the field can be set; tapped again, the value goes back to the sheet.
 - New tools start at their top: the list scrolls back when what it edits changes.
 
+## Editing in Window (3 Dec)
+
+- **A change never loads the page again.** The new drawing is compared with the one that is up, and only what differs is written into it: its styles, an attribute, a word, a part put in or taken out. Every picture stays where it is. The page loads again only when blocks are added, moved or removed, after an undo, or for another page or device.
+- **A changed page is patched at once**: no half-second wait (the wait is only for arriving in Window).
+- **One thing at a time:** while a block is chosen only its own bars can be dragged; the page's edges come back when the block is let go.
+- A drag moves an outline only; the page takes the change when the finger lifts.
+
 ## Sheets
 
 - No peeks and no edges: a sheet that steps aside slides fully away.
