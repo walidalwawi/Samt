@@ -838,7 +838,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -4418,7 +4418,7 @@
       "h": 4
      },
      "props": {
-      "html": "<p>Arabic for silence, Samt is a virtual platform for art and research that functions in periodic volumes, and mainly exists online through Samt.co</p><p>Founded by Walid Al Wawi in 2017, Samt’s mission centres around challenging the political economy and institutional hierarchy of the art system, by shifting the receptivity of art discourse from the conventional state of physical geographies to a fluid and contemporary techno-digital approach.</p><p>In 2022 Samt further expanded on its mission with the creation of Samt Alternative Art School (SAAS); an experimental rethinking of creative resistance as mode of authentic production; combating the colonialist Eurocentric academia, capitalistic frameworks and patriarchal dominance of the historical and contemporary art canon.</p>",
+      "html": "<p>Arabic for silence, Samt is a virtual platform for art and research that functions in periodic volumes, and mainly exists online through Samt.co</p>\n<p>Founded by Walid Al Wawi in 2017, Samt’s mission centres around challenging the political economy and institutional hierarchy of the art system, by shifting the receptivity of art discourse from the conventional state of physical geographies to a fluid and contemporary techno-digital approach.</p>\n<p>In 2022 Samt further expanded on its mission with the creation of Samt Alternative Art School (SAAS); an experimental rethinking of creative resistance as mode of authentic production; combating the colonialist Eurocentric academia, capitalistic frameworks and patriarchal dominance of the historical and contemporary art canon.</p>",
       "style": "body",
       "indent": false,
       "align": "left"
