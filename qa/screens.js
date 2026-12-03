@@ -49,6 +49,8 @@ const ALLOW=[
 {rule:'R4',sel:'#bd-of-swap,.bd-of-siteopt',why:'Cards in a column sit one card gap apart (--of-gap 10), the same as between the columns.'},
 {rule:'R2',sel:'.bd-of-main,.bd-of-side,.bd-of-tools',why:'The three columns are columns, not items on one line.'},
 {rule:'R1',sel:'.bd-of-tile',why:'An Add tile is a picture over its name, not a control with one thing inside.'},
+{rule:'R4',sel:'.bd-of-mbtns>button',why:'DESIGN-office.md: on a phone the site button and the timeline button are one split button, joined on purpose.'},
+{rule:'R6',sel:'.bd-of-grab',why:'The tools sheet handle on a phone is a 44 high grab strip (Apple tap area), not a control.'},
 {rule:'R7',sel:'.bd-of-font',why:'A font name is the owner data: one line with … when the column is narrow (DESIGN.md §1 R7).'}
 ];
 

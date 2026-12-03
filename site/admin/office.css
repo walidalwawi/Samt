@@ -3981,8 +3981,9 @@ height: 12px;
 html.is-th-draw .bd-of-app > .bd-of-side > .bd-of-thead {
 margin-top: 12px;
 }
-/* THE TIMELINE AS A VIEW: only on a phone (below) */
-html body .bd-of-app .bd-of-vseg .bd-of-tlb {
+/* THE SITE + TIMELINE BUTTONS AND THE TOOLS SHEET'S HANDLE: only on a phone (below) */
+html body .bd-of-app .bd-of-mbtns,
+html body .bd-of-app .bd-of-grab {
 display: none;
 }
 
@@ -4009,21 +4010,87 @@ scroll-behavior: auto !important;
 /* PHONE */
 @media (max-width: 600px) {
 /* THE TIMELINE IS A VIEW BUTTON BEFORE EXPLODE (Walid, 3 Dec): hidden until it is chosen; chosen, it takes the map's place under the view bar */
-html body .bd-of-app .bd-of-vseg .bd-of-tlb {
+/* THE SITE BUTTON WITH THE TIMELINE BUTTON JOINED TO IT, FIRST ON THE SECOND ROW OF THE VIEW BAR (Walid, 3 Dec) */
+html body .bd-of-app .bd-of-mbtns {
+display: inline-flex;
+order: 1;
+height: var(--of-ctl);
+border-radius: var(--of-cr);
+overflow: hidden;
+box-shadow: 0 0 0 1px var(--of-red);
+}
+.bd-of-mbtns button {
 display: inline-flex;
 align-items: center;
 justify-content: center;
-flex: 0 0 auto;
+height: 100%;
+padding: 0 var(--of-s3);
+font-size: var(--of-fs);
+font-weight: 500;
+color: var(--of-red);
+background: var(--of-card);
 }
-.bd-of-vseg.is-tl .bd-of-vpill {
-opacity: 0;
+.bd-of-mbtns .bd-of-tlb {
+width: 44px;
+padding: 0;
+border-left: 1px solid var(--of-red);
+font-size: 20px;
 }
-html body .bd-of-app .bd-of-vseg.is-tl button.is-on:not(.bd-of-tlb) {
-color: var(--of-mute);
-}
-.bd-of-vseg .bd-of-tlb.is-on {
+.bd-of-mbtns button.is-on {
 background: var(--of-red);
 color: #fff;
+}
+html body .bd-of-head .bd-of-space {
+order: 2;
+}
+html body .bd-of-head .is-device {
+order: 4;
+}
+/* THE TOOLS ARE A SHEET: UP OVER THE MAP WITH ITS OWN SCROLL, DOWN TO ITS HANDLE */
+html.is-th-draw body .bd-of-app > .bd-of-tools {
+position: fixed;
+z-index: 60;
+left: 0;
+right: 0;
+bottom: 0;
+height: 78dvh;
+margin: 0;
+padding: 0 12px calc(16px + env(safe-area-inset-bottom));
+border-radius: var(--of-sr) var(--of-sr) 0 0;
+background: rgba(244, 244, 244, 0.97);
+box-shadow: 0 -8px 28px rgba(20, 20, 20, 0.14);
+overflow-y: auto;
+overscroll-behavior: contain;
+-webkit-overflow-scrolling: touch;
+transform: translateY(calc(100% - 44px));
+transition: transform 0.3s var(--of-ease);
+}
+html.is-th-draw body .bd-of-app.is-sh > .bd-of-tools {
+transform: translateY(0);
+}
+html body .bd-of-app .bd-of-grab {
+display: flex;
+position: sticky;
+z-index: 3;
+top: 0;
+align-items: center;
+justify-content: center;
+flex: none;
+height: 44px;
+min-height: 44px;
+margin: 0 -12px;
+background: inherit;
+touch-action: none;
+cursor: grab;
+}
+.bd-of-grab i {
+width: 40px;
+height: 5px;
+border-radius: 3px;
+background: rgba(20, 20, 20, 0.28);
+}
+.bd-of-app {
+padding-bottom: 56px;
 }
 .bd-of-app > .bd-of-main {
 order: 1;
@@ -4083,7 +4150,7 @@ padding: 4px 12px 10px;
 }
 .bd-of-head {
 flex-wrap: wrap;
-row-gap: 22px;
+row-gap: 16px;
 }
 .bd-of-main > .bd-of-head {
 padding-bottom: 12px;
