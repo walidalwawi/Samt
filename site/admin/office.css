@@ -172,51 +172,7 @@ flex-direction: column;
 min-height: 0;
 padding: 16px 0 10px;
 }
-.bd-of-brand {
-position: relative;
-margin: 0 14px 14px;
-}
-.bd-of-switch {
-display: grid;
-grid-template-columns: minmax(0, 1fr) auto;
-width: 100%;
-padding: 10px 12px;
-border-radius: 8px;
-background: var(--of-card);
-text-align: left;
-}
-.bd-of-switch strong {
-font-size: var(--of-fs);
-font-weight: 600;
-}
-.bd-of-switch span {
-grid-column: 1;
-font-size: var(--of-fs-s);
-color: var(--of-mute);
-}
-.bd-of-switch i {
-grid-column: 2;
-grid-row: 1 / 3;
-align-self: center;
-font-style: normal;
-font-size: 10px;
-line-height: 0.8;
-color: var(--of-mute);
-writing-mode: vertical-lr;
-}
-.bd-of-sites {
-position: absolute;
-left: 0;
-right: 0;
-top: calc(100% + 4px);
-z-index: 20;
-display: flex;
-flex-direction: column;
-padding: 4px;
-border-radius: 8px;
-background: var(--of-card);
-box-shadow: 0 0 0 1px var(--of-line);
-}
+
 .bd-of-siteopt {
 display: flex;
 flex-direction: column;
@@ -241,17 +197,7 @@ color: var(--of-redsoft);
 color: var(--of-redsoft);
 }
 /* SITE BUTTON: CENTRED UNDER THE END OF THE RED LINE */
-.bd-of-foot {
-position: relative;
-height: 34px;
-margin: 4px 0 0;
-}
-.bd-of-foot .bd-of-chip {
-position: absolute;
-left: 116.75px;
-top: 0;
-transform: translateX(-50%);
-}
+
 .bd-of-list {
 position: relative;
 flex: 1;
@@ -545,12 +491,7 @@ flex-direction: column;
 min-width: 64px;
 }
 /* THE EYE: SHOW THE REAL PAGES. A ONE-BUTTON TRACK, THE SAME HEIGHT AS THE VIEWS; OFF = THE EYE STRUCK THROUGH, ON = RED */
-.bd-of-seg button.bd-of-eye {
-display: inline-flex;
-align-items: center;
-gap: 6px;
-padding: 0 12px 0 10px;
-}
+
 .bd-of-status {
 display: inline-flex;
 align-items: center;
@@ -1151,24 +1092,7 @@ font-weight: 600;
 background: var(--of-card);
 box-shadow: 0 0 0 1.5px var(--of-red);
 }
-.bd-of-range {
-display: grid;
-grid-template-columns: repeat(2, minmax(0, 1fr));
-width: 100%;
-}
-.bd-of-range input {
-grid-column: 1 / 3;
-width: 100%;
-height: 32px;
-margin: 0;
-}
-.bd-of-range span {
-font-size: var(--of-fs-s);
-color: var(--of-mute);
-}
-.bd-of-range span:last-child {
-text-align: right;
-}
+
 .bd-of-sw {
 display: flex;
 align-items: center;
@@ -1278,35 +1202,7 @@ gap: 4px;
 color: var(--of-mute);
 }
 /* A CODE FIELD GROWS INTO A WRITING SHEET OVER THE MAP WHILE IT IS IN USE */
-.bd-of-code {
-width: 100%;
-height: 30px;
-padding: 6px 10px;
-border: 0;
-border-radius: var(--of-r);
-background: var(--of-track);
-font: 14px/1.45 var(--of-mono, ui-monospace, Menlo, monospace);
-resize: none;
-outline: none;
-white-space: pre;
-overflow: hidden;
--webkit-user-select: text;
-user-select: text;
-}
-.bd-of-code:focus {
-position: fixed;
-left: 14px;
-right: 334px;
-top: 16px;
-bottom: 14px;
-z-index: 40;
-width: auto;
-height: auto;
-padding: 16px 18px;
-background: var(--of-card);
-box-shadow: 0 0 0 1.5px var(--of-red);
-overflow: auto;
-}
+
 /* GATE */
 .bd-of-gate {
 grid-column: 1 / -1;
@@ -1401,8 +1297,7 @@ flex-wrap: wrap;
 flex: 1 0 auto;
 }
 /* EDGE GROUP AND PADDING: SMALL FIELDS SIDE BY SIDE IN ONE BAR FIELD */
-.bd-of-edge,
-.bd-of-pad {
+.bd-of-edge {
 display: flex;
 flex-wrap: wrap;
 align-items: center;
@@ -1416,9 +1311,7 @@ flex: 1 1 100%;
 .bd-of-edge .bd-of-in.is-num {
 flex: 1 1 0;
 }
-.bd-of-pad {
-gap: 4px;
-}
+
 .bd-of-in.is-pad {
 flex: 1 1 0;
 width: 0;
@@ -1520,8 +1413,7 @@ box-shadow: inset 0 0 0 1.5px var(--of-red);
 .bd-of-chip:not(:disabled):active,
 .bd-of-cr[data-do]:active,
 .bd-of-seg button:not(:disabled):active,
-.bd-of-siteopt:active,
-.bd-of-switch:active {
+.bd-of-siteopt:active {
 background: #dcdcd8;
 transition: none;
 }
@@ -1545,27 +1437,9 @@ outline: 0;
 }
 /* PHONE */
 /* HOME BUTTON BESIDE SITE · ITS QUESTION SITS IN THE SAME PLACE */
-.bd-of-foot .bd-of-homeb {
-left: 150px;
-transform: none;
-}
-.bd-of-foot.is-ask {
-display: flex;
-justify-content: center;
-gap: 14px;
-height: auto;
-padding: 0 8px;
-}
-.bd-of-foot.is-ask .bd-of-chip {
-position: relative;
-left: auto;
-transform: none;
-}
+
 /* HOME VIEW: THE SITE AS IT OPENS, ZOOMED OUT LIKE A FOLDED ZINE · PAGES STACKED UNDER IT, A SOFT FOLD DOWN THE MIDDLE */
-.bd-of-homev svg {
-margin-right: 6px;
-vertical-align: -3px;
-}
+
 .bd-of-map.is-home {
 background: var(--of-ground);
 }
@@ -1637,31 +1511,7 @@ pointer-events: none;
 margin: 12px 0 0;
 }
 /* THE SITE PICKER AT THE FOOT OF THE TIMELINE; ITS TOOLS OPEN UPWARDS */
-.bd-of-side > .bd-of-brand {
-position: relative;
-margin: 8px 14px 0;
-}
-.bd-of-sitep {
-position: absolute;
-left: 0;
-bottom: calc(100% + 6px);
-z-index: 30;
-width: max(100%, 340px);
-max-height: calc(100dvh - 120px);
-overflow-y: auto;
-padding: 14px 16px 10px;
-border-radius: 10px;
-background: var(--of-card);
-box-shadow: 0 0 0 1px var(--of-line);
--webkit-overflow-scrolling: touch;
-}
-.bd-of-sitep .bd-of-sites {
-position: static;
-margin: 14px -6px 0;
-padding: 4px 0 0;
-border-top: 1px solid var(--of-line);
-box-shadow: none;
-}
+
 .bd-of-stabs {
 margin: 0 0 12px;
 }
@@ -1673,9 +1523,7 @@ flex: 1;
 min-width: 0;
 padding: 0 6px;
 }
-.bd-of-brand.is-open .bd-of-switch {
-box-shadow: 0 0 0 1.5px var(--of-red);
-}
+
 /* FONT PICKER: THE FACE SHOWN IN ITSELF */
 .bd-of-font {
 display: flex;
@@ -1759,15 +1607,7 @@ grid-column: 2;
 .bd-of-app > .bd-of-side {
 grid-column: 3;
 }
-.bd-of-tools > .bd-of-brand {
-margin: 0 0 10px;
-}
-.bd-of-tools > .bd-of-brand .bd-of-switch {
-width: 100%;
-}
-.bd-of-switch.is-on {
-box-shadow: inset 0 0 0 1.5px var(--of-red);
-}
+
 .bd-of-tools.is-site .bd-of-crumbs {
 display: none;
 }
@@ -1785,9 +1625,7 @@ display: block;
 }
 
 /* EYE AND PEN ONLY IN WINDOW (they act on the real page) */
-.bd-of-app:not(.is-window) .bd-of-eyes {
-display: none;
-}
+
 /* THE VIEW BUTTONS SIT INSIDE THE MAP'S WHITE MAT, ABOVE ITS RULER */
 .bd-of-main {
 gap: 0;
@@ -1921,13 +1759,8 @@ clip-path: polygon(50% 0, 100% 100%, 0 100%);
 border-top-right-radius: 0;
 border-bottom-right-radius: 0;
 }
-.bd-of-app.is-window .bd-of-views + .bd-of-eyes {
-margin-left: -10px;
-border-top-left-radius: 0;
-border-bottom-left-radius: 0;
-}
-.bd-of-head.is-eye [data-do=view][data-v=window].is-on,
-.bd-of-head.is-eye .bd-of-eye.is-on {
+
+.bd-of-head.is-eye [data-do=view][data-v=window].is-on {
 background: var(--of-look);
 color: #fff;
 }
@@ -1984,9 +1817,7 @@ color: #fff;
 }
 
 /* COVER VIEW: THE VIEW BUTTONS ARE ALL OFF, EYE AND PEN STEP ASIDE */
-.bd-of-head.is-home .bd-of-eyes {
-display: none;
-}
+
 .bd-of-head.is-home .bd-of-rule {
 visibility: hidden;
 }
@@ -2009,7 +1840,6 @@ border-radius: 50%;
 background: var(--of-look);
 clip-path: none;
 }
-
 
 /* ONE SET: EVERY BUTTON, TAB AND FIELD IN THE OFFICE. ONE HEIGHT (32), ONE CORNER (8, 6 INSIDE A TRACK), ONE WEIGHT.
 ON = RED FILL; NOTHING ELSE CHANGES WHEN A BUTTON TURNS ON OR IS PRESSED (no size, padding, weight or border change). */
@@ -2280,13 +2110,6 @@ inset: 0;
 z-index: 6;
 }
 /* COVER: BLUE WHILE LOOKING, RED ONCE ITS PEN IS ON */
-.bd-of-app .bd-of-head.is-home .bd-of-homev.is-on {
-background: var(--of-look);
-color: #fff;
-}
-.bd-of-app .bd-of-head.is-homeedit .bd-of-homev.is-on {
-background: var(--of-red);
-}
 
 /* THE VIEW BAR: ONE MAT, ONE FILL, A SMALL TRIANGLE ON A FAINT RULER (Walid's artifact "Office view bar", 1 Dec) */
 .bd-of-app .bd-of-views {
@@ -2400,8 +2223,7 @@ transition: none;
 .bd-of-vsave {
 align-self: flex-start;
 }
-.bd-of-app .bd-of-head .bd-of-rule,
-.bd-of-app .bd-of-head .bd-of-eyes {
+.bd-of-app .bd-of-head .bd-of-rule {
 display: none;
 }
 /* THE OUTLINE ROUND THE WINDOW SAYS WHAT YOU ARE DOING: RED "EDITING", BLUE "LOOKING"; THE COVER BEING CHOSEN GETS THE RED ONE TOO */
@@ -2433,19 +2255,7 @@ background: var(--of-red);
 }
 
 /* THE SITE BUTTON AND THE TOOLS ARE ONE CARD (note 33) */
-.bd-of-tools > .bd-of-brand {
-margin: 0;
-}
-.bd-of-tools > .bd-of-brand .bd-of-switch {
-border-radius: 8px 8px 0 0;
-box-shadow: inset 0 -1px 0 #ececea;
-}
-.bd-of-tools > .bd-of-brand .bd-of-switch.is-on {
-box-shadow: inset 0 0 0 1.5px var(--of-red);
-}
-.bd-of-tools > .bd-of-brand + .bd-of-panel {
-border-radius: 0 0 8px 8px;
-}
+
 /* IN THE COVER THE VIEW BAR STANDS ALONE, SO ALL ITS CORNERS ROUND (note 34) */
 .bd-of-main > .bd-of-head.is-home {
 border-radius: 8px;
@@ -2495,14 +2305,7 @@ opacity: 0;
 :root {
 --of-top: 74px;
 }
-.bd-of-tools > .bd-of-brand .bd-of-switch {
-min-height: var(--of-top);
-align-items: center;
-align-content: center;
-row-gap: 2px;
-padding-top: 0;
-padding-bottom: 0;
-}
+
 .bd-of-main > .bd-of-head {
 min-height: var(--of-top);
 box-sizing: border-box;
@@ -2638,7 +2441,6 @@ html.is-th-draw .bd-of-sec {
 border-top-style: dashed;
 }
 html.is-th-draw .bd-of-f label,
-html.is-th-draw .bd-of-switch span,
 html.is-th-draw .bd-of-status {
 font-family: var(--of-mono);
 font-weight: 400;
@@ -2910,14 +2712,7 @@ html.is-th-draw .bd-of-vticks span {
 display: none;
 }
 /* THE TREE: THE SITE, EVERY SHEET (only the open one unfolded), ITS PAGES, POSTS AND BOOKS */
-html.is-th-draw .bd-of-tools > .bd-of-brand {
-padding: 14px 18px 4px;
-border-radius: 8px 8px 0 0;
-background: rgba(255, 255, 255, 0.86);
-}
-html.is-th-draw .bd-of-tools > .bd-of-brand + .bd-of-panel {
-border-radius: 0;
-}
+
 .bd-of-tree,
 .bd-of-tree ul {
 margin: 0;
@@ -2962,43 +2757,7 @@ padding: 0;
 .bd-of-tree > li::after {
 display: none;
 }
-.bd-of-tn {
-display: inline-flex;
-align-items: center;
-height: 30px;
-min-height: 30px;
-padding: 0 10px;
-border-radius: 7px;
-background: none;
-box-shadow: none;
-font: inherit;
-color: #3a3a38;
-/* A LONG NAME (a post title) STAYS ON ONE LINE AND ENDS WITH … */
-max-width: 100%;
-min-width: 0;
-overflow: hidden;
-white-space: nowrap;
-text-overflow: ellipsis;
-display: inline-block;
-line-height: 30px;
-}
-.bd-of-tn.is-root,
-.bd-of-tn.is-open {
-font-weight: 500;
-color: #141414;
-}
-.bd-of-tn small {
-margin-left: 8px;
-font-size: var(--of-fs-s);
-color: var(--of-mute);
-}
-.bd-of-tn.is-on {
-background: var(--of-red);
-color: #fff;
-}
-.bd-of-tn.is-on small {
-color: rgba(255, 255, 255, 0.85);
-}
+
 /* LIVE · UNDO · REDO · PUBLISH AT THE FOOT OF THE TOOLS CARD, ABOVE THE SITE SWITCH */
 html.is-th-draw .bd-of-tools > .bd-of-panel {
 border-radius: 0;
@@ -3155,9 +2914,7 @@ min-width: 36px;
 padding: 0 8px;
 }
 /* DRAWING: CORNERS FOLLOW THE BODY — DEPT. RULE — ONE CORNER FOR EVERY SURFACE (10), ONE FOR EVERY CONTROL (6); A CONTROL INSIDE A TRACK = THE CONTROL CORNER MINUS THE TRACK'S 2px */
-html.is-th-draw .bd-of-tools > .bd-of-brand {
-border-radius: var(--of-sr) var(--of-sr) 0 0;
-}
+
 html.is-th-draw .bd-of-tools > .bd-of-acts {
 border-radius: 0 0 var(--of-sr) var(--of-sr);
 }
@@ -3191,7 +2948,6 @@ html.is-th-draw .bd-of-tree {
 font-size: var(--of-fs-s);
 }
 html.is-th-draw .bd-of-tools > .bd-of-panel,
-html.is-th-draw .bd-of-tools > .bd-of-brand,
 html.is-th-draw .bd-of-tools > .bd-of-acts {
 border-radius: 0;
 }
@@ -3231,12 +2987,7 @@ box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 .bd-of-sec.is-tab {
 border-top: 0;
 }
-.bd-of-hint {
-margin: 2px 0 10px;
-font-size: var(--of-fs-s);
-line-height: 1.4;
-color: var(--of-mute);
-}
+
 /* WHERE A VALUE COMES FROM: GREY = FOLLOWS, BLUE OWN = SET HERE (tap to follow again) */
 .bd-of-f label.has-src {
 display: flex;
@@ -3334,14 +3085,7 @@ background: var(--of-red);
 color: #fff;
 }
 /* ADD: TILES WITH A PICTURE OF THE BLOCK */
-.bd-of-palh {
-margin: 14px 0 8px;
-font-size: 10.5px;
-font-weight: 500;
-letter-spacing: 0.1em;
-text-transform: uppercase;
-color: var(--of-mute);
-}
+
 .bd-of-pal {
 display: grid;
 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3458,16 +3202,11 @@ top: 2px;
 line-height: 0;
 pointer-events: none;
 }
-.bd-of-pin .bd-of-ic,
-.bd-of-tpin .bd-of-ic {
+.bd-of-pin .bd-of-ic {
 font-size: var(--of-fs);
 font-variation-settings: "FILL" 1;
 }
-.bd-of-tpin {
-margin-left: 4px;
-line-height: 0;
-vertical-align: middle;
-}
+
 /* 42: A PAGE UNDERNEATH THAT IS NOT CHOSEN: DENSER HATCHING IN THE EDIT COLOUR */
 .bd-of-u:not(.is-sel),
 html.is-th-draw .bd-of-u:not(.is-sel) {
@@ -3619,18 +3358,6 @@ font-size: var(--of-fs) !important;
 }
 
 /* THICKNESS: FIVE STEPS, A TICK UNDER EACH */
-.bd-of-steps {
-grid-column: 1 / -1;
-display: flex;
-justify-content: space-between;
-margin: -6px 8px 2px;
-pointer-events: none;
-}
-.bd-of-steps b {
-width: 1px;
-height: 6px;
-background: var(--of-mute);
-}
 
 /* A LOOSE PAGE ON THE MAP: ITS BOX ON THE SCREEN, DRAGGED BY ITS FOUR BARS */
 .bd-of-lbox {
@@ -3686,8 +3413,6 @@ grid-column: 2;
 grid-column: 3;
 padding: 16px 16px 16px 0;
 }
-.bd-of-side > .bd-of-stree,
-.bd-of-side > .bd-of-stree + .bd-of-add,
 .bd-of-side > .bd-of-add,
 html.is-th-draw .bd-of-side > .bd-of-acts {
 margin-right: 0;
@@ -4277,32 +4002,11 @@ flex: 1 1 100%;
 }
 }
 /* THE TREE ABOVE THE TIMELINE (Walid, 2 Dec): tree, + page / + sheet, timeline and the buttons under it are one card on the right; the tools stand alone on the left */
-.bd-of-side > .bd-of-stree {
-flex: none;
-max-height: 40%;
-margin: 0 16px 0 0;
-padding: 12px 14px 4px;
-overflow-y: auto;
-overscroll-behavior: contain;
-border-radius: var(--of-sr) var(--of-sr) 0 0;
-background: var(--of-card);
-}
-.bd-of-side > .bd-of-stree .bd-of-tree {
-margin: 0 0 8px;
-}
-.bd-of-side > .bd-of-stree + .bd-of-add {
-height: 48px;
-margin: 0 16px 0 0;
-border-radius: 0;
-box-shadow: inset 0 1px 0 #ececea, inset 0 -1px 0 #ececea;
-}
+
 .bd-of-tools > .bd-of-panel {
 border-radius: var(--of-sr);
 }
-html.is-th-draw .bd-of-side > .bd-of-stree {
-background: rgba(255, 255, 255, 0.86);
-box-shadow: 0 0 0 0.5px rgba(20, 20, 20, 0.14);
-}
+
 html.is-th-draw .bd-of-tools > .bd-of-panel {
 border-radius: var(--of-sr) var(--of-sr) 0 0;
 }
