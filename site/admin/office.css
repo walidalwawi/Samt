@@ -4219,6 +4219,31 @@ padding: 0;
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-trio .bd-of-f label {
 letter-spacing: 0.02em;
 }
+/* GROUPED CARDS (4 Dec): inside a card the fields lie flat, a hairline between them; a heading or a three-in-a-row is part of the card */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card > h3 {
+margin: 0;
+padding: 0 0 4px;
+border: 0;
+background: none;
+font: 500 12px / 16px var(--of-mono);
+letter-spacing: 0.1em;
+text-transform: uppercase;
+text-decoration: underline;
+text-underline-offset: 5px;
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card > .bd-of-trio {
+margin: 0;
+padding: 0;
+border-radius: 0;
+background: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card > .bd-of-f + .bd-of-f,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card > .bd-of-f + .bd-of-trio,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card > .bd-of-trio + .bd-of-f {
+padding-top: 8px;
+border-top: 1px solid var(--of-line);
+}
 /* TABS: AN ICON, AND ITS NAME ONLY WHEN CHOSEN (DESIGN.md §4) · the tools tabs and the site tabs everywhere, the view bar on a phone (on a wider screen it keeps its words) */
 .bd-of-tn {
 display: none;

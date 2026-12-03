@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#AA00FF";
+var OF_BUILD = "#00B8D4";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -262,10 +262,10 @@ sayDraw();
 /* THE HEAD OF THE TIMELINE (Walid, 2 Dec, option H): the site, then + page and + sheet, on one row across the three columns; the red line hangs from the site */
 function theadHTML() { var cur = curSite(); return '<button class="bd-of-site' + (U.pop ? " is-on" : "") + '" data-do="switch" aria-expanded="' + !!U.pop + '" title="' + esc(cur.domain || "") + '"><strong>' + esc(cur.name) + '</strong></button><button class="bd-of-addt" data-do="add-page">+ page</button><button class="bd-of-addt" data-do="add-sheet">+ sheet</button>'; }
 function sitePanelHTML(cur) {
-/* ONE PANEL, NO TABS (Walid's note 55, 3 Dec): the name, then every site tool one under the other, each group under its heading */
+/* ONE PANEL, NO TABS (Walid's note 55, 3 Dec): the name, then every site tool one under the other; each group is one card under its heading (4 Dec) */
 var h = "", nm = B(siteBar("")).name;
 if (nm) h += '<div class="bd-of-name">' + nm + "</div>";
-["type", "colours", "frame", "motion", "vault"].forEach(function (t) { var r = B(siteBar(t)); SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + t + "-" + x[0] + '"><h3>' + (r.heads && r.heads[x[0]] || x[1]) + "</h3>" + r[x[0]] + "</section>"; }); });
+["type", "colours", "frame", "motion", "vault"].forEach(function (t) { var r = B(siteBar(t)); SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + t + "-" + x[0] + '">' + card("<h3>" + (r.heads && r.heads[x[0]] || x[1]) + "</h3>" + r[x[0]]) + "</section>"; }); });
 return h;
 }
 /* THE SITE BUTTON: FULL WIDTH AT THE TOP OF THE TOOLS; TAPPED, THE SITE'S TOOLS TAKE OVER THE TOOLS PANEL (tap it again to go back) */
@@ -1106,7 +1106,7 @@ var PLUS = '<span class="bd-of-plus" aria-hidden="true">+</span>';
 NAME · STYLE (the paper: thickness, colour, decoration, edge) · LAYOUT (padding, columns, margins) · BEHAVIOUR (what it does: type, switches, motion) · CONTENT (what is on it: add, the tapped block) · DETAILS (words about it: description, address, date…) · AT THE BOTTOM WHAT DELETES.
 A SECTION WITH NOTHING IN IT FOR THE SELECTION IS LEFT OUT. */
 var SECS = [["style", "Style"], ["layout", "Layout"], ["behave", "Behaviour"], ["content", "Content"], ["details", "Details"]];
-function B(o) { return Object.assign({ name: "", style: "", layout: "", behave: "", content: "", details: "", end: "", add: "", tabs: false, blk: null }, o || {}); }
+function B(o) { return Object.assign({ name: "", style: "", layout: "", behave: "", content: "", details: "", end: "", add: "", pad: "", blog: "", tabs: false, blk: null }, o || {}); }
 function F(label, inner, cls) { return '<div class="bd-of-f' + (cls ? " " + cls : "") + '">' + (label === "&nbsp;" ? "" : "<label>" + label + "</label>") + inner + "</div>"; }
 /* ICONS ARE ALWAYS GOOGLE MATERIAL SYMBOLS (DESIGN.md); an icon button keeps its word as aria-label and title */
 /* ICONS (DESIGN.md §4): a BD icon when the library has one, a Google Material Symbol for everything else; both drawn at the same size and line weight */
@@ -1179,20 +1179,22 @@ return '<div class="bd-of-seg bd-of-lv" role="tablist" aria-label="What the tool
 }
 /* THE TOOLS OF EACH LEVEL (Walid's notes 55–61, 3 Dec): THE SITE AND A SHEET ARE ONE LIST. A PAGE OR POST HAS TWO TABS BESIDE ITS NAME — STYLE (its look, its space, its title, description, address, and delete) AND CONTENT (everything that can be added; a block chosen on the page shows its tools under them). No headings inside a list: it is one set of tools */
 var PTABS = [["look", "Style", "palette"], ["content", "Content", "widgets"]];
+function card(x) { return x ? '<div class="bd-of-card">' + x + "</div>" : ""; }
 function barHTML() {
 var r = B(barRows()), h = "";
-var list = function (x) { return x ? '<section class="bd-of-sec is-tab">' + x + "</section>" : ""; }, end = function (x) { return x ? '<div class="bd-of-end">' + x + "</div>" : ""; };
+/* RELATED TOOLS SHARE ONE CARD (Walid, 4 Dec: "grouped smartly, relevant to each other"): the look with its padding · where it sits and how it behaves · a blog's own settings · what it holds · its details */
+var list = function (x) { return x ? '<section class="bd-of-sec is-tab">' + x + "</section>" : ""; }, groups = function (q) { return list(card(q.style + q.pad) + card(q.layout + q.behave) + card(q.blog) + card(q.content) + card(q.details)); }, end = function (x) { return x ? '<div class="bd-of-end">' + x + "</div>" : ""; };
 if (r.tabs) {
 var paged = !(skOn() && selK()), b = r.blk;
-if (!paged || !r.add) return (r.name ? '<div class="bd-of-name">' + r.name + "</div>" : "") + list(r.style + r.layout + r.behave + r.content + r.details) + end(r.end);
+if (!paged || !r.add) return (r.name ? '<div class="bd-of-name">' + r.name + "</div>" : "") + groups(r) + end(r.end);
 if (U.placing) U.ptab = "content";
 if (b && U.elTab !== U.el) U.ptab = "content";
 U.elTab = b ? U.el : "";
 var cur = U.ptab === "content" ? "content" : "look";
 h += '<div class="bd-of-name has-tabs">' + r.name + '<div class="bd-of-stabs">' + seg("ptab", cur, PTABS) + "</div></div>";
-if (cur === "look") return h + list(r.style + r.layout + r.behave + r.content + r.details) + end(r.end);
+if (cur === "look") return h + groups(r) + end(r.end);
 h += '<section class="bd-of-sec is-tab" data-sec="add">' + r.add + "</section>";
-if (b) h += '<section class="bd-of-sec bd-of-blk" data-sec="block">' + b.name + (b.custom || b.style + b.layout + b.behave + b.content + b.details) + "</section>" + end(b.end);
+if (b) h += '<section class="bd-of-sec bd-of-blk" data-sec="block">' + b.name + (b.custom || card(b.style) + card(b.layout + b.behave) + card(b.content + b.details)) + "</section>" + end(b.end);
 return h;
 }
 /* ONE SECTION ALONE NEEDS NO HEADING OVER ITS LABELS (note 48) */
@@ -1216,7 +1218,7 @@ return B();
 function sheetBar(k) {
 var r = B({ name: nameField("Sheet", "sheet.name", k.name || ""), style: styleFields(sheetLook(k)), tabs: true });
 var dev = phone() ? "phone" : "desktop";
-r.layout = padFields("kbox", k.box || {}, "", "Sheet");
+r.pad = padFields("kbox", k.box || {}, "", "Sheet");
 if ((k.pages || []).length > 1 && U.back.ax) r.layout += F("Pages · " + dev, seg("ax", E.sheetAx(k, phone()), [["x", "⇆"], ["y", "⇅"]]));
 if ((k.pages || []).length > 1 && U.back.star) r.layout += F("Screen rests on · " + dev, seg("star", E.layStar(k, phone()), (k.pages || []).map(function (id, i) { return [i, nameOf(page(id))]; })));
 /* PINNED (Walid's note 57, 3 Dec; was "Always on screen" on each page): the sheet names its two pages; the tapped one always stays on screen, a second tap lets it go. One page on the whole site */
@@ -1231,14 +1233,15 @@ var k = sheetOf(p.id), r = B({ name: nameField("Page", "page.title", p.title || 
 r.style = styleFields(pageLook(p, k), pageSrc(p));
 /* SPACE: THE PADDING DRAWING, COLUMNS, AND THE MARGINS DRAGGED ON THE MAP */
 var cpm = k ? curPM(geo(k), p.id) : null, hasM = !!(cpm && (cpm.l || cpm.r || cpm.t || cpm.b));
-r.layout = padFields("pbox", p.box || {}, srcTag(padOwn(p.box || {}), "Site", "padfollow", "pbox"), "Page") + pageCols(p);
+r.pad = padFields("pbox", p.box || {}, srcTag(padOwn(p.box || {}), "Site", "padfollow", "pbox"), "Page");
+r.layout = pageCols(p);
 if (hasM) r.layout += F("Margins", chips(chip("pm0", null, "Clear margins")));
 if (!k) r.layout += looseSpace(p);
 r.add = addHTML(p);
 if (!isFrame(p)) r.behave += F("Type", seg("type", isBlog(p) ? "blog" : libEl(p) ? "library" : "page", [["page", "Page"], ["blog", "Blog"], ["library", "Library"]]));
 r.behave += headField(p);
-if (isBlog(p)) r.behave += F("Its posts come in", seg("pset", "postIn=" + (p.postIn || ""), [["postIn=", "Slide up", "north"], ["postIn=fade", "Fade", "gradient"], ["postIn=cut", "Cut", "content_cut"]]));
-if (isBlog(p)) r.behave += F("Arrows on its posts", seg("pflag", "postArrows=" + (p.postArrows === false ? 0 : 1), [["postArrows=0", "Off"], ["postArrows=1", "On"]])) + F("Post details on its posts", seg("pflag", "postInfo=" + (p.postInfo === false ? 0 : 1), [["postInfo=0", "Off"], ["postInfo=1", "On"]])) + F("Its title shows", seg("pset", "titleMode=" + (p.titleMode || ""), [["titleMode=", "As the site"]].concat(HEADS.map(function (x) { return ["titleMode=" + x[0], x[1]]; }))));
+if (isBlog(p)) r.blog += F("Its posts come in", seg("pset", "postIn=" + (p.postIn || ""), [["postIn=", "Slide up", "north"], ["postIn=fade", "Fade", "gradient"], ["postIn=cut", "Cut", "content_cut"]]));
+if (isBlog(p)) r.blog += F("Arrows on its posts", seg("pflag", "postArrows=" + (p.postArrows === false ? 0 : 1), [["postArrows=0", "Off"], ["postArrows=1", "On"]])) + F("Post details on its posts", seg("pflag", "postInfo=" + (p.postInfo === false ? 0 : 1), [["postInfo=0", "Off"], ["postInfo=1", "On"]])) + F("Its title shows", seg("pset", "titleMode=" + (p.titleMode || ""), [["titleMode=", "As the site"]].concat(HEADS.map(function (x) { return ["titleMode=" + x[0], x[1]]; }))));
 r.details = F("Description", txt("page.desc", p.desc || "", "For Google and link previews", true)) + addrField(p);
 var np = isBlog(p) ? posts(p.id).length : 0;
 r.end = confirmBtn("del", isBlog(p) ? (np ? "Delete blog and " + np + (np === 1 ? " post" : " posts") : "Delete blog") : "Delete page", "del-yes");
@@ -1289,7 +1292,8 @@ function postBar(p) {
 var sib = posts(p.parent), i = sib.indexOf(p);
 var r = B({ name: nameField("Post", "page.title", p.title || ""), tabs: true });
 r.style = styleFields(pageLook(p, null), pageSrc(p));
-r.layout = padFields("pbox", p.box || {}, srcTag(padOwn(p.box || {}), "All posts", "padfollow", "pbox"), "Post") + pageCols(p) + looseSpace(p);
+r.pad = padFields("pbox", p.box || {}, srcTag(padOwn(p.box || {}), "All posts", "padfollow", "pbox"), "Post");
+r.layout = pageCols(p) + looseSpace(p);
 r.add = addHTML(p);
 r.behave = headField(p);
 r.details = F("Heading", txt("page.h1", p.h1 || "", p.title || "", true));
