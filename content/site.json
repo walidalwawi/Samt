@@ -577,13 +577,13 @@
    "sliverM": 14,
    "indexEdge": false,
    "ease": "slide",
-   "dur": 500,
+   "dur": 400,
    "menuDur": 460,
    "tilt": 0,
    "lift": true,
    "reveal": "focus",
    "focusBlur": 5,
-   "trans": "drop"
+   "trans": "rise"
   },
   "motion": {
    "gDur": 450,
@@ -600,7 +600,7 @@
      "56ud3gky"
     ],
     "restPage": "",
-    "edge": "left",
+    "edge": "top",
     "edgeM": "top",
     "rest": "still",
     "peek": 200,
@@ -659,7 +659,7 @@
      "b2lr3tkr"
     ],
     "restPage": "",
-    "edge": "left",
+    "edge": "top",
     "edgeM": "top",
     "rest": "still",
     "peek": 200,
@@ -838,7 +838,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -847,7 +847,7 @@
    "hover": "dim",
    "gap": "5"
   },
-  "backdrop": "#f6e9a8"
+  "backdrop": "#dbe6f3"
  },
  "order": [
   "56ud3gky",
@@ -2288,7 +2288,7 @@
    "parent": "fji5ongj",
    "date": "",
    "excerpt": "",
-   "featured": false,
+   "featured": true,
    "box": {},
    "ownLayout": false,
    "sheetBg": "#ffffff",
@@ -4674,24 +4674,6 @@
    "css": "",
    "els": [
     {
-     "id": "pthlimpd",
-     "type": "text",
-     "d": {
-      "x": 0,
-      "y": 0,
-      "w": 12,
-      "h": 4
-     },
-     "m": null,
-     "props": {
-      "html": "<p>Text to come.</p>",
-      "font": "sans",
-      "size": "body",
-      "indent": false,
-      "align": "left"
-     }
-    },
-    {
      "id": "n8do561s",
      "type": "indexlink",
      "d": {
@@ -4710,28 +4692,6 @@
       "line": true,
       "style": "body"
      }
-    },
-    {
-     "id": "awka2di2",
-     "type": "sheetmenu",
-     "d": {
-      "x": 0,
-      "y": 56,
-      "w": 12,
-      "h": 6
-     },
-     "m": null,
-     "props": {
-      "menu": "",
-      "marker": ">",
-      "align": "right",
-      "style": "heading",
-      "gap": 4,
-      "gapM": 14,
-      "pad": 40,
-      "padM": 16,
-      "mark": ""
-     }
     }
    ],
    "kind": "page",
@@ -4747,9 +4707,7 @@
     "gapM": ""
    },
    "box": {
-    "rim": {
-     "shape": "line"
-    },
+    "rim": {},
     "ml": "25%",
     "mr": "25%",
     "mt": "25%",
