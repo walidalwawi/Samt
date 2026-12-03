@@ -72,9 +72,32 @@ function note(m, warn) { U.note = String(m || ""); U.noteWarn = warn !== false; 
 /* OFFICE LOOK: Drawing is the only look (Walid, 3 Dec: Clean and Instrument retired). html.is-th-draw is always on. */
 function DRW() { return true; }
 function themeOn() { document.documentElement.classList.add("is-th-draw"); if (document.body) vcols(); }
-function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye, pen: U.pen, theme: "draw" })); } catch (err) {} }
+function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye, pen: U.pen, theme: "draw", hid: U.hid || {}, solid: U.solid || 0 })); } catch (err) {} }
 
 /* THE RULER: 0 EXPLODE · 100 FLAT · 200 ISOLATE · 300 WINDOW */
+/* THE APP'S CLASS: THE VIEW, AND (PHONE) THE TIMELINE SHOWN AS ITS OWN VIEW */
+function appCls() { return "bd-of-app is-" + mode() + (U.tl ? " is-tl" : ""); }
+/* VIEWING ONLY (Walid, notes 51 / 52): a sheet or a page underneath can be hidden from the map and the window (U.hid), and the paper made solid for looking (U.solid 0 – 100). Nothing of it is saved into the site */
+function hidden(id) { return !!(U.hid && U.hid[id]); }
+function seeV(see) { var f = 1 - (U.solid || 0) / 100; var v = see == null || see === "" ? E.SHEET_DEFAULTS.alpha : +see; return v * f; }
+function viewCSS() {
+var css = "", a = (U.solid || 0) / 100, hex = function (c) { return /^#[0-9a-f]{6}$/i.test(String(c || "")) ? c : "#ffffff"; };
+K().forEach(function (k) {
+if (hidden(k.id)) { css += '.bd-ly-k[data-k="' + k.id + '"]{visibility:hidden !important}'; return; }
+if (a > 0) css += '.bd-ly-k[data-k="' + k.id + '"] .bd-ly-paper{box-shadow:inset 0 0 0 99999px ' + rgba(hex(k.color), a) + ' !important}.bd-ly-k[data-k="' + k.id + '"] .bd-ly-blur{opacity:' + (1 - a).toFixed(2) + '}';
+});
+under().forEach(function (q) { if (hidden(q.id)) css += '.bd-ly-art[data-id="' + q.id + '"]{visibility:hidden !important}'; else if (a > 0) css += '.bd-ly-art[data-id="' + q.id + '"] .bd-pg-' + q.id + '{box-shadow:inset 0 0 0 99999px ' + rgba(hex((q.box || {}).card || site().backdrop || "#ffffff"), a) + ' !important}'; });
+return css;
+}
+function viewApply() {
+var fr = $("bd-of-prev"), fd = null;
+try { fd = fr && fr.contentDocument; } catch (err) {}
+if (!fd || !fd.head) return;
+var st = fd.getElementById("bd-of-vcss");
+if (!st) { st = fd.createElement("style"); st.id = "bd-of-vcss"; fd.head.appendChild(st); }
+var c = viewCSS();
+if (st.textContent !== c) st.textContent = c;
+}
 function exAmt() { return U.r < 100 ? (100 - U.r) / 100 : 0; }
 function isoAmt() { return U.r > 100 ? Math.min(1, (U.r - 100) / 100) : 0; }
 function winAmt() { return U.r > 200 ? Math.min(1, (U.r - 200) / 100) : 0; }
@@ -90,7 +113,7 @@ U.p = id;
 U.k = sheetOf(id) ? sheetOf(id).id : "";
 }
 /* CROSSING FROM ONE VIEW INTO THE NEXT ONLY REDRAWS WHAT DEPENDS ON THE VIEW (THE MAP IS NEVER REBUILT MID-SLIDE) */
-if (was !== now) { keepUI(); $("bd-of-app").className = "bd-of-app is-" + now; if (ANIMATING) VIEWDIRTY = true; else { drawList(); drawTabs(); drawBar(); } }
+if (was !== now) { keepUI(); $("bd-of-app").className = appCls(); if (ANIMATING) VIEWDIRTY = true; else { drawList(); drawTabs(); drawBar(); } }
 drawMap();
 rulerSync();
 }
@@ -129,7 +152,7 @@ else { ANIMATING = false; settle(); }
 function boot() {
 var key = "";
 try { key = localStorage.getItem(KEY) || ""; } catch (err) {}
-try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); if (u.device) U.device = u.device; if (u.back) U.back = u.back; U.eye = !!u.eye; U.pen = !u.eye; U.theme = "draw"; } catch (err) {}
+try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); if (u.device) U.device = u.device; if (u.back) U.back = u.back; U.eye = !!u.eye; U.pen = !u.eye; U.theme = "draw"; U.hid = u.hid || {}; U.solid = +u.solid || 0; } catch (err) {}
 themeOn();
 if (!key) return gate("");
 $("bd-of-app").innerHTML = '<p class="bd-of-wait">Opening your site…</p>';
@@ -193,7 +216,7 @@ var app = $("bd-of-app");
 /* DRAWING: LIVE · UNDO · PUBLISH SIT AT THE FOOT OF THE TOOLS, ABOVE THE SITE SWITCH; THE TIMELINE STANDS ON ITS OWN */
 var th = DRW() ? "draw" : "";
 if (!$("bd-of-map") || app.getAttribute("data-th") !== th) { app.setAttribute("data-th", th); app.innerHTML = '<aside class="bd-of-side" id="bd-of-side"></aside><section class="bd-of-main"><div class="bd-of-head" id="bd-of-head"></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><div class="bd-of-panel"><nav class="bd-of-crumbs" id="bd-of-tabs" aria-label="Where you are"></nav><div class="bd-of-bar" id="bd-of-bar"></div></div>' + (th ? '<div class="bd-of-acts" id="bd-of-acts"></div>' : "") + '<div class="bd-of-swap" id="bd-of-swap"></div></div>'; }
-app.className = "bd-of-app is-" + mode();
+app.className = appCls();
 var keep = $("bd-of-list") ? $("bd-of-list").scrollTop : 0;
 $("bd-of-side").innerHTML = sideHTML();
 if (window.bdNtBtn) window.bdNtBtn();
@@ -245,15 +268,17 @@ var BDI = { add: "plus", edit: "edit", arrow_upward: "arrow-up", arrow_downward:
 var EYE_SVG = MS("visibility");
 var PEN_SVG = MS("edit");
 var BOOK_SVG = MS("menu_book");
+/* SOLID FOR LOOKING (note 52): five dots, see-through as made → solid paper; the map and the window only */
+function solidHTML() { var v = U.solid || 0, h = ""; [0, 25, 50, 75, 100].forEach(function (x, i) { h += '<button data-do="solid" data-v="' + x + '"' + (x === v ? ' class="is-on"' : "") + ' aria-label="Paper ' + (i === 0 ? "as made" : i === 4 ? "solid" : x + "% solid") + '" title="' + (i === 0 ? "Paper as made" : i === 4 ? "Solid paper" : x + "% solid") + '"><i style="--of-dot:' + x + '%"></i></button>'; }); return '<div class="bd-of-seg bd-of-dots5 bd-of-solid" role="group" aria-label="See-through on the map">' + h + "</div>"; }
 function headHTML() {
-return '<div class="bd-of-views" id="bd-of-views"><div class="bd-of-vseg" id="bd-of-vseg"><i class="bd-of-vpill" id="bd-of-vpill"></i>' +
+return '<div class="bd-of-views" id="bd-of-views"><div class="bd-of-vseg' + (U.tl ? " is-tl" : "") + '" id="bd-of-vseg"><i class="bd-of-vpill" id="bd-of-vpill"></i><button class="bd-of-tlb' + (U.tl ? " is-on" : "") + '" data-do="tl" aria-label="Timeline" title="Timeline">' + MS("view_timeline") + "</button>" +
 '<button data-do="st" data-v="explode">Explode</button><button data-do="st" data-v="flat">Flat</button><button data-do="st" data-v="isolate">Isolate</button><button data-do="st" data-v="win-edit">Window</button>' +
 '<button class="is-ico is-join" data-do="st" data-v="win-view" aria-label="Look at the window" title="Look">' + EYE_SVG + "</button>" +
 '<button data-do="st" data-v="cover-view">' + BOOK_SVG + "Cover</button>" +
 '<button class="is-ico is-join" data-do="st" data-v="cover-edit" aria-label="Choose the cover" title="Choose the cover">' + PEN_SVG + "</button>" +
 '</div><div class="bd-of-vrail" id="bd-of-vrail" aria-label="Slide between views"><div class="bd-of-vticks" id="bd-of-vticks"></div><i class="bd-of-vtri" id="bd-of-vtri"></i></div></div>' +
 (U.homev && U.homeEdit ? '<div class="bd-of-seg bd-of-vsave"><button class="is-on" data-do="home-yes">Save cover</button></div>' : "") +
-'<span class="bd-of-space"></span><div class="bd-of-seg is-icons is-device"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + ' aria-label="Desktop" title="Desktop">' + MS("desktop_windows") + '</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + ' aria-label="Phone" title="Phone">' + MS("smartphone") + "</button></div>";
+'<span class="bd-of-space"></span>' + solidHTML() + '<div class="bd-of-seg is-icons is-device"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + ' aria-label="Desktop" title="Desktop">' + MS("desktop_windows") + '</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + ' aria-label="Phone" title="Phone">' + MS("smartphone") + "</button></div>";
 }
 /* WHICH OF THE SEVEN THE OFFICE IS ON NOW */
 function stNow() {
@@ -402,6 +427,7 @@ var mt = x ? { l: r.l < -1 ? -T.w : 0, t: 0 } : { l: 0, t: r.t < -1 ? -T.h : 0 }
 mt.r = mt.l + (x ? 2 : 1) * T.w; mt.b = mt.t + (x ? 1 : 2) * T.h;
 return { ax: g.ax, rect: r, slots: slots, mat: mt };
 }
+function eyeBtn(id) { var off = hidden(id); return '<button class="bd-of-eyeb' + (off ? " is-off" : "") + '" data-do="hide" data-v="' + id + '" aria-label="' + (off ? "Show" : "Hide") + ' on the map" title="' + (off ? "Show" : "Hide") + '">' + MS(off ? "visibility_off" : "visibility") + "</button>"; }
 function listHTML() {
 var m = 1, T0 = tile(), sw = T0.w, sh = T0.h;
 /* THE SCREEN IS A LANE, ONE WINDOW WIDE (Walid, 2 Dec): the red line is its left edge, a dotted line its right edge, a faint wash between; a page outside the lane is off the screen and is drawn faded and dashed */
@@ -411,9 +437,9 @@ K().forEach(function (k) {
 var g = schem(geo(k)), left = LX + g.rect.l * m, w = (g.rect.r - g.rect.l) * m, hh = (g.rect.b - g.rect.t) * m;
 /* THE PLACEMAT: THE TWO WINDOWS THE SHEET CAN LIE ON (side by side for a sheet that spreads sideways, one above the other for a stacked one); THE SHEET LIES ON IT AT ITS TRUE PLACE */
 var mt = g.mat, off = Math.max(0, (g.rect.t - mt.t) * m);
-h += '<div class="bd-of-row' + (U.k === k.id && skOn() ? " is-sel" : "") + '" data-sheet="' + k.id + '">';
+h += '<div class="bd-of-row' + (U.k === k.id && skOn() ? " is-sel" : "") + (hidden(k.id) ? " is-hid" : "") + '" data-sheet="' + k.id + '">';
 var kon = !U.pop && (U.k === k.id && skOn() || (k.pages || []).indexOf(U.p) > -1 || (k.pages || []).indexOf((page(U.p) || {}).parent) > -1);
-h += '<div class="bd-of-cap' + (kon ? " is-on" : "") + '" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + (LX - sw) + 'px">' + esc(k.name || "Sheet") + "</div>";
+h += '<div class="bd-of-cap' + (kon ? " is-on" : "") + (hidden(k.id) ? " is-hid" : "") + '" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + (LX - sw) + 'px">' + eyeBtn(k.id) + "<span>" + esc(k.name || "Sheet") + "</span></div>";
 h += '<div class="bd-of-hold"><div class="bd-of-mat" aria-hidden="true" style="left:' + (LX + mt.l * m).toFixed(1) + "px;top:0;width:" + ((mt.r - mt.l) * m).toFixed(1) + "px;height:" + ((mt.b - mt.t) * m).toFixed(1) + 'px"></div><div class="bd-of-mini" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + left.toFixed(1) + "px;margin-top:" + off.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + Math.max(10, hh).toFixed(1) + "px;margin-bottom:" + Math.max(0, (mt.b - g.rect.b) * m).toFixed(1) + 'px">';
 g.slots.forEach(function (sl) {
 var b = sl.box, q = sl.q, off = b.r <= 1 || b.l >= T0.w - 1 || b.b <= 1 || b.t >= T0.h - 1;
@@ -426,8 +452,10 @@ h += '<div class="bd-of-under" data-under="1">';
 /* A PAGE UNDERNEATH IS DRAWN AT ITS TRUE SIZE AND PLACE (its margins) INSIDE A FAINT DOTTED WINDOW: the most it could fill (Walid, 2 Dec) */
 var V0 = V();
 under().forEach(function (q) {
-var bx = looseBox(q), fx = sw / V0.w, fy = sh / V0.h, l = bx.l * fx, t = bx.t * fy, w = Math.max(8, (bx.r - bx.l) * fx), hh = Math.max(8, (bx.b - bx.t) * fy), big = w >= 64;
-h += '<div class="bd-of-u" data-drag="page" data-pg="' + q.id + '" style="width:' + sw.toFixed(1) + "px;height:" + sh.toFixed(1) + 'px"><div class="bd-of-ub' + (U.p === q.id ? " is-sel" : "") + '" style="left:' + l.toFixed(1) + "px;top:" + t.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + hh.toFixed(1) + 'px">' + (big ? '<span class="bd-of-pl">' + esc(nameOf(q)) + "</span>" + pageTag(q) : "") + "</div>" + (big ? "" : '<span class="bd-of-ul" style="right:' + (sw - l + 6).toFixed(1) + "px;top:" + (t + hh / 2).toFixed(1) + 'px">' + esc(nameOf(q)) + "</span>") + "</div>";
+var bx = looseBox(q), fx = sw / V0.w, fy = sh / V0.h, l = bx.l * fx, t = bx.t * fy, w = Math.max(8, (bx.r - bx.l) * fx), hh = Math.max(8, (bx.b - bx.t) * fy);
+/* ITS NAME SITS WHERE A SHEET'S NAME GOES (Walid, note 50), WITH THE SAME EYE */
+h += '<div class="bd-of-cap is-page' + (U.p === q.id && !U.pop ? " is-on" : "") + (hidden(q.id) ? " is-hid" : "") + '" data-drag="page" data-pg="' + q.id + '" style="margin-left:' + (-sw) + 'px">' + eyeBtn(q.id) + "<span>" + esc(nameOf(q)) + "</span></div>";
+h += '<div class="bd-of-u' + (hidden(q.id) ? " is-hid" : "") + '" data-drag="page" data-pg="' + q.id + '" style="width:' + sw.toFixed(1) + "px;height:" + sh.toFixed(1) + 'px"><div class="bd-of-ub' + (U.p === q.id ? " is-sel" : "") + '" style="left:' + l.toFixed(1) + "px;top:" + t.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + hh.toFixed(1) + 'px">' + pageTag(q) + "</div></div>";
 });
 return h + "</div>";
 }
@@ -472,6 +500,8 @@ var cur = parseFloat(app.style.getPropertyValue("--of-sidew")) || 0, chrome = si
 if (Math.abs(want - cur) > 2) { app.style.setProperty("--of-sidew", want + "px"); centreList.busy = true; try { centreList(); } finally { centreList.busy = false; } return; }
 }
 var dx = Math.round((list.clientWidth - (hi - lo)) / 2 - lo);
+/* A COLUMN NARROWER THAN THE TIMELINE (a phone): it starts at the left and scrolls sideways, never cut */
+if (list.clientWidth < hi - lo) dx = Math.round(8 - lo);
 side.style.setProperty("--of-dx", dx + "px");
 }
 window.addEventListener("resize", function () { centreList(); });
@@ -498,7 +528,7 @@ var m = "radial-gradient(3px at 3px 3px,#0000 97%,#000) -3px -3px/9px 9px round,
 return "-webkit-mask:" + m + ";mask:" + m + ";";
 }
 function solidOf(see) { var a = parseFloat(see); if (isNaN(a)) a = E.SHEET_DEFAULTS.alpha; return 1 - Math.max(0, Math.min(100, a)) / 100; }
-function fillCSS(c, see, deco) { var col = /^#[0-9a-f]{6}$/i.test(String(c || "")) ? c : "#ffffff"; return "background-color:" + rgba(col, 0.14 + 0.86 * solidOf(see)) + ";" + decoCSS(deco, dark(col)) + (dark(col) ? "color:#fff;" : ""); }
+function fillCSS(c, see, deco) { var col = /^#[0-9a-f]{6}$/i.test(String(c || "")) ? c : "#ffffff"; return "background-color:" + rgba(col, 0.14 + 0.86 * solidOf(seeV(see))) + ";" + decoCSS(deco, dark(col)) + (dark(col) ? "color:#fff;" : ""); }
 /* LOOK OF A SHEET AND OF A PAGE: A PAGE BORROWS ITS SHEET'S LOOK UNTIL IT HAS ITS OWN (a Card page) */
 /* EDGE OF A SHEET OR A CARD: ITS CUT (stamp) OR THIN LINE (rim), CORNERS AND SHADOW, AS THE ENGINE STORES THEM */
 function edgeOf(o) { var r = o.rim || {}; return { edge: r.shape === "stamp" ? "stamp" : "", line: r.shape === "line", lineColor: r.color || "", lineSize: r.size, radius: o.radius, shadow: o.shadow || "none", shadowSize: o.shadowSize, shadowA: o.shadowA }; }
@@ -818,13 +848,13 @@ var blogs = [];
 var fade = function (on) { return I > 0 && !on ? "opacity:" + (1 - I).toFixed(2) + ";" : ""; };
 h += ZL(0) + '<div class="bd-of-mu" data-do="desel" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + fade(false) + '"><span style="opacity:' + names + '">underneath</span></div>';
 /* EVERY PAGE UNDERNEATH LIES ON IT AT ITS TRUE SIZE AND PLACE, AS IN THE TIMELINE (not in the Drawing explode, which draws them as paper below) */
-if (!(D && W === 0)) under().forEach(function (q) { if (q.parent) return; h += '<div class="bd-of-mub' + (U.p === q.id && !skOn() ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" role="button" aria-label="' + esc(nameOf(q)) + '" style="' + pos(looseBox(q), t) + fade(false) + '">' + wireHTML(q, t) + '<span style="opacity:' + names + '">' + esc(nameOf(q)) + "</span></div>"; });
+if (!(D && W === 0)) under().forEach(function (q) { if (q.parent || hidden(q.id)) return; h += '<div class="bd-of-mub' + (U.p === q.id && !skOn() ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" role="button" aria-label="' + esc(nameOf(q)) + '" style="' + pos(looseBox(q), t) + fade(false) + '">' + wireHTML(q, t) + '<span style="opacity:' + names + '">' + esc(nameOf(q)) + "</span></div>"; });
 if (D && W === 0) {
 /* THE POSTS OPEN UNDERNEATH, ON THE SCREEN: ONE PAGE-SIZED STACK OF THREE, PALE, TIGHT */
 /* ONE STACK PER BLOG (Walid: two blogs are two stacks of pages), ALL ON THE SCREEN'S PLACE, ONE UNDER THE OTHER: the first lies on Underneath, each next one a step lower */
 var stk = postStacks(v), low = "";
 /* PAGES UNDERNEATH AND POSTS STACKS ARE PAPER TOO, EACH AT ITS OWN PLACE IN THE STACK (paperItems): a blog's posts right under its sheet, the pages underneath below; the lowest lies on Underneath */
-var items = PI.filter(function (it) { return it.k == null; }), zB = 0;
+var items = PI.filter(function (it) { return it.k == null && !(it.pg && hidden(it.pg.id)); }), zB = 0;
 items.forEach(function (it, j) {
 var sh = "", z = ZQ[(it.st ? "s" : "p") + (it.st ? it.st.q.id : it.pg.id)];
 if (it.pg) {
@@ -850,6 +880,7 @@ if (sel && Ex === 0) list.sort(function (a, b) { return (K()[a].id === sel) - (K
 list.forEach(function (i) {
 var k = K()[i], g = E.sheetGeo(i, phone()), dy = D ? 0 : lift(i), on = fk && k.id === fk.id;
 if (I >= 1 && !on) return;
+if (hidden(k.id)) return;
 var org = { l: t.ox + g.rect.l * t.s, t: t.oy + (g.rect.t + dy) * t.s };
 var lk = sheetLook(k);
 h += ZL(ZS[i]);
@@ -1671,6 +1702,7 @@ n.addEventListener("focus", function () { if (U.el !== e.id || U.item !== item()
 n.addEventListener("input", function () { typed("text:" + e.id, function () { write(n.innerHTML); }); });
 }
 function hook() {
+viewApply();
 var fr = $("bd-of-prev"), p = page(U.p), fd = null;
 try { fd = fr.contentDocument; } catch (err) {}
 if (!fd || !p || !fd.getElementById("bd-ly")) return;
@@ -1968,10 +2000,13 @@ return el;
 var DO = {
 key: function () { var v = ($("bd-of-key").value || "").trim(); if (!v) return; try { localStorage.setItem(KEY, v); } catch (err) {} location.reload(); },
 "switch": function () { U.pop = !U.pop; draw(); },
+tl: function () { U.tl = !U.tl; $("bd-of-app").className = appCls(); heads(); if (U.tl) { drawList(); centreList(); } else drawMap(); },
+hide: function (v) { U.hid = U.hid || {}; if (U.hid[v]) delete U.hid[v]; else U.hid[v] = 1; keepUI(); drawList(); drawMap(); viewApply(); },
+solid: function (v) { U.solid = +v || 0; keepUI(); heads(); drawMap(); viewApply(); },
 wel: function (v) { var a = v.split("|"); if (a[0] !== U.p || skOn()) pick(a[0]); U.el = a[1]; U.item = -1; U.confirm = ""; U.linking = false; U.ttab = U.ttab || ""; draw(); },
 "site-go": function (v) { if (E.REPO && E.REPO.repo === v) { U.pop = false; return draw(); } try { E.saveNow && E.saveNow(); localStorage.setItem(SITE, v); } catch (err) {} location.reload(); },
 homev: function () { U.homev = !U.homev; U.homeEdit = false; U.confirm = ""; keepUI(); heads(); if (mode() === "window") { var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); } else animTo(300); },
-st: function (v) { var cur = stNow(); if (v === cur && v === "cover-edit") v = "cover-view"; else if (v === cur && v === "win-view") v = "win-edit"; stGo(v); heads(); },
+st: function (v) { if (U.tl) { U.tl = false; $("bd-of-app").className = appCls(); } var cur = stNow(); if (v === cur && v === "cover-edit") v = "cover-view"; else if (v === cur && v === "win-view") v = "win-edit"; stGo(v); heads(); },
 "home-edit": function () { U.homeEdit = true; heads(); },
 "home-no": function () { U.homeEdit = false; heads(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); },
 pin: function (v) {

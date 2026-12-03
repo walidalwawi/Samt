@@ -70,7 +70,7 @@ const STATES=[
 {id:'page · look',go:tab('look')},
 {id:'page · space',go:tab('space')},
 {id:'page · content',go:tab('content')},
-{id:'page · add',go:async p=>{if(!await click(p,'[data-do=st][data-v=flat]'))return false;for(let i=0;i<12;i++){await W(800);if(await click(p,'.bd-of-addbig'))return true;if(i===10)await click(p,'[data-do=under],[data-do=add-page]');else await click(p,'.bd-of-mp',i>>1);}return false;}},
+{id:'page · add',go:async p=>{if(!await click(p,'[data-do=st][data-v=flat]'))return false;for(let i=0;i<12;i++){await W(800);if(await click(p,'.bd-of-addbig'))return true;if(i===10){await click(p,'.bd-of-tlb');await W(500);await click(p,'[data-do=under],[data-do=add-page]');}else await click(p,'.bd-of-mp',i>>1);}return false;}},
 {id:'site tools',go:siteOn},
 {id:'site tools · colours',go:async p=>await siteOn(p)&&(await W(600),click(p,'.bd-of-stabs button',1))},
 {id:'block chosen',go:async p=>await click(p,'[data-do=st][data-v=win-edit]')&&(await W(1800),click(p,'.bd-of-otag',0))}

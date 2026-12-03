@@ -3926,6 +3926,66 @@ background: var(--of-red);
 pointer-events: none;
 }
 
+/* NOTES 50 – 54 (3 Dec) */
+/* every sheet and every page underneath is named at the left of the three columns, with an eye that hides it from the map and the window (viewing only) */
+.bd-of-cap {
+display: inline-flex;
+align-items: center;
+gap: var(--of-s1);
+}
+.bd-of-under .bd-of-cap {
+margin-bottom: -14px;
+}
+.bd-of-eyeb {
+display: inline-grid;
+place-items: center;
+position: relative;
+width: 20px;
+height: 20px;
+margin-left: -4px;
+padding: 0;
+border-radius: var(--of-cir);
+color: var(--of-mute);
+font-size: 16px;
+}
+.bd-of-eyeb::after {
+content: "";
+position: absolute;
+inset: -12px;
+}
+.bd-of-eyeb.is-off {
+color: var(--of-red);
+}
+.bd-of-cap.is-hid > span {
+text-decoration: line-through;
+opacity: 0.55;
+}
+.bd-of-row.is-hid .bd-of-mini,
+.bd-of-u.is-hid {
+opacity: 0.3;
+}
+/* SOLID FOR LOOKING: a small five-dot track in the view bar */
+.bd-of-head .bd-of-solid {
+flex: none;
+margin-right: var(--of-s2);
+}
+.bd-of-head .bd-of-solid button {
+min-width: 28px;
+padding: 0 6px;
+}
+.bd-of-head .bd-of-solid button i {
+width: 12px;
+height: 12px;
+}
+/* THE TIMELINE'S HEAD SITS LEVEL WITH THE VIEW BUTTONS (note 53) */
+html.is-th-draw .bd-of-app > .bd-of-side > .bd-of-thead {
+margin-top: 12px;
+}
+/* THE TIMELINE AS A VIEW: only on a phone (below) */
+html body .bd-of-app .bd-of-vseg .bd-of-tlb {
+display: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
 .bd-of-app .bd-of-chip:not(.is-on):not(.is-main):not(:disabled):hover,
 .bd-of-app .bd-of-cr:not(.is-on):hover {
@@ -3948,6 +4008,49 @@ scroll-behavior: auto !important;
 }
 /* PHONE */
 @media (max-width: 600px) {
+/* THE TIMELINE IS A VIEW BUTTON BEFORE EXPLODE (Walid, 3 Dec): hidden until it is chosen; chosen, it takes the map's place under the view bar */
+html body .bd-of-app .bd-of-vseg .bd-of-tlb {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+flex: 0 0 auto;
+}
+.bd-of-vseg.is-tl .bd-of-vpill {
+opacity: 0;
+}
+html body .bd-of-app .bd-of-vseg.is-tl button.is-on:not(.bd-of-tlb) {
+color: var(--of-mute);
+}
+.bd-of-vseg .bd-of-tlb.is-on {
+background: var(--of-red);
+color: #fff;
+}
+.bd-of-app > .bd-of-main {
+order: 1;
+}
+.bd-of-app > .bd-of-side {
+order: 2;
+display: none;
+}
+.bd-of-app > .bd-of-tools {
+order: 3;
+}
+.bd-of-app.is-tl > .bd-of-side {
+display: flex;
+}
+.bd-of-app.is-tl .bd-of-list {
+max-height: none;
+overflow-x: auto;
+}
+.bd-of-app.is-tl .bd-of-map,
+.bd-of-app.is-tl .bd-of-say {
+display: none;
+}
+html body .bd-of-head .bd-of-solid {
+order: 3;
+margin-right: 0;
+margin-left: -2px;
+}
 .bd-of-app > .bd-of-side,
 .bd-of-app > .bd-of-main,
 .bd-of-app > .bd-of-tools {
