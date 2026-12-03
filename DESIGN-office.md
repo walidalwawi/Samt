@@ -26,15 +26,15 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 
 - **Only one view is on at a time** (Explode · Flat · Isolate · Window · Cover). A control that belongs to one view shows only there (eye and pen only in Window).
 - **Editing (pen) is the default; looking (eye) is second.** Pen = tap to edit, no navigation, no motion. Eye = navigate only.
-- **Tapping a sheet in the tree goes to Flat, a page (or its posts / books) to Isolate; Explode stays. A tap in the timeline picks; it never changes the view.**
+- **A tap in the timeline picks; it never changes the view.** Only a page's posts / books tag goes on to Isolate (Explode stays).
 - The map ruler is faint dashes (one every 5% of the window, longer every 25%, accent on each window edge), in every view except the cover, and it zooms with the view.
 - In Flat and Isolate what is selected gets a low accent wash (not in Window, which has its outline). Pages underneath are very light grey with fine hatching.
 - A blog's posts hang across its sheet's direction (beside a tall sheet, under a wide one). A posts stack always lies straight under its blog sheet.
 
 ## Placement
 
-- One top band: the site button, the view bar and the + page / + sheet mat are the same height and start on one line.
-- Tools on the left (the tree, then Look · Space · Content · Add), map in the middle, timeline on the right; Live · Notes · Undo · Redo · Discard · Publish under the timeline (Drawing theme: at the tools' foot).
+- One top band: the timeline's head (site, + page, + sheet) and the view bar start on one line.
+- Timeline on the left (its head: the site button, + page, + sheet), map in the middle, tools on the right (the name, then Look · Space · Content · Add); Live · Notes · Undo · Redo · Discard · Publish at the tools' foot. There is no tree and no path of chips: the timeline is where you are.
 - The timeline column is exactly as wide as the timeline it shows.
 - A five-step setting (Thickness, Speed) is a track of five dots, empty → full, with its two end words under it; no slider.
 - **The tools stand on the ground, never on a card.** Each setting is its own card (12 corners, a hairline, no card inside a card); its label is a ■ mono capital with the source tag (Sheet / Site / Own ↺) on the right. Decoration choices show their paper; Space is the box drawing (four shaded sides, the content in the middle).
@@ -54,6 +54,14 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 ## Destructive actions
 
 - Held to activate, as DESIGN.md §4 says: Delete, Dissolve, Discard, Remove, Unlink, Cancel (placing a block, a note) and the ✕ on a picture all carry `data-hold`; no "Delete · Keep" pair any more.
+
+## Moving between views (3 Dec)
+
+- **A view change never rebuilds the map.** The map is drawn once for a stretch of the ruler (Explode ↔ Flat, Flat ↔ Isolate, Isolate ↔ Window) and then only moved: one transform on the drawing (the 3D turn and the layers' lift in Explode), opacity for what fades (`--of-i`), nothing else. It is drawn again, sharp, once when the glide lands. The same holds while the view bar is scrubbed.
+- **The work first:** a tap on a view draws the timeline and the tools for that view at once and sends the view bar's fill to its stop; then the map glides (300 ms, the one curve).
+- **A part of the office is rebuilt only when what it shows has changed** (the view bar, the timeline, the foot); a tap that changes nothing there leaves it alone.
+- **Nothing is measured while something moves:** the map's size is read by its resize observer only; pages are measured for their wireframes after the glide, once per page and device.
+- Paper order on the flat map is the real order: lower paper is drawn first (a blog's posts lie over the pages underneath).
 
 ## Motion exceptions
 

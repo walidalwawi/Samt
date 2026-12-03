@@ -80,10 +80,11 @@ return { tag: b.tagName, text: txt(b), do: b.getAttribute("data-do") || b.getAtt
 }
 function ctx(t, x, y, fr) {
 var app = $("bd-of-app"), m = /is-(explode|flat|isolate|window)/.exec(app ? app.className : ""), dev = document.querySelector('[data-do=device].is-on');
-var crumbs = [].slice.call(document.querySelectorAll("#bd-of-tabs .bd-of-cr")).map(function (c) { return (c.classList.contains("is-on") ? "[" : "") + txt(c) + (c.classList.contains("is-on") ? "]" : ""); }).filter(Boolean);
+/* WHERE THE OFFICE IS (sheet › page › block, what the tools edit in brackets) COMES FROM THE OFFICE ITSELF */
+var where = window.bdOfWhere ? window.bdOfWhere() : "";
 var host = fr || t, area = "office", root = null;
 for (var i = 0; i < AREAS.length; i++) { var r0 = host.closest(AREAS[i][0]); if (r0) { area = AREAS[i][1]; root = r0; break; } }
-var n = { site: siteNow(), view: m ? m[1] : "", device: dev ? txt(dev).toLowerCase() : "", path: crumbs.join(" › "), area: area, el: elInfo(t) };
+var n = { site: siteNow(), view: m ? m[1] : "", device: dev ? (dev.getAttribute("aria-label") || txt(dev)).toLowerCase() : "", path: where, area: area, el: elInfo(t) };
 if (fr) {
 var blk = t.closest("[data-of], [data-el], [data-id], [class*='bd-e-']");
 n.frame = { sheet: fr.getAttribute("data-k") || "", page: fr.getAttribute("data-p") || "", title: fr.title || "", block: blk ? (blk.getAttribute("data-of") || blk.getAttribute("data-el") || "") : "", blockCls: blk ? String(blk.className || "").split(/\s+/).slice(0, 4).join(" ") : "" };
@@ -151,8 +152,8 @@ function spot(n) {
 if (!n.anchor || n.site !== siteNow()) return null;
 var app = $("bd-of-app");
 if (n.view && app && !app.classList.contains("is-" + n.view)) return null;
-var on = document.querySelector("#bd-of-tabs .bd-of-cr.is-on"), want = /\[([^\]]*)\]/.exec(n.path || "");
-if (want && on && txt(on) !== want[1]) return null;
+var on = /\[([^\]]*)\]/.exec(window.bdOfWhere ? window.bdOfWhere() : ""), want = /\[([^\]]*)\]/.exec(n.path || "");
+if (want && on && on[1] !== want[1]) return null;
 var el = document.querySelector(n.anchor);
 if (!el || !el.getClientRects().length) return null;
 var r = el.getBoundingClientRect();

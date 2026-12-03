@@ -34,14 +34,13 @@ floatEls:NONE
 
 /* ALLOW-LIST · each entry is a rule, a selector the element (or its holder) matches, and the one sentence that justifies it */
 const ALLOW=[
-{rule:'R6',sel:'.bd-of-tn,.bd-of-tree,.bd-of-tile,.bd-of-pal,.bd-of-sw,.bd-of-tag,.bd-of-src,.bd-of-cell,.bd-of-mini,.bd-of-p,.bd-of-u,.bd-of-stack,.bd-of-post,.bd-of-boxd,.bd-of-steps,.bd-of-pick',why:'DESIGN-office.md: tree rows, swatches, tiles, source tags, picture cells, timeline boxes, stacks and the drawn padding box are content, not controls.'},
-{rule:'R6',sel:'.bd-of-switch,.bd-of-brand',why:'DESIGN-office.md: the site button is the top band (74 high), the same height as the view bar mat and the + mat.'},
+{rule:'R6',sel:'.bd-of-tn,.bd-of-tile,.bd-of-pal,.bd-of-sw,.bd-of-tag,.bd-of-src,.bd-of-cell,.bd-of-mini,.bd-of-p,.bd-of-u,.bd-of-post,.bd-of-boxd,.bd-of-steps,.bd-of-pick',why:'DESIGN-office.md: swatches, tiles, source tags, picture cells, timeline boxes and the drawn padding box are content, not controls.'},
 {rule:'R6',sel:'input[type=range]',why:'A slider is a track, not a control-high box.'},
 {rule:'R1',sel:'.bd-of-seg>button,.bd-of-ttabs>button,.bd-of-vseg>button',why:'DESIGN.md §2: a choice inside a track is 26 in the 30 track, 2 px all round.'},
 {rule:'R6',sel:'.bd-of-seg>button,.bd-of-ttabs>button,.bd-of-vseg>button',why:'DESIGN.md §2: a choice inside a track is the control height minus 4 (it follows the token).'},
 {rule:'R8',sel:'.bd-of-vpill,.bd-of-vtri',why:'DESIGN-office.md, the view bar: one fill lies behind the stops and the triangle rides under them on purpose.'},
 {rule:'R8',sel:'.bd-of-acts,#bd-of-swap,.bd-of-siteopt',why:'The tools panel scrolls under its own foot (Live, Undo, Publish, Switch site): what lies under it is reached by scrolling.'},
-{rule:'R4',sel:'.bd-of-panel,.bd-of-acts,#bd-of-stree,.bd-of-add',why:'DESIGN-office.md: the site button, the tools and their foot are one card, joined by a hairline (Walid, note 33).'},
+{rule:'R4',sel:'.bd-of-panel,.bd-of-acts,.bd-of-add',why:'DESIGN-office.md: the site button, the tools and their foot are one card, joined by a hairline (Walid, note 33).'},
 {rule:'R5',sel:'.bd-of-main',why:'The map fills the rest of the main column; it is a drawing and the gate does not measure inside it.'},
 {rule:'R6',sel:'.bd-of-siteopt',why:'A site to switch to is drawn like the site button: its name over its domain.'},
 {rule:'R3',sel:'.bd-of-tools,.bd-of-side',why:'A column carries the window margin (16) on its outer side only; the cards inside it are measured.'},
@@ -60,7 +59,7 @@ const click=(p,sel,i)=>p.evaluate(([sel,i])=>{const l=[...document.querySelector
 const view=v=>p=>click(p,'[data-do=st][data-v="'+v+'"]');
 const tab=v=>async p=>{if(!await click(p,'[data-do=st][data-v=flat]'))return false;await W(900);if(!await click(p,'.bd-of-mp',0))return false;await W(900);await click(p,'.bd-of-mp',0);await W(900); /* the first tap picks the sheet, the second its page */return click(p,'[data-do=ttab][data-v='+v+']');};
 /* THE SITE IS CHOSEN ON LOAD; TAP THE TREE'S ROOT ONLY IF IT IS NOT */
-const siteOn=p=>p.evaluate(()=>{if(document.querySelector('.bd-of-site.is-on,.bd-of-tn.is-root.is-on'))return true;const e=document.querySelector('[data-do=switch]');if(!e)return false;e.click();return true;});
+const siteOn=p=>p.evaluate(()=>{if(document.querySelector('.bd-of-site.is-on'))return true;const e=document.querySelector('[data-do=switch]');if(!e)return false;e.click();return true;});
 const STATES=[
 {id:'explode',go:view('explode')},
 {id:'flat',go:view('flat')},

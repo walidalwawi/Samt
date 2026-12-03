@@ -394,35 +394,7 @@ user-select: none;
 .bd-of-u.is-drop {
 box-shadow: 0 0 0 2.5px var(--of-red);
 }
-.bd-of-stack {
-position: relative;
-display: flex;
-align-items: center;
-justify-content: center;
-margin-top: 22px;
-margin-bottom: 10px;
-border: 0.75px solid #6f6f72;
-border-radius: 1px;
-background: var(--of-post);
-box-shadow: 2px 2px 0 -0.75px #b9b9bb, 2px 2px 0 0 #6f6f72, 4px 4px 0 -0.75px #cbcbcd, 4px 4px 0 0 #6f6f72;
-font-size: 10px;
-white-space: nowrap;
-font-weight: 600;
-color: var(--of-card);
-}
-.bd-of-stack::before {
-content: "";
-position: absolute;
-left: 50%;
-bottom: 100%;
-height: var(--lk, 22px);
-border-left: 0.75px solid var(--of-ink);
-}
-.bd-of-stack.is-sel {
-background: var(--of-red);
-border-color: var(--of-red);
-color: var(--of-redsoft);
-}
+
 .bd-of-under {
 display: flex;
 flex-direction: column;
@@ -431,12 +403,7 @@ gap: 18px;
 min-height: 110px;
 padding: 4px 0 40px 116px;
 }
-.bd-of-under .bd-of-stack {
-margin-top: 0;
-}
-.bd-of-under .bd-of-stack::before {
-display: none;
-}
+
 .bd-of-under.is-drop {
 background: var(--of-redfaint);
 }
@@ -518,17 +485,7 @@ color: var(--of-red);
 }
 
 /* THE RULER: ONE SLIDER UNDER THE FOUR VIEWS */
-.bd-of-rule {
-position: absolute;
-left: 12.5%;
-top: 100%;
-width: 75%;
-height: 18px;
-margin: 2px 0 0;
--webkit-appearance: none;
-appearance: none;
-background: repeating-linear-gradient(to right, var(--of-faint) 0 1px, transparent 1px 10%) left bottom / calc(100% + 1px) 4px no-repeat;
-}
+
 input[type=range] {
 -webkit-appearance: none;
 appearance: none;
@@ -808,6 +765,20 @@ opacity: 1;
 .bd-of-draw {
 position: absolute;
 inset: 0;
+transform-origin: 0 0;
+}
+/* A VIEW GLIDES BY MOVING THIS ONE DRAWING (office.js glide): --of-i = how far the map is isolated, --of-z = how far it is zoomed since it was drawn */
+.bd-of-draw .is-away {
+opacity: calc(1 - var(--of-i, 0));
+}
+.bd-of-draw .is-to {
+opacity: var(--of-i, 0);
+}
+.bd-of-mp em,
+.bd-of-post span,
+.bd-of-wb i {
+transform-origin: 0 0;
+scale: calc(1 / var(--of-z, 1));
 }
 .bd-of-iso {
 position: absolute;
@@ -962,64 +933,7 @@ color: var(--of-red);
 color: var(--of-redsoft);
 }
 /* THE PATH: GROUPS OF CHIPS JOINED BY ›; THE FIRST CHIP (sheet, Underneath, site) IN RED LETTERS, WHAT THE PANEL EDITS IN RED */
-.bd-of-crumbs {
-display: flex;
-flex-wrap: wrap;
-align-items: center;
-gap: 6px 4px;
-padding: 12px 16px 16px;
-border-bottom: 1px solid var(--of-track);
-}
-.bd-of-crumbs:empty {
-display: none;
-}
-.bd-of-crg {
-display: inline-flex;
-flex-wrap: nowrap;
-align-items: center;
-gap: 2px;
-max-width: 100%;
-min-width: 0;
-}
-.bd-of-crg.is-wrap {
-flex-wrap: wrap;
-}
-.bd-of-sep {
-flex: none;
-}
-.bd-of-cr {
-flex: 0 1 auto;
-min-width: 0;
-height: 30px;
-max-width: 100%;
-padding: 0 10px;
-border-radius: var(--of-r);
-background: var(--of-track);
-font-weight: 500;
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
-transition: background 0.2s var(--of-ease), color 0.2s var(--of-ease);
-}
-.bd-of-cr:hover {
-background: #e4e4e1;
-}
-.bd-of-cr.is-root {
-color: var(--of-red);
-}
-.bd-of-cr.is-on,
-.bd-of-cr.is-on:hover {
-background: var(--of-red);
-color: var(--of-redsoft);
-}
-.bd-of-cr:not([data-do]) {
-cursor: default;
-}
-.bd-of-sep {
-padding: 0 4px 0 2px;
-font-style: normal;
-color: var(--of-mute);
-}
+
 .bd-of-bar {
 display: flex;
 flex-direction: column;
@@ -1312,13 +1226,6 @@ flex: 1 1 100%;
 flex: 1 1 0;
 }
 
-.bd-of-in.is-pad {
-flex: 1 1 0;
-width: 0;
-padding: 0 6px;
-text-align: center;
-}
-
 .bd-of-seg button.has-v::before {
 content: "";
 position: absolute;
@@ -1336,40 +1243,16 @@ background: var(--of-redsoft);
 .bd-of-hold {
 position: relative;
 }
-.bd-of-stack.is-below {
-position: absolute;
-z-index: 3;
-margin: 0;
-}
-.bd-of-stack.is-side {
-position: absolute;
-z-index: 3;
-margin: 0;
-}
-.bd-of-stack.is-side::before {
-left: 100%;
-top: 50%;
-bottom: auto;
-width: 18px;
-height: 0;
-border-left: 0;
-border-top: 0.75px solid var(--of-ink);
-}
-.bd-of-stack.is-side.is-r::before {
-left: auto;
-right: 100%;
-}
+
 /* TOUCH: EVERY SMALL CONTROL IS AT LEAST 44PX TALL UNDER THE FINGER (THE HIT AREA GROWS, THE LOOK DOES NOT) */
 .bd-of-chip,
 .bd-of-seg button,
-.bd-of-cr,
 .bd-of-sw button,
 .bd-of-siteopt {
 position: relative;
 }
 .bd-of-chip::after,
-.bd-of-seg button::after,
-.bd-of-cr::after {
+.bd-of-seg button::after {
 content: "";
 position: absolute;
 left: 0;
@@ -1411,7 +1294,6 @@ box-shadow: inset 0 0 0 1.5px var(--of-red);
 }
 /* PRESSED AND FOCUS: A TAP DARKENS FOR A MOMENT; A KEYBOARD (iPad) SEES A RED RING */
 .bd-of-chip:not(:disabled):active,
-.bd-of-cr[data-do]:active,
 .bd-of-seg button:not(:disabled):active,
 .bd-of-siteopt:active {
 background: #dcdcd8;
@@ -1419,11 +1301,9 @@ transition: none;
 }
 .bd-of-chip.is-on:not(:disabled):active,
 .bd-of-chip.is-main:not(:disabled):active,
-.bd-of-cr.is-on[data-do]:active,
 .bd-of-seg button.is-on:not(:disabled):active {
 background: color-mix(in srgb, var(--of-red) 80%, #000);
 }
-.bd-of-stack:active,
 .bd-of-p:active,
 .bd-of-u:active {
 filter: brightness(0.92);
@@ -1454,16 +1334,6 @@ overflow: hidden;
 display: none;
 }
 
-/* EYE AND PEN: TWO ICONS */
-.bd-of-seg .bd-of-ico {
-min-width: 40px;
-padding: 0 10px;
-}
-.bd-of-seg .bd-of-ico svg {
-display: block;
-margin: 0 auto;
-}
-
 /* PLACEMAT IN THE TIMELINE: THE SHEET'S TWO WINDOWS */
 .bd-of-mat {
 position: absolute;
@@ -1479,31 +1349,6 @@ z-index: 1;
 /* + PAGE + SHEET ABOVE THE TIMELINE */
 .bd-of-side > .bd-of-add {
 padding: 0 14px 8px;
-}
-/* EXPLODE: ONE LINE TO THE CHOSEN SHEET'S NAME */
-.bd-of-lead i {
-position: absolute;
-height: 0;
-border-top: 0.75px solid var(--of-red);
-pointer-events: none;
-}
-.bd-of-lead i::before {
-content: "";
-position: absolute;
-left: -3px;
-top: -3.5px;
-width: 6px;
-height: 6px;
-border-radius: 99px;
-background: var(--of-red);
-}
-.bd-of-lead span {
-position: absolute;
-font-size: var(--of-fs);
-font-weight: 600;
-color: var(--of-red);
-white-space: nowrap;
-pointer-events: none;
 }
 
 /* LIVE · NOTES · UNDO · DISCARD · PUBLISH AT THE FOOT OF THE TOOLS PANEL */
@@ -1608,9 +1453,6 @@ grid-column: 2;
 grid-column: 3;
 }
 
-.bd-of-tools.is-site .bd-of-crumbs {
-display: none;
-}
 /* ICON BUTTONS: NOTES · UNDO · REDO */
 .bd-of-chip.bd-of-icon {
 display: inline-flex;
@@ -1648,27 +1490,7 @@ height: 40px;
 margin: 0 0 4px;
 padding: 0;
 }
-.bd-of-addb {
-position: absolute;
-top: 0;
-display: inline-flex;
-align-items: center;
-justify-content: center;
-height: 40px;
-padding: 0 10px;
-border-radius: var(--of-cr);
-background: var(--of-redsoft);
-color: var(--of-red);
-}
-.bd-of-addb.is-pg {
-right: calc(100% - 116px + 6px);
-}
-.bd-of-addb.is-sh {
-left: calc(116px + 8px);
-}
-.bd-of-addb:active {
-background: var(--of-redfaint);
-}
+
 /* UNDER THE TIMELINE: LIVE, THEN THE BUTTONS, WRAPPING INSIDE THE COLUMN (nothing ever runs out of the window) */
 .bd-of-side > .bd-of-acts {
 display: flex;
@@ -1713,45 +1535,6 @@ margin: 10px 0 0;
 width: 100%;
 border-radius: 8px;
 background: var(--of-card);
-}
-/* THE VIEW SLIDER: A RED TRIANGLE POINTING UP, OVERLAPPING THE FOOT OF THE VIEW BUTTONS, SLID BETWEEN THEM */
-.bd-of-head .bd-of-rule {
-display: block;
-top: calc(100% - 6px);
-height: 14px;
-margin: 0;
-background: none;
-}
-.bd-of-head .bd-of-rule::-webkit-slider-runnable-track {
-height: 14px;
-background: none;
-border: 0;
-}
-.bd-of-head .bd-of-rule::-moz-range-track {
-height: 14px;
-background: none;
-border: 0;
-}
-.bd-of-head .bd-of-rule::-webkit-slider-thumb {
--webkit-appearance: none;
-appearance: none;
-width: 16px;
-height: 11px;
-margin-top: 2px;
-border: 0;
-border-radius: 0;
-background: var(--of-red);
-box-shadow: none;
-clip-path: polygon(50% 0, 100% 100%, 0 100%);
-cursor: grab;
-}
-.bd-of-head .bd-of-rule::-moz-range-thumb {
-width: 16px;
-height: 11px;
-border: 0;
-border-radius: 0;
-background: var(--of-red);
-clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
 /* EYE · PEN = TWO TABS JOINED TO THE WINDOW BUTTON. PEN (default) = RED; EYE = BLUE, AND THE WINDOW'S FRAME TURNS BLUE */
@@ -1818,27 +1601,8 @@ color: #fff;
 
 /* COVER VIEW: THE VIEW BUTTONS ARE ALL OFF, EYE AND PEN STEP ASIDE */
 
-.bd-of-head.is-home .bd-of-rule {
-visibility: hidden;
-}
 .bd-of-head.is-home .bd-of-views > .bd-of-seg {
 border-radius: var(--of-r);
-}
-/* EYE: THE SLIDER UNDER WINDOW TURNS INTO A BLUE DOT */
-.bd-of-head.is-eye .bd-of-rule::-webkit-slider-thumb {
-width: 10px;
-height: 10px;
-margin-top: 2px;
-border-radius: 50%;
-background: var(--of-look);
-clip-path: none;
-}
-.bd-of-head.is-eye .bd-of-rule::-moz-range-thumb {
-width: 10px;
-height: 10px;
-border-radius: 50%;
-background: var(--of-look);
-clip-path: none;
 }
 
 /* ONE SET: EVERY BUTTON, TAB AND FIELD IN THE OFFICE. ONE HEIGHT (32), ONE CORNER (8, 6 INSIDE A TRACK), ONE WEIGHT.
@@ -1851,8 +1615,7 @@ ON = RED FILL; NOTHING ELSE CHANGES WHEN A BUTTON TURNS ON OR IS PRESSED (no siz
 --of-raise: 0 1px 2px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
 --of-field: 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.06);
 }
-.bd-of-app .bd-of-chip,
-.bd-of-app .bd-of-cr {
+.bd-of-app .bd-of-chip {
 height: var(--of-ch);
 padding: 0 12px;
 border: 0;
@@ -1865,23 +1628,14 @@ line-height: var(--of-ch);
 box-shadow: none;
 transition: background 0.2s var(--of-ease), color 0.2s var(--of-ease), box-shadow 0.2s var(--of-ease);
 }
-.bd-of-app .bd-of-cr.is-root {
-color: var(--of-red);
-}
+
 /* RED ONLY TAKES SOMETHING AWAY (DESIGN.md §3): delete, remove, dissolve, discard */
 .bd-of-app .bd-of-chip.is-red {
 color: var(--of-danger);
 }
-.bd-of-app .bd-of-chip.is-danger {
-background: var(--of-danger);
-color: #fff;
-}
-.bd-of-app .bd-of-chip.is-danger:not(:disabled):active {
-background: color-mix(in srgb, var(--of-danger) 80%, #000);
-}
+
 .bd-of-app .bd-of-chip.is-on,
-.bd-of-app .bd-of-chip.is-main,
-.bd-of-app .bd-of-cr.is-on {
+.bd-of-app .bd-of-chip.is-main {
 background: var(--of-red);
 color: #fff;
 }
@@ -1940,14 +1694,12 @@ padding: 0 6px;
 /* HOVER ONLY WITH A REAL POINTER (a finger never leaves a hover behind) */
 /* PRESSED: ONLY DARKER */
 .bd-of-app .bd-of-chip:not(:disabled):active,
-.bd-of-app .bd-of-cr[data-do]:active,
 .bd-of-app .bd-of-seg button:not(.is-on):not(:disabled):active {
 background: #dcdcd8;
 transition: none;
 }
 .bd-of-app .bd-of-chip.is-on:not(:disabled):active,
 .bd-of-app .bd-of-chip.is-main:not(:disabled):active,
-.bd-of-app .bd-of-cr.is-on[data-do]:active,
 .bd-of-app .bd-of-seg button.is-on:not(:disabled):active {
 background: color-mix(in srgb, var(--of-red) 80%, #000);
 transition: none;
@@ -1972,9 +1724,7 @@ height: 40px;
 font-size: 17px;
 font-weight: 600;
 }
-.bd-of-app .bd-of-in.is-pad {
-padding: 0 4px;
-}
+
 .bd-of-app .bd-of-in:focus {
 background: var(--of-card);
 box-shadow: var(--of-field), var(--of-ring);
@@ -2055,27 +1805,7 @@ grid-template-columns: repeat(4, minmax(0, 1fr));
 min-width: 66px;
 padding: 0 8px;
 }
-.bd-of-head .bd-of-rule {
-left: calc(12.5% - 8px);
-width: calc(75% + 16px);
-top: calc(100% - 7px);
-height: 14px;
-}
-.bd-of-head.is-eye .bd-of-rule::-webkit-slider-thumb {
-width: 16px;
-height: 14px;
-margin-top: 0;
-border-radius: 0;
-background: radial-gradient(circle at 50% 10px, var(--of-look) 3.5px, transparent 4px);
-clip-path: none;
-}
-.bd-of-head.is-eye .bd-of-rule::-moz-range-thumb {
-width: 16px;
-height: 14px;
-border-radius: 0;
-background: radial-gradient(circle at 50% 10px, var(--of-look) 3.5px, transparent 4px);
-clip-path: none;
-}
+
 /* PUBLISH WITH NOTHING TO PUBLISH: QUIET GREY, NOT A PALE RED */
 .bd-of-app .bd-of-chip.is-main:disabled {
 background: var(--of-track);
@@ -2223,9 +1953,7 @@ transition: none;
 .bd-of-vsave {
 align-self: flex-start;
 }
-.bd-of-app .bd-of-head .bd-of-rule {
-display: none;
-}
+
 /* THE OUTLINE ROUND THE WINDOW SAYS WHAT YOU ARE DOING: RED "EDITING", BLUE "LOOKING"; THE COVER BEING CHOSEN GETS THE RED ONE TOO */
 #bd-of-winf::after {
 content: "Editing";
@@ -2319,9 +2047,7 @@ margin: 0 16px 10px 0;
 border-radius: 8px;
 background: var(--of-card);
 }
-.bd-of-side > .bd-of-add .bd-of-addb {
-top: calc(50% - 20px);
-}
+
 /* THEME · DRAWING (Walid, 1 Dec; references: dotted isometric layers, a tree diagram, a node canvas). Same layout, same controls and sizes;
 only the look changes. Mono is for labels only, never for what is typed or tapped. */
 html.is-th-draw {
@@ -2449,9 +2175,7 @@ letter-spacing: 0.03em;
 html.is-th-draw .bd-of-trio .bd-of-f label {
 letter-spacing: 0;
 }
-html.is-th-draw .bd-of-addb {
-font-family: var(--of-mono);
-}
+
 /* TIMELINE: A DOT GRID CANVAS, SHEETS AS SOFT WHITE CARDS */
 html.is-th-draw .bd-of-list {
 background-image: radial-gradient(var(--of-dotc) 1px, transparent 1.2px);
@@ -2528,12 +2252,7 @@ transform: translateX(-100%);
 left: calc(116px + var(--of-dx, 0px));
 transform: translateX(100%);
 }
-.bd-of-side > .bd-of-add .bd-of-addb.is-pg {
-right: calc(100% - 116px - var(--of-dx, 0px) + 6px);
-}
-.bd-of-side > .bd-of-add .bd-of-addb.is-sh {
-left: calc(116px + var(--of-dx, 0px) + 8px);
-}
+
 html.is-th-draw .bd-of-side {
 background: none;
 }
@@ -2711,52 +2430,6 @@ background: linear-gradient(rgba(20, 20, 20, 0.28), rgba(20, 20, 20, 0.28)) 0 0 
 html.is-th-draw .bd-of-vticks span {
 display: none;
 }
-/* THE TREE: THE SITE, EVERY SHEET (only the open one unfolded), ITS PAGES, POSTS AND BOOKS */
-
-.bd-of-tree,
-.bd-of-tree ul {
-margin: 0;
-padding: 0;
-list-style: none;
-}
-.bd-of-tree {
-margin: 0 0 10px;
-font: 400 12px/1 var(--of-mono, ui-monospace, monospace);
-}
-.bd-of-tree ul {
-padding: 0 0 0 18px;
-}
-.bd-of-tree li {
-position: relative;
-padding: 0 0 0 14px;
-}
-.bd-of-tree li::before {
-content: "";
-position: absolute;
-left: 0;
-top: 0;
-bottom: 0;
-border-left: 1px solid #3a3a38;
-}
-.bd-of-tree li:last-child::before {
-bottom: auto;
-height: 15px;
-}
-.bd-of-tree li::after {
-content: "";
-position: absolute;
-left: 0;
-top: 15px;
-width: 10px;
-border-top: 1px solid #3a3a38;
-}
-.bd-of-tree > li {
-padding: 0;
-}
-.bd-of-tree > li::before,
-.bd-of-tree > li::after {
-display: none;
-}
 
 /* LIVE · UNDO · REDO · PUBLISH AT THE FOOT OF THE TOOLS CARD, ABOVE THE SITE SWITCH */
 html.is-th-draw .bd-of-tools > .bd-of-panel {
@@ -2885,9 +2558,7 @@ justify-content: center;
 min-width: 44px;
 padding: 0 10px;
 }
-.bd-of-addb .bd-of-ic + .bd-of-ic {
-margin-left: -6px;
-}
+
 .bd-of-vseg .bd-of-ic {
 font-size: 18px;
 }
@@ -2944,9 +2615,7 @@ html.is-th-draw body,
 html.is-th-draw .bd-of-app {
 background: linear-gradient(180deg, #ffffff 0%, #d6d6d6 100%) fixed;
 }
-html.is-th-draw .bd-of-tree {
-font-size: var(--of-fs-s);
-}
+
 html.is-th-draw .bd-of-tools > .bd-of-panel,
 html.is-th-draw .bd-of-tools > .bd-of-acts {
 border-radius: 0;
@@ -3288,7 +2957,6 @@ html body .bd-of-app .bd-of-in.is-name,
 html body .bd-of-app .bd-of-font,
 html body .bd-of-app .bd-of-chip,
 html body .bd-of-app .bd-of-addbig,
-html body .bd-of-app .bd-of-addb,
 html body .bd-of-app .bd-of-acts button,
 html body .bd-of-app .bd-of-btns button {
 box-sizing: border-box;
@@ -3307,7 +2975,6 @@ font-size: var(--of-fs-in);
 }
 html body .bd-of-app .bd-of-chip,
 html body .bd-of-app .bd-of-addbig,
-html body .bd-of-app .bd-of-addb,
 html body .bd-of-app .bd-of-acts button,
 html body .bd-of-app .bd-of-btns button,
 html body .bd-of-app .bd-of-seg button,
@@ -3605,17 +3272,7 @@ line-height: 1.25;
 color: var(--of-ink);
 overflow: hidden;
 }
-.bd-of-ul {
-position: absolute;
-transform: translateY(-50%);
-font-family: inherit;
-font-size: var(--of-fs-s);
-font-weight: 500;
-line-height: 1.2;
-color: var(--of-ink);
-white-space: nowrap;
-pointer-events: none;
-}
+
 /* A PAGE UNDERNEATH ON THE MAP, AT ITS TRUE SIZE AND PLACE (Walid, 3 Dec) */
 .bd-of-mub {
 position: absolute;
@@ -4051,8 +3708,7 @@ display: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
-.bd-of-app .bd-of-chip:not(.is-on):not(.is-main):not(:disabled):hover,
-.bd-of-app .bd-of-cr:not(.is-on):hover {
+.bd-of-app .bd-of-chip:not(.is-on):not(.is-main):not(:disabled):hover {
 background: #e4e4e1;
 }
 .bd-of-app .bd-of-seg button:not(.is-on):hover {
