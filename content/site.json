@@ -838,7 +838,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2,
+  "pubDot": 0,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -847,7 +847,7 @@
    "hover": "dim",
    "gap": "5"
   },
-  "backdrop": "#ecebe8"
+  "backdrop": "#dbe6f3"
  },
  "order": [
   "56ud3gky",
@@ -887,7 +887,7 @@
      "props": {
       "blog": "",
       "layout": "grid",
-      "cols": 3,
+      "cols": 4,
       "colsM": 1,
       "gap": 50,
       "gapM": 24,
@@ -906,12 +906,10 @@
       "imagePos": "top",
       "ratio": "1",
       "imgGap": "",
-      "cardBg": "",
       "cardPad": "",
       "cardPadM": "",
       "minH": "",
       "titleStyle": "",
-      "titleSize": "",
       "titleLh": "",
       "metaStyle": "",
       "metaSize": "",
@@ -942,7 +940,9 @@
       "imgBlur": "",
       "imgTone": "",
       "imgBlend": "ink",
-      "imgBackdrop": ""
+      "imgBackdrop": "",
+      "cardBg": "",
+      "titleSize": ""
      },
      "own": {
       "x": 0,
