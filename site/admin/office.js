@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#00C853";
+var OF_BUILD = "#2962FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1190,7 +1190,7 @@ var cur = U.ptab === "content" ? "content" : "look";
 h += '<div class="bd-of-name has-tabs">' + r.name + '<div class="bd-of-stabs">' + seg("ptab", cur, PTABS) + "</div></div>";
 if (cur === "look") return h + list(r.style + r.layout + r.behave + r.content + r.details) + end(r.end);
 h += '<section class="bd-of-sec is-tab" data-sec="add">' + r.add + "</section>";
-if (b) h += '<section class="bd-of-sec bd-of-blk" data-sec="block">' + b.name + b.style + b.layout + b.behave + b.content + b.details + "</section>" + end(b.end);
+if (b) h += '<section class="bd-of-sec bd-of-blk" data-sec="block">' + b.name + (b.custom || b.style + b.layout + b.behave + b.content + b.details) + "</section>" + end(b.end);
 return h;
 }
 /* ONE SECTION ALONE NEEDS NO HEADING OVER ITS LABELS (note 48) */
@@ -1486,7 +1486,7 @@ return r;
 /* A BLOCK'S LOOK: A FEW FIELDS PER KIND FROM THE ENGINE'S BLOCK MASTERS (site.blockStyles); A BLANK FOLLOWS "ALL <KIND>S", A VALUE IS THE BLOCK'S OWN */
 var BLOOK = { text: ["size", "lh", "ink", "tracking"], quote: ["size", "ink", "align", "line", "bg"], list: ["size", "lh", "ink"], toggle: ["size", "lh", "marker"], image: ["radius", "tone", "opacity"], gallery: ["radius", "tone", "opacity"], embed: ["radius"], rule: ["ink", "weight"], posts: ["cardBg", "titleSize", "metaSize"], postinfo: ["size", "ink", "align", "upper"], library: ["radius", "shadow"] };
 var BLABEL = { size: "Size", lh: "Line height", ink: "Text colour", tracking: "Spacing", align: "Align", line: "Line on the left", bg: "Background", marker: "Marker", radius: "Corners", tone: "Tone", opacity: "Opacity %", weight: "Thickness", cardBg: "Card colour", titleSize: "Title size", metaSize: "Details size", upper: "Capitals", shadow: "Shadow" };
-function allOf(t) { var n = (NAMES[t] || t).toLowerCase(); return "All " + (/s$/.test(n) ? n : n + "s"); }
+function allOf(t) { var n = (NAMES[t] || t).toLowerCase(); return "All " + (/s$/.test(n) ? n : /[^aeiou]y$/.test(n) ? n.slice(0, -1) + "ies" : n + "s"); }
 function blockLook(e) {
 var defs = E.BLOCK_STYLE && E.BLOCK_STYLE[e.type], keys = BLOOK[e.type];
 if (!defs || !keys) return "";
@@ -1537,7 +1537,20 @@ if (!p) return B();
 var e = elOf(U.el), base = p.parent ? postBar(p) : pageBar(p);
 if (!e) return base;
 var i = p.els.indexOf(e), bt = blockTools(e, p);
+/* THE LIBRARY'S TOOLS IN FIVE CARDS (Walid, 4 Dec): its look (corners + shadow, which follow all libraries) · Filter | Titles, one toggle each · its place on the page · the chosen book (cover, title, author, link, filter, remove) · adding books */
+var custom = "";
+if (e.type === "library") {
+var card = function (x, cls) { return x ? '<div class="bd-of-card' + (cls ? " " + cls : "") + '">' + x + "</div>" : ""; }, tog = function (key, val, dflt, label) { var on = val == null || val === "" ? !!dflt : !!val && val !== "0"; return '<button class="bd-of-chip ' + (on ? "is-on" : "is-quiet") + '" data-do="prop" data-v="' + key + "=" + (on ? 0 : 1) + '" aria-pressed="' + on + '">' + label + "</button>"; };
+var bks = e.props.items || [], bk = bks[U.item];
+/* THE COVER AS THE OFFICE HAS IT; ONE NOT LOADED YET IS SHOWN FROM THE LIVE SITE */
+var csrc = bk && (bk.assetId || bk.file || bk.src) ? E.imgSrc(bk, "edit") : "";
+if (bk && bk.file && (!csrc || /^data:image\/(gif|svg)/.test(csrc))) csrc = "/images/" + bk.file;
+custom = card(blockLook(e)) + card('<div class="bd-of-pair">' + tog("filters", e.props.filters, true, "Filter") + tog("titles", e.props.titles, false, "Titles") + "</div>") + card(F("Place on the page", updown("el-move", i, p.els.length)));
+custom += card(bk ? '<button class="bd-of-bcover" data-do="cover" aria-label="Replace the cover" title="Replace the cover">' + (csrc ? '<img src="' + esc(csrc) + '" alt="">' : MS("add_photo_alternate")) + "</button>" + '<div class="bd-of-brow">' + count(U.item, bks.length, "books") + updown("item-move", U.item, bks.length) + "</div>" + F("Title", txt("item.title", bk.title || "", "Title")) + F("Author", txt("item.author", bk.author || "", "Author")) + F("Link", txt("item.href", bk.href || "", "https://", true)) + F("Filter", txt("item.topics", (bk.topics || []).join(", "), "Art, Poetry")) + chip("item-del", null, "Remove book", "is-quiet is-red") : '<div class="bd-of-brow">' + count(-1, bks.length, "books") + "</div>", "bd-of-book");
+custom += card(chips(chip("item-add", null, PLUS + "book") + chip("pick", e.id, PLUS + "books from pictures")));
+}
 base.blk = {
+custom: custom,
 name: '<div class="bd-of-namerow"><span class="bd-of-tag is-ink">' + esc(NAMES[e.type] || e.type) + "</span>" + chip("el-done", null, "Done") + "</div>",
 style: blockLook(e),
 layout: bt.layout + F("Place on the page", updown("el-move", i, p.els.length)),

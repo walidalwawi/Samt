@@ -3683,8 +3683,97 @@ margin-top: 16px;
 }
 /* A FIELD THAT FOLLOWS ITS SHEET (note 62): grey and out of reach until its tag is tapped */
 .bd-of-f.is-follow > :not(label) {
-opacity: 0.35;
 pointer-events: none;
+filter: grayscale(1);
+opacity: 0.6;
+}
+/* GREY WASH, NOT A FADE (Walid, 4 Dec): the whole field lies on grey while it follows */
+html body .bd-of-app .bd-of-tools .bd-of-f.is-follow {
+background: rgba(20, 20, 20, 0.06);
+}
+/* A CARD THAT HOLDS SEVERAL FIELDS (the library's tools) */
+html body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-card {
+display: flex;
+flex-direction: column;
+gap: 8px;
+margin: 0;
+padding: 8px;
+border-radius: var(--of-sr);
+background: var(--of-card);
+box-shadow: 0 0 0 0.5px rgba(20, 20, 20, 0.12);
+}
+html body .bd-of-app .bd-of-tools .bd-of-card > .bd-of-f {
+margin: 0;
+padding: 0 8px 8px;
+border-radius: calc(var(--of-sr) - 4px);
+}
+html body .bd-of-app .bd-of-tools .bd-of-card > .bd-of-f > label:not(.has-src)::before,
+html body .bd-of-app .bd-of-tools .bd-of-card > .bd-of-f > label.has-src > span:first-child::before {
+content: "";
+display: inline-block;
+width: 7px;
+height: 7px;
+margin-right: 8px;
+background: var(--of-ink);
+vertical-align: 1px;
+}
+html body .bd-of-app .bd-of-tools .bd-of-card > .bd-of-f > label:not(.has-src) {
+justify-content: flex-start;
+gap: 0;
+}
+html body .bd-of-app .bd-of-tools .bd-of-card > .bd-of-f > label {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+min-height: 32px;
+margin: 0;
+font: 500 var(--of-fs-s) / 16px var(--of-mono);
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: var(--of-ink);
+}
+.bd-of-pair {
+display: flex;
+gap: 8px;
+}
+html body .bd-of-app .bd-of-pair > button {
+flex: 1 1 0;
+justify-content: center;
+}
+.bd-of-brow {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+}
+html body .bd-of-app .bd-of-brow > .bd-of-seg {
+flex: none;
+width: 96px;
+}
+/* THE CHOSEN BOOK'S COVER: A TAP REPLACES IT */
+html body .bd-of-app button.bd-of-bcover {
+display: flex;
+align-items: center;
+justify-content: center;
+align-self: center;
+width: 120px;
+min-height: 120px;
+padding: 0;
+border: 0;
+border-radius: 4px;
+background: rgba(20, 20, 20, 0.06);
+overflow: hidden;
+cursor: pointer;
+}
+html body .bd-of-app button.bd-of-bcover img {
+display: block;
+width: 100%;
+height: auto;
+}
+html body .bd-of-app .bd-of-book > .bd-of-chip {
+align-self: stretch;
+justify-content: center;
 }
 html body .bd-of-app button.bd-of-src {
 position: relative;

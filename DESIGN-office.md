@@ -46,6 +46,8 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 - **A page or a post has two tabs, beside its name on one row:** **Style** (its look and spacing, type, title at the top, description, address, and delete as the last thing) and **Content** (every thing that can be added, always open; a block chosen on the page shows its tools under them, and the list moves to them).
 - **Pinned** lives on the sheet: it names the sheet's two pages; the tapped one always stays on screen, a second tap lets it go.
 - **A setting between two ends is a slider** (Tracing, Speed): a line that fills up to its knob, the two ends named under it. No rows of dots.
+- **Tools that belong together share one card (4 Dec).** The library is the model: (1) Corners + Shadow, the look that follows all libraries; (2) Filter | Titles, each one toggle button (filled = on), side by side; (3) Place on the page; (4) the chosen book: its cover (a tap replaces it), its number and order, Title, Author, Link, Filter, Remove book; (5) + book · + books from pictures.
+- **Following is a grey wash, not a fade:** the field lies on grey and its controls lose their colour; nothing is made faint.
 - **A field that follows its sheet (or the site, or all blocks of its kind) is grey and cannot be touched.** Its tag (Sheet / Site / All …) is a toggle: tapped, it reads Own and the field can be set; tapped again, the value goes back to the sheet.
 - New tools start at their top: the list scrolls back when what it edits changes.
 
