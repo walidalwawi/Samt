@@ -3897,6 +3897,35 @@ position: absolute;
 inset: -6px;
 }
 
+/* THE CHOSEN BLOCK: ITS BOX, A BAR LEFT AND RIGHT (width on the page grid), ONE UNDER IT WHERE A HEIGHT MEANS SOMETHING, AND A MOVE GRIP; THE SAME IN FLAT, ISOLATE AND WINDOW */
+.bd-of-bbox {
+position: absolute;
+z-index: 2;
+box-sizing: border-box;
+border: 1.5px solid var(--of-red);
+pointer-events: none;
+}
+.bd-of-h.is-blk::after {
+background: var(--of-card);
+}
+.bd-of-grip.is-blk {
+width: 24px;
+height: 24px;
+margin: -12px 0 0 -12px;
+border-radius: var(--of-cir);
+font-size: 16px;
+}
+.bd-of-grip.is-blk::after {
+inset: -10px;
+}
+.bd-of-dropl {
+position: absolute;
+z-index: 6;
+border-radius: 2px;
+background: var(--of-red);
+pointer-events: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
 .bd-of-app .bd-of-chip:not(.is-on):not(.is-main):not(:disabled):hover,
 .bd-of-app .bd-of-cr:not(.is-on):hover {

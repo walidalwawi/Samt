@@ -668,7 +668,7 @@ if (!base) return null;
 var b = base.getBoundingClientRect(), rel = function (n) { var r = n.getBoundingClientRect(); return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height }; };
 var out = { cols: [], els: [] };
 base.querySelectorAll(".bd-col[data-col]").forEach(function (n) { var r = rel(n); r.c = +n.getAttribute("data-col"); out.cols.push(r); });
-q.els.forEach(function (e) { var n = base.querySelector(".bd-e-" + e.id); if (!n) return; var r = rel(n); if (r.w < 1 || r.h < 1) return; r.id = e.id; r.type = e.type; out.els.push(r); });
+q.els.forEach(function (e) { var n = base.querySelector(".bd-e-" + e.id); if (!n) return; var r = rel(n); if (r.w < 1 || r.h < 1) return; r.id = e.id; r.type = e.type; var fl = n.parentNode && n.parentNode.classList && n.parentNode.classList.contains("bd-flow") ? n.parentNode : null; if (fl) { r.flow = rel(fl); r.gap = parseFloat(fd.defaultView.getComputedStyle(fl).getPropertyValue("--bd-gap")) || 0; } out.els.push(r); });
 return out;
 }
 function realPages(box, t, fk) {
@@ -879,6 +879,16 @@ if (!skOn() && (k.pages || []).indexOf(U.p) > -1) g.slots.forEach(function (sl) 
 else if (skOn()) { top += handles(g.rect, t, "sheet") + sizeTag(g.rect, t, dy); top += guide(k, g, t); }
 }
 });
+/* THE CHOSEN BLOCK'S BARS ON ITS WIREFRAME (only where its page lies on the map) */
+if (Ex === 0 && W === 0 && U.el && !skOn()) {
+var ba = elAny(U.el), bm = ba && WIRE[ba.p.id], br = bm && bm.els.filter(function (x) { return x.id === U.el; })[0], bo = null;
+if (br) {
+var bk = sheetOf(ba.p.id);
+if (bk) { var bg = E.sheetGeo(kIndex(bk), phone()); bg.slots.forEach(function (sl) { if (sl.q.id === ba.p.id) bo = { x: sl.box.l, y: sl.box.t + (D ? 0 : lift(kIndex(bk))) }; }); }
+else if (!ba.p.parent) { var lb0 = looseBox(ba.p); bo = { x: lb0.l, y: lb0.t }; }
+if (bo && (!(I >= 1) || !bk || (fk && bk.id === fk.id))) top += blockBars(ba.e, { l: bo.x + br.x, r: bo.x + br.x + br.w, t: bo.y + br.y, b: bo.y + br.y + br.h }, br.flow, t);
+}
+}
 /* A LOOSE PAGE (Walid, 2 Dec): its box on the screen, the four bars drag its margins, like a page on a sheet */
 var lp = Ex === 0 && W === 0 && !U.tab ? loosePage() : null;
 if (lp) { var lb = looseBox(lp); top += '<div class="bd-of-lbox" style="' + pos(lb, t) + '"></div>' + handles(lb, t, "loose") + grip(lb, t) + sizeTag(lb, t, 0); }
@@ -1605,8 +1615,15 @@ else if (k && U.p && (k.pages || []).indexOf(U.p) > -1) { r = un(fd.querySelecto
 if (r) { var v = V(); r = { l: Math.max(0, r.l), r: Math.min(v.w, r.r), t: Math.max(0, r.t), b: Math.min(v.h, r.b) }; }
 WR = r;
 }
+var bel = U.el && elOf(U.el);
+if (bel && !skOn()) {
+var bfd = null;
+try { bfd = fr.contentDocument; } catch (err) {}
+var bn = bfd && bfd.querySelector(".bd-e-" + bel.id);
+if (bn) { var bb = bn.getBoundingClientRect(); if (bb.width > 1 && bb.bottom > 0) { var isF = bn.parentNode && bn.parentNode.classList && bn.parentNode.classList.contains("bd-flow"); out += blockBars(bel, { l: bb.left, r: bb.right, t: bb.top, b: bb.bottom }, isF, WT); } }
+}
 if (r) {
-out = '<div class="bd-of-lbox" style="left:' + (r.l * s).toFixed(1) + "px;top:" + (r.t * s).toFixed(1) + "px;width:" + ((r.r - r.l) * s).toFixed(1) + "px;height:" + ((r.b - r.t) * s).toFixed(1) + 'px"></div>' + handles(r, WT, kind) + (kind === "loose" ? grip(r, WT) : "");
+out = out + '<div class="bd-of-lbox" style="left:' + (r.l * s).toFixed(1) + "px;top:" + (r.t * s).toFixed(1) + "px;width:" + ((r.r - r.l) * s).toFixed(1) + "px;height:" + ((r.b - r.t) * s).toFixed(1) + 'px"></div>' + handles(r, WT, kind) + (kind === "loose" ? grip(r, WT) : "");
 }
 if (out !== hd.bdH) { hd.innerHTML = out; hd.bdH = out; }
 }
@@ -1618,7 +1635,7 @@ var b = $("bd-of-ftb");
 if (!b) return;
 var e = elOf(U.el), fr = $("bd-of-prev"), fd = null;
 var off = function () { if (!b.hidden) b.hidden = true; };
-if (mode() !== "window" || !U.pen || U.homev || !e || (e.type !== "text" && e.type !== "quote") || U.linking) return off();
+if (mode() !== "window" || !U.pen || U.homev || !e || (e.type !== "text" && e.type !== "quote") || U.linking || (DRAG && DRAG.type === "blk")) return off();
 try { fd = fr.contentDocument; } catch (err) {}
 var n = fd && fd.querySelector(".bd-e-" + e.id);
 if (!n) return off();
@@ -2471,10 +2488,96 @@ document.addEventListener("pointerup", ptrUp, true);
 document.addEventListener("pointercancel", ptrUp, true);
 
 /* DRAGGING: THE RED BARS ON THE MAP, PAGES AND SHEETS IN THE LEFT PANEL */
+/* A BLOCK ON THE PAGE (Walid, 3 Dec: Flat, Isolate and Window work the same; only the wireframe differs):
+THE CHOSEN BLOCK HAS A BAR LEFT AND RIGHT (its width and place on the page grid: own.x / own.w in columns of the site grid, own.xm / own.wm on a phone),
+A BAR UNDER IT WHERE A HEIGHT MEANS SOMETHING (picture, video, code: own.h / own.hm px) AND A MOVE GRIP (to another place, column or page) */
+var BLK_H = { image: 1, embed: 1, video: 1, html: 1 };
+function elAny(id) { var out = null; P().order.forEach(function (pid) { var q = page(pid); if (q && !out) q.els.forEach(function (e) { if (e.id === id) out = { p: q, e: e }; }); }); return out; }
+function gridCols() { return phone() ? site().colsM || 4 : site().cols || 12; }
+/* r = the block's box, f = its flow column, both in page px; t = { s, ox, oy } of the drawing it lies on */
+function blockBars(e, r, f, t) {
+var X = function (v) { return (t.ox + v * t.s).toFixed(1); }, Y = function (v) { return (t.oy + v * t.s).toFixed(1); };
+var cy = (r.t + r.b) / 2, cx = (r.l + r.r) / 2, h = '<div class="bd-of-bbox" style="left:' + X(r.l) + "px;top:" + Y(r.t) + "px;width:" + ((r.r - r.l) * t.s).toFixed(1) + "px;height:" + ((r.b - r.t) * t.s).toFixed(1) + 'px"></div>';
+if (f) { h += '<div class="bd-of-h is-v is-blk" data-h="bw:l" style="left:' + X(r.l) + "px;top:" + Y(cy) + 'px"></div><div class="bd-of-h is-v is-blk" data-h="bw:r" style="left:' + X(r.r) + "px;top:" + Y(cy) + 'px"></div>'; }
+if (BLK_H[e.type]) h += '<div class="bd-of-h is-h is-blk" data-h="bh:b" style="left:' + X(cx) + "px;top:" + Y(r.b) + 'px"></div>';
+h += '<div class="bd-of-grip is-blk" data-h="bmove:m" role="button" aria-label="Move the block" style="left:' + X(r.l) + "px;top:" + Y(r.b) + 'px">' + MS("drag_indicator") + "</div>";
+return h;
+}
+function blkStart(ev, kind, side, win) {
+var a = elAny(U.el);
+if (!a) return null;
+var d = { type: "blk", kind: kind, side: side, id: U.el, pid: a.p.id, x: ev.clientX, y: ev.clientY, first: true, moved: false, win: win };
+var o = a.e.own || {}, ph = phone(), n = gridCols();
+var cur = E.effPlace ? E.effPlace(a.e, ph) : { x: o.x || 0, w: o.w || n };
+d.x0 = cur.x; d.w0 = cur.w; d.n = n;
+if (win) {
+var fr = $("bd-of-prev"), fd = null;
+try { fd = fr.contentDocument; } catch (err) {}
+var nd = fd && fd.querySelector(".bd-e-" + U.el);
+if (!nd) return null;
+d.node = nd;
+d.s = WT ? WT.s : 1;
+var fl = nd.parentNode, fw = fl.getBoundingClientRect().width, gap = parseFloat(fd.defaultView.getComputedStyle(fl).getPropertyValue("--bd-gap")) || 0;
+d.step = (fw + gap) / n;
+d.h0 = nd.getBoundingClientRect().height;
+} else {
+var m = WIRE[a.p.id], r = m && m.els.filter(function (x) { return x.id === U.el; })[0];
+if (!r) return null;
+d.r = r; d.r0 = { x: r.x, w: r.w, h: r.h };
+d.s = T ? T.s : 1;
+d.step = r.flow ? (r.flow.w + (r.gap || 0)) / n : r.w / Math.max(1, cur.w);
+d.h0 = r.h;
+}
+return d;
+}
+function blkMove(ev, d) {
+var a = elAny(d.id);
+if (!a) return;
+var e = a.e, ph = phone(), dx = (ev.clientX - d.x) / d.s, dy = (ev.clientY - d.y) / d.s;
+if (d.kind === "bmove") return;
+if (d.first) { E.snap(); d.first = false; }
+e.own = e.own || {};
+if (d.kind === "bw") {
+var dc = Math.round(dx / d.step), x = d.x0, w = d.w0;
+if (d.side === "r") w = Math.max(1, Math.min(d.n - d.x0, d.w0 + dc));
+else { x = Math.max(0, Math.min(d.x0 + d.w0 - 1, d.x0 + dc)); w = d.w0 - (x - d.x0); }
+e.own[ph ? "xm" : "x"] = x;
+e.own[ph ? "wm" : "w"] = w;
+say((WIRE_NAME[e.type] || "Block") + " · " + w + " of " + d.n + " columns" + (x ? ", " + x + " in" : ""));
+if (d.node) { d.node.style.setProperty("--x", x); d.node.style.setProperty("--w", w); }
+else { d.r.x = d.r0.x + (x - d.x0) * d.step; d.r.w = d.r0.w + (w - d.w0) * d.step; }
+} else if (d.kind === "bh") {
+var hh = Math.max(40, Math.round((d.h0 + dy) / 10) * 10);
+e.own[ph ? "hm" : "h"] = hh;
+say((WIRE_NAME[e.type] || "Block") + " · " + hh + " px high");
+if (d.node) { d.node.style.height = hh + "px"; if (e.type === "embed") d.node.style.aspectRatio = "auto"; var im = d.node.querySelector("img"); if (im) { d.node.style.display = "flex"; d.node.style.flexDirection = "column"; im.style.flex = "1"; im.style.minHeight = "0"; im.style.height = "100%"; im.style.objectFit = e.props && e.props.fit === "cover" ? "cover" : "contain"; } }
+else d.r.h = hh;
+}
+if (d.win) winHandles(); else drawMap();
+}
+/* WHERE A BLOCK DRAGGED IN WINDOW WOULD GO: the block under the finger (before / after it), else its column, else its page */
+function frameTarget(ev, id) {
+var fr = $("bd-of-prev"), fd = null;
+try { fd = fr.contentDocument; } catch (err) {}
+if (!fd) return null;
+var b = fr.getBoundingClientRect(), s = b.width / (fr.offsetWidth || 1);
+var x = (ev.clientX - b.left) / s, y = (ev.clientY - b.top) / s, n = fd.elementFromPoint(x, y);
+for (var c = n; c && c !== fd.body; c = c.parentNode) {
+var m = /(?:^|\s)bd-e-(\w+)/.exec(c.className && c.className.baseVal == null ? c.className : "");
+if (m && m[1] !== id) { var a = elAny(m[1]); if (a) { var r = c.getBoundingClientRect(); return { p: a.p.id, ref: m[1], after: y > r.top + r.height / 2, rect: r }; } }
+if (m && m[1] === id) return null;
+}
+var col = n && n.closest(".bd-col[data-col]"), host = n && (n.closest(".bd-ly-pane[data-page]") || n.closest(".bd-ly-art[data-id]"));
+var pid = host ? host.getAttribute("data-page") || host.getAttribute("data-id") : "";
+if (!page(pid)) return null;
+return col ? { p: pid, col: +col.getAttribute("data-col"), rect: col.getBoundingClientRect() } : { p: pid, rect: host.getBoundingClientRect() };
+}
 function snapTo(val, dim, q) { var st = dim * (q || 0.05); return Math.round(val / st) * st; }
 document.addEventListener("pointerdown", function (ev) {
 if (!E) return;
 var hEl = ev.target.closest("[data-h]"), dEl = ev.target.closest("[data-drag]");
+var bk = hEl && /^(bw|bh|bmove):/.exec(hEl.getAttribute("data-h"));
+if (bk) { var bd = blkStart(ev, bk[1], hEl.getAttribute("data-h").split(":")[1], !!hEl.closest("#bd-of-whand")); if (bd) { DRAG = bd; ev.preventDefault(); } return; }
 var wEl = ev.target.closest(".bd-of-wb");
 if (wEl && !hEl) { DRAG = { type: "el", id: wEl.getAttribute("data-wel"), from: wEl.getAttribute("data-wp"), x: ev.clientX, y: ev.clientY, moved: false }; return; }
 if (hEl && hEl.getAttribute("data-h") === "lmove:m" && loosePage()) {
@@ -2504,6 +2607,24 @@ return { pg: el.closest(".bd-of-list [data-pg]"), row: el.closest(".bd-of-list [
 }
 document.addEventListener("pointermove", function (ev) {
 if (!DRAG) return;
+if (DRAG.type === "blk") { var fb = $("bd-of-ftb"); if (fb) fb.hidden = true; }
+if (DRAG.type === "blk" && DRAG.kind !== "bmove") { blkMove(ev, DRAG); ev.preventDefault(); return; }
+if (DRAG.type === "blk") {
+if (!DRAG.moved && Math.abs(ev.clientX - DRAG.x) + Math.abs(ev.clientY - DRAG.y) < 8) return;
+if (!DRAG.moved) { DRAG.moved = true; DRAG.ghost = document.createElement("div"); DRAG.ghost.className = "bd-of-ghost"; var ga = elAny(DRAG.id); DRAG.ghost.textContent = ga ? WIRE_NAME[ga.e.type] || ga.e.type : "Block"; document.body.appendChild(DRAG.ghost); }
+DRAG.ghost.style.left = ev.clientX + "px";
+DRAG.ghost.style.top = ev.clientY + "px";
+document.querySelectorAll(".is-drop, .is-drop-a, .is-drop-b2").forEach(function (n) { n.classList.remove("is-drop", "is-drop-a", "is-drop-b2"); });
+var dl = $("bd-of-dropl");
+if (DRAG.win) {
+var ft = frameTarget(ev, DRAG.id), fr = $("bd-of-prev"), sc = fr.getBoundingClientRect().width / (fr.offsetWidth || 1);
+if (!dl) { dl = document.createElement("div"); dl.id = "bd-of-dropl"; dl.className = "bd-of-dropl"; $("bd-of-win").appendChild(dl); }
+if (ft) { var rr = ft.rect, yy = ft.ref ? (ft.after ? rr.bottom : rr.top) : rr.top; dl.style.cssText = ft.ref ? "left:" + (rr.left * sc).toFixed(1) + "px;top:" + (yy * sc - 1.5).toFixed(1) + "px;width:" + (rr.width * sc).toFixed(1) + "px;height:3px" : "left:" + (rr.left * sc).toFixed(1) + "px;top:" + (rr.top * sc).toFixed(1) + "px;width:" + (rr.width * sc).toFixed(1) + "px;height:" + (rr.height * sc).toFixed(1) + "px;opacity:.35"; }
+else dl.style.cssText = "display:none";
+} else { var wt0 = wireTarget(ev, DRAG.id); if (wt0) wt0.n.classList.add(wt0.ref ? (wt0.after ? "is-drop-a" : "is-drop-b2") : "is-drop"); }
+ev.preventDefault();
+return;
+}
 if (DRAG.type === "h" && DRAG.kind === "lmove") {
 var mv = V(), st0 = DRAG.start, bw0 = mv.w - st0.l - st0.r, bh0 = mv.h - st0.t - st0.b;
 var nl = Math.max(0, Math.min(mv.w - bw0, snapTo(st0.l + (ev.clientX - DRAG.x) / DRAG.t.s, mv.w, 0.25))), nt = Math.max(0, Math.min(mv.h - bh0, snapTo(st0.t + (ev.clientY - DRAG.y) / DRAG.t.s, mv.h, 0.25)));
@@ -2595,6 +2716,21 @@ function endDrag(ev) {
 if (!DRAG) return;
 var d = DRAG;
 DRAG = null;
+if (d.type === "blk") {
+if (d.ghost) d.ghost.remove();
+var dl = $("bd-of-dropl"); if (dl) dl.remove();
+document.querySelectorAll(".is-drop, .is-drop-a, .is-drop-b2").forEach(function (n) { n.classList.remove("is-drop", "is-drop-a", "is-drop-b2"); });
+EAT = true;
+setTimeout(function () { EAT = false; }, 0);
+if (d.kind === "bmove") {
+if (!d.moved) return;
+var tg = d.win ? frameTarget(ev, d.id) : wireTarget(ev, d.id);
+if (tg && moveBlock(d.id, d.pid, tg)) { if (tg.p !== U.p) pick(tg.p); U.el = d.id; var ma = elAny(d.id); say((ma ? WIRE_NAME[ma.e.type] || "Block" : "Block") + " moved" + (tg.p !== d.pid ? " to " + nameOf(page(tg.p)) : "")); }
+} else if (!d.first) E.changed();
+U.say = U.say || "";
+if (mode() === "window") restage(); else draw();
+return;
+}
 if (d.type === "h") { if (!d.first) E.changed(); U.say = ""; if (mode() === "window") restage(); draw(); return; }
 if (d.ghost) d.ghost.remove();
 EAT = true;

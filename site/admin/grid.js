@@ -1897,10 +1897,17 @@ var out = [];
 page.els.forEach(function (e) {
 var o = e.own;
 if (!o) return;
+/* A BLOCK'S OWN HEIGHT (Walid, 3 Dec: pictures, videos and code are made taller or shorter on the page): own.h px, own.hm on a phone (blank = the desktop height) */
+var H = phone ? (o.hm != null && o.hm !== "" ? o.hm : o.h) : o.h;
+H = H != null && H !== "" && +H > 0 ? Math.round(+H) : 0;
 var has = phone ? (o.xm != null || o.wm != null || o.x != null || o.w != null) : (o.x != null || o.w != null);
-if (!has) return;
-var p = effPlace(e, phone);
-out.push(".bd-flow > .bd-e-" + e.id + " {\n--x: " + p.x + ";\n--w: " + p.w + ";\n}");
+if (!has && !H) return;
+var p = effPlace(e, phone), sel = ".bd-flow > .bd-e-" + e.id;
+out.push(sel + " {\n--x: " + p.x + ";\n--w: " + p.w + ";" + (H ? "\nheight: " + H + "px;" : "") + "\n}");
+if (!H) return;
+if (e.type === "image") out.push(sel + " {\ndisplay: flex;\nflex-direction: column;\n}\n" + sel + " img {\nflex: 1;\nmin-height: 0;\nheight: 100%;\nobject-fit: " + (e.props && e.props.fit === "cover" ? "cover" : "contain") + ";\n}");
+else if (e.type === "embed") out.push(sel + " {\naspect-ratio: auto;\n}");
+else out.push(sel + " {\noverflow: auto;\n}");
 });
 return out.join("\n");
 }
@@ -5881,7 +5888,7 @@ m.classList.add("is-warn");
 
 /* SAVING — DRAFT LIVES IN THIS BROWSER UNTIL YOU PUBLISH */
 /* THE COLOUR OF THIS BUILD — CHANGES WITH EVERY RELEASE, SO A REFRESH SHOWS WHETHER THE NEWEST EDITOR LOADED */
-var BD_BUILD = "#155e75";
+var BD_BUILD = "#6d28d9";
 function setStatus(text, warn) {
 S.status = text;
 S.statusWarn = !!warn;
