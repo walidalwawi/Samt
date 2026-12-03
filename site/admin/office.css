@@ -3964,18 +3964,16 @@ opacity: 0.55;
 .bd-of-u.is-hid {
 opacity: 0.3;
 }
-/* SOLID FOR LOOKING: a small five-dot track in the view bar */
+/* SOLID PAPER FOR LOOKING: one switch in the view bar, there only in Flat and Isolate (its place kept, so nothing beside it moves) */
 .bd-of-head .bd-of-solid {
 flex: none;
 margin-right: var(--of-s2);
 }
-.bd-of-head .bd-of-solid button {
-min-width: 28px;
-padding: 0 6px;
+.bd-of-head:not(.is-fi) .bd-of-solid {
+visibility: hidden;
 }
-.bd-of-head .bd-of-solid button i {
-width: 12px;
-height: 12px;
+.bd-of-head .bd-of-solid button {
+min-width: 40px;
 }
 /* THE TIMELINE'S HEAD SITS LEVEL WITH THE VIEW BUTTONS (note 53) */
 html.is-th-draw .bd-of-app > .bd-of-side > .bd-of-thead {
@@ -4014,6 +4012,24 @@ border: 0;
 border-radius: inherit;
 clip-path: inset(0 100% 0 0);
 pointer-events: none;
+}
+
+/* TABS: AN ICON, AND ITS NAME ONLY WHEN CHOSEN (DESIGN.md §4) · the tools tabs and the site tabs everywhere, the view bar on a phone (on a wider screen it keeps its words) */
+.bd-of-tn {
+display: none;
+}
+.bd-of-stabs .bd-of-seg button.is-on .bd-of-tn {
+display: inline;
+margin-left: var(--of-s1);
+}
+html body .bd-of-app .bd-of-stabs .bd-of-seg button.is-on {
+flex: 2 1 auto;
+}
+html body .bd-of-app .bd-of-ttabs button:not(.is-on) > span {
+display: none;
+}
+.bd-of-vseg .bd-of-vi {
+display: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -4200,6 +4216,19 @@ min-width: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
+/* THE VIEW BAR ON A PHONE: ICONS, THE CHOSEN VIEW ALSO NAMED */
+html body .bd-of-app .bd-of-vseg .bd-of-vi {
+display: inline-flex;
+}
+html body .bd-of-app .bd-of-vseg button:not(.is-on) .bd-of-vl {
+display: none;
+}
+html body .bd-of-app .bd-of-vseg button {
+flex: 1 1 auto;
+}
+html body .bd-of-app .bd-of-vseg button.is-on {
+flex: 2 1 auto;
+}
 /* THE MAP TAKES ALL THE ROOM LEFT UNDER THE VIEW BAR, DOWN TO THE TOOLS SHEET'S HANDLE (Walid, 3 Dec: use the whole phone) */
 .bd-of-app:not(.is-tl) > .bd-of-main {
 display: flex;
@@ -4235,10 +4264,6 @@ padding: 0 8px;
 html body .bd-of-head .bd-of-solid {
 order: 3;
 margin-left: auto;
-}
-html body .bd-of-head .bd-of-solid button {
-min-width: 24px;
-padding: 0 4px;
 }
 .bd-of-mbtns button {
 padding: 0 var(--of-s2);

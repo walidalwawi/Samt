@@ -81,9 +81,12 @@ function appCls() { return "bd-of-app is-" + mode() + (U.tl ? " is-tl" : "") + (
 function sheetUp(on) { U.sh = !!on; var a = $("bd-of-app"); if (a) a.className = appCls(); var t = $("bd-of-tools"); if (t) t.style.transform = ""; if ($("bd-of-head")) heads(); }
 /* VIEWING ONLY (Walid, notes 51 / 52): a sheet or a page underneath can be hidden from the map and the window (U.hid), and the paper made solid for looking (U.solid 0 – 100). Nothing of it is saved into the site */
 function hidden(id) { return !!(U.hid && U.hid[id]); }
-function seeV(see) { var f = 1 - (U.solid || 0) / 100; var v = see == null || see === "" ? E.SHEET_DEFAULTS.alpha : +see; return v * f; }
+/* SOLID PAPER (Walid, 3 Dec): one switch, for looking only, and only in Flat and Isolate; Window and the cover always show the paper as made */
+function flatIso() { return !U.homev && U.r >= 50 && U.r < 250; }
+function solidNow() { return U.solid && flatIso() ? 100 : 0; }
+function seeV(see) { var f = 1 - solidNow() / 100; var v = see == null || see === "" ? E.SHEET_DEFAULTS.alpha : +see; return v * f; }
 function viewCSS() {
-var css = "", a = (U.solid || 0) / 100, hex = function (c) { return /^#[0-9a-f]{6}$/i.test(String(c || "")) ? c : "#ffffff"; };
+var css = "", a = 0, hex = function (c) { return /^#[0-9a-f]{6}$/i.test(String(c || "")) ? c : "#ffffff"; };
 K().forEach(function (k) {
 if (hidden(k.id)) { css += '.bd-ly-k[data-k="' + k.id + '"]{visibility:hidden !important}'; return; }
 if (a > 0) css += '.bd-ly-k[data-k="' + k.id + '"] .bd-ly-paper{box-shadow:inset 0 0 0 99999px ' + rgba(hex(k.color), a) + ' !important}.bd-ly-k[data-k="' + k.id + '"] .bd-ly-blur{opacity:' + (1 - a).toFixed(2) + '}';
@@ -271,12 +274,12 @@ var EYE_SVG = MS("visibility");
 var PEN_SVG = MS("edit");
 var BOOK_SVG = MS("menu_book");
 /* SOLID FOR LOOKING (note 52): five dots, see-through as made → solid paper; the map and the window only */
-function solidHTML() { var v = U.solid || 0, h = ""; [0, 25, 50, 75, 100].forEach(function (x, i) { h += '<button data-do="solid" data-v="' + x + '"' + (x === v ? ' class="is-on"' : "") + ' aria-label="Paper ' + (i === 0 ? "as made" : i === 4 ? "solid" : x + "% solid") + '" title="' + (i === 0 ? "Paper as made" : i === 4 ? "Solid paper" : x + "% solid") + '"><i style="--of-dot:' + x + '%"></i></button>'; }); return '<div class="bd-of-seg bd-of-dots5 bd-of-solid" role="group" aria-label="See-through on the map">' + h + "</div>"; }
+function solidHTML() { return '<div class="bd-of-seg is-icons bd-of-solid"><button data-do="solid"' + (U.solid ? ' class="is-on" aria-pressed="true"' : ' aria-pressed="false"') + ' aria-label="Solid paper" title="Solid paper">' + MS("opacity") + "</button></div>"; }
 function headHTML() {
 return '<div class="bd-of-views" id="bd-of-views"><div class="bd-of-vseg' + (U.tl ? " is-tl" : "") + '" id="bd-of-vseg"><i class="bd-of-vpill" id="bd-of-vpill"></i>' +
-'<button data-do="st" data-v="explode">Explode</button><button data-do="st" data-v="flat">Flat</button><button data-do="st" data-v="isolate">Isolate</button><button data-do="st" data-v="win-edit">Window</button>' +
+[["explode", "Explode", "layers"], ["flat", "Flat", "grid_view"], ["isolate", "Isolate", "center_focus_strong"], ["win-edit", "Window", "web_asset"]].map(function (x) { return '<button data-do="st" data-v="' + x[0] + '" aria-label="' + x[1] + '"><span class="bd-of-vi">' + MS(x[2]) + '</span><span class="bd-of-vl">' + x[1] + "</span></button>"; }).join("") +
 '<button class="is-ico is-join" data-do="st" data-v="win-view" aria-label="Look at the window" title="Look">' + EYE_SVG + "</button>" +
-'<button data-do="st" data-v="cover-view">' + BOOK_SVG + "Cover</button>" +
+'<button data-do="st" data-v="cover-view" aria-label="Cover">' + BOOK_SVG + '<span class="bd-of-vl">Cover</span></button>' +
 '<button class="is-ico is-join" data-do="st" data-v="cover-edit" aria-label="Choose the cover" title="Choose the cover">' + PEN_SVG + "</button>" +
 '</div><div class="bd-of-vrail" id="bd-of-vrail" aria-label="Slide between views"><div class="bd-of-vticks" id="bd-of-vticks"></div><i class="bd-of-vtri" id="bd-of-vtri"></i></div></div>' +
 (U.homev && U.homeEdit ? '<div class="bd-of-seg bd-of-vsave"><button class="is-on" data-do="home-yes">Save cover</button></div>' : "") +
@@ -321,7 +324,7 @@ if (t && !t.bdDone) { t.innerHTML = p.map(function (x) { return '<span style="le
 var s = stNow(), x = U.homev || U.r >= 300 ? p[VST.indexOf(s)] : p[0] + (U.r / 300) * (p[3] - p[0]);
 if (!U.homev && U.r < 300) { var f = U.r / 100, a = Math.floor(f), b = Math.min(3, a + 1); x = p[a] + (f - a) * (p[b] - p[a]); }
 vdraw(x);
-var hd = $("bd-of-head"); if (hd) { hd.classList.toggle("is-eye", s === "win-view"); hd.classList.toggle("is-home", !!U.homev); }
+var hd = $("bd-of-head"); if (hd) { hd.classList.toggle("is-fi", flatIso()); hd.classList.toggle("is-eye", s === "win-view"); hd.classList.toggle("is-home", !!U.homev); }
 }
 /* GO TO ONE OF THE SEVEN */
 function stGo(s, live) {
@@ -387,7 +390,9 @@ function actsHTML() {
 var st = '<span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + "</span>";
 return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button><button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard-yes" data-hold="discard changes"' + (E.hasDraft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (E.hasDraft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
 }
-function heads() { vforget(); $("bd-of-head").innerHTML = headHTML(); $("bd-of-head").classList.toggle("is-home", !!U.homev); rulerSync(); var mp = $("bd-of-map"); if (mp) mp.classList.toggle("is-homeedit", !!U.homev && !!U.homeEdit); $("bd-of-head").classList.toggle("is-homeedit", !!U.homev && !!U.homeEdit); var a = $("bd-of-acts"); if (a) a.innerHTML = actsHTML(); if (window.bdNtBtn) window.bdNtBtn(); }
+/* A VIEW BUTTON THAT CHANGES WIDTH (its name shown when chosen, an icon font arriving) is measured again */
+var VRO = window.ResizeObserver ? new ResizeObserver(function () { if (VDRAG && VDRAG.moved) return; vforget(); vbarSync(); }) : null;
+function heads() { vforget(); $("bd-of-head").innerHTML = headHTML(); if (VRO) { VRO.disconnect(); document.querySelectorAll("#bd-of-vseg > button").forEach(function (b) { VRO.observe(b); }); } $("bd-of-head").classList.toggle("is-home", !!U.homev); rulerSync(); var mp = $("bd-of-map"); if (mp) mp.classList.toggle("is-homeedit", !!U.homev && !!U.homeEdit); $("bd-of-head").classList.toggle("is-homeedit", !!U.homev && !!U.homeEdit); var a = $("bd-of-acts"); if (a) a.innerHTML = actsHTML(); if (window.bdNtBtn) window.bdNtBtn(); }
 function drawList() { var n = $("bd-of-list"); if (n) { var k = n.scrollTop; n.innerHTML = listHTML(); n.scrollTop = k; fitLabels(); } }
 function drawTabs() { var n = $("bd-of-tabs"); if (n) n.innerHTML = ""; }
 function drawBar() { var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; n.innerHTML = U.pop ? sitePanelHTML(curSite()) : barHTML(); if (U.pop) n.scrollTop = k; } drawTabs(); drawSite(); }
@@ -1043,7 +1048,7 @@ function F(label, inner, cls) { return '<div class="bd-of-f' + (cls ? " " + cls 
 /* ICONS ARE ALWAYS GOOGLE MATERIAL SYMBOLS (DESIGN.md); an icon button keeps its word as aria-label and title */
 /* ICONS (DESIGN.md §4): a BD icon when the library has one, a Google Material Symbol for everything else; both drawn at the same size and line weight */
 function MS(n) { if (BDI[n] && window.BD_ICONS && window.BD_ICONS[BDI[n]]) return '<bd-icon class="bd-of-ic is-bd" name="' + BDI[n] + '" aria-hidden="true"></bd-icon>'; return '<span class="bd-of-ic" aria-hidden="true">' + n + "</span>"; }
-function seg(act, cur, opts) { var ic = opts.some(function (o) { return o[2]; }); return '<div class="bd-of-seg' + (ic ? " is-icons" : "") + '">' + opts.map(function (o) { return '<button data-do="' + act + '" data-v="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) ? ' class="is-on"' : "") + (o[2] ? ' aria-label="' + esc(o[1]) + '" title="' + esc(o[1]) + '">' + MS(o[2]) : ">" + esc(o[1])) + "</button>"; }).join("") + "</div>"; }
+function seg(act, cur, opts) { var ic = opts.some(function (o) { return o[2]; }); return '<div class="bd-of-seg' + (ic ? " is-icons" : "") + '">' + opts.map(function (o) { return '<button data-do="' + act + '" data-v="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) ? ' class="is-on"' : "") + (o[2] ? ' aria-label="' + esc(o[1]) + '" title="' + esc(o[1]) + '">' + MS(o[2]) + '<span class="bd-of-tn">' + esc(o[1]) + "</span>" : ">" + esc(o[1])) + "</button>"; }).join("") + "</div>"; }
 function txt(set, v, ph, wide) { return '<input type="text" class="bd-of-in' + (wide ? " is-wide" : "") + '" data-set="' + set + '" value="' + esc(v) + '" placeholder="' + esc(ph || "") + '">'; }
 function num(set, v, ph) { return '<input type="text" inputmode="decimal" class="bd-of-in is-num" data-set="' + set + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(ph || "") + '">'; }
 function nameField(kind, set, v) { return '<div class="bd-of-f"><input type="text" class="bd-of-in is-name" data-set="' + set + '" value="' + esc(v) + '" placeholder="Name" aria-label="' + esc(kind) + ' name"></div>'; }
@@ -2009,7 +2014,7 @@ key: function () { var v = ($("bd-of-key").value || "").trim(); if (!v) return; 
 msite: function () { U.pop = true; U.sh = true; U.tl = false; draw(); },
 tl: function () { U.tl = !U.tl; if (U.tl) U.sh = false; $("bd-of-app").className = appCls(); heads(); if (U.tl) { drawList(); centreList(); } else drawMap(); },
 hide: function (v) { U.hid = U.hid || {}; if (U.hid[v]) delete U.hid[v]; else U.hid[v] = 1; keepUI(); drawList(); drawMap(); viewApply(); },
-solid: function (v) { U.solid = +v || 0; keepUI(); heads(); drawMap(); viewApply(); },
+solid: function () { U.solid = U.solid ? 0 : 100; keepUI(); heads(); drawMap(); },
 wel: function (v) { var a = v.split("|"); if (a[0] !== U.p || skOn()) pick(a[0]); U.el = a[1]; U.item = -1; U.confirm = ""; U.linking = false; U.ttab = U.ttab || ""; draw(); },
 "site-go": function (v) { if (E.REPO && E.REPO.repo === v) { U.pop = false; return draw(); } try { E.saveNow && E.saveNow(); localStorage.setItem(SITE, v); } catch (err) {} location.reload(); },
 homev: function () { U.homev = !U.homev; U.homeEdit = false; U.confirm = ""; keepUI(); heads(); if (mode() === "window") { var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); } else animTo(300); },
