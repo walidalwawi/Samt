@@ -60,7 +60,8 @@ The tools panel is one black label made of joined panels, after a shipping stick
 - **Controls:** a white 1 px outline with a **3 px corner** (buttons, swatches, tiles, the cover). The chosen one is filled white with black text. Fields are a single underline.
 - **Following** reads as an underlined grey word (Sheet / Site / All …) and a dimmed control; own reads white.
 - **Red** only for remove, delete and dissolve, as an outline.
-- Sliders: a white line and a small square knob.
+- **Gauges (4 Dec).** A number is a gauge: a small mono name, the number large (28 px), and beside it a thin upright bar with a tick at its value. Gauges sit two to a row. Drag anywhere on a gauge, up or down, to change it; the number can still be typed. Padding (Top, Right, Bottom, Left) and the Edge numbers (Corners, Line thickness, Shadow size and strength) are gauges.
+- **A setting between two ends is one wide bar** (Tracing, Speed): it fills up to its value, the number sits inside it, the two ends are named under it.
 - **Related tools share one panel (4 Dec).** Inside a panel the fields lie flat with a hairline between them.
   - Sheet, page, post: (1) the look: Tracing, Colour, Decoration, Edge and Padding, the same panel on every sheet and page; on a page each field carries its Sheet / Own toggle. (2) where it sits and how it behaves: Columns, Type, Title at the top (sheet: Pinned). (3) a blog's own settings. (4) its details: Description, Address. Delete or Dissolve stays alone, last.
   - Site: one panel per heading: Text, Headings, Links, Colours, Frame, Pages, Motion, Vault.

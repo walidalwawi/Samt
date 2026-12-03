@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#00B8D4";
+var OF_BUILD = "#FFD600";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1127,11 +1127,12 @@ var on = own || !!OWNED[ownKey(act, key)];
 return '<button class="bd-of-src' + (on ? " is-own" : "") + '" data-do="src" data-v="' + (own ? 2 : on ? 1 : 0) + "|" + act + "|" + esc(key) + '" aria-pressed="' + on + '" title="' + (on ? "Follow " + esc(from) + " again" : "Set its own") + '">' + (on ? "Own" : esc(from)) + "</button>";
 }
 function FT(label, tag, inner, cls) { var off = /^<button class="bd-of-src"/.test(tag || ""); return '<div class="bd-of-f' + (cls ? " " + cls : "") + (off ? " is-follow" : "") + '"><label class="has-src"><span>' + label + "</span>" + (tag || "") + "</label>" + inner + "</div>"; }
-/* A SETTING BETWEEN TWO ENDS IS A SLIDER (Walid's note 56, 3 Dec; was five dots): its line fills up to the knob, the two ends are named under it */
+/* A SETTING BETWEEN TWO ENDS IS A WIDE BAR (4 Dec; was a line and a knob): it fills up to its value, the number sits inside it, the two ends are named under it */
 function slider(set, lo, hi, v, label, a, b, step) {
 var at = Math.max(lo, Math.min(hi, isNaN(+v) || v === "" || v == null ? lo : +v));
-return '<input type="range" class="bd-of-rng" data-set="' + set + '" min="' + lo + '" max="' + hi + '" step="' + (step || 1) + '" value="' + at + '" aria-label="' + esc(label) + '" style="--of-at:' + Math.round((at - lo) / (hi - lo) * 100) + '%"><div class="bd-of-ends"><span>' + esc(a) + "</span><span>" + esc(b) + "</span></div>";
+return '<div class="bd-of-meter" style="--of-at:' + Math.round((at - lo) / (hi - lo) * 100) + '%"><b class="bd-of-mv">' + at + '</b><input type="range" class="bd-of-rng" data-set="' + set + '" min="' + lo + '" max="' + hi + '" step="' + (step || 1) + '" value="' + at + '" aria-label="' + esc(label) + '"></div><div class="bd-of-ends"><span>' + esc(a) + "</span><span>" + esc(b) + "</span></div>";
 }
+
 function styleFields(look, src) {
 var h = "", t = function (k) { return src ? src(k) : ""; };
 h += FT("Tracing", t("thick"), slider("look.thick", 0, 100, look.thick, "Tracing", "see-through", "solid", 5));
@@ -1159,9 +1160,9 @@ var has = { shape: l.edge === "stamp", line: l.line, corners: parseFloat(l.radiu
 var h = '<div class="bd-of-seg">' + ETABS.map(function (x) { return '<button data-do="etab" data-v="' + x[0] + '" class="' + (t === x[0] ? "is-on" : "") + (has[x[0]] ? " has-v" : "") + '">' + x[1] + "</button>"; }).join("") + "</div>";
 var sub = "";
 if (t === "shape") sub = seg("look.edge", l.edge, [["", "Straight"], ["stamp", "Stamp"]]);
-if (t === "line") sub = seg("look.line", l.line ? "1" : "0", [["0", "Off"], ["1", "On"]]) + (l.line ? '<input type="color" class="bd-of-pick" data-set="look.lineColor" value="' + (/^#[0-9a-f]{6}$/i.test(l.lineColor) ? l.lineColor : "#111111") + '" aria-label="Line colour">' + num("look.lineSize", l.lineSize, "1 px") : "");
-if (t === "corners") sub = num("look.radius", l.radius, "0 px");
-if (t === "shadow") sub = seg("look.shadow", sh, [["none", "None"], ["soft", "Soft"]]) + (l.shadow !== "none" ? num("look.shadowSize", l.shadowSize, (l.card ? 50 : 28) + " px") + num("look.shadowA", l.shadowA, (l.card ? 12 : 16) + " %") : "");
+if (t === "line") sub = seg("look.line", l.line ? "1" : "0", [["0", "Off"], ["1", "On"]]) + (l.line ? '<input type="color" class="bd-of-pick" data-set="look.lineColor" value="' + (/^#[0-9a-f]{6}$/i.test(l.lineColor) ? l.lineColor : "#111111") + '" aria-label="Line colour">' + '<div class="bd-of-gs">' + gnum("Thickness", "look.lineSize", l.lineSize, "1", 12) + "</div>" : "");
+if (t === "corners") sub = '<div class="bd-of-gs">' + gnum("Corners", "look.radius", l.radius, "0", 60) + "</div>";
+if (t === "shadow") sub = seg("look.shadow", sh, [["none", "None"], ["soft", "Soft"]]) + (l.shadow !== "none" ? '<div class="bd-of-gs">' + gnum("Size", "look.shadowSize", l.shadowSize, l.card ? 50 : 28, 100) + gnum("Strength", "look.shadowA", l.shadowA, l.card ? 12 : 16, 60) + "</div>" : "");
 return FT("Edge", tag || "", '<div class="bd-of-edge">' + h + sub + "</div>");
 }
 function confirmBtn(key, label, yes) { return '<div class="bd-of-chips"><button class="bd-of-chip is-quiet is-red" data-do="' + yes + '" data-hold="' + esc(label.toLowerCase()) + '">' + label + "</button></div>"; }
@@ -1268,13 +1269,19 @@ return h + (own && p.colset ? colsCtl("page", p.colset) : "");
 }
 /* PADDING: SPACE INSIDE THE PAGE (page.box pt/pr/pb/pl: a number = px, 10% = of the window) OR INSIDE THE SHEET'S PAPER (sheet box p*, px); ON A PHONE A BLANK FOLLOWS THE DESKTOP */
 /* SPACE (Walid, 1 Dec): THE PAPER DRAWN WITH ITS FOUR SIDES; EACH NUMBER IS TYPED, OR DRAGGED UP / DOWN WITH A FINGER */
+/* A NUMBER IS A GAUGE (Walid's picture, 4 Dec): a small name, the number large, and beside it a thin upright bar with a tick at its value. The whole gauge is dragged up and down to change it (SCRUB); the number can still be typed */
+var GMAX = 120;
+function gat(v, max) { return Math.max(0, Math.min(100, Math.round((parseFloat(v) || 0) / (max || GMAX) * 100))); }
+function gcell(name, input, v, max) { return '<div class="bd-of-g" data-gmax="' + (max || GMAX) + '" style="--of-at:' + gat(v, max) + '%"><span class="bd-of-gl">' + esc(name) + "</span>" + input + '<i class="bd-of-gv" aria-hidden="true"></i></div>'; }
+function gnum(name, set, v, ph, max) { return gcell(name, '<input type="text" inputmode="decimal" class="bd-of-in bd-of-boxn' + (v != null && v !== "" ? " is-own" : "") + '" data-set="' + set + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(parseFloat(ph) || 0) + '" aria-label="' + esc(name) + '">', v == null || v === "" ? ph : v, max); }
 function padFields(root, b, tag, inner, pre) {
 var ph = phone(), M = ph ? "M" : "", P = pre || "p";
 var n = function (x) {
 var key = P + x[0] + M, dv = b[P + x[0]];
-return '<input type="text" inputmode="decimal" class="bd-of-in bd-of-boxn is-' + x[0] + ((b[key] != null && b[key] !== "") ? " is-own" : "") + '" data-set="' + root + "." + key + '" value="' + esc(b[key] == null ? "" : b[key]) + '" placeholder="' + esc(ph && dv != null && dv !== "" ? dv : "0") + '" aria-label="' + x[1] + (P === "m" ? " margin" : " padding") + '">';
+var pv = ph && dv != null && dv !== "" ? dv : "0";
+return gcell(x[1], '<input type="text" inputmode="decimal" class="bd-of-in bd-of-boxn is-' + x[0] + ((b[key] != null && b[key] !== "") ? " is-own" : "") + '" data-set="' + root + "." + key + '" value="' + esc(b[key] == null ? "" : b[key]) + '" placeholder="' + esc(pv) + '" aria-label="' + x[1] + (P === "m" ? " margin" : " padding") + '">', b[key] == null || b[key] === "" ? pv : b[key], 120);
 };
-var h = '<div class="bd-of-boxd' + (P === "m" ? " is-m" : "") + '"><span class="bd-of-boxcap">' + esc(inner || "Paper") + '</span><div class="bd-of-boxc">' + (P === "m" ? "Page" : "Content") + "</div>" + [["t", "Top"], ["r", "Right"], ["b", "Bottom"], ["l", "Left"]].map(n).join("") + "</div>";
+var h = '<div class="bd-of-gs">' + [["t", "Top"], ["r", "Right"], ["b", "Bottom"], ["l", "Left"]].map(n).join("") + "</div>";
 return FT((P === "m" ? "Margins · " : "Padding · ") + (ph ? "phone" : "desktop"), tag || "", h);
 }
 /* A LOOSE PAGE (on no sheet) LIES ON THE SITE'S BACKDROP: ITS MARGINS MAKE IT ANY SIZE, THE BACKDROP COLOUR SHOWS AROUND IT */
@@ -2733,7 +2740,8 @@ var t = ev.target;
 if (!E) return;
 if (!t.hasAttribute("data-set") || t.tagName === "SELECT") return;
 var key = t.getAttribute("data-set");
-if (t.type === "range") t.style.setProperty("--of-at", Math.round((t.value - t.min) / (t.max - t.min) * 100) + "%");
+if (t.type === "range") { var mt = t.closest(".bd-of-meter") || t; mt.style.setProperty("--of-at", Math.round((t.value - t.min) / (t.max - t.min) * 100) + "%"); var mv = mt.querySelector(".bd-of-mv"); if (mv) mv.textContent = t.value; }
+if (t.classList.contains("bd-of-boxn")) { var tg = t.closest(".bd-of-g"); if (tg) tg.style.setProperty("--of-at", gat(t.value === "" ? t.placeholder : t.value, +tg.getAttribute("data-gmax")) + "%"); }
 typed(key, function () { setPath(key, t.value); });
 if (/^(look\.|sheet\.name|page\.title|page\.h1|site\.name)/.test(key)) { drawList(); if (mode() !== "window") drawMap(); if (/name|title|h1/.test(key)) drawSite(); }
 });
@@ -2757,7 +2765,7 @@ document.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && e
 document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && U.placing) { U.placing = ""; drawBar(); } });
 /* SPACE: A NUMBER IN THE PADDING DRAWING IS DRAGGED UP (more) OR DOWN (less), 1 px A STEP; A TAP STILL TYPES */
 var SCRUB = null;
-document.addEventListener("pointerdown", function (ev) { var n = ev.target.closest(".bd-of-boxn"); if (!n || !E) return; SCRUB = { n: n, y: ev.clientY, v0: parseFloat(n.value) || parseFloat(n.placeholder) || 0, on: false }; }, true);
+document.addEventListener("pointerdown", function (ev) { var g = ev.target.closest(".bd-of-g"), n = g ? g.querySelector(".bd-of-boxn") : ev.target.closest(".bd-of-boxn"); if (!n || !E) return; SCRUB = { n: n, y: ev.clientY, v0: parseFloat(n.value) || parseFloat(n.placeholder) || 0, on: false }; }, true);
 document.addEventListener("pointermove", function (ev) {
 if (!SCRUB) return;
 var dy = SCRUB.y - ev.clientY;
@@ -2767,6 +2775,7 @@ ev.preventDefault();
 var n = SCRUB.n, v = Math.max(0, Math.round(SCRUB.v0 + dy / 3)), k = n.getAttribute("data-set");
 n.value = String(v);
 n.classList.add("is-own");
+var gg = n.closest(".bd-of-g"); if (gg) gg.style.setProperty("--of-at", gat(v, +gg.getAttribute("data-gmax")) + "%");
 typed(k, function () { setPath(k, String(v)); });
 say(n.getAttribute("aria-label") + " · " + v + " px");
 }, { passive: false });

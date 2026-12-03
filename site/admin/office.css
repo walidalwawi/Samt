@@ -4244,6 +4244,110 @@ html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card > .bd-of-trio + .bd-of-
 padding-top: 8px;
 border-top: 1px solid var(--of-line);
 }
+/* GAUGES (Walid's picture, 4 Dec): numbers two to a row, each a small name, a large number and a thin upright bar with a tick; a setting between two ends is one wide bar with its number inside */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 16px 12px;
+width: 100%;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-g {
+position: relative;
+display: grid;
+grid-template-columns: minmax(0, 1fr) 20px;
+grid-template-rows: 16px var(--of-ctl);
+column-gap: 8px;
+row-gap: 4px;
+touch-action: none;
+cursor: ns-resize;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gl {
+grid-column: 1;
+grid-row: 1;
+font: 400 12px / 16px var(--of-mono);
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(--of-mute);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-g .bd-of-in.bd-of-boxn {
+position: static;
+grid-column: 1;
+grid-row: 2;
+min-height: 0;
+width: 100%;
+height: var(--of-ctl);
+padding: 0;
+border: 0;
+border-radius: 0;
+background: none;
+box-shadow: none;
+text-align: left;
+font: 400 28px / 1 Inter, sans-serif;
+letter-spacing: -0.02em;
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-g .bd-of-in.bd-of-boxn.is-drag {
+background: none;
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gv {
+position: relative;
+grid-column: 2;
+grid-row: 1 / span 2;
+justify-self: center;
+width: 8px;
+border-radius: 4px;
+background: linear-gradient(to bottom, var(--of-ink), var(--of-line));
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gv::after {
+content: "";
+position: absolute;
+left: -6px;
+right: -6px;
+top: calc(100% - var(--of-at, 0%));
+height: 2px;
+margin-top: -1px;
+background: var(--of-ink);
+box-shadow: 0 0 0 2px #111110;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-meter {
+position: relative;
+height: 48px;
+border-radius: 8px;
+background: var(--of-line);
+overflow: hidden;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-meter::before {
+content: "";
+position: absolute;
+left: 0;
+top: 0;
+bottom: 0;
+width: var(--of-at, 0%);
+border-radius: 8px;
+background: linear-gradient(to right, #8e8b84, var(--of-ink));
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mv {
+position: absolute;
+left: 12px;
+top: 0;
+bottom: 0;
+display: flex;
+align-items: center;
+font: 400 28px / 1 Inter, sans-serif;
+letter-spacing: -0.02em;
+color: #f4f2ec;
+mix-blend-mode: difference;
+pointer-events: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-meter input.bd-of-rng {
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+opacity: 0;
+cursor: ew-resize;
+}
 /* TABS: AN ICON, AND ITS NAME ONLY WHEN CHOSEN (DESIGN.md §4) · the tools tabs and the site tabs everywhere, the view bar on a phone (on a wider screen it keeps its words) */
 .bd-of-tn {
 display: none;

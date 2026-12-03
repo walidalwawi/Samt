@@ -166,7 +166,7 @@ if(iconly&&Math.abs(r.width-r.height)>E&&Math.abs(h-T.ctl)<=E)add('R6',e,'icon b
 /* type and weight on every text leaf */
 const W=new Map();ALLV.forEach(e=>{if(!hasText(e))return;const s=st(e),f=parseFloat(s.fontSize),w=s.fontWeight;W.set(w,(W.get(w)||0)+1);
 const okf=T.f.some(x=>Math.abs(x-f)<=0.05)||f===16&&e.matches('input,select,textarea'); /* fields are 16 on every screen (DESIGN.md §2) */
-if(!okf)add('R6',e,'type '+f1(f)+' (sizes '+T.f.join('/')+')');});
+if(!okf&&(C.sizes||[]).some(z=>Math.abs(f-z)<=E))return;if(!okf)add('R6',e,'type '+f1(f)+' (sizes '+T.f.join('/')+')');});
 const wt=st(document.body).fontWeight;ALLV.forEach(e=>{if(!hasText(e))return;const w=st(e).fontWeight;if(w!==wt&&!(C.weights||[]).map(String).includes(w))add('R6',e,'weight '+w+' (the one weight is '+wt+') "'+e.textContent.trim().slice(0,20)+'"');});
 /* corners */
 ALLV.forEach(e=>{if(!painted(e))return;const s=st(e),r=rc(e),rad=parseFloat(s.borderTopLeftRadius)||0;if(rad<=E)return;
