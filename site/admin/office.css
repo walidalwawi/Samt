@@ -3796,11 +3796,11 @@ height: 78dvh;
 margin: 0;
 padding: 0 12px calc(16px + env(safe-area-inset-bottom));
 border-radius: var(--of-sr) var(--of-sr) 0 0;
-background: rgba(244, 244, 244, 0.97);
+background: #f4f4f4;
 box-shadow: 0 -8px 28px rgba(20, 20, 20, 0.14);
-overflow-y: auto;
-overscroll-behavior: contain;
--webkit-overflow-scrolling: touch;
+display: flex;
+flex-direction: column;
+overflow: hidden;
 transform: translateY(calc(100% - 44px));
 transition: transform 0.3s var(--of-ease);
 }
@@ -3821,6 +3821,26 @@ margin: 0 -12px;
 background: inherit;
 touch-action: none;
 cursor: grab;
+}
+/* THE SHEET'S PARTS: the handle on top, the tools scroll in the middle, the site switch and Live · Undo · Publish stay at its foot (nothing overlaps, the foot never jumps between tabs) */
+html body .bd-of-app .bd-of-tools > .bd-of-panel {
+order: 1;
+flex: 1 1 0;
+min-height: 0;
+overflow-y: auto;
+overscroll-behavior: contain;
+-webkit-overflow-scrolling: touch;
+}
+html body .bd-of-app .bd-of-tools > .bd-of-swap {
+order: 2;
+flex: none;
+margin: var(--of-s2) 0 0;
+}
+html body .bd-of-app .bd-of-tools > .bd-of-acts {
+order: 3;
+flex: none;
+margin: var(--of-s2) 0 0;
+border-radius: var(--of-sr);
 }
 .bd-of-grab i {
 width: 40px;
@@ -3977,9 +3997,7 @@ padding: 0 12px 16px;
 .bd-of-acts {
 margin: 0 0 10px;
 }
-.bd-of-panel {
-flex: none;
-}
+
 .bd-of-bar {
 flex: none;
 overflow: visible;

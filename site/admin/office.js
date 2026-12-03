@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FFD600";
+var OF_BUILD = "#FF0000";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -401,7 +401,7 @@ var st = '<span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + "
 return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button><button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard-yes" data-hold="discard changes"' + (draft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (draft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
 }
 /* A VIEW BUTTON THAT CHANGES WIDTH (its name shown when chosen, an icon font arriving) is measured again */
-var VRO = window.ResizeObserver ? new ResizeObserver(function () { if (VDRAG && VDRAG.moved) return; vforget(); vbarSync(); }) : null;
+var VRO = window.ResizeObserver ? new ResizeObserver(function () { if (VDRAG && VDRAG.moved) return; vforget(); vbarSync(true); }) : null;
 function heads() {
 var hd = $("bd-of-head");
 if (put(hd, headHTML())) { vforget(); if (VRO) { VRO.disconnect(); document.querySelectorAll("#bd-of-vseg > button").forEach(function (b) { VRO.observe(b); }); } }
@@ -414,7 +414,10 @@ if (put($("bd-of-acts"), actsHTML()) && window.bdNtBtn) window.bdNtBtn();
 }
 function drawList() { var n = $("bd-of-list"); if (n && put(n, listHTML())) fitLabels(); }
 /* A BLOCK TAPPED ON THE PAGE TAKES THE TOOLS FROM THE SITE (the site is chosen on load) */
-function drawBar() { if (U.pop && U.el) U.pop = false; var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; n.innerHTML = U.pop ? sitePanelHTML(curSite()) : barHTML(); if (U.pop) n.scrollTop = k; } drawSite(); }
+/* NEW TOOLS START AT THEIR TOP: when what the tools edit changes (another sheet, page, block, or the site) their scroll goes back to the start */
+var BARFOR = "";
+function barTop() { var k = [U.pop ? "site" : "", U.k, U.p, U.el, U.sk ? 1 : 0, U.tab].join("|"); if (k === BARFOR) return; BARFOR = k; var b = $("bd-of-bar"), pn = b && b.parentNode; if (b) b.scrollTop = 0; if (pn) pn.scrollTop = 0; }
+function drawBar() { if (U.pop && U.el) U.pop = false; barTop(); var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; n.innerHTML = U.pop ? sitePanelHTML(curSite()) : barHTML(); if (U.pop) n.scrollTop = k; } drawSite(); }
 
 /* A PAGE CARRIES ONLY ITS NAME; A BLOG A TAG WITH ITS POSTS, A LIBRARY A TAG WITH ITS BOOKS (Walid, 2 Dec) */
 function pageTag(q) {
@@ -487,7 +490,8 @@ return h + "</div>";
 
 /* A PAGE BOX TOO SMALL FOR ITS NAME (samt Cover's Menu, a thin band): THE NAME TURNS ON ITS SIDE WHEN IT FITS THAT WAY, ELSE IT SITS BESIDE THE BOX, OUTSIDE THE SHEET, AND TAPS THERE OPEN THE PAGE. THE BOX KEEPS ITS TRUE SIZE */
 function fitLabels() {
-var todo = [];
+var todo = [], ls = $("bd-of-list");
+if (!ls || !ls.clientWidth) return;
 document.querySelectorAll(".bd-of-list .bd-of-p").forEach(function (b) {
 var l = b.querySelector(".bd-of-pl"), up = false, out = false, atL = false;
 if (l) {
@@ -885,7 +889,7 @@ function drawMap(sp0) {
 var box = $("bd-of-map");
 if (!box) return;
 /* THE MAP REDRAWS WHEN ITS OWN SIZE CHANGES (fonts arriving, the view bar wrapping), SO LINES MEASURED ON IT NEVER GO STALE; ITS SIZE IS READ HERE AND NOWHERE ELSE (nothing is measured while something moves) */
-if (!box.bdRO && window.ResizeObserver) { box.bdRO = new ResizeObserver(function () { var w = box.clientWidth, h = box.clientHeight; if (w === SZ.w && h === SZ.h) return; SZ = { w: w, h: h }; if (!DRAG && !ANIMATING) drawMap(); }); box.bdRO.observe(box); }
+if (!box.bdRO && window.ResizeObserver) { box.bdRO = new ResizeObserver(function () { var w = box.clientWidth, h = box.clientHeight; if (!w || !h || (w === SZ.w && h === SZ.h)) return; SZ = { w: w, h: h }; if (!DRAG && !ANIMATING) drawMap(); }); box.bdRO.observe(box); }
 if (!SZ.w || !SZ.h) SZ = { w: box.clientWidth, h: box.clientHeight };
 layers(box);
 mapCls(box);
@@ -2054,7 +2058,7 @@ reload: function () { try { if (E && E.saveNow) E.saveNow(); } catch (err) {} lo
 key: function () { var v = ($("bd-of-key").value || "").trim(); if (!v) return; try { localStorage.setItem(KEY, v); } catch (err) {} location.reload(); },
 "switch": function () { U.pop = !U.pop; if (U.pop) U.sh = true; draw(); },
 msite: function () { U.pop = true; U.sh = true; U.tl = false; draw(); },
-tl: function () { U.tl = !U.tl; if (U.tl) U.sh = false; $("bd-of-app").className = appCls(); heads(); if (U.tl) { drawList(); centreList(); } else drawMap(); },
+tl: function () { U.tl = !U.tl; if (U.tl) U.sh = false; $("bd-of-app").className = appCls(); heads(); if (U.tl) { drawList(); fitLabels(); } else drawMap(); },
 hide: function (v) { U.hid = U.hid || {}; if (U.hid[v]) delete U.hid[v]; else U.hid[v] = 1; keepUI(); drawList(); drawMap(); viewApply(); },
 solid: function () { U.solid = U.solid ? 0 : 100; keepUI(); heads(); drawMap(); },
 wel: function (v) { var a = v.split("|"); if (a[0] !== U.p || skOn()) pick(a[0]); U.el = a[1]; U.item = -1; U.confirm = ""; U.linking = false; U.ttab = U.ttab || ""; draw(); },
