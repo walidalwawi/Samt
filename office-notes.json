@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 57,
+ "next": 58,
  "items": [
   {
    "n": 1,
@@ -1609,6 +1609,34 @@
    "vh": 1160,
    "office": "120",
    "at": "2026-12-03T15:49:54.014Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 57,
+   "text": "This should show on the sheet tools panel and it should be pinned and show the two page names so which ever is taped is the one that shows",
+   "site": "samt",
+   "view": "window",
+   "device": "desktop",
+   "path": "Cover › [Menu]",
+   "area": "tools",
+   "el": {
+    "tag": "LABEL",
+    "text": "ALWAYS ON SCREEN",
+    "do": "",
+    "v": "",
+    "cls": "",
+    "field": "ALWAYS ON SCREEN"
+   },
+   "anchor": "#bd-of-tools",
+   "px": 42.2,
+   "py": 18.8,
+   "where": "samt · window · desktop · Cover › [Menu] · tools · ALWAYS ON SCREEN",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "120",
+   "at": "2026-12-03T15:51:20.628Z",
    "status": "open",
    "reply": ""
   }
