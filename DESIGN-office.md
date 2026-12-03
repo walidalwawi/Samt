@@ -42,15 +42,18 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 ## The tools panel (3 Dec)
 
 - **The first row says what the tools edit:** site › sheet › page › block (a post shows its blog before it; Posts / Books when a list is open) in one track. The one being edited is the filled chip; a tap on another steps to that level. Names are cut with … when the column is narrow.
-- **Tabs by level:** the site keeps its tabs (Type · Colours · Frame · Motion · Vault). A sheet has none: Look, Space and Content lie one under the other. A page or a post has two: **Look** (look and spacing) and **Content** (Add, behaviour, content, details, delete). A block has none.
-- **Add** is one big button at the top of a page's Content tab; its tiles open right under it and a second tap closes them; another page starts with them closed. **Delete / Dissolve / Remove** is the last thing in the list.
+- **One list per level, no headings inside it (3 Dec, notes 55–61):** the site is one panel with no tabs: Text, Headings, Links, Colours, Frame, Pages, Motion, Vault, one under the other, each under its heading. A sheet is one list with no headings: tracing, colour, decoration, edge, padding, **Pinned**, dissolve.
+- **A page or a post has two tabs, beside its name on one row:** **Style** (its look and spacing, type, title at the top, description, address, and delete as the last thing) and **Content** (every thing that can be added, always open; a block chosen on the page shows its tools under them, and the list moves to them).
+- **Pinned** lives on the sheet: it names the sheet's two pages; the tapped one always stays on screen, a second tap lets it go.
+- **A setting between two ends is a slider** (Tracing, Speed): a line that fills up to its knob, the two ends named under it. No rows of dots.
+- **A field that follows its sheet (or the site, or all blocks of its kind) is grey and cannot be touched.** Its tag (Sheet / Site / All …) is a toggle: tapped, it reads Own and the field can be set; tapped again, the value goes back to the sheet.
 - New tools start at their top: the list scrolls back when what it edits changes.
 
 ## Sheets
 
 - No peeks and no edges: a sheet that steps aside slides fully away.
 - Only one page on the whole site may be pinned ("Always on screen"). A pinned sheet always rests on its pinned page.
-- A page becomes a Card when it gets its own colour, thickness or edge; giving the last one back returns it to the sheet's paper. Every look field shows where it comes from (Sheet / Site / Own ↺).
+- A page becomes a Card when it gets its own colour, thickness or edge; giving the last one back returns it to the sheet's paper. Every look field shows where it comes from (Sheet / Site / Own); see the tools panel for the toggle.
 
 ## The Drawing theme (Walid's own, 1 Dec) · the only look since 3 Dec
 

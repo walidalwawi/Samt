@@ -2913,24 +2913,7 @@ overflow: hidden;
 white-space: nowrap;
 text-overflow: ellipsis;
 }
-.bd-of-addbig {
-display: flex;
-align-items: center;
-justify-content: center;
-gap: 6px;
-width: 100%;
-height: 44px;
-margin: 6px 0 2px;
-border-radius: var(--of-cr);
-background: color-mix(in srgb, var(--of-red) 10%, #fff);
-color: var(--of-red);
-font-size: var(--of-fs);
-font-weight: 500;
-}
-.bd-of-addbig.is-on {
-background: var(--of-red);
-color: #fff;
-}
+
 .bd-of-pal {
 grid-template-columns: repeat(3, minmax(0, 1fr));
 gap: 6px;
@@ -2953,7 +2936,6 @@ html body .bd-of-app select.bd-of-in,
 html body .bd-of-app .bd-of-in.is-name,
 html body .bd-of-app .bd-of-font,
 html body .bd-of-app .bd-of-chip,
-html body .bd-of-app .bd-of-addbig,
 html body .bd-of-app .bd-of-acts button,
 html body .bd-of-app .bd-of-btns button {
 box-sizing: border-box;
@@ -2971,7 +2953,6 @@ font-weight: 400;
 font-size: var(--of-fs-in);
 }
 html body .bd-of-app .bd-of-chip,
-html body .bd-of-app .bd-of-addbig,
 html body .bd-of-app .bd-of-acts button,
 html body .bd-of-app .bd-of-btns button,
 html body .bd-of-app .bd-of-seg button,
@@ -3001,15 +2982,12 @@ font-size: var(--of-fs);
 line-height: calc(var(--of-ctl) - 4px);
 white-space: nowrap;
 }
-html body .bd-of-app .bd-of-addbig .bd-of-ic,
 html body .bd-of-app .bd-of-seg button .bd-of-ic,
 html body .bd-of-app .bd-of-vseg button .bd-of-ic,
 html body .bd-of-app .bd-of-acts button .bd-of-ic {
 font-size: 17px;
 }
-html body .bd-of-app .bd-of-addbig {
-margin: 6px 0 2px;
-}
+
 html body .bd-of-app .bd-of-bar .bd-of-seg:has(> button) button,
 html body .bd-of-app .bd-of-stabs .bd-of-seg:has(> button) button {
 min-width: 0;
@@ -3338,18 +3316,7 @@ html.is-th-draw .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-f > label:not(.has-s
 margin-right: 0;
 }
 /* FIVE STEPS: A TRACK OF FIVE DOTS, EMPTY → FULL */
-.bd-of-dots5 button i {
-display: block;
-width: 16px;
-height: 16px;
-border-radius: 50%;
-border: 1px solid var(--of-ink);
-background: color-mix(in srgb, var(--of-ink) var(--of-dot), transparent);
-}
-.bd-of-dots5 button.is-on i {
-border-color: #fff;
-background: color-mix(in srgb, #fff var(--of-dot), transparent);
-}
+
 .bd-of-ends {
 display: flex;
 justify-content: space-between;
@@ -3692,6 +3659,83 @@ clip-path: inset(0 100% 0 0);
 pointer-events: none;
 }
 
+/* THE NAME ROW OF A PAGE OR POST (note 61): its name, then its two tabs, Style and Content, on one line */
+html body .bd-of-app .bd-of-name.has-tabs {
+flex-direction: row;
+align-items: center;
+gap: 8px;
+}
+html body .bd-of-app .bd-of-name.has-tabs > .bd-of-f {
+flex: 1 1 0;
+min-width: 0;
+}
+html body .bd-of-app .bd-of-name.has-tabs > .bd-of-stabs {
+flex: none;
+margin: 0;
+}
+html body .bd-of-app .bd-of-name.has-tabs > .bd-of-stabs .bd-of-seg button {
+flex: none;
+padding: 0 8px;
+}
+/* A BLOCK CHOSEN ON THE PAGE: ITS TOOLS UNDER THE THINGS THAT CAN BE ADDED (note 59) */
+.bd-of-blk {
+margin-top: 16px;
+}
+/* A FIELD THAT FOLLOWS ITS SHEET (note 62): grey and out of reach until its tag is tapped */
+.bd-of-f.is-follow > :not(label) {
+opacity: 0.35;
+pointer-events: none;
+}
+html body .bd-of-app button.bd-of-src {
+position: relative;
+cursor: pointer;
+}
+html body .bd-of-app button.bd-of-src::after {
+content: "";
+position: absolute;
+inset: -12px -8px;
+}
+html body .bd-of-app button.bd-of-src.is-own {
+background: var(--of-red);
+color: #fff;
+}
+/* A SLIDER (note 56): a line that fills up to its knob */
+html body .bd-of-app input.bd-of-rng {
+display: block;
+width: 100%;
+height: var(--of-ctl);
+margin: 0;
+padding: 0;
+border: 0;
+touch-action: pan-y;
+}
+html body .bd-of-app input.bd-of-rng::-webkit-slider-runnable-track {
+height: 4px;
+border-radius: 2px;
+background: linear-gradient(to right, var(--of-ink) var(--of-at, 0%), var(--of-track) var(--of-at, 0%));
+}
+html body .bd-of-app input.bd-of-rng::-moz-range-track {
+height: 4px;
+border-radius: 2px;
+background: linear-gradient(to right, var(--of-ink) var(--of-at, 0%), var(--of-track) var(--of-at, 0%));
+}
+html body .bd-of-app input.bd-of-rng::-webkit-slider-thumb {
+width: 20px;
+height: 20px;
+margin-top: -8px;
+border: 2px solid #fff;
+border-radius: 50%;
+background: var(--of-ink);
+box-shadow: 0 0 0 1px var(--of-ink);
+}
+html body .bd-of-app input.bd-of-rng::-moz-range-thumb {
+width: 16px;
+height: 16px;
+border: 2px solid #fff;
+border-radius: 50%;
+background: var(--of-ink);
+box-shadow: 0 0 0 1px var(--of-ink);
+}
 /* TABS: AN ICON, AND ITS NAME ONLY WHEN CHOSEN (DESIGN.md §4) · the tools tabs and the site tabs everywhere, the view bar on a phone (on a wider screen it keeps its words) */
 .bd-of-tn {
 display: none;
