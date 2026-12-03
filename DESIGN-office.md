@@ -51,6 +51,23 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 - **A field that follows its sheet (or the site, or all blocks of its kind) is grey and cannot be touched.** Its tag (Sheet / Site / All …) is a toggle: tapped, it reads Own and the field can be set; tapped again, the value goes back to the sheet.
 - New tools start at their top: the list scrolls back when what it edits changes.
 
+## The map's lines (4 Dec)
+
+One rule: **a line is solid, and its weight and colour say what it is.**
+
+| Thing | Line | Fill |
+|---|---|---|
+| Sheet | 1 px dark | none |
+| Page | 1 px faint | none |
+| Block | 1 px fainter | white, with its kind's pattern |
+| The chosen page | 2 px blue | one light blue wash |
+| The chosen block | 2 px blue | blue wash; its page steps back to a 1 px blue line with no wash |
+| Screen | 1 px blue, **dashed** (the only dashed line) | none |
+
+- No dotted lines, no double lines: a chosen block is outlined once.
+- One thing is lit at a time. While a block is chosen, only its bars show; the page's handles come back when it is let go.
+- A page's name is a small tab in its top-left corner (blue when chosen), clear of its blocks' names.
+
 ## Editing in Window (3 Dec)
 
 - **A change never loads the page again.** The new drawing is compared with the one that is up, and only what differs is written into it: its styles, an attribute, a word, a part put in or taken out. Every picture stays where it is. The page loads again only when blocks are added, moved or removed, after an undo, or for another page or device.

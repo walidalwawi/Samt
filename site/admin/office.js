@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#2962FF";
+var OF_BUILD = "#FF6D00";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -986,11 +986,13 @@ g.slots.forEach(function (sl) { if (isBlog(sl.q) && posts(sl.q.id).length) h += 
 }
 h += ZE;
 if (!S3 && W === 0 && k.id === sel) {
-if (!skOn() && (k.pages || []).indexOf(U.p) > -1) g.slots.forEach(function (sl) { if (sl.q.id === U.p) top += handles(sl.box, t, "page") + sizeTag(sl.box, t, 0); });
+/* ONE THING AT A TIME (Walid, 4 Dec): while a block is chosen only its own bars show; the page keeps its size tag */
+if (!skOn() && (k.pages || []).indexOf(U.p) > -1) g.slots.forEach(function (sl) { if (sl.q.id === U.p) top += (U.el ? "" : handles(sl.box, t, "page")) + sizeTag(sl.box, t, 0); });
 else if (skOn()) { top += handles(g.rect, t, "sheet") + sizeTag(g.rect, t, 0); top += guide(k, g, t); }
 }
 });
 /* THE CHOSEN BLOCK'S BARS ON ITS WIREFRAME (only where its page lies on the map) */
+var mpn = $("bd-of-map"); if (mpn) mpn.classList.toggle("has-blk", !!U.el && !skOn());
 if (!S3 && W === 0 && U.el && !skOn()) {
 var ba = elAny(U.el), bm = ba && wireOf(ba.p.id), br = bm && bm.els.filter(function (x) { return x.id === U.el; })[0], bo = null;
 if (br) {

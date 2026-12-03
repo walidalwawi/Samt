@@ -3659,6 +3659,80 @@ clip-path: inset(0 100% 0 0);
 pointer-events: none;
 }
 
+/* THE MAP'S LINES (Walid, 4 Dec: "the borders and colouring are too messy"). ONE RULE: A LINE IS SOLID, AND ITS WEIGHT AND COLOUR SAY WHAT IT IS. sheet = one dark line · page = a faint line · block = a fainter line on white · the chosen page, or the chosen block, is the only blue thing, with one blue line and a blue wash · the screen is the only dashed line. No dots, no double lines */
+html.is-th-draw body .bd-of-app .bd-of-map .bd-of-ms {
+border: 1px solid rgba(20, 20, 20, 0.5);
+}
+html.is-th-draw body .bd-of-app .bd-of-map .bd-of-ms.is-sel {
+border: 2px solid #141414;
+}
+html.is-th-draw body .bd-of-app .bd-of-map .bd-of-mp,
+html.is-th-draw body .bd-of-app .bd-of-map .bd-of-ms.is-sel .bd-of-mp {
+border: 1px solid rgba(20, 20, 20, 0.16);
+}
+html.is-th-draw body .bd-of-app .bd-of-map .bd-of-mp.is-sel,
+html.is-th-draw body .bd-of-app .bd-of-map .bd-of-ms.is-sel .bd-of-mp.is-sel {
+border: 2px solid var(--of-red);
+box-shadow: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-map .bd-of-mu {
+border: 1px solid rgba(20, 20, 20, 0.16);
+}
+html body .bd-of-app .bd-of-map .bd-of-wc {
+border: 0;
+}
+html body .bd-of-app .bd-of-map .bd-of-wb {
+border: 1px solid rgba(20, 20, 20, 0.14);
+border-radius: 0;
+}
+html body .bd-of-app .bd-of-map .bd-of-wb.is-on {
+border: 2px solid var(--of-red);
+background-color: color-mix(in srgb, var(--of-red) 16%, #fff);
+}
+/* THE CHOSEN BLOCK IS OUTLINED ONCE: its own box carries the line, the bars' box draws none */
+html body .bd-of-app .bd-of-map .bd-of-bbox {
+border: 0;
+}
+/* WHILE A BLOCK IS CHOSEN ITS PAGE STEPS BACK TO A PLAIN BLUE LINE, SO ONE THING IS LIT */
+html.is-th-draw body .bd-of-app .bd-of-map.has-blk .bd-of-mp.is-sel {
+border: 1px solid var(--of-red);
+background-image: none;
+}
+/* ONE WASH: the chosen page carries it; its sheet carries none; while a block is chosen the block carries it and the page none */
+html body .bd-of-app .bd-of-map .bd-of-ms.is-in::after {
+background: none;
+}
+
+html body .bd-of-app .bd-of-map .bd-of-mp.is-sel::after {
+background: color-mix(in srgb, var(--of-red) 6%, transparent);
+}
+html body .bd-of-app .bd-of-map .bd-of-mp.is-sel {
+box-shadow: none;
+}
+html body .bd-of-app .bd-of-map.has-blk .bd-of-mp.is-sel::after {
+background: none;
+}
+/* A PAGE'S NAME IS A SMALL TAB IN ITS CORNER, CLEAR OF ITS BLOCKS' NAMES */
+html.is-th-draw body .bd-of-app .bd-of-map .bd-of-mp > em {
+position: absolute;
+left: 0;
+top: 0;
+z-index: 1;
+max-width: 100%;
+padding: 1px 4px;
+font: 500 9px / 12px var(--of-mono);
+letter-spacing: 0.04em;
+background: rgba(255, 255, 255, 0.85);
+color: rgba(20, 20, 20, 0.6);
+}
+html.is-th-draw body .bd-of-app .bd-of-map .bd-of-mp.is-sel > em {
+background: var(--of-red);
+color: #fff;
+}
+html body .bd-of-app .bd-of-map .bd-of-mp .bd-of-wb i {
+left: 3px;
+top: 2px;
+}
 /* THE NAME ROW OF A PAGE OR POST (note 61): its name, then its two tabs, Style and Content, on one line */
 html body .bd-of-app .bd-of-name.has-tabs {
 flex-direction: row;
