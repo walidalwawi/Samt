@@ -82,6 +82,7 @@ function sheetUp(on) { U.sh = !!on; var a = $("bd-of-app"); if (a) a.className =
 /* VIEWING ONLY (Walid, notes 51 / 52): a sheet or a page underneath can be hidden from the map and the window (U.hid), and the paper made solid for looking (U.solid 0 – 100). Nothing of it is saved into the site */
 function hidden(id) { return !!(U.hid && U.hid[id]); }
 /* SOLID PAPER (Walid, 3 Dec): one switch, for looking only, and only in Flat and Isolate; Window and the cover always show the paper as made */
+function hexOr(c) { return /^#[0-9a-f]{6}$/i.test(String(c || "")) ? c : "#ffffff"; }
 function flatIso() { return !U.homev && U.r >= 50 && U.r < 250; }
 function solidNow() { return U.solid && flatIso() ? 100 : 0; }
 function seeV(see) { var f = 1 - solidNow() / 100; var v = see == null || see === "" ? E.SHEET_DEFAULTS.alpha : +see; return v * f; }
@@ -324,6 +325,7 @@ if (t && !t.bdDone) { t.innerHTML = p.map(function (x) { return '<span style="le
 var s = stNow(), x = U.homev || U.r >= 300 ? p[VST.indexOf(s)] : p[0] + (U.r / 300) * (p[3] - p[0]);
 if (!U.homev && U.r < 300) { var f = U.r / 100, a = Math.floor(f), b = Math.min(3, a + 1); x = p[a] + (f - a) * (p[b] - p[a]); }
 vdraw(x);
+var mp = $("bd-of-map"); if (mp) mp.classList.toggle("is-solid", !!solidNow());
 var hd = $("bd-of-head"); if (hd) { hd.classList.toggle("is-fi", flatIso()); hd.classList.toggle("is-eye", s === "win-view"); hd.classList.toggle("is-home", !!U.homev); }
 }
 /* GO TO ONE OF THE SEVEN */
@@ -896,12 +898,12 @@ var lk = sheetLook(k);
 h += ZL(ZS[i]);
 h += '<div class="bd-of-ms' + (k.id === sel && skOn() ? " is-sel" : !skOn() && (k.pages || []).indexOf(U.p) > -1 && !U.tab ? " is-in" : "") + '" data-do="sheet" data-v="' + k.id + '" style="' + pos(g.rect, t, dy) + edgeCSS(lk.edge) + fade(on) + '">';
 g.slots.forEach(function (sl) {
-var sb = sl.slot, pb = sl.box, sf = fillCSS(lk.color, lk.see, lk.deco);
+var sb = sl.slot, pb = sl.box, sf = fillCSS(lk.color, lk.see, lk.deco) + "--of-pc:" + hexOr(lk.color) + ";";
 [{ l: sb.l, r: sb.r, t: sb.t, b: pb.t }, { l: sb.l, r: sb.r, t: pb.b, b: sb.b }, { l: sb.l, r: pb.l, t: pb.t, b: pb.b }, { l: pb.r, r: sb.r, t: pb.t, b: pb.b }].forEach(function (r) {
 if (r.r - r.l > 0.5 && r.b - r.t > 0.5) h += '<div class="bd-of-mg" style="' + pos(r, t, dy, org) + sf + '"></div>';
 });
 var q = sl.q, pl = pageLook(q, k);
-var look = edgeCSS(pl.edge) + fillCSS(pl.color, pl.see, pl.deco) + (ownLook(q) ? "" : "box-shadow:inset 0 0 0 999px " + (dark(pl.color) ? "rgba(255,255,255,.08)" : "rgba(60,60,67,.07)") + ";");
+var look = edgeCSS(pl.edge) + fillCSS(pl.color, pl.see, pl.deco) + "--of-pc:" + hexOr(pl.color) + ";" + (ownLook(q) ? "" : "box-shadow:inset 0 0 0 999px " + (dark(pl.color) ? "rgba(255,255,255,.08)" : "rgba(60,60,67,.07)") + ";");
 h += '<div class="bd-of-mp' + (U.p === q.id ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" data-k="' + k.id + '" style="' + pos(pb, t, dy, org) + look + '">' + wireHTML(q, t) + '<em style="opacity:' + pnames + '">' + esc(nameOf(q)) + "</em></div>";
 });
 if (g.N > 1) {

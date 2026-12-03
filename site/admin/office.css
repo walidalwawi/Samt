@@ -3975,6 +3975,14 @@ visibility: hidden;
 .bd-of-head .bd-of-solid button {
 min-width: 40px;
 }
+/* SOLID ON: every page and the paper round it painted in its own colour, nothing under it shows; the page being edited keeps its wash on top */
+html.is-th-draw body .bd-of-map.is-solid .bd-of-mp,
+html.is-th-draw body .bd-of-map.is-solid .bd-of-mg {
+background-color: var(--of-pc, #fff) !important;
+}
+html.is-th-draw body .bd-of-map.is-solid .bd-of-mp.is-sel {
+background-image: linear-gradient(color-mix(in srgb, var(--of-red) 8%, transparent), color-mix(in srgb, var(--of-red) 8%, transparent));
+}
 /* THE TIMELINE'S HEAD SITS LEVEL WITH THE VIEW BUTTONS (note 53) */
 html.is-th-draw .bd-of-app > .bd-of-side > .bd-of-thead {
 margin-top: 12px;
@@ -4027,6 +4035,16 @@ flex: 2 1 auto;
 }
 html body .bd-of-app .bd-of-ttabs button:not(.is-on) > span {
 display: none;
+}
+html body .bd-of-app .bd-of-ttabs {
+display: flex;
+}
+html body .bd-of-app .bd-of-ttabs button {
+flex: 1 1 0;
+width: auto;
+}
+html body .bd-of-app .bd-of-ttabs button.is-on {
+flex: 2 1 0;
 }
 .bd-of-vseg .bd-of-vi {
 display: none;
