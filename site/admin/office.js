@@ -18,6 +18,7 @@ var LX = 116;
 var DRAG = null;
 var T = null;
 var EAT = false;
+var WT = null, WR = null;
 var typeT = null;
 var ANIM = 0;
 
@@ -590,6 +591,8 @@ h += '<div class="bd-of-h ' + a[3] + (kind === "page" ? " is-page" : "") + '" da
 });
 return h;
 }
+/* A PAGE SMALLER THAN THE WINDOW (FISH BIRD) IS MOVED BY ITS GRIP, TOP LEFT, ON QUARTERS OF THE WINDOW, KEEPING ITS SIZE */
+function grip(r, t) { return '<div class="bd-of-grip" data-h="lmove:m" role="button" aria-label="Move the page" style="left:' + (t.ox + r.l * t.s).toFixed(1) + "px;top:" + (t.oy + r.t * t.s).toFixed(1) + 'px">' + MS("open_with") + "</div>"; }
 /* THE RULER (Walid, 1 Dec): FAINT DASHES ROUND THE MAP, ONE EVERY 5% OF THE WINDOW, LONGER EVERY 25%, RED ON EVERY WINDOW EDGE; MEASURED FROM WHAT THE VIEW SHOWS, SO IT ZOOMS WITH IT; NOT IN THE COVER */
 function ruler(box, t) {
 var el = $("bd-of-ruler");
@@ -648,7 +651,7 @@ var st = g.ax === "x" ? "left:" + (t.ox + p * t.s).toFixed(1) + "px;top:30px" : 
 return '<div class="bd-of-guide ' + (g.ax === "x" ? "is-v" : "is-h") + (hit ? " is-hit" : "") + '" style="' + st + '"></div>';
 }
 function layers(box) {
-if (!$("bd-of-draw")) box.innerHTML = '<div class="bd-of-iso" id="bd-of-isow"></div><div class="bd-of-win" id="bd-of-win"><iframe id="bd-of-prev" title="The page. Tap it to edit."></iframe><div class="bd-of-tags" id="bd-of-tags" aria-hidden="true"></div><div class="bd-of-ftb" id="bd-of-ftb" hidden></div></div><div class="bd-of-scr is-plain" id="bd-of-winf"></div><div class="bd-of-draw" id="bd-of-draw"></div><div class="bd-of-ruler" id="bd-of-ruler" aria-hidden="true"></div>';
+if (!$("bd-of-draw")) box.innerHTML = '<div class="bd-of-iso" id="bd-of-isow"></div><div class="bd-of-win" id="bd-of-win"><iframe id="bd-of-prev" title="The page. Tap it to edit."></iframe><div class="bd-of-tags" id="bd-of-tags" aria-hidden="true"></div><div class="bd-of-whand" id="bd-of-whand"></div><div class="bd-of-ftb" id="bd-of-ftb" hidden></div></div><div class="bd-of-scr is-plain" id="bd-of-winf"></div><div class="bd-of-draw" id="bd-of-draw"></div><div class="bd-of-ruler" id="bd-of-ruler" aria-hidden="true"></div>';
 }
 /* THE REAL PAGES: EVERY SHEET'S OWN FLAT DRAWING FROM THE ENGINE (spreadDoc: the real pages at real px), ONE FRAME PER SHEET,
 STACKED IN SHEET ORDER UNDER THE MAP'S LINES AND BARS. SHOWN IN FLAT AND ISOLATE; THEY FADE OUT AS THE MAP EXPLODES, AND THE OTHER SHEETS FADE AS ONE IS ISOLATED. */
@@ -715,32 +718,115 @@ if (nf !== fr) { if (fr.isConnected) fr.remove(); nf.classList.remove("is-next")
 }, 50);
 nf.srcdoc = doc;
 }
+/* WIREFRAMES (Walid, 3 Dec): IN FLAT AND ISOLATE EVERY PAGE SHOWS ITS CONTENT AS A WIREFRAME — EACH BLOCK A BOX WITH ITS KIND, EACH COLUMN OF THE PAGE GRID A FAINT BAND.
+THE BOXES ARE MEASURED FROM THE REAL PAGE: one unseen frame per page, at window size, opened on that page; nothing is guessed. A page is measured again only when it, its sheet or the site changes. */
+var WIRE = {}, WIRE_T = null;
+function strHash(x) { var h = 0, i; for (i = 0; i < x.length; i++) h = (h * 31 + x.charCodeAt(i)) | 0; return h; }
+function pageDoc(p) {
+var css = E.exportCSS(), js = E.exportJS();
+var doc = E.exportLayered(p, p.title + " — " + site().name), body = E.layerDoc(p, "view");
+var only = "\nhtml::after{display:none}\n*,*::before,*::after{transition:none !important;animation:none !important}\n";
+return doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + only + "</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
+}
+function wireBase(fd, q) {
+var k = sheetOf(q.id);
+if (k) return fd.querySelector('.bd-ly-k[data-k="' + k.id + '"] .bd-ly-pane[data-page="' + q.id + '"] > .bd-ly-paper');
+var art = fd.querySelector('.bd-ly-art[data-id="' + q.id + '"]');
+return art && (art.querySelector(".bd-pg-" + q.id) || art);
+}
+function wireMeasure(fd, q) {
+var base = wireBase(fd, q);
+if (!base) return null;
+var b = base.getBoundingClientRect(), rel = function (n) { var r = n.getBoundingClientRect(); return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height }; };
+var out = { cols: [], els: [] };
+base.querySelectorAll(".bd-col[data-col]").forEach(function (n) { var r = rel(n); r.c = +n.getAttribute("data-col"); out.cols.push(r); });
+q.els.forEach(function (e) { var n = base.querySelector(".bd-e-" + e.id); if (!n) return; var r = rel(n); if (r.w < 1 || r.h < 1) return; r.id = e.id; r.type = e.type; out.els.push(r); });
+return out;
+}
 function realPages(box, t, fk) {
 var w = $("bd-of-isow");
 if (!w) return;
-/* EYE AND PEN BELONG TO WINDOW ONLY (Walid, note 15): FROM EXPLODE TO ISOLATE THE MAP IS PLAIN BOXES */
-if (w.firstChild) w.innerHTML = "";
-return;
-/* EYE OFF: only the isolated sheet shows its pages. EYE ON: every sheet shows its pages, in Flat and in Isolate */
-/* 1 Dec (Walid): EYE (or PEN) ON = EVERY PAGE IS THE REAL PAGE, MOVING AND CLICKABLE, FROM FLAT TO WINDOW; BOTH OFF = PLAIN BOXES (fast). No more wireframe */
-var Ex = exAmt(), I = isoAmt(), all = Math.max(0, 1 - Ex * 4);
-var ids = {};
-K().forEach(function (k, i) {
-var on = fk && k.id === fk.id;
-var op = U.eye || U.pen ? all * (1 - winAmt()) * (on ? 1 : 1 - I) : 0;
-E.sheetGeo(i, phone()).slots.forEach(function (sl) {
-if (!sl || !sl.q) return;
-var id = k.id + "|" + sl.q.id;
-ids[id] = 1;
-var q = '[data-k="' + k.id + '"][data-p="' + sl.q.id + '"]';
-var fr = w.querySelector("iframe" + q + ":not(.is-next)"), nx = w.querySelector("iframe.is-next" + q);
-if (!fr && op <= 0.01) return;
-if (!fr) { fr = document.createElement("iframe"); fr.setAttribute("data-k", k.id); fr.setAttribute("data-p", sl.q.id); fr.tabIndex = -1; fr.title = (k.name || "Sheet") + " · " + nameOf(sl.q); w.appendChild(fr); }
-[fr, nx].forEach(function (f) { if (f) { f.style.zIndex = String(K().length - i); f.style.opacity = op.toFixed(2); } });
-if (op > 0.01) isoFrame(k, sl, fr, nx, t);
+if (exAmt() > 0 || winAmt() > 0) return;
+var sk = strHash(JSON.stringify(site())) + "|" + U.device, want = {}, busy = w.querySelectorAll("iframe.is-load").length;
+var list = [];
+K().forEach(function (k) { (k.pages || []).forEach(function (id) { var q = page(id); if (q) list.push([q, k]); }); });
+under().forEach(function (q) { list.push([q, null]); });
+list.forEach(function (x) {
+var q = x[0], k = x[1], key = sk + "|" + strHash(JSON.stringify(q) + JSON.stringify(k || {}));
+want[q.id] = 1;
+var fr = w.querySelector('iframe[data-p="' + q.id + '"]');
+if ((WIRE[q.id] && WIRE[q.id].key === key) || (fr && fr.bdFor === key)) return;
+if (busy >= 3) return;
+busy++;
+if (!fr) { fr = document.createElement("iframe"); fr.setAttribute("data-p", q.id); fr.tabIndex = -1; fr.setAttribute("aria-hidden", "true"); w.appendChild(fr); }
+var v = V();
+fr.style.width = v.w + "px";
+fr.style.height = v.h + "px";
+fr.bdFor = key;
+fr.classList.add("is-load");
+var tries = 0, seen = 0;
+clearInterval(fr.bdT);
+try { fr.srcdoc = pageDoc(q); } catch (err) { fr.classList.remove("is-load"); return; }
+fr.bdT = setInterval(function () {
+var fd = null;
+try { fd = fr.contentDocument; } catch (err) {}
+if (++tries > 300 || !fr.isConnected) { fr.classList.remove("is-load"); return clearInterval(fr.bdT); }
+if (!fd || fd.URL !== "about:srcdoc" || fd.readyState === "loading" || !fd.getElementById("bd-ly")) return;
+if (++seen < 6) return;
+var m = wireMeasure(fd, q);
+if (!m) return;
+clearInterval(fr.bdT);
+fr.classList.remove("is-load");
+m.key = key;
+WIRE[q.id] = m;
+clearTimeout(WIRE_T);
+WIRE_T = setTimeout(function () { if (!DRAG && mode() !== "window") drawMap(); }, 60);
+}, 50);
 });
+Array.prototype.slice.call(w.querySelectorAll("iframe")).forEach(function (f) { if (!want[f.getAttribute("data-p")]) f.remove(); });
+}
+/* THE WIREFRAME OF ONE PAGE, IN ITS BOX ON THE MAP (px of the page × the map's scale) */
+var WIRE_NAME = { text: "Text", quote: "Quote", image: "Image", gallery: "Images", video: "Video", list: "List", toggle: "Fold", rule: "Line", posts: "Post cards", postinfo: "Post details", pager: "Arrows", library: "Library", link: "Link", indexlink: "Page link", sheetmenu: "Page links", html: "Code", menubtn: "Menu" };
+function wireHTML(q, t) {
+var m = WIRE[q.id];
+if (!m || exAmt() > 0) return "";
+var h = "", f = function (n) { return (n * t.s).toFixed(1); };
+if (m.cols.length > 1) m.cols.forEach(function (c) { h += '<div class="bd-of-wc" data-wp="' + q.id + '" data-wcol="' + c.c + '" style="left:' + f(c.x) + "px;top:" + f(c.y) + "px;width:" + f(c.w) + "px;height:" + f(Math.max(c.h, V().h - c.y)) + 'px"></div>'; });
+m.els.forEach(function (r) {
+var on = U.p === q.id && U.el === r.id;
+h += '<div class="bd-of-wb is-' + r.type + (on ? " is-on" : "") + '" data-do="wel" data-v="' + q.id + "|" + r.id + '" data-wel="' + r.id + '" data-wp="' + q.id + '" role="button" aria-label="' + esc(WIRE_NAME[r.type] || r.type) + '" style="left:' + f(r.x) + "px;top:" + f(r.y) + "px;width:" + f(r.w) + "px;height:" + f(r.h) + 'px"><i>' + esc(WIRE_NAME[r.type] || r.type) + "</i></div>";
 });
-Array.prototype.slice.call(w.querySelectorAll("iframe")).forEach(function (f) { if (!ids[f.getAttribute("data-k") + "|" + f.getAttribute("data-p")] || !(U.eye || U.pen)) return f.remove(); f.classList.toggle("is-live", !!(U.eye || U.pen)); hookFrame(f); if (!f.bdWireT) f.bdWireT = setInterval(function () { if (!f.isConnected) return clearInterval(f.bdWireT); hookFrame(f); }, 400); });
+return '<div class="bd-of-wire">' + h + "</div>";
+}
+/* A BLOCK DRAGGED ON THE MAP: dropped on a block = before or after it (top or bottom half), in its column; on a column band = at the end of that column; on a page = at its end */
+function wireTarget(ev, id) {
+var el = document.elementFromPoint(ev.clientX, ev.clientY);
+if (!el) return null;
+var wb = el.closest(".bd-of-wb");
+if (wb && wb.getAttribute("data-wel") !== id) { var r = wb.getBoundingClientRect(); return { n: wb, p: wb.getAttribute("data-wp"), ref: wb.getAttribute("data-wel"), after: ev.clientY > r.top + r.height / 2 }; }
+var wc = el.closest(".bd-of-wc");
+if (wc) return { n: wc, p: wc.getAttribute("data-wp"), col: +wc.getAttribute("data-wcol") };
+var pg = el.closest('.bd-of-mp[data-v], .bd-of-post.is-page[data-v], .bd-of-mub[data-v]');
+if (pg) return { n: pg, p: pg.getAttribute("data-v") };
+return null;
+}
+function moveBlock(id, from, tg) {
+var src = page(from), dst = page(tg.p);
+if (!src || !dst) return false;
+var e = src.els.filter(function (x) { return x.id === id; })[0];
+if (!e) return false;
+var ref = tg.ref ? dst.els.filter(function (x) { return x.id === tg.ref; })[0] : null;
+if (ref === e) return false;
+E.snap();
+src.els.splice(src.els.indexOf(e), 1);
+var n = E.nCols(dst), col = ref ? E.colOf(ref, dst) : tg.col || 1;
+var at;
+if (ref) at = dst.els.indexOf(ref) + (tg.after ? 1 : 0);
+else { at = dst.els.length; while (at > 0 && dst.els[at - 1].type === "pager") at--; if (n > 1) { var last = -1; dst.els.forEach(function (x, i) { if (x.type !== "pager" && E.colOf(x, dst) === col) last = i; }); if (last > -1) at = last + 1; } }
+if (n > 1) e.col = Math.min(col, n); else delete e.col;
+dst.els.splice(at, 0, e);
+E.changed();
+return true;
 }
 /* A TAP INSIDE A LIVE PAGE: a link to another page of the site opens that page in the office; a tap elsewhere picks the page */
 function slugPage(href) {
@@ -851,7 +937,7 @@ var blogs = [];
 var fade = function (on) { return I > 0 && !on ? "opacity:" + (1 - I).toFixed(2) + ";" : ""; };
 h += ZL(0) + '<div class="bd-of-mu" data-do="desel" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + fade(false) + '"><span style="opacity:' + names + '">underneath</span></div>';
 /* EVERY PAGE UNDERNEATH LIES ON IT AT ITS TRUE SIZE AND PLACE, AS IN THE TIMELINE (not in the Drawing explode, which draws them as paper below) */
-if (!(D && W === 0)) under().forEach(function (q) { if (q.parent) return; h += '<div class="bd-of-mub' + (U.p === q.id && !skOn() ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" role="button" aria-label="' + esc(nameOf(q)) + '" style="' + pos(looseBox(q), t) + fade(false) + '"><span style="opacity:' + names + '">' + esc(nameOf(q)) + "</span></div>"; });
+if (!(D && W === 0)) under().forEach(function (q) { if (q.parent) return; h += '<div class="bd-of-mub' + (U.p === q.id && !skOn() ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" role="button" aria-label="' + esc(nameOf(q)) + '" style="' + pos(looseBox(q), t) + fade(false) + '">' + wireHTML(q, t) + '<span style="opacity:' + names + '">' + esc(nameOf(q)) + "</span></div>"; });
 if (D && W === 0) {
 /* THE POSTS OPEN UNDERNEATH, ON THE SCREEN: ONE PAGE-SIZED STACK OF THREE, PALE, TIGHT */
 /* ONE STACK PER BLOG (Walid: two blogs are two stacks of pages), ALL ON THE SCREEN'S PLACE, ONE UNDER THE OTHER: the first lies on Underneath, each next one a step lower */
@@ -863,7 +949,7 @@ var sh = "", z = ZQ[(it.st ? "s" : "p") + (it.st ? it.st.q.id : it.pg.id)];
 if (it.pg) {
 var q = it.pg, on = U.p === q.id && !skOn() && U.tab !== "posts";
 /* A PAGE UNDERNEATH IS DRAWN AT ITS TRUE SIZE AND PLACE (its margins), THE SAME AS IN THE TIMELINE (Walid, 3 Dec) */
-sh += '<div class="bd-of-post is-top is-page' + (on ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" role="button" aria-label="' + esc(nameOf(q)) + '" style="' + pos(looseBox(q), t) + fade(false) + '"><span>' + esc(nameOf(q)) + "</span></div>";
+sh += '<div class="bd-of-post is-top is-page' + (on ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" role="button" aria-label="' + esc(nameOf(q)) + '" style="' + pos(looseBox(q), t) + fade(false) + '">' + wireHTML(q, t) + "<span>" + esc(nameOf(q)) + "</span></div>";
 if (isBlog(q) && posts(q.id).length) sh += '<i class="bd-of-gc" data-g="lc" data-b="' + q.id + '" style="left:' + t.ox.toFixed(1) + "px;top:" + t.oy.toFixed(1) + 'px"></i>';
 } else {
 var st = it.st, n0 = posts(st.q.id).length;
@@ -894,7 +980,7 @@ if (r.r - r.l > 0.5 && r.b - r.t > 0.5) h += '<div class="bd-of-mg" style="' + p
 });
 var q = sl.q, pl = pageLook(q, k);
 var look = edgeCSS(pl.edge) + fillCSS(pl.color, pl.see, pl.deco) + (ownLook(q) ? "" : "box-shadow:inset 0 0 0 999px " + (dark(pl.color) ? "rgba(255,255,255,.08)" : "rgba(60,60,67,.07)") + ";");
-h += '<div class="bd-of-mp' + (U.p === q.id ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" data-k="' + k.id + '" style="' + pos(pb, t, dy, org) + look + '"><em style="opacity:' + pnames + '">' + esc(nameOf(q)) + "</em></div>";
+h += '<div class="bd-of-mp' + (U.p === q.id ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" data-k="' + k.id + '" style="' + pos(pb, t, dy, org) + look + '">' + wireHTML(q, t) + '<em style="opacity:' + pnames + '">' + esc(nameOf(q)) + "</em></div>";
 });
 if (g.N > 1) {
 var j = (1 - g.star) * g.L;
@@ -914,7 +1000,7 @@ else if (skOn()) { top += handles(g.rect, t, "sheet") + sizeTag(g.rect, t, dy); 
 });
 /* A LOOSE PAGE (Walid, 2 Dec): its box on the screen, the four bars drag its margins, like a page on a sheet */
 var lp = Ex === 0 && W === 0 && !U.tab ? loosePage() : null;
-if (lp) { var lb = looseBox(lp); top += '<div class="bd-of-lbox" style="' + pos(lb, t) + '"></div>' + handles(lb, t, "loose") + sizeTag(lb, t, 0); }
+if (lp) { var lb = looseBox(lp); top += '<div class="bd-of-lbox" style="' + pos(lb, t) + '"></div>' + handles(lb, t, "loose") + grip(lb, t) + sizeTag(lb, t, 0); }
 var frame = '<div class="bd-of-scr' + (I > 0 ? " is-plain" : "") + '" style="' + pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + (W > 0 ? "box-shadow:0 0 0 9999px rgba(255,255,255," + (W * 0.92).toFixed(2) + ");" : "") + '"><i></i><i></i><i></i><i></i>' + ((I > 0 || (D && Ex > 0)) && W === 0 ? '<b class="bd-of-scrl">Screen</b>' : "") + "</div>";
 h += ZL(zTop) + frame + (D && Ex > 0 ? GC({ l: 0, r: v.w, t: 0, b: v.h }, "t") : "") + ZE;
 if (Ex > 0 && D) h = '<div class="bd-of-stage3" style="transform:translate(' + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) scale(" + (1 + (sc - 1) * ro).toFixed(4) + ") rotateX(" + (58 * ro).toFixed(2) + "deg) rotateZ(" + (-45 * ro).toFixed(2) + 'deg)">' + h + "</div>";
@@ -1642,6 +1728,36 @@ h += '<div class="bd-of-otag is-other" style="left:' + (l * s).toFixed(1) + "px;
 if (h !== t.bdH) { t.innerHTML = h; t.bdH = h; }
 }
 setInterval(tagsDraw, 250);
+/* WINDOW, EDITING (Walid, 3 Dec): THE CHOSEN SHEET OR PAGE KEEPS ITS RED BARS ON THE REAL PAGE, MEASURED FROM IT; A PAGE SMALLER THAN THE WINDOW KEEPS ITS MOVE GRIP */
+function winHandles() {
+var hd = $("bd-of-whand");
+if (!hd) return;
+var fr = $("bd-of-prev"), fd = null, out = "";
+if (mode() !== "window" || !U.pen || U.homev || !fr || U.placing) { if (hd.bdH) { hd.innerHTML = ""; hd.bdH = ""; } WR = null; return; }
+var s = fr.getBoundingClientRect().width / (fr.offsetWidth || 1);
+WT = { s: s, ox: 0, oy: 0 };
+var r = null, kind = "";
+if (DRAG && DRAG.wr && DRAG.m) {
+var a = DRAG.wr, st = DRAG.start, m = DRAG.m;
+r = DRAG.kind === "lmove" ? { l: a.l + (m.l - st.l), r: a.r + (m.l - st.l), t: a.t + (m.t - st.t), b: a.b + (m.t - st.t) } : { l: a.l + (m.l - st.l), r: a.r - (m.r - st.r), t: a.t + (m.t - st.t), b: a.b - (m.b - st.b) };
+kind = DRAG.kind === "lmove" ? "loose" : DRAG.kind;
+} else {
+try { fd = fr.contentDocument; } catch (err) {}
+if (!fd || !fd.getElementById("bd-ly")) return;
+var un = function (list) { var u = null; list.forEach(function (n) { var b = n.getBoundingClientRect(); if (b.width < 2 || b.height < 2) return; u = u ? { l: Math.min(u.l, b.left), r: Math.max(u.r, b.right), t: Math.min(u.t, b.top), b: Math.max(u.b, b.bottom) } : { l: b.left, r: b.right, t: b.top, b: b.bottom }; }); return u; };
+var k = selK(), lp = loosePage();
+if (skOn() && k) { r = un(fd.querySelectorAll('.bd-ly-k[data-k="' + k.id + '"] .bd-ly-paper')); kind = "sheet"; }
+else if (lp) { var art = fd.querySelector('.bd-ly-art[data-id="' + lp.id + '"]'); r = art ? un([art.querySelector(".bd-pg-" + lp.id) || art]) : null; kind = "loose"; }
+else if (k && U.p && (k.pages || []).indexOf(U.p) > -1) { r = un(fd.querySelectorAll('.bd-ly-k[data-k="' + k.id + '"] .bd-ly-pane[data-page="' + U.p + '"] > .bd-ly-paper')); kind = "page"; }
+if (r) { var v = V(); r = { l: Math.max(0, r.l), r: Math.min(v.w, r.r), t: Math.max(0, r.t), b: Math.min(v.h, r.b) }; }
+WR = r;
+}
+if (r) {
+out = '<div class="bd-of-lbox" style="left:' + (r.l * s).toFixed(1) + "px;top:" + (r.t * s).toFixed(1) + "px;width:" + ((r.r - r.l) * s).toFixed(1) + "px;height:" + ((r.b - r.t) * s).toFixed(1) + 'px"></div>' + handles(r, WT, kind) + (kind === "loose" ? grip(r, WT) : "");
+}
+if (out !== hd.bdH) { hd.innerHTML = out; hd.bdH = out; }
+}
+setInterval(function () { if (!DRAG) winHandles(); }, 300);
 /* THE TEXT BAR: TEXT · HEADING · B · I · U · S · LINK, FLOATING ABOVE THE TEXT BLOCK BEING EDITED (below it when there is no room above) */
 var FTB = [["formatBlock", "p", "Text", "Text"], ["formatBlock", "h2", "Heading", "Heading"], null, ["bold", "", "<b>B</b>", "Bold"], ["italic", "", "<em>I</em>", "Italic"], ["underline", "", '<span class="is-u">U</span>', "Underline"], ["strikeThrough", "", '<span class="is-s">S</span>', "Strike through"], null, ["link", "", "Link", "Link"]];
 function ftbDraw() {
@@ -1982,6 +2098,7 @@ return el;
 var DO = {
 key: function () { var v = ($("bd-of-key").value || "").trim(); if (!v) return; try { localStorage.setItem(KEY, v); } catch (err) {} location.reload(); },
 "switch": function () { U.pop = !U.pop; draw(); },
+wel: function (v) { var a = v.split("|"); if (a[0] !== U.p || skOn()) pick(a[0]); U.el = a[1]; U.item = -1; U.confirm = ""; U.linking = false; U.ttab = U.ttab || ""; draw(); },
 "site-go": function (v) { if (E.REPO && E.REPO.repo === v) { U.pop = false; return draw(); } try { E.saveNow && E.saveNow(); localStorage.setItem(SITE, v); } catch (err) {} location.reload(); },
 homev: function () { U.homev = !U.homev; U.homeEdit = false; U.confirm = ""; keepUI(); heads(); if (mode() === "window") { var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); } else animTo(300); },
 st: function (v) { var cur = stNow(); if (v === cur && v === "cover-edit") v = "cover-view"; else if (v === cur && v === "win-view") v = "win-edit"; stGo(v); heads(); },
@@ -2501,15 +2618,23 @@ function snapTo(val, dim, q) { var st = dim * (q || 0.05); return Math.round(val
 document.addEventListener("pointerdown", function (ev) {
 if (!E) return;
 var hEl = ev.target.closest("[data-h]"), dEl = ev.target.closest("[data-drag]");
+var wEl = ev.target.closest(".bd-of-wb");
+if (wEl && !hEl) { DRAG = { type: "el", id: wEl.getAttribute("data-wel"), from: wEl.getAttribute("data-wp"), x: ev.clientX, y: ev.clientY, moved: false }; return; }
+if (hEl && hEl.getAttribute("data-h") === "lmove:m" && loosePage()) {
+var gv = V(), gm = looseM(loosePage());
+DRAG = { type: "h", kind: "lmove", side: "m", x: ev.clientX, y: ev.clientY, t: hEl.closest("#bd-of-whand") ? WT : T, k: null, g: { ax: "y", N: 1 }, start: { l: gm.l, r: gm.r, t: gm.t, b: gm.b, slot: { l: 0, r: gv.w, t: 0, b: gv.h } }, first: true, wr: hEl.closest("#bd-of-whand") ? WR : null };
+ev.preventDefault();
+return;
+}
 if (hEl && hEl.getAttribute("data-h").indexOf("loose:") === 0 && loosePage()) {
 var lv = V(), lm = looseM(loosePage());
-DRAG = { type: "h", kind: "loose", side: hEl.getAttribute("data-h").split(":")[1], x: ev.clientX, y: ev.clientY, t: T, k: null, g: { ax: "y", N: 1 }, start: { l: lm.l, r: lm.r, t: lm.t, b: lm.b, slot: { l: 0, r: lv.w, t: 0, b: lv.h } }, first: true };
+DRAG = { type: "h", kind: "loose", side: hEl.getAttribute("data-h").split(":")[1], x: ev.clientX, y: ev.clientY, t: hEl.closest("#bd-of-whand") ? WT : T, k: null, g: { ax: "y", N: 1 }, start: { l: lm.l, r: lm.r, t: lm.t, b: lm.b, slot: { l: 0, r: lv.w, t: 0, b: lv.h } }, first: true, wr: hEl.closest("#bd-of-whand") ? WR : null };
 ev.preventDefault();
 return;
 }
 if (hEl && selK()) {
 var a = hEl.getAttribute("data-h").split(":"), k = selK(), g = geo(k);
-DRAG = { type: "h", kind: a[0], side: a[1], x: ev.clientX, y: ev.clientY, t: T, k: k, g: g, start: a[0] === "sheet" ? curEdges(g) : curPM(g, U.p), first: true };
+DRAG = { type: "h", kind: a[0], side: a[1], x: ev.clientX, y: ev.clientY, t: hEl.closest("#bd-of-whand") ? WT : T, k: k, g: g, start: a[0] === "sheet" ? curEdges(g) : curPM(g, U.p), first: true, wr: hEl.closest("#bd-of-whand") ? WR : null };
 ev.preventDefault();
 return;
 }
@@ -2522,6 +2647,19 @@ return { pg: el.closest(".bd-of-list [data-pg]"), row: el.closest(".bd-of-list [
 }
 document.addEventListener("pointermove", function (ev) {
 if (!DRAG) return;
+if (DRAG.type === "h" && DRAG.kind === "lmove") {
+var mv = V(), st0 = DRAG.start, bw0 = mv.w - st0.l - st0.r, bh0 = mv.h - st0.t - st0.b;
+var nl = Math.max(0, Math.min(mv.w - bw0, snapTo(st0.l + (ev.clientX - DRAG.x) / DRAG.t.s, mv.w, 0.25))), nt = Math.max(0, Math.min(mv.h - bh0, snapTo(st0.t + (ev.clientY - DRAG.y) / DRAG.t.s, mv.h, 0.25)));
+if (DRAG.first) { E.snap(); DRAG.first = false; }
+var lq = page(U.p), LM = phone() ? "M" : "", mm = { l: nl, t: nt, r: mv.w - bw0 - nl, b: mv.h - bh0 - nt };
+lq.box = lq.box || {};
+["l", "r", "t", "b"].forEach(function (s2) { lq.box["m" + s2 + LM] = pct(mm[s2], s2); });
+DRAG.m = mm;
+say(nameOf(lq) + " · " + Math.round(nl / mv.w * 100) + "% from the left, " + Math.round(nt / mv.h * 100) + "% from the top");
+if (mode() === "window") winHandles(); else drawMap();
+ev.preventDefault();
+return;
+}
 if (DRAG.type === "h") {
 var v = V(), side = DRAG.side, horiz = side === "l" || side === "r", dim = horiz ? v.w : v.h, names = { l: "left", r: "right", t: "top", b: "bottom" };
 var dpx = (horiz ? ev.clientX - DRAG.x : ev.clientY - DRAG.y) / DRAG.t.s, sign = side === "l" || side === "t" ? 1 : -1;
@@ -2548,7 +2686,8 @@ if (DRAG.kind === "loose") ["l", "r", "t", "b"].forEach(function (s2) { if (s2 !
 if (!M && DRAG.k && E.sheetAx(DRAG.k, true) !== E.sheetAx(DRAG.k, false) && (p.box["m" + side + "M"] === "" || p.box["m" + side + "M"] == null)) p.box["m" + side + "M"] = "0";
 say(nameOf(p) + " · " + names[side] + " margin " + Math.round(m[side] / dim * 100) + "%");
 }
-drawMap();
+DRAG.m = m;
+if (mode() === "window") winHandles(); else drawMap();
 ev.preventDefault();
 return;
 }
@@ -2557,13 +2696,15 @@ if (!DRAG.moved) {
 DRAG.moved = true;
 DRAG.ghost = document.createElement("div");
 DRAG.ghost.className = "bd-of-ghost";
-DRAG.ghost.textContent = DRAG.type === "page" ? nameOf(page(DRAG.id)) : (sheet(DRAG.id) || {}).name || "Sheet";
+DRAG.ghost.textContent = DRAG.type === "el" ? (function () { var q = page(DRAG.from), e = q && q.els.filter(function (x) { return x.id === DRAG.id; })[0]; return e ? WIRE_NAME[e.type] || e.type : "Block"; })() : DRAG.type === "page" ? nameOf(page(DRAG.id)) : (sheet(DRAG.id) || {}).name || "Sheet";
 document.body.appendChild(DRAG.ghost);
 }
 DRAG.ghost.style.left = ev.clientX + "px";
 DRAG.ghost.style.top = ev.clientY + "px";
 document.querySelectorAll(".is-drop").forEach(function (n) { n.classList.remove("is-drop"); });
 document.querySelectorAll(".bd-of-mini, .bd-of-u").forEach(function (n) { n.classList.remove("is-drop-l", "is-drop-r", "is-drop-t", "is-drop-b"); });
+document.querySelectorAll(".is-drop-a, .is-drop-b2").forEach(function (n) { n.classList.remove("is-drop-a", "is-drop-b2"); });
+if (DRAG.type === "el") { var wt = wireTarget(ev, DRAG.id); if (wt) wt.n.classList.add(wt.ref ? (wt.after ? "is-drop-a" : "is-drop-b2") : "is-drop"); return; }
 var t = target(ev);
 if (DRAG.type === "page") {
 var tk = t.row && sheet(t.row.getAttribute("data-sheet")), mini = t.row && t.row.querySelector(".bd-of-mini");
@@ -2601,6 +2742,14 @@ if (d.type === "h") { if (!d.first) E.changed(); U.say = ""; if (mode() === "win
 if (d.ghost) d.ghost.remove();
 EAT = true;
 setTimeout(function () { EAT = false; }, 0);
+if (d.type === "el") {
+document.querySelectorAll(".is-drop, .is-drop-a, .is-drop-b2").forEach(function (n) { n.classList.remove("is-drop", "is-drop-a", "is-drop-b2"); });
+if (!d.moved) { DO.wel(d.from + "|" + d.id); return; }
+var wt2 = wireTarget(ev, d.id);
+if (wt2 && moveBlock(d.id, d.from, wt2)) { pick(wt2.p); U.el = d.id; say((WIRE_NAME[(page(wt2.p).els.filter(function (x) { return x.id === d.id; })[0] || {}).type] || "Block") + " moved to " + nameOf(page(wt2.p))); }
+draw();
+return;
+}
 if (!d.moved) {
 if (d.type === "page") pick(d.id);
 else { U.confirm = ""; return DO.sheet(d.id); }

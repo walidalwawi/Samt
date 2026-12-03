@@ -4057,6 +4057,121 @@ html.is-th-draw .bd-of-app .bd-of-boxcap {
 display: none;
 }
 
+/* WIREFRAMES (Walid, 3 Dec): IN FLAT AND ISOLATE EVERY BLOCK OF A PAGE IS A BOX WITH ITS KIND, EVERY COLUMN OF THE PAGE GRID A FAINT BAND, MEASURED FROM THE REAL PAGE. A BLOCK IS DRAGGED TO ANY PLACE ON ANY PAGE */
+.bd-of-iso iframe[data-p] {
+visibility: hidden;
+pointer-events: none;
+}
+.bd-of-mp,
+.bd-of-mub,
+.bd-of-post.is-page {
+overflow: hidden;
+}
+.bd-of-wire {
+position: absolute;
+inset: 0;
+}
+.bd-of-wc {
+position: absolute;
+box-sizing: border-box;
+border-left: 1px dotted rgba(20, 20, 20, 0.16);
+border-right: 1px dotted rgba(20, 20, 20, 0.16);
+background: color-mix(in srgb, var(--of-red) 3%, transparent);
+}
+.bd-of-wb {
+position: absolute;
+box-sizing: border-box;
+border: 1px dashed rgba(20, 20, 20, 0.4);
+border-radius: 2px;
+background: rgba(255, 255, 255, 0.6);
+touch-action: none;
+cursor: grab;
+-webkit-user-select: none;
+user-select: none;
+-webkit-touch-callout: none;
+}
+.bd-of-wb.is-text,
+.bd-of-wb.is-quote,
+.bd-of-wb.is-list,
+.bd-of-wb.is-toggle {
+background: repeating-linear-gradient(180deg, transparent 0 5px, rgba(20, 20, 20, 0.12) 5px 7px, transparent 7px 10px), rgba(255, 255, 255, 0.6);
+}
+.bd-of-wb.is-image,
+.bd-of-wb.is-gallery,
+.bd-of-wb.is-video,
+.bd-of-wb.is-library,
+.bd-of-wb.is-posts {
+background: linear-gradient(to top right, transparent calc(50% - 0.5px), rgba(20, 20, 20, 0.2) 50%, transparent calc(50% + 0.5px)), linear-gradient(to bottom right, transparent calc(50% - 0.5px), rgba(20, 20, 20, 0.2) 50%, transparent calc(50% + 0.5px)), rgba(255, 255, 255, 0.6);
+}
+.bd-of-wb i {
+position: absolute;
+left: 2px;
+top: 1px;
+max-width: calc(100% - 4px);
+overflow: hidden;
+font: 500 9px / 12px var(--of-mono);
+font-style: normal;
+letter-spacing: 0.04em;
+text-transform: uppercase;
+white-space: nowrap;
+color: rgba(20, 20, 20, 0.6);
+pointer-events: none;
+}
+.bd-of-wb.is-on {
+border: 1.5px solid var(--of-red);
+background-color: color-mix(in srgb, var(--of-red) 10%, #fff);
+}
+.bd-of-wb.is-on i {
+color: var(--of-red);
+}
+.bd-of-wb.is-drop-b2 {
+box-shadow: 0 -3px 0 var(--of-red);
+}
+.bd-of-wb.is-drop-a {
+box-shadow: 0 3px 0 var(--of-red);
+}
+.bd-of-wc.is-drop,
+.bd-of-mp.is-drop,
+.bd-of-post.is-page.is-drop,
+.bd-of-mub.is-drop {
+background-color: color-mix(in srgb, var(--of-red) 14%, transparent);
+}
+/* WINDOW, EDITING: THE CHOSEN SHEET OR PAGE KEEPS ITS RED BARS; A SMALL PAGE KEEPS ITS MOVE GRIP */
+.bd-of-whand {
+position: absolute;
+z-index: 4;
+inset: 0;
+pointer-events: none;
+}
+.bd-of-whand .bd-of-lbox {
+background: transparent;
+}
+.bd-of-whand .bd-of-h,
+.bd-of-whand .bd-of-grip {
+pointer-events: auto;
+}
+.bd-of-grip {
+position: absolute;
+z-index: 3;
+display: grid;
+place-items: center;
+width: 32px;
+height: 32px;
+margin: 6px 0 0 6px;
+border-radius: var(--of-cr);
+background: var(--of-red);
+color: #fff;
+font-size: 18px;
+touch-action: none;
+cursor: move;
+box-shadow: 0 0 0 2px var(--of-card);
+}
+.bd-of-grip::after {
+content: "";
+position: absolute;
+inset: -6px;
+}
+
 @media (hover: hover) and (pointer: fine) {
 .bd-of-app .bd-of-chip:not(.is-on):not(.is-main):not(:disabled):hover,
 .bd-of-app .bd-of-cr:not(.is-on):hover {

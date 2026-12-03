@@ -64,3 +64,5 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 - The timeline boxes, posts / books stacks, tree rows, swatches, tiles and source tags are content, not controls (R6).
 - Map drawings (sheets, pages, frames, guides) are drawings: R3 / R4 / R5 / R8 do not apply inside the map.
 - The page frames in Window are the real site, judged by the site, not the office.
+- **Wireframes on the map (3 Dec):** in Flat and Isolate every page shows its content as a wireframe — each block a dashed box named in small mono capitals (text as faint lines, pictures with a cross), each column of the page grid a faint band — measured from the real page, never guessed. A block box is dragged to any page: onto a block = before or after it, onto a column band = the end of that column, onto a page = its end.
+- **Bars stay in Window:** in Window with the pen, the chosen sheet or page keeps its red bars on the real page; a page smaller than the window has a move grip (top left, editing colour) and moves on quarters of the window, keeping its size.
