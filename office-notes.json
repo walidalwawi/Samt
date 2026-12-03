@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 59,
+ "next": 60,
  "items": [
   {
    "n": 1,
@@ -1665,6 +1665,34 @@
    "vh": 1160,
    "office": "120",
    "at": "2026-12-03T15:52:24.264Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 59,
+   "text": "Content is now a tab that’s hows all content that can be added to the page and if a content is selcted on a page the tools of said content show under the contents that came be added to the page list",
+   "site": "samt",
+   "view": "window",
+   "device": "desktop",
+   "path": "Cover › [Menu]",
+   "area": "tools",
+   "el": {
+    "tag": "BUTTON",
+    "text": "tune Content",
+    "do": "ptab",
+    "v": "content",
+    "cls": "is-on",
+    "field": ""
+   },
+   "anchor": "#bd-of-tools",
+   "px": 76.4,
+   "py": 12.3,
+   "where": "samt · window · desktop · Cover › [Menu] · tools · tune Content",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "120",
+   "at": "2026-12-03T15:53:25.194Z",
    "status": "open",
    "reply": ""
   }
