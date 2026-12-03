@@ -1580,9 +1580,10 @@
    "vh": 1160,
    "office": "120",
    "at": "2026-12-03T15:45:52.977Z",
-   "status": "open",
-   "reply": "",
-   "edited": "2026-12-03T15:46:50.839Z"
+   "status": "done",
+   "reply": "Done (v121). The site tools are one panel, no tabs.",
+   "edited": "2026-12-03T15:46:50.839Z",
+   "doneAt": "2026-12-03T16:08:32.100552+00:00"
   },
   {
    "n": 56,
@@ -1609,8 +1610,9 @@
    "vh": 1160,
    "office": "120",
    "at": "2026-12-03T15:49:54.014Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v121). No Look or Space labels. Thickness is now Tracing, and it is a slider (Speed too).",
+   "doneAt": "2026-12-03T16:08:32.100552+00:00"
   },
   {
    "n": 57,
@@ -1637,8 +1639,9 @@
    "vh": 1160,
    "office": "120",
    "at": "2026-12-03T15:51:20.628Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v121). Pinned is on the sheet tools: it shows the two page names, tap one to pin it, tap it again to let go.",
+   "doneAt": "2026-12-03T16:08:32.100552+00:00"
   },
   {
    "n": 58,
@@ -1665,8 +1668,9 @@
    "vh": 1160,
    "office": "120",
    "at": "2026-12-03T15:52:24.264Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v121). Title at the top, description and address are in the first tab, now called Style.",
+   "doneAt": "2026-12-03T16:08:32.100552+00:00"
   },
   {
    "n": 59,
@@ -1693,9 +1697,10 @@
    "vh": 1160,
    "office": "120",
    "at": "2026-12-03T15:53:25.194Z",
-   "status": "open",
-   "reply": "",
-   "edited": "2026-12-03T15:55:51.643Z"
+   "status": "done",
+   "reply": "Done (v121). Content shows everything you can add, always open. Tap a block on the page and its tools show under them.",
+   "edited": "2026-12-03T15:55:51.643Z",
+   "doneAt": "2026-12-03T16:08:32.100552+00:00"
   },
   {
    "n": 60,
@@ -1722,8 +1727,9 @@
    "vh": 1160,
    "office": "120",
    "at": "2026-12-03T15:54:29.714Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v121). Delete is the last thing in Style.",
+   "doneAt": "2026-12-03T16:08:32.100552+00:00"
   },
   {
    "n": 61,
@@ -1750,8 +1756,9 @@
    "vh": 1160,
    "office": "120",
    "at": "2026-12-03T15:56:13.449Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v121). Style and Content sit beside the name, on one row.",
+   "doneAt": "2026-12-03T16:08:32.100552+00:00"
   },
   {
    "n": 62,
@@ -1778,8 +1785,9 @@
    "vh": 1160,
    "office": "120",
    "at": "2026-12-03T15:56:44.730Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v121). A setting that follows the sheet is grey. Tap its Sheet tag and it becomes Own and editable; tap it again and it goes back to the sheet.",
+   "doneAt": "2026-12-03T16:08:32.100552+00:00"
   }
  ]
 }
