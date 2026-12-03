@@ -1,4 +1,4 @@
-/* PUBLISHED mx8428r5 */
+/* PUBLISHED mx842rld */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=DM+Mono:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #000000;
+background: #ffffff;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -2762,7 +2762,6 @@ padding-left: var(--bd-wl);
 box-sizing: border-box;
 min-height: calc(var(--bd-vh, 1vh) * 100 - calc(var(--bd-vh, 1vh) * 25) - calc(var(--bd-vh, 1vh) * 25));
 width: auto;
-background: rgba(219, 230, 243, 1);
 }
 .bd-ly-art[data-id="co7ol2c0"] > .bd-panel {
 position: relative;
@@ -2779,7 +2778,7 @@ border-width: 1px 1px 1px 1px;
 border-radius: inherit;
 }
 .bd-ly-art[data-id="co7ol2c0"] > .bd-panel {
-background: radial-gradient(circle, rgba(0, 0, 0, 0.14) 1px, transparent 1.6px) 0 0 / 28px 28px local, rgba(219, 230, 243, 1);
+background: repeating-linear-gradient(180deg, transparent 0, transparent 27px, rgba(0, 0, 0, 0.14) 27px, rgba(0, 0, 0, 0.14) 28px) local, repeating-linear-gradient(90deg, transparent 0, transparent 27px, rgba(0, 0, 0, 0.14) 27px, rgba(0, 0, 0, 0.14) 28px) local, transparent;
 }
 .bd-ly-k[data-k="menu"] > .bd-ly-blur {
 position: absolute;
