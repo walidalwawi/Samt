@@ -1557,7 +1557,7 @@
   },
   {
    "n": 55,
-   "text": "Move tabs above name",
+   "text": "remove tables all tools can be together in one panel",
    "site": "samt",
    "view": "window",
    "device": "desktop",
@@ -1581,7 +1581,8 @@
    "office": "120",
    "at": "2026-12-03T15:45:52.977Z",
    "status": "open",
-   "reply": ""
+   "reply": "",
+   "edited": "2026-12-03T15:46:50.839Z"
   }
  ]
 }
