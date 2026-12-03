@@ -2621,38 +2621,7 @@ html.is-th-draw .bd-of-tools > .bd-of-acts {
 border-radius: 0;
 }
 /* TOOLS TABS: LOOK · SPACE · CONTENT · ADD, THE SAME ON EVERY SHEET, PAGE, POST AND BLOCK */
-.bd-of-ttabs {
-display: grid;
-grid-auto-columns: minmax(0, 1fr);
-gap: 2px;
-margin: 4px 0 4px;
-padding: 2px;
-border-radius: 8px;
-background: var(--of-track);
-}
-.bd-of-ttabs button {
-min-width: 0;
-height: 30px;
-display: flex;
-align-items: center;
-justify-content: center;
-gap: 3px;
-font-size: var(--of-fs-s);
-overflow: hidden;
-border-radius: 6px;
-font-weight: 500;
-color: var(--of-mute);
-white-space: nowrap;
-}
-.bd-of-ttabs button .bd-of-ic {
-font-size: 15px;
-flex: none;
-}
-.bd-of-ttabs button.is-on {
-background: var(--of-card);
-color: var(--of-red);
-box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-}
+
 .bd-of-sec.is-tab {
 border-top: 0;
 }
@@ -2916,6 +2885,26 @@ text-overflow: ellipsis;
 font-size: var(--of-fs);
 }
 /* 47: ADD IS ONE BIG BUTTON UNDER LOOK · SPACE · CONTENT */
+/* WHAT THE TOOLS EDIT: site › sheet › page › block in one track on top of the tools; the one being edited is the filled chip, the others step to their level */
+.bd-of-seg.bd-of-lv {
+display: flex;
+width: 100%;
+margin: 0 0 var(--of-s2);
+}
+.bd-of-seg.bd-of-lv button {
+flex: 1 1 0;
+min-width: 0;
+padding: 0 var(--of-s2);
+}
+.bd-of-seg.bd-of-lv button.is-on {
+flex: 2 1 0;
+}
+.bd-of-seg.bd-of-lv button span {
+display: block;
+overflow: hidden;
+white-space: nowrap;
+text-overflow: ellipsis;
+}
 .bd-of-addbig {
 display: flex;
 align-items: center;
@@ -2978,7 +2967,6 @@ html body .bd-of-app .bd-of-addbig,
 html body .bd-of-app .bd-of-acts button,
 html body .bd-of-app .bd-of-btns button,
 html body .bd-of-app .bd-of-seg button,
-html body .bd-of-app .bd-of-ttabs button,
 html body .bd-of-app .bd-of-vseg button {
 font-weight: 500;
 }
@@ -2986,7 +2974,6 @@ html body .bd-of-app textarea.bd-of-in:not(.is-code) {
 font-size: var(--of-fs-in);
 }
 html body .bd-of-app .bd-of-seg,
-html body .bd-of-app .bd-of-ttabs,
 html body .bd-of-app .bd-of-vseg {
 box-sizing: border-box;
 height: var(--of-ctl);
@@ -2996,7 +2983,6 @@ border-radius: var(--of-cr);
 align-items: stretch;
 }
 html body .bd-of-app .bd-of-seg button,
-html body .bd-of-app .bd-of-ttabs button,
 html body .bd-of-app .bd-of-vseg button {
 height: calc(var(--of-ctl) - 4px);
 min-height: calc(var(--of-ctl) - 4px);
@@ -3007,7 +2993,6 @@ font-size: var(--of-fs);
 line-height: calc(var(--of-ctl) - 4px);
 white-space: nowrap;
 }
-html body .bd-of-app .bd-of-ttabs button .bd-of-ic,
 html body .bd-of-app .bd-of-addbig .bd-of-ic,
 html body .bd-of-app .bd-of-seg button .bd-of-ic,
 html body .bd-of-app .bd-of-vseg button .bd-of-ic,
@@ -3710,19 +3695,7 @@ margin-left: var(--of-s1);
 html body .bd-of-app .bd-of-stabs .bd-of-seg button.is-on {
 flex: 2 1 auto;
 }
-html body .bd-of-app .bd-of-ttabs button:not(.is-on) > span {
-display: none;
-}
-html body .bd-of-app .bd-of-ttabs {
-display: flex;
-}
-html body .bd-of-app .bd-of-ttabs button {
-flex: 1 1 0;
-width: auto;
-}
-html body .bd-of-app .bd-of-ttabs button.is-on {
-flex: 2 1 0;
-}
+
 .bd-of-vseg .bd-of-vi {
 display: none;
 }

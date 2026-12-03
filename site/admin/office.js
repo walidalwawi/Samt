@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FF0000";
+var OF_BUILD = "#00C853";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -417,7 +417,7 @@ function drawList() { var n = $("bd-of-list"); if (n && put(n, listHTML())) fitL
 /* NEW TOOLS START AT THEIR TOP: when what the tools edit changes (another sheet, page, block, or the site) their scroll goes back to the start */
 var BARFOR = "";
 function barTop() { var k = [U.pop ? "site" : "", U.k, U.p, U.el, U.sk ? 1 : 0, U.tab].join("|"); if (k === BARFOR) return; BARFOR = k; var b = $("bd-of-bar"), pn = b && b.parentNode; if (b) b.scrollTop = 0; if (pn) pn.scrollTop = 0; }
-function drawBar() { if (U.pop && U.el) U.pop = false; barTop(); var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; n.innerHTML = U.pop ? sitePanelHTML(curSite()) : barHTML(); if (U.pop) n.scrollTop = k; } drawSite(); }
+function drawBar() { if (U.pop && U.el) U.pop = false; barTop(); var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; n.innerHTML = levelsHTML() + (U.pop ? sitePanelHTML(curSite()) : barHTML()); if (U.pop) n.scrollTop = k; } drawSite(); }
 
 /* A PAGE CARRIES ONLY ITS NAME; A BLOG A TAG WITH ITS POSTS, A LIBRARY A TAG WITH ITS BOOKS (Walid, 2 Dec) */
 function pageTag(q) {
@@ -1141,25 +1141,32 @@ if (t === "shadow") sub = seg("look.shadow", sh, [["none", "None"], ["soft", "So
 return FT("Edge", tag || "", '<div class="bd-of-edge">' + h + sub + "</div>");
 }
 function confirmBtn(key, label, yes) { return '<div class="bd-of-chips"><button class="bd-of-chip is-quiet is-red" data-do="' + yes + '" data-hold="' + esc(label.toLowerCase()) + '">' + label + "</button></div>"; }
-/* EVERY SHEET, PAGE, POST AND BLOCK HAS THE SAME TABS (Walid, 1 Dec): LOOK · SPACE · CONTENT, AND ADD FOR A PAGE */
-var TTABS = [["look", "Look", "palette"], ["space", "Space", "crop_free"], ["content", "Content", "tune"], ["add", "Add", "add"]];
+/* WHAT THE TOOLS EDIT (Walid, 3 Dec: "less confusing"): one row on top of the tools, site › sheet › page › block, the one being edited filled; a tap steps to that level */
+function levelsHTML() {
+var p = page(U.p), k = selK() || (p ? sheetOf(p.id) : null), e = !U.pop && U.el && p ? elOf(U.el) : null, L = [], sk = skOn();
+var list = !U.pop && /^(posts|books|blog)$/.test(U.tab || "") ? { posts: "Posts", books: "Books", blog: "Blog" }[U.tab] : "";
+L.push(["switch", "", curSite().name || "Site", !!U.pop]);
+if (k) L.push(["sheet", k.id, k.name || "Sheet", !U.pop && sk && !list]);
+if (p && p.parent && page(p.parent)) L.push(["page", p.parent, nameOf(page(p.parent)), false]);
+if (p) L.push(["page", p.id, nameOf(p), !U.pop && !sk && !e && !list]);
+if (list) L.push(["", "", list, true]);
+if (e) L.push(["", "", NAMES[e.type] || "Block", true]);
+return '<div class="bd-of-seg bd-of-lv" role="tablist" aria-label="What the tools edit">' + L.map(function (x) { return "<button" + (x[0] ? ' data-do="' + x[0] + '" data-v="' + esc(x[1]) + '"' : "") + ' role="tab" aria-selected="' + !!x[3] + '" title="' + esc(x[2]) + '"' + (x[3] ? ' class="is-on"' : "") + "><span>" + esc(x[2]) + "</span></button>"; }).join("") + "</div>";
+}
+/* ONE LIST, NO TABS (Walid, 3 Dec): Look, Space and Content lie one under the other, each under its own name; Add opens its tiles where it is; delete stays at the foot */
+var TSECS = [["style", "Look"], ["layout", "Space"], ["content", "Content"]];
 function barHTML() {
 var r = B(barRows()), h = "";
 if (r.name) h += '<div class="bd-of-name">' + r.name + "</div>";
 if (r.tabs) {
-var body = { look: r.style, space: r.layout, content: r.behave + r.content + r.details + r.end, add: r.add };
-var T = TTABS.filter(function (x) { return body[x[0]] && x[0] !== "add"; });
-if (r.add && !r.block) T.push(TTABS[3]);
-if (U.placing && r.add && !r.block) U.ttab = "add";
-var cur = T.filter(function (x) { return x[0] === U.ttab; })[0] || T[0];
-if (!cur) return h;
-var T3 = T.filter(function (x) { return x[0] !== "add"; });
-h += '<div class="bd-of-ttabs" role="tablist" style="grid-template-columns:repeat(' + T3.length + ',minmax(0,1fr))">' + T3.map(function (x) { return '<button role="tab" data-do="ttab" data-v="' + x[0] + '"' + (x === cur ? ' class="is-on" aria-selected="true"' : "") + ">" + MS(x[2]) + "<span>" + x[1] + "</span></button>"; }).join("") + "</div>";
-if (T.length > T3.length) h += '<button class="bd-of-addbig' + (cur[0] === "add" ? " is-on" : "") + '" data-do="ttab" data-v="add">' + MS("add") + "<span>Add</span></button>";
-if (cur[0] === "content") {
-["behave", "content", "details"].forEach(function (x) { if (r[x]) h += '<section class="bd-of-sec is-tab" data-sec="' + x + '">' + r[x] + "</section>"; });
+var body = { style: r.style, layout: r.layout, content: r.behave + r.content + r.details };
+var canAdd = r.add && !r.block;
+if (U.placing && canAdd) U.ttab = "add";
+var adding = canAdd && U.ttab === "add";
+if (canAdd) h += '<button class="bd-of-addbig' + (adding ? " is-on" : "") + '" data-do="ttab" data-v="' + (adding ? "" : "add") + '" aria-expanded="' + adding + '">' + MS("add") + "<span>Add</span></button>";
+if (adding) h += '<section class="bd-of-sec is-tab" data-sec="add">' + r.add + "</section>";
+TSECS.forEach(function (x) { if (body[x[0]]) h += '<section class="bd-of-sec" data-sec="' + x[0] + '"><h3>' + x[1] + "</h3>" + body[x[0]] + "</section>"; });
 if (r.end) h += '<div class="bd-of-end">' + r.end + "</div>";
-} else h += '<section class="bd-of-sec is-tab" data-sec="' + cur[0] + '">' + body[cur[0]] + "</section>";
 return h;
 }
 /* ONE SECTION ALONE NEEDS NO HEADING OVER ITS LABELS (note 48) */

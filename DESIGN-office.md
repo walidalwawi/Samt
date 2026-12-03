@@ -34,10 +34,17 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 ## Placement
 
 - One top band: the timeline's head (site, + page, + sheet) and the view bar start on one line.
-- Timeline on the left (its head: the site button, + page, + sheet), map in the middle, tools on the right (the name, then Look · Space · Content · Add); Live · Notes · Undo · Redo · Discard · Publish at the tools' foot. There is no tree and no path of chips: the timeline is where you are.
+- Timeline on the left (its head: the site button, + page, + sheet), map in the middle, tools on the right; Live · Notes · Undo · Redo · Discard · Publish at the tools' foot. There is no tree and no path of chips: the timeline is where you are.
 - The timeline column is exactly as wide as the timeline it shows.
 - A five-step setting (Thickness, Speed) is a track of five dots, empty → full, with its two end words under it; no slider.
 - **The tools stand on the ground, never on a card.** Each setting is its own card (12 corners, a hairline, no card inside a card); its label is a ■ mono capital with the source tag (Sheet / Site / Own ↺) on the right. Decoration choices show their paper; Space is the box drawing (four shaded sides, the content in the middle).
+
+## The tools panel (3 Dec)
+
+- **The first row says what the tools edit:** site › sheet › page › block (a post shows its blog before it; Posts / Books when a list is open) in one track. The one being edited is the filled chip; a tap on another steps to that level. Names are cut with … when the column is narrow.
+- **One list, no tabs:** under the name, Look, Space and Content lie one under the other, each under its own heading. Nothing is hidden behind a tab and nothing folds.
+- **Add** is one big button under the name (pages and posts); its tiles open right under it and a second tap closes them. **Delete / Dissolve / Remove** is the last thing in the list.
+- New tools start at their top: the list scrolls back when what it edits changes.
 
 ## Sheets
 
@@ -83,5 +90,5 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 
 ## Tabs
 
-- Icon only unless chosen (DESIGN.md §4): Look · Space · Content, the site tabs (Type · Colours · Frame · Motion · Vault), and on a phone the view bar (Explode layers · Flat grid_view · Isolate center_focus_strong · Window web_asset · Cover book). On iPad and desktop the view bar keeps its words. Add stays a big named button.
+- Icon only unless chosen (DESIGN.md §4): the site tabs (Type · Colours · Frame · Motion · Vault), and on a phone the view bar (Explode layers · Flat grid_view · Isolate center_focus_strong · Window web_asset · Cover book). On iPad and desktop the view bar keeps its words. Add stays a big named button.
 - Solid paper (for looking only) is one switch (opacity icon) in the view bar, shown and working only in Flat and Isolate; Window and the cover always show the paper as made.

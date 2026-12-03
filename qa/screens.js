@@ -22,7 +22,7 @@ fixed:'.bd-of-tools,.bd-of-side,.bd-of-main',
 unfixed:NONE,
 popCard:NONE,
 ticket:NONE,
-head:'.bd-of-head,.bd-of-ttabs,.bd-of-vseg,.bd-of-seg',
+head:'.bd-of-head,.bd-of-vseg,.bd-of-seg',
 floatSheet:NONE,
 surf:'.bd-of-tools,.bd-of-side,.bd-of-main,.bd-of-stree,.bd-of-panel,.bd-of-acts',
 ctl:'button,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]):not([type=color]),select,[role=button],.bd-of-in',
@@ -36,8 +36,8 @@ floatEls:NONE
 const ALLOW=[
 {rule:'R6',sel:'.bd-of-tn,.bd-of-tile,.bd-of-pal,.bd-of-sw,.bd-of-tag,.bd-of-src,.bd-of-cell,.bd-of-mini,.bd-of-p,.bd-of-u,.bd-of-post,.bd-of-boxd,.bd-of-steps,.bd-of-pick',why:'DESIGN-office.md: swatches, tiles, source tags, picture cells, timeline boxes and the drawn padding box are content, not controls.'},
 {rule:'R6',sel:'input[type=range]',why:'A slider is a track, not a control-high box.'},
-{rule:'R1',sel:'.bd-of-seg>button,.bd-of-ttabs>button,.bd-of-vseg>button',why:'DESIGN.md §2: a choice inside a track is 26 in the 30 track, 2 px all round.'},
-{rule:'R6',sel:'.bd-of-seg>button,.bd-of-ttabs>button,.bd-of-vseg>button',why:'DESIGN.md §2: a choice inside a track is the control height minus 4 (it follows the token).'},
+{rule:'R1',sel:'.bd-of-seg>button,.bd-of-vseg>button',why:'DESIGN.md §2: a choice inside a track is 26 in the 30 track, 2 px all round.'},
+{rule:'R6',sel:'.bd-of-seg>button,.bd-of-vseg>button',why:'DESIGN.md §2: a choice inside a track is the control height minus 4 (it follows the token).'},
 {rule:'R8',sel:'.bd-of-vpill,.bd-of-vtri',why:'DESIGN-office.md, the view bar: one fill lies behind the stops and the triangle rides under them on purpose.'},
 {rule:'R8',sel:'.bd-of-acts,#bd-of-swap,.bd-of-siteopt',why:'The tools panel scrolls under its own foot (Live, Undo, Publish, Switch site): what lies under it is reached by scrolling.'},
 {rule:'R4',sel:'.bd-of-panel,.bd-of-acts,.bd-of-add',why:'DESIGN-office.md: the site button, the tools and their foot are one card, joined by a hairline (Walid, note 33).'},
@@ -50,14 +50,14 @@ const ALLOW=[
 {rule:'R1',sel:'.bd-of-tile',why:'An Add tile is a picture over its name, not a control with one thing inside.'},
 {rule:'R4',sel:'.bd-of-mbtns>button',why:'DESIGN-office.md: on a phone the site button and the timeline button are one split button, joined on purpose.'},
 {rule:'R6',sel:'.bd-of-grab',why:'The tools sheet handle on a phone is a 44 high grab strip (Apple tap area), not a control.'},
-{rule:'R7',sel:'.bd-of-font',why:'A font name is the owner data: one line with … when the column is narrow (DESIGN.md §1 R7).'}
+{rule:'R7',sel:'input.bd-of-in',why:'A field holds the owner own words (a description, an address) on one line and scrolls them; the whole text is reached in the field.'},
+{rule:'R7',sel:'.bd-of-font,.bd-of-lv',why:'A font name and the names of the site, sheet and page are the owner data: one line with … when the column is narrow (DESIGN.md §1 R7).'}
 ];
 
 /* THE STATES · each one starts from the office loaded fresh; a state that cannot be reached is itself a failure */
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 const click=(p,sel,i)=>p.evaluate(([sel,i])=>{const l=[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length&&!e.disabled);const e=l[i==null?0:(i<0?l.length+i:i)];if(!e)return false;e.click();return true;},[sel,i]);
 const view=v=>p=>click(p,'[data-do=st][data-v="'+v+'"]');
-const tab=v=>async p=>{if(!await click(p,'[data-do=st][data-v=flat]'))return false;await W(900);if(!await click(p,'.bd-of-mp',0))return false;await W(900);await click(p,'.bd-of-mp',0);await W(900); /* the first tap picks the sheet, the second its page */return click(p,'[data-do=ttab][data-v='+v+']');};
 /* THE SITE IS CHOSEN ON LOAD; TAP THE TREE'S ROOT ONLY IF IT IS NOT */
 const siteOn=p=>p.evaluate(()=>{if(document.querySelector('.bd-of-site.is-on'))return true;const e=document.querySelector('[data-do=switch]');if(!e)return false;e.click();return true;});
 const STATES=[
@@ -68,9 +68,8 @@ const STATES=[
 {id:'window looking',go:view('win-view')},
 {id:'cover',go:view('cover-view')},
 {id:'sheet chosen',go:p=>p.evaluate(()=>{const e=document.querySelector('.bd-of-list .bd-of-cap');if(!e)return false;const r=e.getBoundingClientRect(),o={bubbles:true,clientX:r.left+4,clientY:r.top+4,pointerId:1};e.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));return true;})},
-{id:'page · look',go:tab('look')},
-{id:'page · space',go:tab('space')},
-{id:'page · content',go:tab('content')},
+{id:'page chosen',go:async p=>{if(!await click(p,'[data-do=st][data-v=flat]'))return false;await W(900);if(!await click(p,'.bd-of-mp',0))return false;await W(900);return click(p,'.bd-of-mp',0);}},
+{id:'sheet level',go:async p=>{if(!await click(p,'[data-do=st][data-v=flat]'))return false;await W(900);if(!await click(p,'.bd-of-mp',0))return false;await W(900);return click(p,'.bd-of-lv [data-do=sheet]');}},
 {id:'page · add',go:async p=>{if(!await click(p,'[data-do=st][data-v=flat]'))return false;for(let i=0;i<12;i++){await W(800);if(await click(p,'.bd-of-addbig'))return true;if(i===10){await click(p,'.bd-of-tlb');await W(500);await click(p,'[data-do=under],[data-do=add-page]');}else await click(p,'.bd-of-mp',i>>1);}return false;}},
 {id:'site tools',go:siteOn},
 {id:'site tools · colours',go:async p=>await siteOn(p)&&(await W(600),click(p,'.bd-of-stabs button',1))},
