@@ -67,6 +67,8 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 - **A view change never rebuilds the map.** The map is drawn once for a stretch of the ruler (Explode ↔ Flat, Flat ↔ Isolate, Isolate ↔ Window) and then only moved: one transform on the drawing (the 3D turn and the layers' lift in Explode), opacity for what fades (`--of-i`), nothing else. It is drawn again, sharp, once when the glide lands. The same holds while the view bar is scrubbed.
 - **The work first:** a tap on a view draws the timeline and the tools for that view at once and sends the view bar's fill to its stop; then the map glides (300 ms, the one curve).
 - **A part of the office is rebuilt only when what it shows has changed** (the view bar, the timeline, the foot); a tap that changes nothing there leaves it alone.
+- **The view bar is never rebuilt by a tap beside it** (site, timeline, device, solid, Refresh, the sheet's handle), and its fill is placed only after the chosen button has taken its size.
+- **Checked on the phone, tap by tap:** `qa/taps.js` looks at the moment after every tap, not only at screens at rest.
 - **Nothing is measured while something moves:** the map's size is read by its resize observer only; pages are measured for their wireframes after the glide, once per page and device.
 - **Window loads its page only after it has been on for half a second.** Passing through Window on the way to another view loads nothing.
 - Paper order on the flat map is the real order: lower paper is drawn first (a blog's posts lie over the pages underneath).

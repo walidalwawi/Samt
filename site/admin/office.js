@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FF6D00";
+var OF_BUILD = "#AA00FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -280,14 +280,17 @@ var PEN_SVG = MS("edit");
 var BOOK_SVG = MS("menu_book");
 /* SOLID FOR LOOKING (note 52): five dots, see-through as made → solid paper; the map and the window only */
 function solidHTML() { return '<div class="bd-of-seg is-icons bd-of-solid"><button data-do="solid"' + (U.solid ? ' class="is-on" aria-pressed="true"' : ' aria-pressed="false"') + ' aria-label="Solid paper" title="Solid paper">' + MS("opacity") + "</button></div>"; }
-function headHTML() {
-return '<div class="bd-of-views" id="bd-of-views"><div class="bd-of-vseg' + (U.tl ? " is-tl" : "") + '" id="bd-of-vseg"><i class="bd-of-vpill" id="bd-of-vpill"></i>' +
+/* THE HEAD IS TWO PARTS, EACH REDRAWN ONLY WHEN IT CHANGES: the view bar (never rebuilt by a tap on the site, the timeline, the device or Refresh, so its fill never restarts), and the controls beside it */
+function viewsHTML() {
+return '<div class="bd-of-vseg" id="bd-of-vseg"><i class="bd-of-vpill" id="bd-of-vpill"></i>' +
 [["explode", "Explode", "layers"], ["flat", "Flat", "grid_view"], ["isolate", "Isolate", "center_focus_strong"], ["win-edit", "Window", "web_asset"]].map(function (x) { return '<button data-do="st" data-v="' + x[0] + '" aria-label="' + x[1] + '"><span class="bd-of-vi">' + MS(x[2]) + '</span><span class="bd-of-vl">' + x[1] + "</span></button>"; }).join("") +
 '<button class="is-ico is-join" data-do="st" data-v="win-view" aria-label="Look at the window" title="Look">' + EYE_SVG + "</button>" +
 '<button data-do="st" data-v="cover-view" aria-label="Cover">' + BOOK_SVG + '<span class="bd-of-vl">Cover</span></button>' +
 '<button class="is-ico is-join" data-do="st" data-v="cover-edit" aria-label="Choose the cover" title="Choose the cover">' + PEN_SVG + "</button>" +
-'</div><div class="bd-of-vrail" id="bd-of-vrail" aria-label="Slide between views"><div class="bd-of-vticks" id="bd-of-vticks"></div><i class="bd-of-vtri" id="bd-of-vtri"></i></div></div>' +
-(U.homev && U.homeEdit ? '<div class="bd-of-seg bd-of-vsave"><button class="is-on" data-do="home-yes">Save cover</button></div>' : "") +
+'</div><div class="bd-of-vrail" id="bd-of-vrail" aria-label="Slide between views"><div class="bd-of-vticks" id="bd-of-vticks"></div><i class="bd-of-vtri" id="bd-of-vtri"></i></div>';
+}
+function headHTML() {
+return (U.homev && U.homeEdit ? '<div class="bd-of-seg bd-of-vsave"><button class="is-on" data-do="home-yes">Save cover</button></div>' : "") +
 '<div class="bd-of-mbtns"><button class="bd-of-msite' + (U.pop && U.sh ? " is-on" : "") + '" data-do="msite">' + esc(curSite().name || "Site") + '</button><button class="bd-of-tlb' + (U.tl ? " is-on" : "") + '" data-do="tl" aria-label="Timeline" title="Timeline">' + MS("account_tree") + "</button></div>" + '<span class="bd-of-space"></span>' + solidHTML() + '<div class="bd-of-seg is-icons is-device"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + ' aria-label="Desktop" title="Desktop">' + MS("desktop_windows") + '</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + ' aria-label="Phone" title="Phone">' + MS("smartphone") + '</button></div><div class="bd-of-seg is-icons bd-of-rf"><button data-do="reload" aria-label="Refresh · load the newest office" title="Refresh">' + MS("refresh") + '<i class="bd-of-bdot" aria-hidden="true"></i></button></div>';
 }
 /* WHICH OF THE SEVEN THE OFFICE IS ON NOW */
@@ -303,34 +306,33 @@ function vxs() { if (VX) return VX; var r = $("bd-of-vrail"); if (!r) return [];
 function vgeo(s) { if (VG[s]) return VG[s]; var sp = VSPAN[s] || [s], a = vbtn(sp[0]).getBoundingClientRect(), z = vbtn(sp[sp.length - 1]).getBoundingClientRect(), g = $("bd-of-vseg").getBoundingClientRect(); var o = { l: a.left - g.left, w: z.right - a.left, c: s === "win-view" || s === "cover-view" ? VBLUE : VRED }; if (o.w > 0) VG[s] = o; return o; }
 function vforget() { VX = null; VG = {}; }
 function vrgb(c) { return "rgb(" + c.map(Math.round).join(",") + ")"; }
-/* DRAW THE FILL AND THE TRIANGLE AT A POINT x ALONG THE RULER (between two stops: size and colour blended) */
-function vdraw(x) {
-var p = vxs(), pl = $("bd-of-vpill"), tri = $("bd-of-vtri");
-if (!p.length || !pl) return;
-var i = 0;
-while (i < p.length - 2 && x > p[i + 1]) i++;
-var t = Math.max(0, Math.min(1, (x - p[i]) / (p[i + 1] - p[i] || 1))), A = vgeo(VST[i]), B = vgeo(VST[i + 1]), m = function (a, b) { return a + (b - a) * t; }, c = A.c.map(function (v, k) { return m(v, B.c[k]); });
+/* DRAW THE FILL AND THE TRIANGLE AT f ALONG THE SEVEN STOPS (0 Explode … 6 the cover's pen; between two stops size and colour are blended). THE CHOSEN BUTTON IS MARKED FIRST AND THE BAR MEASURED AFTER, because on a phone the chosen button grows to show its name: measured before, the fill landed beside its button and then slid over */
+function vdraw(f) {
+var pl = $("bd-of-vpill"), tri = $("bd-of-vtri");
+if (!pl || !tri) return;
+f = Math.max(0, Math.min(VST.length - 1, f));
+var k = Math.round(f), sp = VSPAN[VST[k]] || [VST[k]];
+if (pl.bdK !== k) { pl.bdK = k; document.querySelectorAll("#bd-of-vseg [data-v]").forEach(function (b) { b.classList.toggle("is-on", sp.indexOf(b.getAttribute("data-v")) > -1); }); vforget(); }
+var p = vxs();
+if (!p.length) return;
+var i = Math.min(p.length - 2, Math.floor(f)), t = f - i, A = vgeo(VST[i]), B = vgeo(VST[i + 1]), m = function (a, b) { return a + (b - a) * t; }, c = A.c.map(function (v, n) { return m(v, B.c[n]); }), x = m(p[i], p[i + 1]);
 pl.style.transform = "translateX(" + m(A.l, B.l).toFixed(1) + "px)";
 pl.style.width = m(A.w, B.w).toFixed(1) + "px";
 pl.style.backgroundColor = vrgb(c);
 tri.style.transform = "translateX(" + x.toFixed(1) + "px)"; tri.dataset.x = x.toFixed(1);
 tri.style.backgroundColor = vrgb(c);
-var k = vnear(x), sp = VSPAN[VST[k]] || [VST[k]];
-if (pl.bdK !== k) { pl.bdK = k; document.querySelectorAll("#bd-of-vseg [data-v]").forEach(function (b) { b.classList.toggle("is-on", sp.indexOf(b.getAttribute("data-v")) > -1); }); }
+var tk = $("bd-of-vticks"), key = p.map(function (v) { return v.toFixed(0); }).join(",");
+if (tk && tk.bdP !== key) { tk.bdP = key; tk.innerHTML = p.map(function (v) { return '<span style="left:' + v.toFixed(1) + 'px"></span>'; }).join(""); }
 }
-function vnear(x) { var p = vxs(), k = 0; p.forEach(function (v, i) { if (Math.abs(v - x) < Math.abs(p[k] - x)) k = i; }); return k; }
-/* THE BAR FOLLOWS THE OFFICE: WHILE THE MAP GLIDES BETWEEN EXPLODE AND WINDOW THE FILL GLIDES WITH IT */
+/* WHERE A POINT x ON THE RULER LIES ALONG THE STOPS */
+function vfrac(x) { var p = vxs(), i = 0; if (p.length < 2) return 0; while (i < p.length - 2 && x > p[i + 1]) i++; return i + Math.max(0, Math.min(1, (x - p[i]) / (p[i + 1] - p[i] || 1))); }
+/* THE BAR FOLLOWS THE OFFICE */
 function vbarSync(force) {
 if (VDRAG && VDRAG.moved) return;
-var p = vxs();
-if (!p.length) return;
-var R = ANIMATING && VTO != null ? VTO : U.r;
-var t = $("bd-of-vticks");
-if (t && !t.bdDone) { t.innerHTML = p.map(function (x) { return '<span style="left:' + x.toFixed(1) + 'px"></span>'; }).join(""); t.bdDone = true; }
-var s = stNow(), x = p[VST.indexOf(U.homev ? s : U.eye ? "win-view" : "win-edit")];
-if (!U.homev && R < 300) { var f = R / 100, a = Math.floor(f), b = Math.min(3, a + 1); x = p[a] + (f - a) * (p[b] - p[a]); }
-/* WHILE THE MAP GLIDES THE FILL IS ALREADY ON ITS WAY (sent once); it is only placed again when the bar itself was redrawn */
-if (!ANIMATING || force) vdraw(x);
+var R = ANIMATING && VTO != null ? VTO : U.r, s = stNow();
+var f = U.homev ? VST.indexOf(s) : R >= 300 ? VST.indexOf(U.eye ? "win-view" : "win-edit") : R / 100;
+/* WHILE THE MAP GLIDES THE FILL IS ALREADY ON ITS WAY (sent once); it is only placed again when the bar itself was redrawn or its buttons changed width */
+if (!ANIMATING || force) vdraw(f);
 var mp = $("bd-of-map"); if (mp) mp.classList.toggle("is-solid", !!solidNow());
 var hd = $("bd-of-head"); if (hd) { hd.classList.toggle("is-fi", flatIso()); hd.classList.toggle("is-eye", s === "win-view"); hd.classList.toggle("is-home", !!U.homev); }
 }
@@ -368,14 +370,14 @@ function vdrag(ev) {
 var p = vxs(), rl = $("bd-of-vrail").getBoundingClientRect().left;
 var x = VDRAG.rail ? ev.clientX - rl : VDRAG.m0 + (ev.clientX - VDRAG.x0);
 x = Math.max(p[0], Math.min(p[p.length - 1], x));
-VDRAG.x = x;
+var f = vfrac(x);
+VDRAG.f = f;
 $("bd-of-vpill").classList.add("is-drag"); $("bd-of-vtri").classList.add("is-drag");
-if (x <= p[3]) {
+if (f <= 3) {
 if (U.homev) { U.homev = false; U.homeEdit = false; var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; }
-var i = 0; while (i < 2 && x > p[i + 1]) i++;
-ANIM++; ANIMATING = false; VTO = null; setR(Math.round((i + (x - p[i]) / (p[i + 1] - p[i])) * 100));
+ANIM++; ANIMATING = false; VTO = null; setR(Math.round(f * 100));
 }
-vdraw(x);
+vdraw(f);
 }
 document.addEventListener("pointermove", function (ev) {
 if (!VDRAG) return;
@@ -389,7 +391,7 @@ var pl = $("bd-of-vpill"), tri = $("bd-of-vtri");
 if (pl) pl.classList.remove("is-drag"); if (tri) tri.classList.remove("is-drag");
 if (!d.moved) return;
 EAT = true; setTimeout(function () { EAT = false; }, 0);
-stGo(VST[vnear(d.x)]);
+stGo(VST[Math.round(d.f || 0)]);
 heads();
 }
 document.addEventListener("pointerup", vend);
@@ -404,8 +406,11 @@ return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-i
 var VRO = window.ResizeObserver ? new ResizeObserver(function () { if (VDRAG && VDRAG.moved) return; vforget(); vbarSync(true); }) : null;
 function heads() {
 var hd = $("bd-of-head");
-if (put(hd, headHTML())) { vforget(); if (VRO) { VRO.disconnect(); document.querySelectorAll("#bd-of-vseg > button").forEach(function (b) { VRO.observe(b); }); } }
-var he = !!U.homev && !!U.homeEdit, mp = $("bd-of-map");
+if (!$("bd-of-views")) hd.innerHTML = '<div class="bd-of-views" id="bd-of-views"></div><div class="bd-of-hrest" id="bd-of-hrest"></div>';
+if (put($("bd-of-views"), viewsHTML())) { vforget(); if (VRO) { VRO.disconnect(); document.querySelectorAll("#bd-of-vseg > button").forEach(function (b) { VRO.observe(b); }); } }
+put($("bd-of-hrest"), headHTML());
+var he = !!U.homev && !!U.homeEdit, mp = $("bd-of-map"), vs = $("bd-of-vseg");
+if (vs) vs.classList.toggle("is-tl", !!U.tl);
 hd.classList.toggle("is-home", !!U.homev);
 hd.classList.toggle("is-homeedit", he);
 if (mp) mp.classList.toggle("is-homeedit", he);

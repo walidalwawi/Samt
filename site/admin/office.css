@@ -449,6 +449,10 @@ margin-bottom: 14px;
 .bd-of-space {
 flex: 1;
 }
+/* THE CONTROLS BESIDE THE VIEW BAR ARE ONE PART IN THE CODE; ON SCREEN THEY LIE IN THE HEAD'S OWN ROW */
+.bd-of-hrest {
+display: contents;
+}
 .bd-of-views {
 position: relative;
 display: inline-flex;
@@ -2042,7 +2046,7 @@ opacity: 0;
 min-height: var(--of-top);
 box-sizing: border-box;
 }
-.bd-of-main > .bd-of-head > .bd-of-seg {
+.bd-of-main > .bd-of-head > .bd-of-hrest > .bd-of-seg {
 align-self: flex-start;
 }
 .bd-of-side > .bd-of-add {
