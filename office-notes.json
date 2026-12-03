@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 50,
+ "next": 51,
  "items": [
   {
    "n": 1,
@@ -1409,6 +1409,34 @@
    "status": "done",
    "reply": "Explode is blue now. (office v77)",
    "doneAt": "2026-12-01T19:45:00Z"
+  },
+  {
+   "n": 50,
+   "text": "the name of a card should be where a name of a sheet usualy goes",
+   "site": "samt",
+   "view": "flat",
+   "device": "desktop_windows",
+   "path": "",
+   "area": "pages",
+   "el": {
+    "tag": "DIV",
+    "text": "FISH BIRD",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-under",
+    "field": ""
+   },
+   "anchor": "#bd-of-side",
+   "px": 14.2,
+   "py": 42.9,
+   "where": "samt · flat · desktop_windows · pages · FISH BIRD",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1106,
+   "office": "106",
+   "at": "2026-12-03T07:55:20.182Z",
+   "status": "open",
+   "reply": ""
   }
  ]
 }
