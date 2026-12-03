@@ -48,8 +48,7 @@ const ALLOW=[
 {rule:'R4',sel:'#bd-of-swap,.bd-of-siteopt',why:'Cards in a column sit one card gap apart (--of-gap 10), the same as between the columns.'},
 {rule:'R2',sel:'.bd-of-main,.bd-of-side,.bd-of-tools',why:'The three columns are columns, not items on one line.'},
 {rule:'R1',sel:'.bd-of-tile',why:'An Add tile is a picture over its name, not a control with one thing inside.'},
-{rule:'R4',sel:'.bd-of-mbtns>button',why:'DESIGN-office.md: on a phone the site button and the timeline button are one split button, joined on purpose.'},
-{rule:'R6',sel:'.bd-of-grab',why:'The tools sheet handle on a phone is a 44 high grab strip (Apple tap area), not a control.'},
+{rule:'R6',sel:'.bd-of-grab',why:'The tools bar on a phone is a 44 high strip (Apple tap area) holding a name and one arrow, not a control.'},
 {rule:'R7',sel:'input.bd-of-in',why:'A field holds the owner own words (a description, an address) on one line and scrolls them; the whole text is reached in the field.'},
 {rule:'R7',sel:'.bd-of-font,.bd-of-lv',why:'A font name and the names of the site, sheet and page are the owner data: one line with … when the column is narrow (DESIGN.md §1 R7).'}
 ];
@@ -70,7 +69,7 @@ const STATES=[
 {id:'sheet chosen',go:p=>p.evaluate(()=>{const e=document.querySelector('.bd-of-list .bd-of-cap');if(!e)return false;const r=e.getBoundingClientRect(),o={bubbles:true,clientX:r.left+4,clientY:r.top+4,pointerId:1};e.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));return true;})},
 {id:'page chosen',go:async p=>{if(!await click(p,'[data-do=st][data-v=flat]'))return false;await W(900);if(!await click(p,'.bd-of-mp',0))return false;await W(900);return click(p,'.bd-of-mp',0);}},
 {id:'sheet level',go:async p=>{if(!await click(p,'[data-do=st][data-v=flat]'))return false;await W(900);if(!await click(p,'.bd-of-mp',0))return false;await W(900);return click(p,'.bd-of-lv [data-do=sheet]');}},
-{id:'page · add',go:async p=>{if(!await click(p,'[data-do=st][data-v=flat]'))return false;for(let i=0;i<12;i++){await W(800);if(await click(p,'.bd-of-addbig'))return true;if(i===10){await click(p,'.bd-of-tlb');await W(500);await click(p,'[data-do=under],[data-do=add-page]');}else await click(p,'.bd-of-mp',i>>1);}return false;}},
+{id:'page · add',go:async p=>{if(!await click(p,'[data-do=st][data-v=flat]'))return false;for(let i=0;i<12;i++){await W(800);if(await click(p,'[data-do=ptab][data-v=content]')){await W(300);if(!await p.evaluate(()=>document.getElementById('bd-of-app').classList.contains('is-sh')))await click(p,'#bd-of-garrow');await W(400);if(await click(p,'.bd-of-addbig'))return true;}if(i===10){await click(p,'#bd-of-vtl');await W(500);await click(p,'[data-do=under],[data-do=add-page]');}else await click(p,'.bd-of-mp',i>>1);}return false;}},
 {id:'site tools',go:siteOn},
 {id:'site tools · colours',go:async p=>await siteOn(p)&&(await W(600),click(p,'.bd-of-stabs button',1))},
 {id:'block chosen',go:async p=>await click(p,'[data-do=st][data-v=win-edit]')&&(await W(1800),click(p,'.bd-of-otag',0))}

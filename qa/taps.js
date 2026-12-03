@@ -3,6 +3,7 @@ The visual gate looks at screens that have come to rest. This one looks at the m
 T1 the view bar's fill lands exactly on the chosen button after every view change;
 T2 a tap that is not a view (site, timeline, device, solid, the sheet handle) never rebuilds the view bar;
 T3 the tools sheet's foot (Live · Undo · Publish) keeps its place whatever the tools show, and nothing lies over it;
+T6 the tools never slide up by themselves: a tap on a page, a sheet or the site only changes the name in the tools bar; its arrow opens and closes them;
 T4 the timeline's names are fitted the first time it is shown;
 T5 Window loads no page when it is only passed through.
 Exit 1 on any fault. Content comes from this repo through a GitHub stub, as in qa/visual.js. */
@@ -40,17 +41,22 @@ const foot=()=>p.evaluate(()=>{const q=s=>{const e=document.querySelector(s);if(
 await st('flat');await p.waitForTimeout(800);await st('win-edit');await p.waitForTimeout(380);await st('isolate');await p.waitForTimeout(1200);
 if(await p.evaluate(()=>!!(document.getElementById('bd-of-prev').bdFor)))fail('T5','Window loaded a page while only passing through');
 for(const v of ['flat','isolate','win-edit','explode','flat'])await tap('view '+v,()=>st(v),true,v==='win-edit'?1600:700);
-await tap('timeline',()=>clk('.bd-of-tlb'));
+await tap('timeline',()=>clk('#bd-of-vtl'));
 const out=await p.evaluate(()=>[...document.querySelectorAll('.bd-of-list .bd-of-p')].filter(e=>e.getClientRects().length).length);
 const t1=await p.evaluate(()=>[...document.querySelectorAll('.bd-of-list .bd-of-p')].map(e=>e.className).join('|'));await p.waitForTimeout(900);
 const t2=await p.evaluate(()=>[...document.querySelectorAll('.bd-of-list .bd-of-p')].map(e=>e.className).join('|'));
 if(!out)fail('T4','the timeline did not show');if(t1!==t2)fail('T4','the timeline names moved after it was shown');
-await tap('timeline off',()=>clk('.bd-of-tlb'));
-await tap('site',()=>clk('.bd-of-msite'));
+const up=()=>p.evaluate(()=>document.getElementById('bd-of-app').classList.contains('is-sh'));
+const gname=()=>p.evaluate(()=>document.getElementById('bd-of-gname').textContent);
+await clk('.bd-of-list .bd-of-p');await p.waitForTimeout(400);if(await up())fail('T6','a tap on a page in the timeline slid the tools up');const n1=await gname();if(!n1)fail('T6','the tools bar shows no name');
+await clk('.bd-of-site');await p.waitForTimeout(400);if(await up())fail('T6','a tap on the site slid the tools up');if(await gname()===n1)fail('T6','the tools bar kept the page name after the site was tapped');
+await tap('timeline off',()=>clk('#bd-of-vtl'));
+await tap('tools up',()=>clk('#bd-of-garrow'));if(!await up())fail('T6','the arrow did not open the tools');
 const f1=await foot();if(!f1.acts||f1.acts[1]>f1.vh+1)fail('T3','the foot is cut by the window (site tools)');if(f1.swap&&f1.swap[1]>f1.acts[0]+1)fail('T3','Switch site lies over the foot');if(f1.panel[1]>(f1.swap||f1.acts)[0]+1)fail('T3','the tools run under the foot');
 await tap('device phone',()=>clk('[data-do=device][data-v=phone]'));await tap('device desk',()=>clk('[data-do=device][data-v=desk]'));
 await tap('solid',()=>clk('[data-do=solid]'));await tap('solid off',()=>clk('[data-do=solid]'));
-await tap('page',()=>clk('.bd-of-mp'));const f2=await foot();await tap('page again',()=>clk('.bd-of-mp'));const f3=await foot();
+await tap('tools down',()=>clk('#bd-of-garrow'));if(await up())fail('T6','the arrow did not close the tools');
+await tap('page',()=>clk('.bd-of-mp'));if(await up())fail('T6','a tap on a page on the map slid the tools up');await clk('#bd-of-garrow');await p.waitForTimeout(450);const f2=await foot();await tap('page again',()=>clk('.bd-of-mp'));const f3=await foot();
 if(f2.acts&&f3.acts&&f2.acts[0]!==f3.acts[0])fail('T3','the foot moved between a sheet and its page ('+f2.acts[0]+' → '+f3.acts[0]+')');
 if(f3.acts&&f1.acts&&f3.acts[1]!==f1.acts[1])fail('T3','the foot moved between the site and a page ('+f1.acts[1]+' → '+f3.acts[1]+')');
 await b.close();srv.close();console.log('TOTAL · '+bad.length+' faults');process.exit(bad.length?1:0);})().catch(e=>{console.error('TAPS CRASHED',e);process.exit(2);});

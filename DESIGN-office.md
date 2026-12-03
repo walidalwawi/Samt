@@ -42,8 +42,8 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 ## The tools panel (3 Dec)
 
 - **The first row says what the tools edit:** site › sheet › page › block (a post shows its blog before it; Posts / Books when a list is open) in one track. The one being edited is the filled chip; a tap on another steps to that level. Names are cut with … when the column is narrow.
-- **One list, no tabs:** under the name, Look, Space and Content lie one under the other, each under its own heading. Nothing is hidden behind a tab and nothing folds.
-- **Add** is one big button under the name (pages and posts); its tiles open right under it and a second tap closes them. **Delete / Dissolve / Remove** is the last thing in the list.
+- **Tabs by level:** the site keeps its tabs (Type · Colours · Frame · Motion · Vault). A sheet has none: Look, Space and Content lie one under the other. A page or a post has two: **Look** (look and spacing) and **Content** (Add, behaviour, content, details, delete). A block has none.
+- **Add** is one big button at the top of a page's Content tab; its tiles open right under it and a second tap closes them; another page starts with them closed. **Delete / Dissolve / Remove** is the last thing in the list.
 - New tools start at their top: the list scrolls back when what it edits changes.
 
 ## Sheets
@@ -67,7 +67,7 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 - **A view change never rebuilds the map.** The map is drawn once for a stretch of the ruler (Explode ↔ Flat, Flat ↔ Isolate, Isolate ↔ Window) and then only moved: one transform on the drawing (the 3D turn and the layers' lift in Explode), opacity for what fades (`--of-i`), nothing else. It is drawn again, sharp, once when the glide lands. The same holds while the view bar is scrubbed.
 - **The work first:** a tap on a view draws the timeline and the tools for that view at once and sends the view bar's fill to its stop; then the map glides (300 ms, the one curve).
 - **A part of the office is rebuilt only when what it shows has changed** (the view bar, the timeline, the foot); a tap that changes nothing there leaves it alone.
-- **The view bar is never rebuilt by a tap beside it** (site, timeline, device, solid, Refresh, the sheet's handle), and its fill is placed only after the chosen button has taken its size.
+- **The view bar is never rebuilt by a tap beside it** (site, timeline, device, solid, Refresh, the tools bar's arrow), and its fill is placed only after the chosen button has taken its size.
 - **Checked on the phone, tap by tap:** `qa/taps.js` looks at the moment after every tap, not only at screens at rest.
 - **Nothing is measured while something moves:** the map's size is read by its resize observer only; pages are measured for their wireframes after the glide, once per page and device.
 - **Window loads its page only after it has been on for half a second.** Passing through Window on the way to another view loads nothing.
@@ -85,7 +85,7 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 - **Wireframes on the map (3 Dec):** in Flat and Isolate every page shows its content as a wireframe — each block a dashed box named in small mono capitals (text as faint lines, pictures with a cross), each column of the page grid a faint band — measured from the real page, never guessed. A block box is dragged to any page: onto a block = before or after it, onto a column band = the end of that column, onto a page = its end.
 - **Bars stay in Window:** in Window with the pen, the chosen sheet or page keeps its red bars on the real page; a page smaller than the window has a move grip (top left, editing colour) and moves on quarters of the window, keeping its size.
 - **One way of working in every view (3 Dec):** Flat, Isolate and Window edit the same things the same way; only the drawing differs (wireframe or the real page). The chosen block has a bar left and right (its width and place on the page grid, in whole columns), a bar under it where a height means something (picture, video, code), and a move grip at its bottom-left corner (to another place, column or page).
-- **The office on a phone (3 Dec):** the view bar's second row starts with the site button joined to a timeline button (one split button). The site button brings the tools up as a sheet over the map (its own scroll); the timeline button shows the timeline in the map's place. Choosing a page or a sheet brings the tools sheet up too; its handle slides it down (a tap toggles, a drag follows the finger), like the Body — Dept. toolbar. iPad and desktop keep the three columns. The sheet is three fixed parts: its handle, the tools (the only part that scrolls), and Switch site with Live · Undo · Publish at its foot; the foot never moves when the tools change, and new tools start at their top.
+- **The office on a phone (3 Dec):** the view bar starts with the timeline button, before Explode; it shows the timeline in the map's place and is filled while it is on. The second row holds only solid, the device and Refresh. The tools are a bar at the bottom: the name of what is chosen (page, sheet or the site) on one side, an arrow on the other. A tap on a page, a sheet or the site never slides the tools up: only the name changes. The arrow slides them up and down; there is no handle and no drag. iPad and desktop keep the three columns. Up, the tools are three fixed parts: the name bar, the tools (the only part that scrolls), and Switch site with Live · Undo · Publish at its foot; the foot never moves when the tools change, and new tools start at their top.
 
 ## Refresh and the build dot
 

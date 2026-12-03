@@ -3658,8 +3658,8 @@ html.is-th-draw .bd-of-app > .bd-of-side > .bd-of-thead {
 margin-top: 12px;
 }
 /* THE SITE + TIMELINE BUTTONS AND THE TOOLS SHEET'S HANDLE: only on a phone (below) */
-html body .bd-of-app .bd-of-mbtns,
-html body .bd-of-app .bd-of-grab {
+html body .bd-of-app .bd-of-grab,
+html body .bd-of-app .bd-of-vseg .bd-of-vtl {
 display: none;
 }
 
@@ -3731,35 +3731,7 @@ scroll-behavior: auto !important;
 @media (max-width: 600px) {
 /* THE TIMELINE IS A VIEW BUTTON BEFORE EXPLODE (Walid, 3 Dec): hidden until it is chosen; chosen, it takes the map's place under the view bar */
 /* THE SITE BUTTON WITH THE TIMELINE BUTTON JOINED TO IT, FIRST ON THE SECOND ROW OF THE VIEW BAR (Walid, 3 Dec) */
-html body .bd-of-app .bd-of-mbtns {
-display: inline-flex;
-order: 1;
-height: var(--of-ctl);
-border-radius: var(--of-cr);
-overflow: hidden;
-box-shadow: 0 0 0 1px var(--of-red);
-}
-.bd-of-mbtns button {
-display: inline-flex;
-align-items: center;
-justify-content: center;
-height: 100%;
-padding: 0 var(--of-s3);
-font-size: var(--of-fs);
-font-weight: 500;
-color: var(--of-red);
-background: var(--of-card);
-}
-.bd-of-mbtns .bd-of-tlb {
-width: 44px;
-padding: 0;
-border-left: 1px solid var(--of-red);
-font-size: 20px;
-}
-.bd-of-mbtns button.is-on {
-background: var(--of-red);
-color: #fff;
-}
+
 html body .bd-of-head .bd-of-space {
 order: 2;
 }
@@ -3788,20 +3760,39 @@ transition: transform 0.3s var(--of-ease);
 html.is-th-draw body .bd-of-app.is-sh > .bd-of-tools {
 transform: translateY(0);
 }
+/* THE TOOLS BAR: what the tools edit, by name, and one arrow that slides them up or down (no handle, nothing opens by itself) */
 html body .bd-of-app .bd-of-grab {
 display: flex;
-position: sticky;
-z-index: 3;
-top: 0;
 align-items: center;
-justify-content: center;
+justify-content: space-between;
+gap: var(--of-s2);
 flex: none;
 height: 44px;
 min-height: 44px;
-margin: 0 -12px;
-background: inherit;
-touch-action: none;
-cursor: grab;
+}
+.bd-of-gname {
+min-width: 0;
+overflow: hidden;
+font-size: var(--of-fs);
+font-weight: 500;
+white-space: nowrap;
+text-overflow: ellipsis;
+}
+#bd-of-garrow .bd-of-ic {
+transition: transform 0.2s var(--of-ease);
+}
+#bd-of-garrow.is-up .bd-of-ic {
+transform: rotate(180deg);
+}
+/* THE TIMELINE IS THE FIRST STOP OF THE VIEW BAR */
+html body .bd-of-app .bd-of-vseg .bd-of-vtl {
+display: inline-flex;
+flex: 0 0 auto;
+min-width: 40px;
+}
+html body .bd-of-app .bd-of-vseg .bd-of-vtl.is-tlon {
+background: var(--of-red);
+color: #fff;
 }
 /* THE SHEET'S PARTS: the handle on top, the tools scroll in the middle, the site switch and Live · Undo · Publish stay at its foot (nothing overlaps, the foot never jumps between tabs) */
 html body .bd-of-app .bd-of-tools > .bd-of-panel {
@@ -3822,12 +3813,6 @@ order: 3;
 flex: none;
 margin: var(--of-s2) 0 0;
 border-radius: var(--of-sr);
-}
-.bd-of-grab i {
-width: 40px;
-height: 5px;
-border-radius: 3px;
-background: rgba(20, 20, 20, 0.28);
 }
 .bd-of-app {
 padding-bottom: 56px;
@@ -3964,9 +3949,7 @@ html body .bd-of-head .bd-of-rf {
 order: 4;
 margin-left: 0;
 }
-.bd-of-mbtns button {
-padding: 0 var(--of-s2);
-}
+
 .bd-of-say {
 left: 24px;
 right: 24px;
