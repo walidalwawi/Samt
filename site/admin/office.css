@@ -845,6 +845,10 @@ z-index: 0;
 overflow: hidden;
 background: var(--of-card);
 }
+/* WAITING FOR ITS PAGE (Window held under half a second, or the page still loading): another page's old drawing is not shown */
+.bd-of-win.is-wait iframe {
+visibility: hidden;
+}
 .bd-of-win iframe {
 position: absolute;
 left: 0;

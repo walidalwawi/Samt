@@ -68,6 +68,7 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 - **The work first:** a tap on a view draws the timeline and the tools for that view at once and sends the view bar's fill to its stop; then the map glides (300 ms, the one curve).
 - **A part of the office is rebuilt only when what it shows has changed** (the view bar, the timeline, the foot); a tap that changes nothing there leaves it alone.
 - **Nothing is measured while something moves:** the map's size is read by its resize observer only; pages are measured for their wireframes after the glide, once per page and device.
+- **Window loads its page only after it has been on for half a second.** Passing through Window on the way to another view loads nothing.
 - Paper order on the flat map is the real order: lower paper is drawn first (a blog's posts lie over the pages underneath).
 
 ## Motion exceptions

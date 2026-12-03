@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#00C853";
+var OF_BUILD = "#FF6D00";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1533,7 +1533,8 @@ var v = V();
 wn.setAttribute("style", pos({ l: 0, r: v.w, t: 0, b: v.h }, t) + "display:block;opacity:" + Math.min(1, W * 1.6).toFixed(2) + ";");
 wn.querySelectorAll("iframe").forEach(function (f) { f.style.width = v.w + "px"; f.style.height = v.h + "px"; f.style.transform = "scale(" + t.s + ")"; });
 var key = p.id + "|" + U.device + "|" + rev(), nx = wn.querySelector("iframe.is-next");
-if (fr.bdFor !== key && !(nx && nx.bdFor === key)) render(fr, p);
+/* THE PAGE IS NOT LOADED ON THE WAY (Walid, 3 Dec): sliding through the views loads nothing; a page already there fades in, any other waits for Window to be held */
+if (fr.bdFor !== key && !(nx && nx.bdFor === key)) wn.style.opacity = "0";
 }
 /* WINDOW: THE REAL PAGE AT THE REAL WINDOW SIZE, EDITED ON THE PAGE ITSELF */
 function homeId() { var h = ""; try { h = E.sheetHome(); } catch (err) {} return page(h) ? h : U.p; }
@@ -1576,8 +1577,23 @@ fr.style.height = v.h + "px";
 fr.style.transform = "scale(" + s + ")";
 var key = p.id + "|" + U.device + "|" + rev(), nx = wn.querySelector("iframe.is-next");
 if (fr.bdFor === key && fr.bdHooked !== p.id && !nx) hook();
-if (fr.bdFor === key || (nx && nx.bdFor === key)) return;
-render(fr, p);
+if (fr.bdFor === key || (nx && nx.bdFor === key)) { wn.classList.remove("is-wait"); return; }
+winSoon(key, p);
+}
+/* WINDOW LOADS ITS PAGE ONLY ONCE IT HAS BEEN ON FOR HALF A SECOND (Walid, 3 Dec), so passing through Window on the way to another view loads nothing and nothing lags. An older drawing of the same page stays up meanwhile; another page's does not */
+var WIN_T = null, WIN_K = "";
+function winSoon(key, p) {
+var wn = $("bd-of-win"), fr = $("bd-of-prev"), same = String(fr.bdFor || "").split("|").slice(0, 2).join("|") === key.split("|").slice(0, 2).join("|");
+wn.classList.toggle("is-wait", !same);
+if (WIN_K === key) return;
+WIN_K = key;
+clearTimeout(WIN_T);
+WIN_T = setTimeout(function () {
+WIN_K = "";
+var f = $("bd-of-prev"), q = page(U.homev ? homeId() : U.p);
+if (mode() !== "window" || ANIMATING || !f || !q || q.id !== p.id || f.bdFor === key) return;
+render(f, q);
+}, 500);
 }
 function render(fr, p, keep) {
 var key = p.id + "|" + U.device + "|" + rev(), doc;
@@ -1612,9 +1628,10 @@ nf.bdT = setInterval(function () {
 var fd = null;
 try { fd = nf.contentDocument; } catch (err) {}
 if (++tries > 400 || !nf.isConnected) return clearInterval(nf.bdT);
-if (!fd || fd.URL !== "about:srcdoc" || fd.readyState === "loading" || !fd.getElementById("bd-ly")) { if (fd && fd.readyState === "complete" && fd.URL === "about:srcdoc" && !fd.getElementById("bd-ly") && fd.body && fd.body.textContent) { clearInterval(nf.bdT); swap(); } return; }
+if (!fd || fd.URL !== "about:srcdoc" || fd.readyState === "loading" || !fd.getElementById("bd-ly")) { if (fd && fd.readyState === "complete" && fd.URL === "about:srcdoc" && !fd.getElementById("bd-ly") && fd.body && fd.body.textContent) { clearInterval(nf.bdT); swap(); box.classList.remove("is-wait"); } return; }
 clearInterval(nf.bdT);
 swap();
+box.classList.remove("is-wait");
 hook();
 }, 50);
 function swap() {
