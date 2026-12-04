@@ -6068,6 +6068,10 @@ html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts:has(+ .bd
 display: none;
 }
 /* THE NAME BAR IS THE NAME FIELD (phone): the field's own text and size; no line and no taps while the tools are down, the field's underline once they are up */
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-grab .bd-of-gname {
+font-size: 20px;
+font-weight: 400;
+}
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-grab .bd-of-gname.has-in {
 flex: 1 1 0;
 }

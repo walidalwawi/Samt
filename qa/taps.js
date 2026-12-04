@@ -47,7 +47,7 @@ const t1=await p.evaluate(()=>[...document.querySelectorAll('.bd-of-list .bd-of-
 const t2=await p.evaluate(()=>[...document.querySelectorAll('.bd-of-list .bd-of-p')].map(e=>e.className).join('|'));
 if(!out)fail('T4','the timeline did not show');if(t1!==t2)fail('T4','the timeline names moved after it was shown');
 const up=()=>p.evaluate(()=>document.getElementById('bd-of-app').classList.contains('is-sh'));
-const gname=()=>p.evaluate(()=>{const g=document.getElementById('bd-of-gname'),i=g.querySelector('input');return i?i.value:g.textContent;});
+const gname=()=>p.evaluate(()=>{const g=document.getElementById('bd-of-gname'),i=g.querySelector('input');return i?i.value+' · '+i.getAttribute('data-set'):g.textContent;});
 await clk('.bd-of-list .bd-of-p');await p.waitForTimeout(400);if(await up())fail('T6','a tap on a page in the timeline slid the tools up');const n1=await gname();if(!n1)fail('T6','the tools bar shows no name');
 await clk('.bd-of-site');await p.waitForTimeout(400);if(await up())fail('T6','a tap on the site slid the tools up');if(await gname()===n1)fail('T6','the tools bar kept the page name after the site was tapped');
 await tap('timeline off',()=>clk('#bd-of-vtl'));
