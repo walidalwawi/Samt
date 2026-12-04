@@ -149,3 +149,10 @@ One rule: **a line is solid, and its weight and colour say what it is.**
 
 - Icon only unless chosen (DESIGN.md §4): the site tabs (Type · Colours · Frame · Motion · Vault), and on a phone the view bar (Explode layers · Flat grid_view · Isolate center_focus_strong · Window web_asset · Cover book). On iPad and desktop the view bar keeps its words. Add stays a big named button.
 - Solid paper (for looking only) is one switch (opacity icon) in the view bar, shown and working only in Flat and Isolate; Window and the cover always show the paper as made.
+
+## Strict sizes
+
+- A page can be larger than its content, never smaller. A sheet can be larger than its pages, never smaller.
+- A drag that would cut into content stops exactly on it, and the status line says what held it.
+- A page whose content is taller than one window scrolls, so one window is the least it must keep.
+- A page that is already too short can only be made larger.

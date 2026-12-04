@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#D50000";
+var OF_BUILD = "#00C853";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -746,7 +746,7 @@ function wireMeasure(fd, q) {
 var base = wireBase(fd, q);
 if (!base) return null;
 var b = base.getBoundingClientRect(), rel = function (n) { var r = n.getBoundingClientRect(); return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height }; };
-var out = { cols: [], els: [] };
+var out = { cols: [], els: [], mt: 0 };
 base.querySelectorAll(".bd-col[data-col]").forEach(function (n) { var r = rel(n); r.c = +n.getAttribute("data-col"); out.cols.push(r); });
 q.els.forEach(function (e) { var n = base.querySelector(".bd-e-" + e.id); if (!n) return; var r = rel(n); if (r.w < 1 || r.h < 1) return; r.id = e.id; r.type = e.type; var fl = n.parentNode && n.parentNode.classList && n.parentNode.classList.contains("bd-flow") ? n.parentNode : null; if (fl) { r.flow = rel(fl); r.gap = parseFloat(fd.defaultView.getComputedStyle(fl).getPropertyValue("--bd-gap")) || 0; } out.els.push(r); });
 return out;
@@ -775,6 +775,9 @@ fr.bdFor = key;
 fr.classList.add("is-load");
 var tries = 0, seen = 0;
 clearInterval(fr.bdT);
+/* THE PAGE'S OWN TOP MARGIN AS THIS DRAWING HAS IT: the blocks are measured from the top of the paper, margin included, and pageNeed() takes it off again */
+fr.bdMt = 0;
+try { if (k) geo(k).slots.forEach(function (sl) { if (sl.q.id === q.id) fr.bdMt = sl.pm.t || 0; }); } catch (err) {}
 try { fr.srcdoc = pageDoc(q); } catch (err) { fr.classList.remove("is-load"); return; }
 fr.bdT = setInterval(function () {
 var fd = null;
@@ -787,6 +790,7 @@ if (!m) return;
 clearInterval(fr.bdT);
 fr.classList.remove("is-load");
 m.key = key;
+m.mt = fr.bdMt || 0;
 WIRE[q.id + "|" + dev] = m;
 clearTimeout(WIRE_T);
 WIRE_T = setTimeout(function () { if (!DRAG && !ANIMATING && !VDRAG && mode() !== "window") drawMap(); }, 60);
@@ -1740,6 +1744,8 @@ mark();
 return true;
 }
 /* FOR qa/patch.js: load the page again from nothing, to compare it with the patched one */
+/* FOR qa/sizes.js: every page that sits in a sheet, how tall it is and how tall its content needs it */
+window.bdOfSizes = function () { var o = []; K().forEach(function (k) { try { geo(k).slots.forEach(function (sl) { o.push({ id: sl.q.id, name: nameOf(sl.q), h: sl.box.b - sl.box.t, need: pageNeed(sl.q) }); }); } catch (e) {} }); return o; };
 window.bdOfFull = function () { PATCHED = null; restage(); };
 function render(fr, p, keep) {
 var key = p.id + "|" + U.device + "|" + rev(), doc, dom = null;
@@ -2149,6 +2155,12 @@ function sheetEdges(k, m) {
 var g = geo(k), x = g.ax === "x";
 E.layWrite(kIndex(k), phone(), x ? { mStart: m.l, mEnd: m.r, mCS: m.t, mCE: m.b } : { mStart: m.t, mEnd: m.b, mCS: m.l, mCE: m.r });
 }
+/* HOW TALL EACH PAGE OF A SHEET IS NOW, AND HOW TALL ITS CONTENT NEEDS IT (the lowest block of its wireframe, or one window if it is longer than that) */
+function pageHeights(k) { var o = {}; geo(k).slots.forEach(function (sl) { o[sl.q.id] = sl.box.b - sl.box.t; }); return o; }
+function pageNeed(q) { var w = wireOf(q.id), cb = 0; if (!w || !w.els) return 0; w.els.forEach(function (r) { cb = Math.max(cb, r.y + r.h); }); return Math.min(Math.max(0, cb - (w.mt || 0)), V().h); }
+function pagesFit(k, h0) { return geo(k).slots.every(function (sl) { var h = sl.box.b - sl.box.t, need = pageNeed(sl.q); return h >= need - 0.01 || h >= (h0 && h0[sl.q.id] != null ? h0[sl.q.id] : 0) - 0.5; }); }
+/* THE FURTHEST A DRAG MAY GO: halves the way between the last place that fitted (ok) and the place asked for (bad) until it rests on the content, and leaves that place set */
+function holdAt(ok, bad, set) { var k = DRAG.k, h0 = DRAG.h0, i, mid; for (i = 0; i < 9; i++) { mid = (ok + bad) / 2; set(mid); if (pagesFit(k, h0)) ok = mid; else bad = mid; } set(ok); return ok; }
 function curEdges(g) { var x = g.ax === "x"; return x ? { l: g.mStart, r: g.mEnd, t: g.m.t, b: g.m.b } : { t: g.mStart, b: g.mEnd, l: g.m.l, r: g.m.r }; }
 function curPM(g, pid) { var s = g.slots.filter(function (x) { return x.q.id === pid; })[0]; return s ? { l: s.pm.l, r: s.pm.r, t: s.pm.t, b: s.pm.b, slot: s.slot } : null; }
 
@@ -2948,24 +2960,28 @@ var dpx = (horiz ? ev.clientX - DRAG.x : ev.clientY - DRAG.y) / DRAG.t.s, sign =
 var val = Math.max(0, snapTo(DRAG.start[side] + sign * dpx, dim, DRAG.kind === "loose" ? 0.25 : 0.05)), opp = { l: "r", r: "l", t: "b", b: "t" }[side];
 var g = DRAG.g, along = (horiz && g.ax === "x") || (!horiz && g.ax === "y"), two = g.N > 1, m = {};
 ["l", "r", "t", "b"].forEach(function (s) { m[s] = DRAG.kind === "loose" ? snapTo(DRAG.start[s], s === "l" || s === "r" ? v.w : v.h, 0.25) : DRAG.start[s]; });
+/* STRICT SIZES (Walid, 4 Dec: "a page can go past its content and a sheet can go past a page", never the other way): no drag may leave a page shorter than what it holds. A page longer than one window scrolls, so one window is all it must keep. A page that is already too short may only grow */
+if (DRAG.k && !DRAG.h0) DRAG.h0 = pageHeights(DRAG.k);
 if (DRAG.first) { E.snap(); DRAG.first = false; }
-var one = false;
+var one = false, held = false;
 if (DRAG.kind === "sheet") {
 m[side] = Math.min(val, Math.max(0, along && two ? dim * 0.9 : dim * 0.9 - m[opp]));
 if (along && two) { var want = g.N * dim - dim - m[opp]; if (want >= 0 && Math.abs(m[side] - want) < dim * 0.04) { m[side] = want; one = true; } }
 sheetEdges(DRAG.k, m);
-say((DRAG.k.name || "Sheet") + " · " + names[side] + " edge " + Math.round(m[side] / dim * 100) + "%" + (one ? " · 1 window" : ""));
+if (!pagesFit(DRAG.k, DRAG.h0)) { held = true; one = false; m[side] = holdAt((DRAG.m || DRAG.start)[side], m[side], function (x) { m[side] = x; sheetEdges(DRAG.k, m); }); }
+say((DRAG.k.name || "Sheet") + " · " + names[side] + " edge " + Math.round(m[side] / dim * 100) + "%" + (held ? " · held by its pages" : one ? " · 1 window" : ""));
 } else {
 var sl = DRAG.start.slot, room = (horiz ? sl.r - sl.l : sl.b - sl.t) - dim * (DRAG.kind === "loose" ? 0.25 : 0.1) - m[opp];
 m[side] = Math.min(val, Math.max(0, room));
 var p = page(U.p), M = phone() ? "M" : "";
 p.box = p.box || {};
 p.box["m" + side + M] = pct(m[side], side);
+if (DRAG.k && !pagesFit(DRAG.k, DRAG.h0)) { held = true; m[side] = holdAt((DRAG.m || DRAG.start)[side], m[side], function (x) { p.box["m" + side + M] = pct(x, side); }); }
 /* A LOOSE PAGE: ALL FOUR EDGES SIT ON QUARTERS, SO AN OLD FREE SIZE (20 × 40%) LANDS ON THE GRID AT THE FIRST DRAG */
 if (DRAG.kind === "loose") ["l", "r", "t", "b"].forEach(function (s2) { if (s2 !== side) p.box["m" + s2 + M] = pct(m[s2], s2); });
 /* A DESKTOP DRAG STAYS ON THE DESKTOP WHEN THE PHONE LAYS THE SHEET THE OTHER WAY (samt Cover: side by side on desktop, stacked on a phone) */
 if (!M && DRAG.k && E.sheetAx(DRAG.k, true) !== E.sheetAx(DRAG.k, false) && (p.box["m" + side + "M"] === "" || p.box["m" + side + "M"] == null)) p.box["m" + side + "M"] = "0";
-say(nameOf(p) + " · " + names[side] + " margin " + Math.round(m[side] / dim * 100) + "%");
+say(nameOf(p) + " · " + names[side] + " margin " + Math.round(m[side] / dim * 100) + "%" + (held ? " · held by its content" : ""));
 }
 DRAG.m = m;
 if (mode() === "window") winHandles(); else drawMap();
