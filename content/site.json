@@ -838,7 +838,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -963,10 +963,11 @@
     "gapM": ""
    },
    "colset": {
-    "cols": 1,
+    "cols": 2,
     "align": "spread",
     "spans": [
-     12
+     6,
+     6
     ],
     "colsM": 1,
     "gutter": 30,
@@ -4358,7 +4359,7 @@
     "gap": "",
     "gapM": ""
    },
-   "ownLayout": true,
+   "ownLayout": false,
    "colset": {
     "cols": 1,
     "align": "spread",
@@ -4374,13 +4375,9 @@
     "mr": "0",
     "mt": "",
     "mb": "",
-    "ml": "",
-    "card": "#ffffff",
-    "cardA": 81,
-    "blur": 8
+    "ml": ""
    },
-   "blog": false,
-   "mode": "card"
+   "blog": false
   },
   "nsye72w3": {
    "id": "nsye72w3",

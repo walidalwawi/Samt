@@ -1,4 +1,4 @@
-/* PUBLISHED mx8rspvq */
+/* PUBLISHED mx95zglu */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=DM+Mono:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #000000;
+background: #ffffff;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -2988,28 +2988,6 @@ padding-right: var(--bd-wr);
 padding-bottom: var(--bd-wb);
 padding-left: var(--bd-wl);
 width: auto;
-background: rgba(255, 255, 255, 0.19);
--webkit-backdrop-filter: blur(8px);
-backdrop-filter: blur(8px);
-}
-.bd-ly-pane[data-page="b2lr3tkr"] {
-overflow: hidden;
-}
-.bd-ly-pane[data-page="b2lr3tkr"]::after {
-display: none;
-}
-.bd-ly-pane[data-page="b2lr3tkr"] > .bd-ly-paper {
-height: calc(100% - 0px - 0px);
-overflow-y: auto;
-background-attachment: scroll;
-scrollbar-width: none;
-}
-.bd-ly-pane[data-page="b2lr3tkr"] > .bd-ly-paper::-webkit-scrollbar {
-display: none;
-}
-.bd-ly-pane[data-page="b2lr3tkr"] > .bd-ly-paper > .bd-panel {
-flex: none;
-height: auto;
 }
 .is-t-unfold .bd-ly-art.is-enter {
 transform-origin: 50% 0;
@@ -3998,25 +3976,6 @@ padding-right: var(--bd-wr);
 padding-bottom: var(--bd-wb);
 padding-left: var(--bd-wl);
 width: auto;
-}
-.bd-ly-pane[data-page="b2lr3tkr"] {
-overflow: hidden;
-}
-.bd-ly-pane[data-page="b2lr3tkr"]::after {
-display: none;
-}
-.bd-ly-pane[data-page="b2lr3tkr"] > .bd-ly-paper {
-height: calc(100% - 0px - 0px);
-overflow-y: auto;
-background-attachment: scroll;
-scrollbar-width: none;
-}
-.bd-ly-pane[data-page="b2lr3tkr"] > .bd-ly-paper::-webkit-scrollbar {
-display: none;
-}
-.bd-ly-pane[data-page="b2lr3tkr"] > .bd-ly-paper > .bd-panel {
-flex: none;
-height: auto;
 }
 /* CUSTOM */
 .bd-e-lb31qsc3 {
