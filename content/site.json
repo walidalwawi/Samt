@@ -385,11 +385,12 @@
     "spine": "#E8603C",
     "spineW": 10,
     "shadow": "1",
-    "radius": 2,
+    "radius": "5",
     "hover": "tilt",
     "blend": "",
     "backdrop": "",
-    "titles": "0"
+    "titles": "0",
+    "filters": "1"
    },
    "toggle": {
     "style": "body",
@@ -833,7 +834,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",

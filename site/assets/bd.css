@@ -1,4 +1,4 @@
-/* PUBLISHED mx98jccf */
+/* PUBLISHED mx98npyt */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=DM+Mono:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #000000;
+background: #ffffff;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -2206,7 +2206,7 @@ max-width: 600px;
 .bd-e-lb31qsc3 {
 --spine: #d6d6d6;
 --spine-w: 10px;
---lib-r: 2px;
+--lib-r: 5px;
 }
 
 /* PAGE: ABOUT */
