@@ -388,7 +388,8 @@
     "radius": 2,
     "hover": "tilt",
     "blend": "",
-    "backdrop": ""
+    "backdrop": "",
+    "titles": "0"
    },
    "toggle": {
     "style": "body",
@@ -838,7 +839,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
