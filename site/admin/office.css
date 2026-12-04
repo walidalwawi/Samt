@@ -91,7 +91,7 @@ display: none;
 /* FRAME */
 .bd-of-app {
 display: grid;
-grid-template-columns: clamp(264px, 24vw, 300px) minmax(0, 1fr) var(--of-sidew, clamp(230px, 21vw, 290px));
+grid-template-columns: clamp(300px, 28vw, 344px) minmax(0, 1fr) var(--of-sidew, clamp(230px, 21vw, 290px));
 grid-template-rows: minmax(0, 1fr);
 height: 100%;
 height: 100dvh;
@@ -3040,7 +3040,7 @@ flex: 0 0 auto;
 /* HOVER: ONLY FOR A REAL POINTER */
 /* THE TREE AND THE TIMELINE ON THE LEFT, THE TOOLS ON THE RIGHT (Walid, 2 Dec) */
 .bd-of-app {
-grid-template-columns: var(--of-sidew, clamp(230px, 21vw, 290px)) minmax(0, 1fr) clamp(264px, 24vw, 300px);
+grid-template-columns: var(--of-sidew, clamp(230px, 21vw, 290px)) minmax(0, 1fr) clamp(300px, 28vw, 344px);
 }
 .bd-of-app > .bd-of-side {
 grid-column: 1;
@@ -4795,7 +4795,7 @@ html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-card,
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts,
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-swap,
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-grab {
---of-st: #1b1b1f;
+--of-st: #131316;
 --of-ink: #f2f1ee;
 --of-mute: #8b8b90;
 --of-line: rgba(255, 255, 255, 0.16);
@@ -4806,7 +4806,7 @@ html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-grab {
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card > h3 {
 margin: 0 -16px 4px;
 padding: 8px 16px;
-background: #26262b;
+background: #1e1e22;
 font: 400 11px / 14px var(--of-mono);
 letter-spacing: 0.14em;
 text-decoration: none;
@@ -4847,7 +4847,7 @@ box-shadow: none;
 color: var(--of-mute);
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg > button.is-on {
-background: #33333a;
+background: #2b2b30;
 color: var(--of-ink);
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg.is-2col {
@@ -5171,7 +5171,7 @@ min-width: 30px;
 padding: 0 6px;
 border: 0;
 border-radius: 7px;
-background: #33333a;
+background: #2b2b30;
 font: 600 12px / 1 Inter, sans-serif;
 color: var(--of-mute);
 }
@@ -5431,7 +5431,7 @@ width: 52px;
 height: 28px;
 border: 0;
 border-radius: 7px;
-background: #33333a;
+background: #2b2b30;
 font: 500 12px / 1 var(--of-mono);
 font-style: normal;
 letter-spacing: 0.08em;
@@ -5545,9 +5545,9 @@ mask-composite: intersect;
 html.is-th-draw {
 color-scheme: dark;
 --of-k: 244, 242, 236;
---of-w: 58, 58, 65;
---of-ground: #2e2e33;
---of-card: #3a3a41;
+--of-w: 50, 50, 56;
+--of-ground: #26262a;
+--of-card: #323238;
 --of-ink: #f4f2ec;
 --of-mute: #a9a69e;
 --of-faint: #5c5b57;
@@ -5566,8 +5566,8 @@ color-scheme: dark;
 }
 html.is-th-draw body,
 html.is-th-draw .bd-of-app {
-/* the office ground is LIGHTER than the tools panel (#1b1b1f), never darker (Walid, 4 Dec) */
-background: linear-gradient(180deg, #34343a 0%, #2a2a2f 100%) fixed;
+/* the office ground is LIGHTER than the tools panel (#131316), never darker (Walid, 4 Dec) */
+background: linear-gradient(180deg, #2c2c31 0%, #222226 100%) fixed;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools {
 --of-st: #000000;
@@ -5871,6 +5871,11 @@ display: none;
 html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-swap:not(:empty) ~ .bd-of-acts,
 html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-acts {
 position: relative;
+}
+/* THE TOOLS A LITTLE WIDER ON A PHONE (Walid, 4 Dec): 6px from each edge, not 12 */
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools {
+padding-left: 6px;
+padding-right: 6px;
 }
 /* NO GROUND BEHIND THE TOOLS (Walid, 4 Dec: "why would we have cut-outs in the panel edges if it is not see-through through them"): the raised tools are only their cards; the office shows through every dent and round every corner */
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools {
