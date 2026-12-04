@@ -1966,8 +1966,9 @@
    "vh": 1160,
    "office": "147",
    "at": "2026-12-04T16:23:36.264Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "This block had its Image gap at 0. Post cards now has an Image gap field (v149): type 12 there.",
+   "doneAt": "2026-12-04T16:27:33.033590+00:00"
   },
   {
    "n": 69,
@@ -2001,8 +2002,9 @@
    "vh": 1160,
    "office": "147",
    "at": "2026-12-04T16:23:55.438Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v149). Page links has Open page: None, –––, >, →, ●.",
+   "doneAt": "2026-12-04T16:27:33.033590+00:00"
   }
  ]
 }
