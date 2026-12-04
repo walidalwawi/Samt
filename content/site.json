@@ -621,7 +621,7 @@
      "mt": "",
      "mb": "",
      "mtM": "0",
-     "mbM": "90%",
+     "mbM": "80%",
      "mlM": "0",
      "mrM": "0"
     },
@@ -680,7 +680,7 @@
      "mt": "",
      "mb": "",
      "ml": "",
-     "mr": "15%",
+     "mr": "20%",
      "mtM": "0",
      "mbM": "0",
      "mlM": "0",
@@ -838,7 +838,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2,
+  "pubDot": 0,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -876,7 +876,6 @@
     {
      "id": "5ygn83c2",
      "type": "posts",
-     "col": 1,
      "d": {
       "x": 0,
       "y": 0,
@@ -4461,6 +4460,10 @@
       "style": "body",
       "indent": false,
       "align": "left"
+     },
+     "own": {
+      "xm": 0,
+      "wm": 6
      }
     },
     {
@@ -4642,7 +4645,9 @@
     "gap": "",
     "gapM": ""
    },
-   "box": {},
+   "box": {
+    "mbM": "0"
+   },
    "ownLayout": false,
    "colset": {
     "cols": 2,
