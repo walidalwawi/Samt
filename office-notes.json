@@ -1814,8 +1814,9 @@
    "vh": 1160,
    "office": "124",
    "at": "2026-12-03T21:42:16.831Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v148). Going to Explode opens the site tools.",
+   "doneAt": "2026-12-04T16:25:22.395650+00:00"
   },
   {
    "n": 64,
@@ -1842,8 +1843,9 @@
    "vh": 1160,
    "office": "126",
    "at": "2026-12-03T22:14:44.791Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v135). No breadcrumb row anywhere.",
+   "doneAt": "2026-12-04T16:25:22.395650+00:00"
   },
   {
    "n": 65,
@@ -1870,8 +1872,9 @@
    "vh": 1160,
    "office": "146",
    "at": "2026-12-04T16:09:18.212Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v148). A tag that is on is white now.",
+   "doneAt": "2026-12-04T16:25:22.395650+00:00"
   },
   {
    "n": 66,
@@ -1898,8 +1901,9 @@
    "vh": 1160,
    "office": "146",
    "at": "2026-12-04T16:09:39.972Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v148). The meter keeps a step before its small names.",
+   "doneAt": "2026-12-04T16:25:22.395650+00:00"
   },
   {
    "n": 67,
@@ -1926,8 +1930,9 @@
    "vh": 1160,
    "office": "146",
    "at": "2026-12-04T16:11:15.613Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v148). The switch is a button beside redo; on a phone the icon alone.",
+   "doneAt": "2026-12-04T16:25:22.395650+00:00"
   },
   {
    "n": 68,
