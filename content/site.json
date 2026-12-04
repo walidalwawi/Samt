@@ -616,7 +616,7 @@
      "mt": "",
      "mb": "",
      "mtM": "0",
-     "mbM": "80%",
+     "mbM": "80.95%",
      "mlM": "0",
      "mrM": "0"
     },
@@ -833,7 +833,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -842,7 +842,8 @@
    "hover": "dim",
    "gap": "5"
   },
-  "backdrop": "#dbe6f3"
+  "backdrop": "#dbe6f3",
+  "titleAt": "top"
  },
  "order": [
   "56ud3gky",
@@ -4621,7 +4622,9 @@
      },
      "own": {
       "x": 0,
-      "w": 12
+      "w": 12,
+      "xm": 0,
+      "wm": 6
      }
     }
    ],
