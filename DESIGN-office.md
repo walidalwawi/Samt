@@ -190,5 +190,5 @@ One rule: **a line is solid, and its weight and colour say what it is.**
 - The tools column is the name bar, the panel, the foot. Only two pinches exist: under the name bar and above the foot.
 - The panel is one rounded box that scrolls inside itself. Nothing in it is a separate card: no corners, no curves, a hairline between groups.
 - The foot is Live, undo, Discard, Publish and the site switch as one part.
-- On a phone the bar with the arrow is the name bar. The name is never drawn twice.
+- On a phone the bar with the arrow is the name field itself (same text and size). It is read-only while the tools are down and editable once the arrow has raised them. The name is never drawn twice.
 - This replaces "one window-high column" (v142): no sticky name, no filler.

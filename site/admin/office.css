@@ -6067,6 +6067,20 @@ border-top: 1px solid var(--of-line);
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts:has(+ .bd-of-swap:not(:empty))::before {
 display: none;
 }
+/* THE NAME BAR IS THE NAME FIELD (phone): the field's own text and size; no line and no taps while the tools are down, the field's underline once they are up */
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-grab .bd-of-gname.has-in {
+flex: 1 1 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-grab .bd-of-gname .bd-of-in.is-name {
+display: block;
+width: 100%;
+border-bottom-color: transparent;
+pointer-events: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-grab .bd-of-gname.is-edit .bd-of-in.is-name {
+border-bottom-color: var(--of-line);
+pointer-events: auto;
+}
 /* NO GROUND BEHIND THE TOOLS (Walid, 4 Dec: "why would we have cut-outs in the panel edges if it is not see-through through them"): the raised tools are only their cards; the office shows through every dent and round every corner */
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools {
 background: none;

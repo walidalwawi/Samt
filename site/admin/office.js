@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#2962FF";
+var OF_BUILD = "#FF6D00";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -93,7 +93,15 @@ function grabSync() {
 var n = $("bd-of-gname"), b = $("bd-of-garrow");
 if (!n || !b || !E) return;
 var w = /\[([^\]]*)\]/.exec(window.bdOfWhere()), t = U.pop ? curSite().name || "Site" : w ? w[1] : curSite().name || "Site";
-if (n.textContent !== t) n.textContent = t;
+/* THE NAME BAR IS THE NAME FIELD (Walid, 4 Dec: "the name field bar, next to it the arrow, same size and name field text; when I tap the arrow to expand it becomes editable"): a copy of the pinned name input sits in the bar, read-only while the tools are down */
+var src = document.querySelector("#bd-of-pinbox .bd-of-in.is-name"), inp = n.querySelector("input");
+if (src) {
+if (!inp || inp.getAttribute("data-set") !== src.getAttribute("data-set")) { n.textContent = ""; inp = src.cloneNode(false); n.appendChild(inp); inp.addEventListener("input", function () { var o = document.querySelector("#bd-of-pinbox .bd-of-in.is-name"); if (o) o.value = this.value; }); }
+if (document.activeElement !== inp && inp.value !== src.value) inp.value = src.value;
+inp.readOnly = !U.sh; inp.tabIndex = U.sh ? 0 : -1;
+if (!U.sh && document.activeElement === inp) inp.blur();
+} else if (inp || n.textContent !== t) n.textContent = t;
+n.classList.toggle("has-in", !!src); n.classList.toggle("is-edit", !!src && !!U.sh);
 b.setAttribute("aria-expanded", !!U.sh);
 b.setAttribute("aria-label", U.sh ? "Close the tools" : "Open the tools");
 b.classList.toggle("is-up", !!U.sh);
@@ -434,12 +442,13 @@ var BARFOR = "";
 function barTop() { var k = [U.pop ? "site" : "", U.k, U.p, U.el, U.sk ? 1 : 0, U.tab].join("|"); if (k === BARFOR) return false; BARFOR = k; var b = $("bd-of-bar"), pn = b && b.parentNode; if (b) b.scrollTop = 0; if (pn) pn.scrollTop = 0; return true; }
 /* A BLOCK JUST CHOSEN ON THE PAGE: ITS TOOLS LIE UNDER THE THINGS TO ADD, SO THE LIST MOVES TO THEM */
 function barToBlock(n) { var blk = n.querySelector(".bd-of-blk"); if (!blk) return; [n, n.parentNode].forEach(function (sc) { if (sc && sc.scrollHeight > sc.clientHeight + 1) sc.scrollTop += blk.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8; }); }
-function drawBar() { if (U.pop && U.el) U.pop = false; var fresh = barTop(); grabSync(); var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; /* THE NAME BAR IS ITS OWN PART (Walid, 4 Dec: only two pinches, one under the name and one above Live): what barHTML() puts before the pin marker goes into #bd-of-pinbox above the panel, the rest scrolls inside the panel */
+function drawBar() { if (U.pop && U.el) U.pop = false; var fresh = barTop(); var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; /* THE NAME BAR IS ITS OWN PART (Walid, 4 Dec: only two pinches, one under the name and one above Live): what barHTML() puts before the pin marker goes into #bd-of-pinbox above the panel, the rest scrolls inside the panel */
 var bh = U.pop ? sitePanelHTML(curSite()) : barHTML(), cut = bh.indexOf("<!--/pin-->"), pb = $("bd-of-pinbox");
 if (!pb) { pb = document.createElement("div"); pb.id = "bd-of-pinbox"; pb.className = "bd-of-pinbox"; var pn = n.closest(".bd-of-panel") || n; pn.parentNode.insertBefore(pb, pn); }
 pb.innerHTML = cut > -1 ? bh.slice(0, cut) : "";
 pb.classList.toggle("has-tabs", /bd-of-stabs/.test(pb.innerHTML));
-n.innerHTML = levelsHTML() + (cut > -1 ? bh.slice(cut + 11) : bh); if (U.pop) n.scrollTop = k; else if (fresh && U.el) barToBlock(n); } drawSite(); }
+n.innerHTML = levelsHTML() + (cut > -1 ? bh.slice(cut + 11) : bh);
+grabSync(); if (U.pop) n.scrollTop = k; else if (fresh && U.el) barToBlock(n); } drawSite(); }
 
 /* A PAGE CARRIES ONLY ITS NAME; A BLOG A TAG WITH ITS POSTS, A LIBRARY A TAG WITH ITS BOOKS (Walid, 2 Dec) */
 function pageTag(q) {
