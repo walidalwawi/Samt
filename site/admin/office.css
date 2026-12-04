@@ -5836,8 +5836,9 @@ width: 100%;
 flex: 1 1 100%;
 }
 /* THE READOUT ON A PHONE (Walid's two screenshots, 4 Dec: "what the actual hell"): the raised tools are one near-black sheet, not black cards on a white one; the grab bar's name has its inset; the name is not giant; the pinned actions are one short row so the tools get the room */
+/* one tone: the sheet is the same near-black as its cards, so no darker backdrop shows around or between them (Walid, 4 Dec: "what's this black backdrop behind") */
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools {
-background: #0c0c0e;
+background: #131316;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-grab {
 padding-left: 16px;
