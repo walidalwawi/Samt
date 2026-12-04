@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#00C853";
+var OF_BUILD = "#2962FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1358,7 +1358,7 @@ r.behave += F("Colour", '<div class="bd-of-chips">' + '<button class="bd-of-chip
 r.behave += F("When touched", seg("lnk", "hover=" + (lk.hover || "none"), [["hover=none", "Nothing"], ["hover=dim", "Fades"], ["hover=line", "Line"]]));
 }
 if (tab === "colours") r.heads = { style: "Colours" };
-if (tab === "colours") r.style = F("Backdrop", backdropPick()) + F("Page", '<input type="color" class="bd-of-pick is-big" data-set="color.page" value="' + esc(c.page || "#ffffff") + '">') + F("Text", '<input type="color" class="bd-of-pick is-big" data-set="color.ink" value="' + esc(c.ink || "#111111") + '">') + F("Lines", '<input type="color" class="bd-of-pick is-big" data-set="color.rule" value="' + esc(c.rule || "#111111") + '">');
+if (tab === "colours") r.style = F("Backdrop", backdropPick()) + '<div class="bd-of-trio">' + F("Page", '<input type="color" class="bd-of-pick is-big" data-set="color.page" value="' + esc(c.page || "#ffffff") + '">') + F("Lines", '<input type="color" class="bd-of-pick is-big" data-set="color.rule" value="' + esc(c.rule || "#111111") + '">') + F("Text", '<input type="color" class="bd-of-pick is-big" data-set="color.ink" value="' + esc(c.ink || "#111111") + '">') + "</div>";
 if (tab === "frame") {
 r.heads = { layout: "Frame", behave: "Pages" };
 r.layout = F("Space around the content", num("site.pad", s.pad, "px")) + F("Space on top", num("site.mt", s.mt, "px")) + F("Space below", num("site.mb", s.mb, "px")) + colsCtl("site", s.layout);
