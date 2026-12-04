@@ -523,27 +523,21 @@
     "name": "Main menu",
     "items": [
      {
-      "id": "cdjqif42",
-      "type": "page",
-      "page": "fji5ongj",
-      "label": ""
-     },
-     {
       "id": "t7fct4z3",
       "type": "page",
       "page": "b2lr3tkr",
       "label": ""
      },
      {
-      "id": "9fvg05rd",
+      "id": "uwmrp51o",
       "type": "page",
       "page": "nsye72w3",
       "label": ""
      },
      {
-      "id": "74kk1rs8",
+      "id": "wcq9bt50",
       "type": "page",
-      "page": "co7ol2c0",
+      "page": "fji5ongj",
       "label": ""
      }
     ]
@@ -839,7 +833,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2,
+  "pubDot": 0,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -4716,7 +4710,6 @@
     "mt": "25%",
     "mb": "25%"
    },
-   "pattern": "grid",
    "ownLayout": false,
    "colset": {
     "cols": 2,

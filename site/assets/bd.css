@@ -1,4 +1,4 @@
-/* PUBLISHED mx96l5qs */
+/* PUBLISHED mx96zaku */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=DM+Mono:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #8c8c8c;
+background: #000000;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -1536,6 +1536,20 @@ transition: opacity 0.15s;
 .bd-site .bd-list a:hover,
 .bd-site .bd-tog a:hover,
 .bd-site .bd-notes a:hover {
+opacity: 0.55;
+}
+.bd-site .bd-mlist a,
+.bd-site .bd-sheetmenu a,
+.bd-site a.bd-link {
+text-decoration-line: underline;
+text-decoration-style: solid;
+text-decoration-thickness: 1px;
+text-underline-offset: 5px;
+transition: opacity 0.15s;
+}
+.bd-site .bd-mlist a:hover,
+.bd-site .bd-sheetmenu a:hover,
+.bd-site a.bd-link:hover {
 opacity: 0.55;
 }
 
@@ -2890,9 +2904,6 @@ padding-left: var(--bd-wl);
 box-sizing: border-box;
 min-height: calc(var(--bd-vh, 1vh) * 100 - calc(var(--bd-vh, 1vh) * 25) - calc(var(--bd-vh, 1vh) * 25));
 width: auto;
-}
-.bd-ly-art[data-id="co7ol2c0"] > .bd-panel {
-background: repeating-linear-gradient(180deg, transparent 0, transparent 27px, rgba(0, 0, 0, 0.14) 27px, rgba(0, 0, 0, 0.14) 28px) local, repeating-linear-gradient(90deg, transparent 0, transparent 27px, rgba(0, 0, 0, 0.14) 27px, rgba(0, 0, 0, 0.14) 28px) local, transparent;
 }
 .bd-ly-k[data-k="menu"] > .bd-ly-blur {
 position: absolute;
