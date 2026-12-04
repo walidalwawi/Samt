@@ -834,7 +834,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -4642,7 +4642,9 @@
     "gapM": ""
    },
    "box": {
-    "mbM": "0"
+    "mbM": "0",
+    "mr": "",
+    "mrM": "0"
    },
    "ownLayout": false,
    "colset": {

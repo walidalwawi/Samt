@@ -1,4 +1,4 @@
-/* PUBLISHED mx98q6ck */
+/* PUBLISHED mx98qfkd */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=DM+Mono:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #000000;
+background: #ffffff;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -3952,10 +3952,12 @@ clip-path: inset(0 -60px -60px -60px);
 }
 .bd-ly-pane[data-page="56ud3gky"] > .bd-ly-paper > .bd-panel {
 padding-top: var(--bd-wt);
+margin-right: 0px;
 padding-right: var(--bd-wr);
 margin-bottom: 0px;
 padding-bottom: var(--bd-wb);
 padding-left: var(--bd-wl);
+width: auto;
 }
 .bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper {
 margin: calc(max(148.59000000000003px, var(--bd-pin-top, 0px)) + 0px) 0px 0 0px;
