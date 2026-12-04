@@ -6040,7 +6040,7 @@ html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox.has-tab
 border-top-left-radius: 0;
 border-top-right-radius: 0;
 }
-html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-swap:not(:empty) {
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools.bd-of-tools > .bd-of-swap:not(:empty) {
 border-radius: var(--of-sr) var(--of-sr) 0 0;
 border-top: 0;
 }
