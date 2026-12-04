@@ -4273,6 +4273,25 @@ grid-template-columns: repeat(2, minmax(0, 1fr));
 gap: 16px 12px;
 width: 100%;
 }
+/* THE LOCK BETWEEN THE TWO ROWS OF GAUGES: on = every gauge of the group moves together */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-glock {
+grid-column: 1 / -1;
+justify-self: center;
+display: flex;
+align-items: center;
+justify-content: center;
+width: 40px;
+height: var(--of-ctl);
+padding: 0;
+border: 1px solid var(--of-ink);
+border-radius: 3px;
+background: none;
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-glock.is-on {
+background: var(--of-ink);
+color: var(--of-st);
+}
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-g {
 position: relative;
 display: grid;

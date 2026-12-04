@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FF6D00";
+var OF_BUILD = "#AA00FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1282,6 +1282,9 @@ var GMAX = 120;
 function gat(v, max) { return Math.max(0, Math.min(100, Math.round((parseFloat(v) || 0) / (max || GMAX) * 100))); }
 function gcell(name, input, v, max) { return '<div class="bd-of-g" data-gmax="' + (max || GMAX) + '" style="--of-at:' + gat(v, max) + '%"><span class="bd-of-gl">' + esc(name) + "</span>" + input + '<i class="bd-of-gv" aria-hidden="true"></i></div>'; }
 function gnum(name, set, v, ph, max) { return gcell(name, '<input type="text" inputmode="decimal" class="bd-of-in bd-of-boxn' + (v != null && v !== "" ? " is-own" : "") + '" data-set="' + set + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(parseFloat(ph) || 0) + '" aria-label="' + esc(name) + '">', v == null || v === "" ? ph : v, max); }
+/* FOUR GAUGES AND A LOCK (Walid, 4 Dec): two to a row, the lock between the rows; while it is on, a change to one gauge is written to all of them (lockSet) */
+function gsLock(cells) { var on = !!U.plock; return '<div class="bd-of-gs' + (on ? " is-lock" : "") + '">' + cells.slice(0, 2).join("") + '<button class="bd-of-glock' + (on ? " is-on" : "") + '" data-do="plock" aria-pressed="' + on + '" aria-label="Move them all together" title="Move them all together">' + MS(on ? "lock" : "lock_open") + "</button>" + cells.slice(2).join("") + "</div>"; }
+function lockSet(n, v) { var gs = n.closest(".bd-of-gs.is-lock"); if (!gs) return; gs.querySelectorAll(".bd-of-boxn").forEach(function (o) { if (o === n) return; o.value = v; o.classList.add("is-own"); var g = o.closest(".bd-of-g"); if (g) g.style.setProperty("--of-at", gat(v === "" ? o.placeholder : v, +g.getAttribute("data-gmax")) + "%"); setPath(o.getAttribute("data-set"), v); }); }
 function padFields(root, b, tag, inner, pre) {
 var ph = phone(), M = ph ? "M" : "", P = pre || "p";
 var n = function (x) {
@@ -1289,7 +1292,7 @@ var key = P + x[0] + M, dv = b[P + x[0]];
 var pv = ph && dv != null && dv !== "" ? dv : "0";
 return gcell(x[1], '<input type="text" inputmode="decimal" class="bd-of-in bd-of-boxn is-' + x[0] + ((b[key] != null && b[key] !== "") ? " is-own" : "") + '" data-set="' + root + "." + key + '" value="' + esc(b[key] == null ? "" : b[key]) + '" placeholder="' + esc(pv) + '" aria-label="' + x[1] + (P === "m" ? " margin" : " padding") + '">', b[key] == null || b[key] === "" ? pv : b[key], 120);
 };
-var h = '<div class="bd-of-gs">' + [["t", "Top"], ["r", "Right"], ["b", "Bottom"], ["l", "Left"]].map(n).join("") + "</div>";
+var h = gsLock([["t", "Top"], ["r", "Right"], ["b", "Bottom"], ["l", "Left"]].map(n));
 return FT((P === "m" ? "Margins · " : "Padding · ") + (ph ? "phone" : "desktop"), tag || "", h);
 }
 /* A LOOSE PAGE (on no sheet) LIES ON THE SITE'S BACKDROP: ITS MARGINS MAKE IT ANY SIZE, THE BACKDROP COLOUR SHOWS AROUND IT */
@@ -1365,7 +1368,7 @@ if (tab === "colours") r.heads = { style: "Colours" };
 if (tab === "colours") r.style = F("Backdrop", backdropPick()) + '<div class="bd-of-trio">' + F("Page", '<input type="color" class="bd-of-pick is-big" data-set="color.page" value="' + esc(c.page || "#ffffff") + '">') + F("Lines", '<input type="color" class="bd-of-pick is-big" data-set="color.rule" value="' + esc(c.rule || "#111111") + '">') + F("Text", '<input type="color" class="bd-of-pick is-big" data-set="color.ink" value="' + esc(c.ink || "#111111") + '">') + "</div>";
 if (tab === "frame") {
 r.heads = { layout: "Frame", behave: "Pages" };
-r.layout = F("Space around the content", num("site.pad", s.pad, "px")) + F("Space on top", num("site.mt", s.mt, "px")) + F("Space below", num("site.mb", s.mb, "px")) + colsCtl("site", s.layout);
+r.layout = F("Padding", gsLock([gnum("Top", "site.mt", s.mt, "0", 120), gnum("Sides", "site.pad", s.pad, "0", 120), gnum("Bottom", "site.mb", s.mb, "0", 120)])) + colsCtl("site", s.layout);
 r.behave = F("Page title at the top", seg("flag.header", s.header ? "on" : "", [["", "Off"], ["on", "On"]])) + F("Tap images to zoom", seg("flag.zoom", s.zoom ? "on" : "", [["", "Off"], ["on", "On"]]));
 }
 if (tab === "motion") {
@@ -2497,6 +2500,7 @@ mfollow: function () { var p = page(U.p); if (!p) return; change(function () { v
 /* THE TABS OF THE TOOLS PANEL */
 ptab: function (v) { U.ptab = v; if (v !== "content") U.placing = ""; U.confirm = ""; drawBar(); },
 /* LOOK: GIVE ONE VALUE BACK TO THE SHEET / SITE; A PAGE WITH NO CARD VALUES LEFT IS PLAIN SHEET PAPER AGAIN */
+plock: function () { U.plock = !U.plock; drawBar(); },
 src: function (v) { var a = v.split("|"), id = ownKey(a[1], a.slice(2).join("|")); if (a[0] === "0") OWNED[id] = 1; else { delete OWNED[id]; if (a[0] === "2" && DO[a[1]]) DO[a[1]](a.slice(2).join("|")); } drawBar(); },
 follow: function (key) {
 var p = page(U.p);
@@ -2758,7 +2762,7 @@ if (!t.hasAttribute("data-set") || t.tagName === "SELECT") return;
 var key = t.getAttribute("data-set");
 if (t.type === "range") { var mt = t.closest(".bd-of-meter") || t; mt.style.setProperty("--of-at", Math.round((t.value - t.min) / (t.max - t.min) * 100) + "%"); var mv = mt.querySelector(".bd-of-mv"); if (mv) mv.textContent = t.value; }
 if (t.classList.contains("bd-of-boxn")) { var tg = t.closest(".bd-of-g"); if (tg) tg.style.setProperty("--of-at", gat(t.value === "" ? t.placeholder : t.value, +tg.getAttribute("data-gmax")) + "%"); }
-typed(key, function () { setPath(key, t.value); });
+typed(key, function () { setPath(key, t.value); if (t.classList.contains("bd-of-boxn")) lockSet(t, t.value); });
 if (/^(look\.|sheet\.name|page\.title|page\.h1|site\.name)/.test(key)) { drawList(); if (mode() !== "window") drawMap(); if (/name|title|h1/.test(key)) drawSite(); }
 });
 document.addEventListener("change", function (ev) {
@@ -2792,7 +2796,7 @@ var n = SCRUB.n, v = Math.max(0, Math.round(SCRUB.v0 + dy / 3)), k = n.getAttrib
 n.value = String(v);
 n.classList.add("is-own");
 var gg = n.closest(".bd-of-g"); if (gg) gg.style.setProperty("--of-at", gat(v, +gg.getAttribute("data-gmax")) + "%");
-typed(k, function () { setPath(k, String(v)); });
+typed(k, function () { setPath(k, String(v)); lockSet(n, String(v)); });
 say(n.getAttribute("aria-label") + " · " + v + " px");
 }, { passive: false });
 var scrubEnd = function (ev) { if (!SCRUB) return; var was = SCRUB.on, n = SCRUB.n; SCRUB = null; n.classList.remove("is-drag"); if (was) { ev.preventDefault(); afterTap(drawBar); } };

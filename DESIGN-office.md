@@ -161,3 +161,8 @@ One rule: **a line is solid, and its weight and colour say what it is.**
 
 - One row, in this order: default (a swatch with the link icon, follows the master), none (a slashed swatch), the site's own colours (Page, Lines, Text), any colour.
 - Default and none are swatches, never word buttons.
+
+## Padding
+
+- Padding is always gauges two to a row with a lock between the rows; the lock moves them all together.
+- Call things by their trade names (padding, margin, gap), never by a description ("space around the content").
