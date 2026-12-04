@@ -5837,9 +5837,15 @@ width: 100%;
 flex: 1 1 100%;
 }
 /* THE READOUT ON A PHONE (Walid's two screenshots, 4 Dec: "what the actual hell"): the raised tools are one near-black sheet, not black cards on a white one; the grab bar's name has its inset; the name is not giant; the pinned actions are one short row so the tools get the room */
-/* one tone: the sheet is the same near-black as its cards, so no darker backdrop shows around or between them (Walid, 4 Dec: "what's this black backdrop behind") */
+/* NO GROUND BEHIND THE TOOLS (Walid, 4 Dec: "why would we have cut-outs in the panel edges if it is not see-through through them"): the raised tools are only their cards; the office shows through every dent and round every corner */
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools {
-background: #131316;
+background: none;
+box-shadow: none;
+-webkit-backdrop-filter: none;
+backdrop-filter: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-panel {
+background: none;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-grab {
 padding-left: 16px;

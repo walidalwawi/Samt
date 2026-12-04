@@ -182,3 +182,4 @@ One rule: **a line is solid, and its weight and colour say what it is.**
 - Loose pages are called cards; blog pages are stacks.
 
 - The office ground is always lighter than the tools panel, by day and by night.
+- Nothing solid sits behind the tools cards: the office shows through the cut-outs between them, on every device.
