@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#D50000";
+var OF_BUILD = "#00C853";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -283,7 +283,7 @@ var cur = curSite();
 put($("bd-of-thead"), theadHTML());
 $("bd-of-tools") && $("bd-of-tools").classList.toggle("is-site", !!U.pop);
 var sw = $("bd-of-swap");
-if (sw) put(sw, !U.pop ? "" : (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; }).map(function (x) { return '<button class="bd-of-siteopt" data-do="site-go" data-v="' + esc(x.repo) + '">Switch to ' + esc(x.name) + "<span>" + esc(x.domain) + "</span></button>"; }).join(""));
+if (sw) put(sw, true ? "" : (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; }).map(function (x) { return '<button class="bd-of-siteopt" data-do="site-go" data-v="' + esc(x.repo) + '">Switch to ' + esc(x.name) + "<span>" + esc(x.domain) + "</span></button>"; }).join(""));
 }
 /* THE VIEW BAR (Walid's artifact, 1 Dec): ONE MAT OF SEVEN STOPS — Explode · Flat · Isolate · Window · eye · Cover · pen — ONE FILL BEHIND THEM AND A SMALL TRIANGLE ON A FAINT RULER BELOW. RED = EDITING, BLUE = LOOKING. THE FILL STRETCHES OVER THE EYE (looking at the window) AND OVER THE PEN (editing the cover); DRAGGING THE TRIANGLE OR THE FILL SCRUBS THROUGH ALL SEVEN, ITS SIZE AND COLOUR BLENDING AS IT GOES */
 var VST = ["explode", "flat", "isolate", "win-edit", "win-view", "cover-view", "cover-edit"];
@@ -417,7 +417,7 @@ document.addEventListener("pointercancel", vend);
 function actsHTML() {
 /* ASKING TO DISCARD: ONLY THE QUESTION'S TWO ANSWERS SHOW, SO PUBLISH (ALSO RED) NEVER SITS BESIDE IT */
 var st = '<span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + "</span>";
-return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button><button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard-yes" data-hold="discard changes"' + (draft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (draft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
+return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button>' + (window.BD_SITES || []).filter(function (x) { return x.repo !== curSite().repo; }).slice(0, 1).map(function (x) { return '<button class="bd-of-chip is-quiet bd-of-swbtn" data-do="site-go" data-v="' + esc(x.repo) + '" aria-label="Switch to ' + esc(x.name) + '">' + MS("swap_horiz") + "<span>" + esc(x.name) + "</span></button>"; }).join("") + '<button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard-yes" data-hold="discard changes"' + (draft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (draft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
 }
 /* A VIEW BUTTON THAT CHANGES WIDTH (its name shown when chosen, an icon font arriving) is measured again */
 var VRO = window.ResizeObserver ? new ResizeObserver(function () { if (VDRAG && VDRAG.moved) return; vforget(); vbarSync(true); }) : null;
@@ -2303,7 +2303,7 @@ solid: function () { U.solid = U.solid ? 0 : 100; keepUI(); heads(); drawMap(); 
 wel: function (v) { var a = v.split("|"); if (a[0] !== U.p || skOn()) pick(a[0]); U.el = a[1]; U.item = -1; U.confirm = ""; U.linking = false; draw(); },
 "site-go": function (v) { if (E.REPO && E.REPO.repo === v) { U.pop = false; return draw(); } try { E.saveNow && E.saveNow(); localStorage.setItem(SITE, v); } catch (err) {} location.reload(); },
 homev: function () { U.homev = !U.homev; U.homeEdit = false; U.confirm = ""; keepUI(); heads(); if (mode() === "window") { var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); } else animTo(300); },
-st: function (v) { if (U.tl) { U.tl = false; $("bd-of-app").className = appCls(); } var cur = stNow(); if (v === cur && v === "cover-edit") v = "cover-view"; else if (v === cur && v === "win-view") v = "win-edit"; stGo(v); heads(); },
+st: function (v) { if (U.tl) { U.tl = false; $("bd-of-app").className = appCls(); } var cur = stNow(); if (v === cur && v === "cover-edit") v = "cover-view"; else if (v === cur && v === "win-view") v = "win-edit"; stGo(v); heads(); /* EXPLODE IS THE WHOLE SITE (note 63): going to it opens the site's tools */ if (v === "explode" && cur !== "explode" && !U.pop) { U.pop = true; U.el = ""; draw(); } },
 "home-edit": function () { U.homeEdit = true; heads(); },
 "home-no": function () { U.homeEdit = false; heads(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); },
 pin: function (v) {
