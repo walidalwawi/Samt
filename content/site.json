@@ -833,7 +833,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -4589,7 +4589,7 @@
   },
   "56ud3gky": {
    "id": "56ud3gky",
-   "title": "Menu",
+   "title": "Index",
    "h1": "",
    "num": "",
    "slug": "menu",

@@ -1,4 +1,4 @@
-/* PUBLISHED mx96zaku */
+/* PUBLISHED mx9702ba */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=DM+Mono:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #000000;
+background: #ffffff;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -1567,7 +1567,7 @@ grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
 column-gap: 30px;
 }
 
-/* PAGE: MENU */
+/* PAGE: INDEX */
 .bd-flow > .bd-e-yg3i5pdn {
 --x: 0;
 --w: 12;
@@ -3253,7 +3253,7 @@ column-gap: 24px;
 grid-template-columns: minmax(0, 1fr);
 column-gap: 24px;
 }
-/* PAGE: MENU */
+/* PAGE: INDEX */
 .bd-flow > .bd-e-yg3i5pdn {
 --x: 0;
 --w: 6;
