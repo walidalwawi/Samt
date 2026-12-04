@@ -4789,10 +4789,12 @@ width: 14px;
 height: 14px;
 }
 /* READOUT (Walid's two pictures, 4 Dec: "redo them using this styling"): a near-black panel, values large and light, names in small grey capitals, hairlines, pill tracks with a dark disc on the chosen one, ruler gauges, tags and outlined boxes */
-html.is-th-draw body .bd-of-app .bd-of-tools,
-html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card,
-html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-acts,
-html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-swap {
+/* doubled class: these tokens also beat the dark block, so every panel is the same near-black by day and by night */
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-card,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-swap,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-grab {
 --of-st: #131316;
 --of-ink: #f2f1ee;
 --of-mute: #8b8b90;
@@ -4828,7 +4830,7 @@ font-size: 26px;
 font-weight: 300;
 letter-spacing: -0.01em;
 }
-/* A CHOICE SET IS ONE html.is-th-draw body .bd-of-app .bd-of-toolsILL TRACK; THE CHOSEN ONE IS A DARK DISC */
+/* A CHOICE SET IS ONE PILL TRACK; THE CHOSEN ONE IS A DARK DISC */
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg {
 gap: 0;
 padding: 3px;
@@ -5043,7 +5045,7 @@ border-color: var(--of-faint);
 background: none;
 color: var(--of-mute);
 }
-/* BUTTONS ARE OUTLINED html.is-th-draw body .bd-of-app .bd-of-toolsILLS; html.is-th-draw body .bd-of-app .bd-of-toolsUBLISH IS THE ONE FILLED */
+/* BUTTONS ARE OUTLINED PILLS; PUBLISH IS THE ONE FILLED */
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chip {
 height: 40px;
 border: 1px solid #6a6a70;
@@ -5112,7 +5114,7 @@ html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-facerow > .bd-of-seg > butto
 width: 30px;
 height: 30px;
 }
-/* THE TYhtml.is-th-draw body .bd-of-app .bd-of-toolsE READOUT (Walid's picture, 4 Dec): name + tags, a hairline, three numbers with an icon and two arrows, their names under them; then the links as two icon rows */
+/* THE TYPE READOUT (Walid's picture, 4 Dec): name + tags, a hairline, three numbers with an icon and two arrows, their names under them; then the links as two icon rows */
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card:has(> .bd-of-rhead) > h3,
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card > h3:empty {
 display: none;
@@ -5314,7 +5316,7 @@ html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlsub b {
 font: 400 14px / 14px var(--of-mono);
 color: var(--of-ink);
 }
-/* THE LOCK IS A BARE ICON AT THE END OF THE html.is-th-draw body .bd-of-app .bd-of-toolsADDING LINE (Walid on the replica, 4 Dec): no box; left of the master tag when there is one */
+/* THE LOCK IS A BARE ICON AT THE END OF THE PADDING LINE (Walid on the replica, 4 Dec): no box; left of the master tag when there is one */
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f:has(.bd-of-glock) {
 position: relative;
 }
@@ -5346,7 +5348,7 @@ row-gap: 16px;
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs > .bd-of-g {
 padding-bottom: 10px;
 }
-/* A BUTTON THAT STEhtml.is-th-draw body .bd-of-app .bd-of-toolsS THROUGH A FEW STATES: a tag at the far end of its row, lighter when not off */
+/* A BUTTON THAT STEPS THROUGH A FEW STATES: a tag at the far end of its row, lighter when not off */
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rtag.bd-of-cyc {
 flex: none;
 min-width: 64px;
@@ -5505,6 +5507,10 @@ html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rtag.bd-of-cyc,
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mbtns2 > .bd-of-cyc,
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mcell > .bd-of-cyc {
 height: var(--of-ctl);
+}
+/* NO BREADCRUMB ROW ANYWHERE (Walid, 4 Dec): the map and the timeline choose what the tools edit */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-lv {
+display: none;
 }
 /* DARK (Walid, 4 Dec: "dark mode the office, and in light mode make the tool bar blue not black"). The office follows the device: light by day, dark when the device is dark. Only tokens change. --of-k is the ink as three numbers and --of-w the paper, for every wash and hairline written as rgba(). The tools sticker is blue on the light office and black on the dark one */
 @media (prefers-color-scheme: dark) {
@@ -5828,6 +5834,63 @@ width: 100%;
 }
 .bd-of-f.is-wide {
 flex: 1 1 100%;
+}
+/* THE READOUT ON A PHONE (Walid's two screenshots, 4 Dec: "what the actual hell"): the raised tools are one near-black sheet, not black cards on a white one; the grab bar's name has its inset; the name is not giant; the pinned actions are one short row so the tools get the room */
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools {
+background: #0c0c0e;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-grab {
+padding-left: 16px;
+background: var(--of-st);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-in.is-name,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-namerow > .bd-of-tag {
+font-size: 20px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts {
+display: flex;
+flex-direction: column;
+flex-wrap: nowrap;
+align-items: stretch;
+gap: 6px;
+padding: 8px 12px 10px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts > .bd-of-status {
+flex: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts > .bd-of-btns {
+display: flex;
+flex: none;
+flex-wrap: nowrap;
+align-items: center;
+gap: 6px;
+width: 100%;
+margin: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts > .bd-of-btns > .bd-of-chip {
+flex: 1 1 0;
+min-width: 0;
+height: 36px;
+margin: 0;
+padding: 0 6px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts > .bd-of-btns > .bd-of-chip.bd-of-icon {
+flex: none;
+width: 36px;
+}
+/* the line break that used to drop Discard and Publish to their own row is off: one row */
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts > .bd-of-btns::before,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts > .bd-of-btns::after {
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts > .bd-of-btns > * {
+order: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-swap:not(:empty) {
+padding: 6px 12px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-swap .bd-of-siteopt {
+font-size: 15px;
 }
 }
 /* THE TREE ABOVE THE TIMELINE (Walid, 2 Dec): tree, + page / + sheet, timeline and the buttons under it are one card on the right; the tools stand alone on the left */
