@@ -5512,6 +5512,33 @@ height: var(--of-ctl);
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-lv {
 display: none;
 }
+/* THE CURVE BETWEEN PANELS (Walid on the replica, 4 Dec: "carried over to the office exactly as it is here"): where two panels meet, the notch between their corners ends in a small round instead of a sharp point. A sliver of the panel's own colour bridges the join, and two round masks cut the notch's tip to a 6px curve. Sized for 20px corners */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card + .bd-of-card,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec + .bd-of-sec > .bd-of-card:first-child,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-name + .bd-of-sec > .bd-of-card:first-child,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec + .bd-of-end,
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-acts + .bd-of-swap {
+position: relative;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card + .bd-of-card::before,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec + .bd-of-sec > .bd-of-card:first-child::before,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-name + .bd-of-sec > .bd-of-card:first-child::before,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec + .bd-of-end::before,
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-acts + .bd-of-swap::before {
+content: "";
+position: absolute;
+left: 7.2px;
+right: 7.2px;
+top: -4.62px;
+height: 9.24px;
+background: var(--of-st);
+pointer-events: none;
+z-index: 1;
+-webkit-mask: radial-gradient(circle 6px at -3.8px 50%, transparent 5.6px, #000 6px), radial-gradient(circle 6px at calc(100% + 3.8px) 50%, transparent 5.6px, #000 6px);
+-webkit-mask-composite: source-in;
+mask: radial-gradient(circle 6px at -3.8px 50%, transparent 5.6px, #000 6px), radial-gradient(circle 6px at calc(100% + 3.8px) 50%, transparent 5.6px, #000 6px);
+mask-composite: intersect;
+}
 /* DARK (Walid, 4 Dec: "dark mode the office, and in light mode make the tool bar blue not black"). The office follows the device: light by day, dark when the device is dark. Only tokens change. --of-k is the ink as three numbers and --of-w the paper, for every wash and hairline written as rgba(). The tools sticker is blue on the light office and black on the dark one */
 @media (prefers-color-scheme: dark) {
 :root,
@@ -5837,6 +5864,14 @@ width: 100%;
 flex: 1 1 100%;
 }
 /* THE READOUT ON A PHONE (Walid's two screenshots, 4 Dec: "what the actual hell"): the raised tools are one near-black sheet, not black cards on a white one; the grab bar's name has its inset; the name is not giant; the pinned actions are one short row so the tools get the room */
+/* on a phone the site switch sits above the actions: the curve is on the actions */
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-acts + .bd-of-swap::before {
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-swap:not(:empty) ~ .bd-of-acts,
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-acts {
+position: relative;
+}
 /* NO GROUND BEHIND THE TOOLS (Walid, 4 Dec: "why would we have cut-outs in the panel edges if it is not see-through through them"): the raised tools are only their cards; the office shows through every dent and round every corner */
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools {
 background: none;
