@@ -5560,12 +5560,18 @@ html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox .bd-of-
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox .bd-of-name,
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox .bd-of-namerow {
 position: static;
+pointer-events: auto;
 margin: 0;
 padding: 0;
 border: 0;
 border-radius: 0;
 background: none;
 box-shadow: none;
+}
+/* THE MASTER TAG IS ALWAYS IN REACH (Walid, 4 Dec: "not clickable"): a field that follows is grey and takes no taps, but its tag is how it stops following */
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-f.is-follow > .bd-of-src {
+pointer-events: auto;
+opacity: 1;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox::after {
 content: "";
@@ -6016,7 +6022,7 @@ mask-composite: intersect;
 bottom: -4.62px;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox {
-padding: 10px 16px 0;
+padding: 10px 16px;
 border-radius: var(--of-sr) var(--of-sr) 0 0;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox::after {

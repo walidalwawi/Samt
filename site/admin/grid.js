@@ -1889,6 +1889,12 @@ var out = sel + " {\nborder-bottom: 0;\n" + deco + (L.color ? "\ncolor: " + L.co
 var hsel = sel.split(",\n").map(function (x) { return x + ":hover"; }).join(",\n");
 if (L.hover === "dim") out += "\n" + hsel + " {\nopacity: 0.55;\n}";
 else if (L.hover === "line") out += "\n" + hsel + " {\n" + (line === "none" ? "text-decoration-line: underline;\ntext-decoration-thickness: " + thick + "px;\ntext-underline-offset: " + gap + "px;" : "text-decoration-line: none;") + "\n}";
+/* THE MENU'S LINKS FOLLOW THE SITE'S LINKS TOO (Walid, 4 Dec: "the link settings in the site settings don't seem to apply to the links in it"): same line, colour and hover on a links block and a link block; their own border line is left alone, so a menu's mark for the current page stays */
+var msel = ".bd-site .bd-mlist a,\n.bd-site .bd-sheetmenu a,\n.bd-site a.bd-link";
+out += "\n" + msel + " {\n" + deco + (L.color ? "\ncolor: " + L.color + ";" : "") + "\ntransition: opacity 0.15s;\n}";
+var mh = msel.split(",\n").map(function (x) { return x + ":hover"; }).join(",\n");
+if (L.hover === "dim") out += "\n" + mh + " {\nopacity: 0.55;\n}";
+else if (L.hover === "line") out += "\n" + mh + " {\n" + (line === "none" ? "text-decoration-line: underline;\ntext-decoration-thickness: " + thick + "px;\ntext-underline-offset: " + gap + "px;" : "text-decoration-line: none;") + "\n}";
 return out;
 }
 function flowRules(page, phone) {
