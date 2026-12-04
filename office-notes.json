@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 69,
+ "next": 70,
  "items": [
   {
    "n": 1,
@@ -1961,6 +1961,41 @@
    "vh": 1160,
    "office": "147",
    "at": "2026-12-04T16:23:36.264Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 69,
+   "text": "Add an open page indicator option..in the page links tools",
+   "site": "samt",
+   "view": "window",
+   "device": "phone",
+   "path": "Reading › Journal › [Post cards]",
+   "area": "map",
+   "el": {
+    "tag": "A",
+    "text": "––– JOURNAL",
+    "do": "",
+    "v": "",
+    "cls": "bd-ly-a is-current",
+    "field": ""
+   },
+   "frame": {
+    "sheet": "",
+    "page": "",
+    "title": "The page. Tap it to edit.",
+    "block": "",
+    "blockCls": "bd-ly-a is-current"
+   },
+   "anchor": "#bd-of-map",
+   "px": 26.7,
+   "py": 11.7,
+   "where": "samt · window · phone · Reading › Journal › [Post cards] · on the page The page. Tap it to edit. · ––– JOURNAL",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "147",
+   "at": "2026-12-04T16:23:55.438Z",
    "status": "open",
    "reply": ""
   }
