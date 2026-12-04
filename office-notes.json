@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 65,
+ "next": 66,
  "items": [
   {
    "n": 1,
@@ -1842,6 +1842,34 @@
    "vh": 1160,
    "office": "126",
    "at": "2026-12-03T22:14:44.791Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 65,
+   "text": "Buttons should be white they all look grayed out",
+   "site": "samt",
+   "view": "explode",
+   "device": "phone",
+   "path": "[Site]",
+   "area": "tools",
+   "el": {
+    "tag": "BUTTON",
+    "text": "SLIDE",
+    "do": "motion",
+    "v": "sheetIn=none",
+    "cls": "bd-of-rtag bd-of-cyc is-on",
+    "field": "SHEETS"
+   },
+   "anchor": "#bd-of-tools",
+   "px": 39.6,
+   "py": 30.9,
+   "where": "samt · explode · phone · [Site] · tools · SLIDE",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "146",
+   "at": "2026-12-04T16:09:18.212Z",
    "status": "open",
    "reply": ""
   }
