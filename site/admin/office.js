@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#D50000";
+var OF_BUILD = "#00C853";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -264,7 +264,7 @@ function theadHTML() { var cur = curSite(); return '<button class="bd-of-site' +
 function sitePanelHTML(cur) {
 /* ONE PANEL, NO TABS (Walid's note 55, 3 Dec): the name, then every site tool one under the other; each group is one card under its heading (4 Dec) */
 var h = "", nm = B(siteBar("")).name;
-if (nm) h += '<div class="bd-of-name">' + nm + "</div>";
+if (nm) h += '<div class="bd-of-pin"><div class="bd-of-name">' + nm + "</div></div><!--/pin-->";
 ["type", "colours", "frame", "motion", "libraries"].forEach(function (t) { var r = B(siteBar(t)); SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + t + "-" + x[0] + '">' + card("<h3>" + (r.heads && r.heads[x[0]] || x[1]) + "</h3>" + r[x[0]]) + "</section>"; }); });
 return h;
 }
@@ -434,7 +434,12 @@ var BARFOR = "";
 function barTop() { var k = [U.pop ? "site" : "", U.k, U.p, U.el, U.sk ? 1 : 0, U.tab].join("|"); if (k === BARFOR) return false; BARFOR = k; var b = $("bd-of-bar"), pn = b && b.parentNode; if (b) b.scrollTop = 0; if (pn) pn.scrollTop = 0; return true; }
 /* A BLOCK JUST CHOSEN ON THE PAGE: ITS TOOLS LIE UNDER THE THINGS TO ADD, SO THE LIST MOVES TO THEM */
 function barToBlock(n) { var blk = n.querySelector(".bd-of-blk"); if (!blk) return; [n, n.parentNode].forEach(function (sc) { if (sc && sc.scrollHeight > sc.clientHeight + 1) sc.scrollTop += blk.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8; }); }
-function drawBar() { if (U.pop && U.el) U.pop = false; var fresh = barTop(); grabSync(); var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; n.innerHTML = levelsHTML() + (U.pop ? sitePanelHTML(curSite()) : barHTML()); if (U.pop) n.scrollTop = k; else if (fresh && U.el) barToBlock(n); } drawSite(); }
+function drawBar() { if (U.pop && U.el) U.pop = false; var fresh = barTop(); grabSync(); var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; /* THE NAME BAR IS ITS OWN PART (Walid, 4 Dec: only two pinches, one under the name and one above Live): what barHTML() puts before the pin marker goes into #bd-of-pinbox above the panel, the rest scrolls inside the panel */
+var bh = U.pop ? sitePanelHTML(curSite()) : barHTML(), cut = bh.indexOf("<!--/pin-->"), pb = $("bd-of-pinbox");
+if (!pb) { pb = document.createElement("div"); pb.id = "bd-of-pinbox"; pb.className = "bd-of-pinbox"; var pn = n.closest(".bd-of-panel") || n; pn.parentNode.insertBefore(pb, pn); }
+pb.innerHTML = cut > -1 ? bh.slice(0, cut) : "";
+pb.classList.toggle("has-tabs", /bd-of-stabs/.test(pb.innerHTML));
+n.innerHTML = levelsHTML() + (cut > -1 ? bh.slice(cut + 11) : bh); if (U.pop) n.scrollTop = k; else if (fresh && U.el) barToBlock(n); } drawSite(); }
 
 /* A PAGE CARRIES ONLY ITS NAME; A BLOG A TAG WITH ITS POSTS, A LIBRARY A TAG WITH ITS BOOKS (Walid, 2 Dec) */
 function pageTag(q) {
@@ -1200,7 +1205,7 @@ function barHTML() {
 var r = B(barRows()), h = "";
 /* RELATED TOOLS SHARE ONE CARD (Walid, 4 Dec: "grouped smartly, relevant to each other"): the look with its padding · where it sits and how it behaves · a blog's own settings · what it holds · its details */
 /* THE NAME IS PINNED (Walid, 4 Dec: one window-high panel; the tools between the name and Live scroll): it sits in .bd-of-pin, sticky at the top of the scroller, flush with the first card so the two still read as one */
-var withName = function (nm, body) { return '<div class="bd-of-pin">' + nm + "</div>" + body; };
+var withName = function (nm, body) { return '<div class="bd-of-pin">' + nm + "</div><!--/pin-->" + body; };
 var list = function (x) { return x ? '<section class="bd-of-sec is-tab">' + x + "</section>" : ""; }, groups = function (q) { return list(card(q.style + q.pad) + card(q.layout + q.behave) + card(q.blog) + card(q.content) + card(q.details)); }, end = function (x) { return x ? '<div class="bd-of-end">' + x + "</div>" : ""; };
 if (r.tabs) {
 var paged = !(skOn() && selK()), b = r.blk;
@@ -1213,7 +1218,7 @@ var nm = '<div class="bd-of-name has-tabs">' + r.name + '<div class="bd-of-stabs
 if (cur === "look") return withName(nm, groups(r)) + end(r.end);
 h += nm;
 /* A CHOSEN BLOCK SHOWS ONLY ITS OWN TOOLS (4 Dec): no page name, no tabs, no add tiles above it */
-if (b) return '<section class="bd-of-sec bd-of-blk" data-sec="block">' + withName(b.name, b.custom || card(b.style) + card(b.layout + b.behave) + card(b.content + b.details)) + "</section>" + end(b.end);
+if (b) return withName(b.name, '<section class="bd-of-sec bd-of-blk" data-sec="block">' + (b.custom || card(b.style) + card(b.layout + b.behave) + card(b.content + b.details)) + "</section>") + end(b.end);
 h += '<section class="bd-of-sec is-tab" data-sec="add">' + r.add + "</section>";
 if (false) h += '<section class="bd-of-sec bd-of-blk" data-sec="block">' + withName(b.name, b.custom || card(b.style) + card(b.layout + b.behave) + card(b.content + b.details)) + "</section>" + end(b.end);
 return h;

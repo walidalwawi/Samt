@@ -5539,47 +5539,27 @@ z-index: 1;
 mask: radial-gradient(circle 6px at -3.8px 50%, transparent 5.6px, #000 6px), radial-gradient(circle 6px at calc(100% + 3.8px) 50%, transparent 5.6px, #000 6px);
 mask-composite: intersect;
 }
-/* ONE WINDOW-HIGH html.is-th-draw body .bd-of-app .bd-of-toolsANEL (Walid, 4 Dec: "stop separating the Live / html.is-th-draw body .bd-of-app .bd-of-toolsublish / switch parts from the rest … one long, exactly window-height panel; the tools between the page name and Live scroll inline"): the name is pinned at the top, the actions and the site switch at the bottom, the tools scroll between them; when the tools are short a blank panel fills the rest, so the column always runs the full height */
+/* THREE PARTS, TWO PINCHES (Walid, 4 Dec: "the panel will only have two pinches, one below the page / sheet / site name and one above the Live; the rest is one continuous panel with an inline scroll"): the name bar, the panel, the foot (Live, undo, Discard, Publish and the site switch). The column is the window's height. Inside the panel nothing is a separate card: no corners, no curves, a hairline between groups, and it scrolls inside its own rounded box */
 html.is-th-draw body .bd-of-app .bd-of-tools {
 display: flex;
 flex-direction: column;
 height: 100%;
 min-height: 0;
 }
-html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-panel {
-flex: 1 1 0;
-min-height: 0;
-display: flex;
-flex-direction: column;
-}
-html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bar {
-flex: 1 1 0;
-min-height: 0;
-display: flex;
-flex-direction: column;
-overflow-y: auto;
-}
-html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bar::after {
-content: "";
-flex: 1 0 0;
-min-height: 0;
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox {
+position: relative;
+flex: none;
+padding: 16px 16px 14px;
 border-radius: var(--of-sr);
 background: var(--of-st);
 }
-html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bar > .bd-of-name,
-html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pin {
-position: sticky;
-top: 0;
-z-index: 4;
-flex: none;
-border-radius: var(--of-sr) var(--of-sr) 0 0;
-background: var(--of-st);
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox:empty {
+display: none;
 }
-html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pin {
-padding: 16px 16px 12px;
-}
-html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pin > .bd-of-name,
-html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pin > .bd-of-namerow {
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox .bd-of-pin,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox .bd-of-name,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox .bd-of-namerow {
+position: static;
 margin: 0;
 padding: 0;
 border: 0;
@@ -5587,23 +5567,87 @@ border-radius: 0;
 background: none;
 box-shadow: none;
 }
-/* the first card under the pinned name is flush with it: no corners, no curve between them */
-html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bar > .bd-of-name + .bd-of-sec > .bd-of-card:first-child,
-html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pin + .bd-of-sec > .bd-of-card:first-child,
-html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pin + .bd-of-card,
-html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-pin + .bd-of-card {
-border-top-left-radius: 0;
-border-top-right-radius: 0;
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox::after {
+content: "";
+position: absolute;
+left: 7.2px;
+right: 7.2px;
+height: 9.24px;
+background: var(--of-st);
+pointer-events: none;
+z-index: 2;
+-webkit-mask: radial-gradient(circle 6px at -3.8px 50%, transparent 5.6px, #000 6px), radial-gradient(circle 6px at calc(100% + 3.8px) 50%, transparent 5.6px, #000 6px);
+-webkit-mask-composite: source-in;
+mask: radial-gradient(circle 6px at -3.8px 50%, transparent 5.6px, #000 6px), radial-gradient(circle 6px at calc(100% + 3.8px) 50%, transparent 5.6px, #000 6px);
+mask-composite: intersect;
+bottom: -4.62px;
 }
-html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bar > .bd-of-name + .bd-of-sec > .bd-of-card:first-child::before,
-html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pin + .bd-of-sec > .bd-of-card:first-child::before,
-html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pin + .bd-of-card::before {
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-panel {
+flex: 1 1 0;
+min-height: 0;
+display: flex;
+flex-direction: column;
+border-radius: var(--of-sr);
+background: var(--of-st);
+overflow: hidden;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-bar {
+flex: 1 1 0;
+min-height: 0;
+overflow-x: hidden;
+overflow-y: auto;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-bar::after {
 display: none;
 }
-html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-acts,
-html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-swap {
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-bar .bd-of-card,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-bar .bd-of-end,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-bar .bd-of-name {
+border-radius: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-bar .bd-of-card::before,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-bar .bd-of-end::before {
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-bar .bd-of-card + .bd-of-card,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-bar .bd-of-sec + .bd-of-sec > .bd-of-card:first-child,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-bar .bd-of-sec + .bd-of-end {
+border-top: 1px solid var(--of-line);
+}
+/* the foot: Live and the site switch are one part; the pinch is above its first piece */
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-swap {
+position: relative;
 flex: none;
 margin: 0;
+border-radius: var(--of-sr);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts::before {
+content: "";
+position: absolute;
+left: 7.2px;
+right: 7.2px;
+height: 9.24px;
+background: var(--of-st);
+pointer-events: none;
+z-index: 2;
+-webkit-mask: radial-gradient(circle 6px at -3.8px 50%, transparent 5.6px, #000 6px), radial-gradient(circle 6px at calc(100% + 3.8px) 50%, transparent 5.6px, #000 6px);
+-webkit-mask-composite: source-in;
+mask: radial-gradient(circle 6px at -3.8px 50%, transparent 5.6px, #000 6px), radial-gradient(circle 6px at calc(100% + 3.8px) 50%, transparent 5.6px, #000 6px);
+mask-composite: intersect;
+top: -4.62px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-swap::before {
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts:has(+ .bd-of-swap:not(:empty)) {
+border-bottom-left-radius: 0;
+border-bottom-right-radius: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts + .bd-of-swap:not(:empty) {
+border-top-left-radius: 0;
+border-top-right-radius: 0;
+border-top: 1px solid var(--of-line);
 }
 /* DARK (Walid, 4 Dec: "dark mode the office, and in light mode make the tool bar blue not black"). The office follows the device: light by day, dark when the device is dark. Only tokens change. --of-k is the ink as three numbers and --of-w the paper, for every wash and hairline written as rgba(). The tools sticker is blue on the light office and black on the dark one */
 @media (prefers-color-scheme: dark) {
@@ -5950,6 +5994,78 @@ overflow: hidden;
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-bar {
 overflow-x: hidden;
 overflow-y: auto;
+}
+/* ON A PHONE THE NAME BAR IS THE BAR WITH THE ARROW (Walid, 4 Dec): the grab bar is the name; the second name under it is gone. A page's Style | Content tabs are the panel's first row. The site switch sits above Live there, so the pinch is on the switch when there is one */
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-grab {
+position: relative;
+border-radius: var(--of-sr);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-grab::after {
+content: "";
+position: absolute;
+left: 7.2px;
+right: 7.2px;
+height: 9.24px;
+background: var(--of-st);
+pointer-events: none;
+z-index: 2;
+-webkit-mask: radial-gradient(circle 6px at -3.8px 50%, transparent 5.6px, #000 6px), radial-gradient(circle 6px at calc(100% + 3.8px) 50%, transparent 5.6px, #000 6px);
+-webkit-mask-composite: source-in;
+mask: radial-gradient(circle 6px at -3.8px 50%, transparent 5.6px, #000 6px), radial-gradient(circle 6px at calc(100% + 3.8px) 50%, transparent 5.6px, #000 6px);
+mask-composite: intersect;
+bottom: -4.62px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox {
+padding: 10px 16px 0;
+border-radius: var(--of-sr) var(--of-sr) 0 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox::after {
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox:not(.has-tabs) {
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox .bd-of-in.is-name,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox .bd-of-namerow > .bd-of-tag {
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox .bd-of-stabs {
+width: 100%;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox .bd-of-stabs > * {
+flex: 1 1 0;
+justify-content: center;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox.has-tabs + .bd-of-panel {
+border-top-left-radius: 0;
+border-top-right-radius: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-swap:not(:empty) {
+border-radius: var(--of-sr) var(--of-sr) 0 0;
+border-top: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-swap:not(:empty)::before {
+content: "";
+position: absolute;
+left: 7.2px;
+right: 7.2px;
+height: 9.24px;
+background: var(--of-st);
+pointer-events: none;
+z-index: 2;
+-webkit-mask: radial-gradient(circle 6px at -3.8px 50%, transparent 5.6px, #000 6px), radial-gradient(circle 6px at calc(100% + 3.8px) 50%, transparent 5.6px, #000 6px);
+-webkit-mask-composite: source-in;
+mask: radial-gradient(circle 6px at -3.8px 50%, transparent 5.6px, #000 6px), radial-gradient(circle 6px at calc(100% + 3.8px) 50%, transparent 5.6px, #000 6px);
+mask-composite: intersect;
+display: block;
+top: -4.62px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts:has(+ .bd-of-swap:not(:empty)) {
+border-radius: 0 0 var(--of-sr) var(--of-sr);
+border-top: 1px solid var(--of-line);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts:has(+ .bd-of-swap:not(:empty))::before {
+display: none;
 }
 /* NO GROUND BEHIND THE TOOLS (Walid, 4 Dec: "why would we have cut-outs in the panel edges if it is not see-through through them"): the raised tools are only their cards; the office shows through every dent and round every corner */
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools {

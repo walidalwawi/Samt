@@ -184,3 +184,11 @@ One rule: **a line is solid, and its weight and colour say what it is.**
 - The office ground is always lighter than the tools panel, by day and by night.
 - Nothing solid sits behind the tools cards: the office shows through the cut-outs between them, on every device.
 - The tools are one window-high column: the name pinned on top, the actions at the bottom, the tools scrolling between them.
+
+## The tools: three parts, two pinches (v143)
+
+- The tools column is the name bar, the panel, the foot. Only two pinches exist: under the name bar and above the foot.
+- The panel is one rounded box that scrolls inside itself. Nothing in it is a separate card: no corners, no curves, a hairline between groups.
+- The foot is Live, undo, Discard, Publish and the site switch as one part.
+- On a phone the bar with the arrow is the name bar. The name is never drawn twice.
+- This replaces "one window-high column" (v142): no sticky name, no filler.
