@@ -4107,6 +4107,247 @@ html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sw button.is-on {
 box-shadow: inset 0 0 0 2px var(--of-ink), inset 0 0 0 3px var(--of-st);
 outline: none;
 }
+/* SWATCHES STRETCH TO FILL THE PANEL'S WIDTH (Walid on the replica, 4 Dec): squares become equal rectangles */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sw {
+width: 100%;
+gap: 8px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sw button,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sw .bd-of-pick {
+flex: 1 1 0;
+min-width: 0;
+width: auto;
+height: 30px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-trio .bd-of-pick.is-big {
+width: 100%;
+}
+/* A CHOICE THAT IS A LOOK IS DRAWN: a line, dots, dashes, a slash for none, three weights */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg.is-drawn > button {
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 0 10px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-ls {
+display: block;
+width: calc(100% - 12px);
+max-width: 40px;
+margin: 0 6px;
+height: 0;
+border-top: 2px solid currentColor;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-ls.is-dotted {
+border-top-style: dotted;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-ls.is-dashed {
+height: 2px;
+border-top: 0;
+background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-ls.is-w1 {
+border-top-width: 1px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-ls.is-w3 {
+border-top-width: 3px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-ls.is-none {
+width: 16px;
+height: 16px;
+border-top: 0;
+background: linear-gradient(to top right, transparent calc(50% - 1px), currentColor calc(50% - 1px), currentColor calc(50% + 1px), transparent calc(50% + 1px));
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-3 {
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: 12px 16px;
+margin-top: 12px;
+padding-top: 12px;
+border-top: 1px solid var(--of-line);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-3 .bd-of-gl {
+grid-column: 1 / -1;
+grid-row: 1;
+white-space: nowrap;
+letter-spacing: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-3 .bd-of-gv {
+grid-row: 2;
+}
+/* MOTION: one line per paper type, In and Out side by side; each a Slide toggle, with the direction arrow on the same mat for cards and stacks, at its start, so a switch is always at the far end of its button */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mpair {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 8px;
+width: 100%;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mcell {
+display: flex;
+flex-direction: column;
+gap: 4px;
+min-width: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mcap {
+font-size: 11px;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+opacity: 0.7;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide {
+display: flex;
+min-width: 0;
+height: var(--of-ctl);
+border: 1px solid var(--of-ink);
+border-radius: 3px;
+overflow: hidden;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide > .bd-of-tog {
+flex: 1 1 auto;
+gap: 6px;
+min-width: 0;
+height: 100%;
+padding: 0 8px;
+border: 0;
+border-radius: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide > .bd-of-mdir {
+flex: none;
+display: flex;
+align-items: center;
+justify-content: center;
+width: 36px;
+height: 100%;
+padding: 0;
+border: 0;
+border-right: 1px solid currentColor;
+border-radius: 0;
+background: none;
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide.is-on > .bd-of-mdir {
+background: var(--of-ink);
+color: var(--of-st);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide:not(.is-on) > .bd-of-mdir {
+opacity: 0.35;
+}
+/* A BLOCK'S NAME ROW: its name, then the two move arrows, small, at the far end */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-namerow > .bd-of-seg {
+flex: none;
+width: auto;
+margin-left: auto;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-namerow > .bd-of-seg > button {
+flex: none;
+width: 40px;
+padding: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pair > .bd-of-tog {
+flex: 1 1 0;
+}
+/* THE CHOSEN BOOK (Walid on the replica, 4 Dec): the cover at the end; before it, the count and under it the two arrows */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bhead {
+display: flex;
+align-items: flex-end;
+justify-content: space-between;
+gap: 12px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bstack {
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+gap: 8px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bstack > .bd-of-seg {
+flex: none;
+width: auto;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bstack > .bd-of-seg > button {
+flex: none;
+width: 40px;
+padding: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bhead > button.bd-of-bcover {
+flex: none;
+align-self: auto;
+}
+/* A NAME INSIDE ITS FIRST CARD: no panel of its own, a hairline under it */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card.has-name > .bd-of-name,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card.has-name > .bd-of-namerow {
+margin: 0 0 4px;
+padding: 0 0 12px;
+border: 0;
+border-bottom: 1px solid var(--of-line);
+border-radius: 0;
+background: none;
+box-shadow: none;
+}
+/* BUTTONS ALWAYS FILL THE WIDTH (Walid on the replica, 4 Dec): a lone button or a row of them shares the whole line */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-end > div,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chips {
+display: flex;
+width: 100%;
+gap: 8px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-end > div > button,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-end > button,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chips > button,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card > .bd-of-chip,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-book > .bd-of-chip {
+flex: 1 1 0;
+width: 100%;
+min-width: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f.has-tag > .bd-of-pair {
+flex: 1 1 auto;
+min-width: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f.has-tag:has(> .bd-of-pair) {
+flex-direction: row;
+align-items: center;
+gap: 8px;
+}
+/* THE LIBRARIES MASTER, 2 × 2: Corners · Shadow / Filter · Titles; the toggles sit level with the gauge's number */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-libm {
+align-items: end;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-libm > .bd-of-tog {
+width: 100%;
+}
+/* 2 × 2 GRIDS OF NAMED CONTROLS (Colours, Links, Libraries): names sit close to their control, swatches and drawn lines fill their cell */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-c4 {
+gap: 16px 12px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-c4 > .bd-of-f > label {
+min-height: 0;
+margin-bottom: 8px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-c4 .bd-of-pick.is-big {
+width: 100%;
+height: 40px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-c4 > .bd-of-f:not(:has(> label)) {
+align-self: stretch;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-c4 > .bd-of-f:not(:has(> label)) .bd-of-pick.is-big {
+height: 100%;
+min-height: 48px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-c4 .bd-of-seg.is-drawn > button {
+flex: 1 1 0;
+min-width: 0;
+padding: 0 5px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-c4 .bd-of-ls {
+flex: 1 1 auto;
+width: auto;
+min-width: 8px;
+margin: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-c4 .bd-of-ls.is-none {
+flex: none;
+width: 12px;
+height: 12px;
+}
 /* DEFAULT AND NONE ARE SWATCHES TOO (Walid, 4 Dec): default carries the link icon, none a slash */
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sw button.is-none {
 background: linear-gradient(to top right, transparent calc(50% - 1px), var(--of-danger) calc(50% - 1px), var(--of-danger) calc(50% + 1px), transparent calc(50% + 1px));
@@ -4158,6 +4399,31 @@ color: var(--of-mute);
 html.is-th-draw body .bd-of-app .bd-of-tools button.bd-of-src.is-own {
 background: none;
 color: var(--of-ink);
+}
+/* THE MASTER ICON: a small square with a link; filled = follows its master, open with a broken link = its own */
+html.is-th-draw body .bd-of-app .bd-of-tools button.bd-of-src,
+html.is-th-draw body .bd-of-app .bd-of-tools span.bd-of-src {
+display: flex;
+align-items: center;
+justify-content: center;
+flex: none;
+width: 28px;
+height: 28px;
+margin-left: auto;
+border: 1px solid var(--of-ink);
+border-radius: 3px;
+background: var(--of-ink);
+color: var(--of-st);
+text-decoration: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools button.bd-of-src.is-own {
+background: none;
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-src .bd-of-ic {
+font-size: 16px;
+width: 16px;
+height: 16px;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools input.bd-of-rng::-webkit-slider-thumb {
 width: 16px;
@@ -4272,6 +4538,71 @@ display: grid;
 grid-template-columns: repeat(2, minmax(0, 1fr));
 gap: 16px 12px;
 width: 100%;
+}
+/* AN OFF / ON PAIR IS ONE TOGGLE: its name on the button, a small switch at its end */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f.is-tog {
+display: flex;
+flex-direction: row;
+align-items: center;
+gap: 8px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog {
+flex: 1;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+min-width: 0;
+height: var(--of-ctl);
+padding: 0 12px;
+border: 1px solid var(--of-ink);
+border-radius: 3px;
+background: none;
+color: var(--of-ink);
+text-align: left;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog > span {
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tgi {
+display: block;
+flex: none;
+width: 28px;
+height: 16px;
+border: 1px solid var(--of-ink);
+border-radius: 8px;
+background: radial-gradient(circle 5px at 7px 50%, var(--of-ink) 92%, transparent 100%);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog.is-on {
+background: var(--of-ink);
+color: var(--of-st);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog.is-on .bd-of-tgi {
+border-color: var(--of-st);
+background: radial-gradient(circle 5px at 20px 50%, var(--of-st) 92%, transparent 100%);
+}
+/* PAGE TITLE: the toggle and Top | Bottom side by side, Top | Bottom greyed while the title is off */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f.has-pair > .bd-of-tog {
+flex: 1 1 0;
+min-width: 0;
+gap: 8px;
+padding: 0 10px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tpos {
+flex: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tpos .bd-of-seg {
+display: flex;
+width: 100%;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tpos .bd-of-seg > button {
+padding: 0 8px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tpos.is-follow {
+opacity: 0.35;
+pointer-events: none;
 }
 /* THE LOCK BETWEEN THE TWO ROWS OF GAUGES: on = every gauge of the group moves together */
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-glock {
@@ -4389,6 +4720,791 @@ width: 100%;
 height: 100%;
 opacity: 0;
 cursor: ew-resize;
+}
+/* POLISH (Walid, 4 Dec: "your turn to make it look amazing"). A SWITCH THAT IS ON IS A TINTED MAT WITH A FILLED SWITCH, not a white slab: white fills are kept for the one chosen option of a set, so a panel reads as few bright marks on blue */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog {
+border-color: var(--of-faint);
+color: var(--of-mute);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog .bd-of-tgi {
+border-color: var(--of-mute);
+background: radial-gradient(circle 5px at 7px 50%, var(--of-mute) 92%, transparent 100%);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog.is-on {
+border-color: var(--of-ink);
+background: color-mix(in srgb, var(--of-ink) 12%, transparent);
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog.is-on .bd-of-tgi {
+border-color: var(--of-ink);
+background: radial-gradient(circle 5px at 20px 50%, var(--of-st) 92%, transparent 100%), var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide {
+border-color: var(--of-faint);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide.is-on {
+border-color: var(--of-ink);
+background: color-mix(in srgb, var(--of-ink) 12%, transparent);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide > .bd-of-tog,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide.is-on > .bd-of-tog {
+border: 0;
+background: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide.is-on > .bd-of-mdir {
+background: none;
+color: var(--of-ink);
+}
+/* A SET OF FOUR OR MORE LONG CHOICES LIES TWO TO A ROW, never cut short */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg.is-2col {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 6px;
+height: auto;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg.is-2col > button {
+width: 100%;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+/* BUTTONS THAT DO NOT FIT SIDE BY SIDE TAKE A LINE EACH, never cut short */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chips {
+flex-wrap: wrap;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chips > button {
+flex: 1 1 auto;
+white-space: nowrap;
+overflow: visible;
+}
+/* THE MASTER ICON IS QUIET: 24px, level with its name */
+html.is-th-draw body .bd-of-app .bd-of-tools button.bd-of-src,
+html.is-th-draw body .bd-of-app .bd-of-tools span.bd-of-src {
+width: 24px;
+height: 24px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-src .bd-of-ic {
+font-size: 14px;
+width: 14px;
+height: 14px;
+}
+/* READOUT (Walid's two pictures, 4 Dec: "redo them using this styling"): a near-black panel, values large and light, names in small grey capitals, hairlines, pill tracks with a dark disc on the chosen one, ruler gauges, tags and outlined boxes */
+html.is-th-draw body .bd-of-app .bd-of-tools,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card,
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-acts,
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-swap {
+--of-st: #131316;
+--of-ink: #f2f1ee;
+--of-mute: #8b8b90;
+--of-line: rgba(255, 255, 255, 0.16);
+--of-faint: #5a5a60;
+--of-danger: #e0a469;
+--of-sr: 20px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card > h3 {
+margin: 0 -16px 4px;
+padding: 8px 16px;
+background: #1e1e22;
+font: 400 11px / 14px var(--of-mono);
+letter-spacing: 0.14em;
+text-decoration: none;
+color: var(--of-mute);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f > label,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gl,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mcap,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-ends {
+font: 400 11px / 14px var(--of-mono);
+letter-spacing: 0.12em;
+color: var(--of-mute);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-in {
+font-size: 18px;
+font-weight: 300;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-in.is-name,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-namerow > .bd-of-tag {
+font-size: 26px;
+font-weight: 300;
+letter-spacing: -0.01em;
+}
+/* A CHOICE SET IS ONE html.is-th-draw body .bd-of-app .bd-of-toolsILL TRACK; THE CHOSEN ONE IS A DARK DISC */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg {
+gap: 0;
+padding: 3px;
+border: 1px solid var(--of-line);
+border-radius: 999px;
+height: auto;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg > button {
+height: 30px;
+border: 0;
+border-radius: 999px;
+background: none;
+box-shadow: none;
+color: var(--of-mute);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg > button.is-on {
+background: #2b2b30;
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg.is-2col {
+border-radius: 20px;
+gap: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg:has(> button > .bd-of-dk),
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg:has(> button > i.bd-of-dpic) {
+border-radius: 18px;
+}
+/* DRAWN AND LETTER CHOICES, MOVE ARROWS: OUTLINED DISCS AND BOXES */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg.is-drawn,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-facerow > .bd-of-seg,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-namerow > .bd-of-seg,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bstack > .bd-of-seg {
+gap: 8px;
+padding: 0;
+border: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg.is-drawn > button,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-facerow > .bd-of-seg > button {
+flex: none;
+width: 34px;
+height: 34px;
+padding: 0 8px;
+border: 1px solid var(--of-faint);
+border-radius: 50%;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg.is-drawn > button.is-on,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-facerow > .bd-of-seg > button.is-on {
+background: var(--of-mute);
+border-color: var(--of-mute);
+color: var(--of-st);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-namerow > .bd-of-seg > button,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bstack > .bd-of-seg > button,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-glock,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide > .bd-of-mdir {
+width: 34px;
+height: 34px;
+border: 1px solid #6a6a70;
+border-radius: 6px;
+background: none;
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-glock.is-on {
+background: var(--of-ink);
+color: var(--of-st);
+}
+/* A SWITCH: ITS NAME LARGE AND LIGHT, THE SWITCH AT THE FAR END, NO BOX */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog.is-on {
+height: 34px;
+padding: 0;
+border: 0;
+background: none;
+font-size: 16px;
+font-weight: 300;
+color: var(--of-mute);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog.is-on {
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog .bd-of-tgi {
+width: 40px;
+height: 22px;
+border: 1px solid var(--of-faint);
+border-radius: 999px;
+background: radial-gradient(circle 7px at 11px 50%, var(--of-mute) 95%, transparent 100%);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog.is-on .bd-of-tgi {
+border-color: var(--of-ink);
+background: radial-gradient(circle 7px at 28px 50%, var(--of-st) 95%, transparent 100%), var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide.is-on {
+gap: 8px;
+height: 34px;
+border: 0;
+border-radius: 0;
+background: none;
+overflow: visible;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide > .bd-of-tog {
+padding: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide.is-on > .bd-of-mdir {
+background: none;
+color: var(--of-ink);
+}
+/* A GAUGE IS A RULER: the value large, a row of ticks with a bold marker under it, its name last */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-g {
+grid-template-columns: minmax(0, 1fr);
+grid-template-rows: auto 18px auto;
+row-gap: 4px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-g .bd-of-in.bd-of-boxn {
+grid-row: 1;
+height: 32px;
+font: 300 28px / 1 Inter, sans-serif;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gv {
+grid-column: 1;
+grid-row: 2;
+justify-self: stretch;
+width: auto;
+height: 18px;
+border-radius: 0;
+background: repeating-linear-gradient(90deg, #4a4a50 0 1px, transparent 1px 8px);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gv::after {
+left: var(--of-at, 0%);
+right: auto;
+top: -2px;
+width: 2px;
+height: 22px;
+margin: 0 0 0 -1px;
+background: var(--of-ink);
+box-shadow: 0 0 0 3px var(--of-st);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gl {
+grid-row: 3;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-3 .bd-of-gl {
+grid-row: 3;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-3 .bd-of-gv {
+grid-row: 2;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-meter {
+height: 72px;
+border-radius: 0;
+background: repeating-linear-gradient(90deg, #4a4a50 0 1px, transparent 1px 8px) 0 0 / 100% 28px no-repeat;
+overflow: visible;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-meter::before {
+left: var(--of-at, 0%);
+top: -2px;
+bottom: auto;
+width: 3px;
+height: 32px;
+margin-left: -1px;
+border-radius: 0;
+background: var(--of-ink);
+box-shadow: 0 0 0 4px var(--of-st);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mv {
+inset: 36px 0 0 0;
+justify-content: center;
+padding: 0;
+font: 300 28px / 1 Inter, sans-serif;
+background: none;
+-webkit-background-clip: border-box;
+background-clip: border-box;
+-webkit-text-fill-color: var(--of-ink);
+color: var(--of-ink);
+}
+/* COLOUR: DISCS; THE MASTER ICON IS A TAG */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pick.is-big,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-c4 .bd-of-pick.is-big,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-c4 > .bd-of-f:not(:has(> label)) .bd-of-pick.is-big {
+width: 34px;
+height: 34px;
+min-height: 0;
+border-radius: 50%;
+box-shadow: 0 0 0 1px var(--of-faint);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sw {
+align-self: flex-start;
+width: auto;
+height: auto;
+gap: 8px;
+padding: 4px;
+border: 1px solid var(--of-line);
+border-radius: 999px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sw button,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sw .bd-of-pick {
+flex: none;
+width: 28px;
+height: 28px;
+border-radius: 50%;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools button.bd-of-src,
+html.is-th-draw body .bd-of-app .bd-of-tools span.bd-of-src {
+width: 28px;
+height: 24px;
+border: 1px solid #4a4a50;
+border-radius: 6px;
+background: #4a4a50;
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools button.bd-of-src.is-own {
+border-color: var(--of-faint);
+background: none;
+color: var(--of-mute);
+}
+/* BUTTONS ARE OUTLINED html.is-th-draw body .bd-of-app .bd-of-toolsILLS; html.is-th-draw body .bd-of-app .bd-of-toolsUBLISH IS THE ONE FILLED */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chip {
+height: 40px;
+border: 1px solid #6a6a70;
+border-radius: 999px;
+background: none;
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chip.is-red {
+border-color: #c58b4e;
+color: var(--of-danger);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chip.bd-of-icon {
+flex: none;
+width: 36px;
+height: 36px;
+padding: 0;
+border-color: var(--of-faint);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chip[data-do="publish"]:not(:disabled) {
+background: var(--of-ink);
+border-color: var(--of-ink);
+color: var(--of-st);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tile,
+html.is-th-draw body .bd-of-app .bd-of-tools button.bd-of-bcover {
+border: 1px solid var(--of-line);
+border-radius: 10px;
+background: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-swap .bd-of-siteopt {
+border: 0;
+padding: 0;
+font-size: 18px;
+font-weight: 300;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide > .bd-of-tog {
+gap: 6px;
+font-size: 15px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide > .bd-of-mdir {
+width: 28px;
+height: 28px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide .bd-of-tgi,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-libm .bd-of-tgi,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pair .bd-of-tgi {
+width: 34px;
+height: 20px;
+background: radial-gradient(circle 6px at 10px 50%, var(--of-mute) 95%, transparent 100%);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide .bd-of-tog.is-on .bd-of-tgi,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-libm .bd-of-tog.is-on .bd-of-tgi,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pair .bd-of-tog.is-on .bd-of-tgi {
+background: radial-gradient(circle 6px at 23px 50%, var(--of-st) 95%, transparent 100%), var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-c4 .bd-of-seg.is-drawn {
+gap: 5px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-c4 .bd-of-seg.is-drawn > button {
+flex: none;
+width: 26px;
+height: 26px;
+padding: 0 5px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-facerow > .bd-of-seg > button {
+width: 30px;
+height: 30px;
+}
+/* THE TYhtml.is-th-draw body .bd-of-app .bd-of-toolsE READOUT (Walid's picture, 4 Dec): name + tags, a hairline, three numbers with an icon and two arrows, their names under them; then the links as two icon rows */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card:has(> .bd-of-rhead) > h3,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card > h3:empty {
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rhead {
+display: flex;
+align-items: flex-start;
+justify-content: space-between;
+gap: 8px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rl,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rr {
+display: flex;
+flex-direction: column;
+gap: 6px;
+min-width: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rr {
+align-items: flex-end;
+flex: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rl .bd-of-font {
+display: block;
+width: 100%;
+height: auto;
+padding: 0;
+border: 0;
+background: none;
+font-size: 24px;
+font-weight: 300;
+line-height: 30px;
+letter-spacing: -0.01em;
+text-align: left;
+color: var(--of-ink);
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rsub,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rcap {
+font: 400 11px / 14px var(--of-mono);
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(--of-mute);
+white-space: nowrap;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rtags {
+display: flex;
+gap: 4px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rtag {
+height: 28px;
+min-width: 30px;
+padding: 0 6px;
+border: 0;
+border-radius: 7px;
+background: #2b2b30;
+font: 600 12px / 1 Inter, sans-serif;
+color: var(--of-mute);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rtag.is-on {
+background: #6f6f76;
+color: var(--of-st);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rhr {
+width: 100%;
+height: 0;
+margin: 14px 0;
+border: 0;
+border-top: 1px solid var(--of-line);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rstats {
+display: grid;
+grid-template-columns: repeat(3, auto);
+justify-content: space-between;
+margin-top: 14px;
+padding-top: 14px;
+border-top: 1px solid var(--of-line);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rstat {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 6px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rnum {
+display: flex;
+align-items: center;
+gap: 4px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rnum .bd-of-ic {
+font-size: 20px;
+width: 20px;
+height: 20px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-in.bd-of-rin {
+width: 34px;
+height: 30px;
+min-height: 0;
+padding: 0;
+border: 0;
+background: none;
+font: 300 24px / 30px var(--of-mono);
+text-align: center;
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rarr {
+display: flex;
+flex-direction: column;
+gap: 2px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rarr button {
+width: 14px;
+height: 13px;
+padding: 0;
+border: 0;
+background: none;
+font-size: 7px;
+line-height: 13px;
+color: var(--of-mute);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlinks {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 8px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlk {
+display: flex;
+align-items: center;
+gap: 8px;
+min-width: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlic {
+position: relative;
+display: flex;
+align-items: center;
+justify-content: center;
+flex: none;
+width: 36px;
+height: 44px;
+padding-bottom: 6px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlic .bd-of-ic {
+font-size: 26px;
+width: 26px;
+height: 26px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlic::after {
+content: "";
+position: absolute;
+left: 5px;
+right: 5px;
+bottom: 5px;
+border-top: 2px solid var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlic.is-none::after,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlic.is-hover::after {
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlic.is-dotted::after {
+border-top-style: dotted;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlic.is-dashed::after {
+border-top-style: dashed;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlic.is-hover {
+border-radius: 50%;
+background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0, rgba(255, 255, 255, 0) 70%);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlic.is-hdim .bd-of-ic {
+opacity: 0.45;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlic.is-hover.is-hline::after {
+display: block;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlname {
+display: block;
+height: auto;
+padding: 0;
+border: 0;
+background: none;
+font-size: 16px;
+font-weight: 300;
+line-height: 22px;
+color: var(--of-ink);
+white-space: nowrap;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlsub {
+display: flex;
+align-items: center;
+gap: 4px;
+font: 400 10px / 14px var(--of-mono);
+letter-spacing: 0.06em;
+text-transform: uppercase;
+color: var(--of-mute);
+white-space: nowrap;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlsub b {
+font: 400 14px / 14px var(--of-mono);
+color: var(--of-ink);
+}
+/* THE LOCK IS A BARE ICON AT THE END OF THE html.is-th-draw body .bd-of-app .bd-of-toolsADDING LINE (Walid on the replica, 4 Dec): no box; left of the master tag when there is one */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f:has(.bd-of-glock) {
+position: relative;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f:has(.bd-of-glock) .bd-of-gs {
+position: static;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-glock,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-glock.is-on {
+position: absolute;
+top: 4px;
+right: 0;
+width: 24px;
+height: 24px;
+border: 0;
+border-radius: 0;
+background: none;
+color: var(--of-mute);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-glock.is-on {
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f:has(> label.has-src) .bd-of-glock {
+top: 12px;
+right: 36px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f:has(.bd-of-glock) .bd-of-gs {
+row-gap: 16px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs > .bd-of-g {
+padding-bottom: 10px;
+}
+/* A BUTTON THAT STEhtml.is-th-draw body .bd-of-app .bd-of-toolsS THROUGH A FEW STATES: a tag at the far end of its row, lighter when not off */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rtag.bd-of-cyc {
+flex: none;
+min-width: 64px;
+margin-left: auto;
+font: 500 12px / 1 var(--of-mono);
+letter-spacing: 0.08em;
+text-transform: uppercase;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mcell {
+flex-direction: row;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mcell > .bd-of-cyc {
+min-width: 56px;
+height: 32px;
+margin-left: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mcell > .bd-of-cyc .bd-of-ic {
+font-size: 18px;
+width: 18px;
+height: 18px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mpair {
+gap: 16px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rtag.bd-of-cyc.is-next {
+margin-left: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rtag.bd-of-cyc:disabled {
+opacity: 0.4;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f.is-tog:has(> .bd-of-cyc) {
+gap: 6px;
+}
+/* A MOTION CELL: In / Out over two buttons, Off | Slide and its direction */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mcell {
+flex-direction: column;
+align-items: stretch;
+gap: 6px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mbtns2 {
+display: flex;
+gap: 6px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mbtns2 > .bd-of-cyc {
+flex: 1 1 0;
+min-width: 0;
+height: 32px;
+margin-left: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mbtns2 > .bd-of-cyc.is-next {
+flex: none;
+width: 40px;
+}
+/* A WIDE METER READS LIKE EVERY GAUGE (Walid on the replica, 4 Dec): its number above the ruler, at the left */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-meter {
+height: 68px;
+background-position: 0 100%;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-meter::before {
+top: 38px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mv {
+inset: 0 0 auto 0;
+height: 32px;
+justify-content: flex-start;
+}
+/* EVERY SWITCH IS AN OFF / ON BUTTON (Walid on the replica, 4 Dec): the name, then a tag at the far end that reads Off or On */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog .bd-of-tgi,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide .bd-of-tgi,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-libm .bd-of-tgi,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pair .bd-of-tgi {
+display: flex;
+align-items: center;
+justify-content: center;
+flex: none;
+width: 52px;
+height: 28px;
+border: 0;
+border-radius: 7px;
+background: #2b2b30;
+font: 500 12px / 1 var(--of-mono);
+font-style: normal;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: var(--of-mute);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog .bd-of-tgi::after {
+content: "Off";
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog.is-on .bd-of-tgi,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide .bd-of-tog.is-on .bd-of-tgi,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-libm .bd-of-tog.is-on .bd-of-tgi,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pair .bd-of-tog.is-on .bd-of-tgi {
+border: 0;
+background: #6f6f76;
+color: var(--of-st);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog.is-on .bd-of-tgi::after {
+content: "On";
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-libm .bd-of-tgi,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pair .bd-of-tgi {
+width: 40px;
+}
+/* TIDY (Walid, 4 Dec: "tidy all the artifact"): one way to lay each thing out. A switch is always a full row, its Off / On tag at the far end; a lone gauge takes the full width and does not repeat its name; a meter's two ends sit on its edges */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-libm {
+grid-template-columns: minmax(0, 1fr);
+gap: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-libm > .bd-of-g {
+padding-bottom: 14px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-libm > .bd-of-tog,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pair > .bd-of-tog {
+width: 100%;
+height: 44px;
+border-top: 1px solid var(--of-line);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pair {
+flex-direction: column;
+gap: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pair > .bd-of-tog:first-child {
+border-top: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-libm .bd-of-tgi,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pair .bd-of-tgi {
+width: 52px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-1 {
+grid-template-columns: minmax(0, 1fr);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-1 .bd-of-gl {
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-ends {
+padding: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-ends > span {
+padding: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlinks {
+padding-bottom: 4px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pair > .bd-of-tog,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-gs.is-libm > .bd-of-tog {
+flex: none;
+min-height: 44px;
+}
+/* THE CONTROL HEIGHT TOKEN STILL RULES THE TAhtml.is-th-draw body .bd-of-app .bd-of-tools SIZE (36 on a phone) */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-g .bd-of-in.bd-of-boxn,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rtag.bd-of-cyc,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mbtns2 > .bd-of-cyc,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mcell > .bd-of-cyc {
+height: var(--of-ctl);
 }
 /* DARK (Walid, 4 Dec: "dark mode the office, and in light mode make the tool bar blue not black"). The office follows the device: light by day, dark when the device is dark. Only tokens change. --of-k is the ink as three numbers and --of-w the paper, for every wash and hairline written as rgba(). The tools sticker is blue on the light office and black on the dark one */
 @media (prefers-color-scheme: dark) {

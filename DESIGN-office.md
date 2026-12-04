@@ -166,3 +166,17 @@ One rule: **a line is solid, and its weight and colour say what it is.**
 
 - Padding is always gauges two to a row with a lock between the rows; the lock moves them all together.
 - Call things by their trade names (padding, margin, gap), never by a description ("space around the content").
+
+## No breadcrumbs
+
+- Never use breadcrumb buttons (Site / Sheet / Page in a row) anywhere. The map is how you choose what the tools edit.
+
+## The tools are a readout (v134)
+
+- Panel near-black; values large and light; names in small grey capitals; hairlines between rows; a dark band names a card.
+- Pick one of a few: a pill track, the chosen one a dark disc. A look is drawn in a disc, not named.
+- A switch is always a full row: its name, then an Off / On tag at the far end.
+- A number is always a ruler gauge: value, ticks with a bold marker, its name last. It is dragged sideways.
+- Inherited settings carry the master tag (link icon). Filled = follows its master; a tap breaks out, a tap goes back.
+- Buttons are outlined pills that fill the width; removal in a warm line; Publish is the only filled one.
+- Loose pages are called cards; blog pages are stacks.

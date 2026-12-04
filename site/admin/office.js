@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#AA00FF";
+var OF_BUILD = "#FFD600";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -265,7 +265,7 @@ function sitePanelHTML(cur) {
 /* ONE PANEL, NO TABS (Walid's note 55, 3 Dec): the name, then every site tool one under the other; each group is one card under its heading (4 Dec) */
 var h = "", nm = B(siteBar("")).name;
 if (nm) h += '<div class="bd-of-name">' + nm + "</div>";
-["type", "colours", "frame", "motion", "vault"].forEach(function (t) { var r = B(siteBar(t)); SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + t + "-" + x[0] + '">' + card("<h3>" + (r.heads && r.heads[x[0]] || x[1]) + "</h3>" + r[x[0]]) + "</section>"; }); });
+["type", "colours", "frame", "motion", "libraries"].forEach(function (t) { var r = B(siteBar(t)); SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + t + "-" + x[0] + '">' + card("<h3>" + (r.heads && r.heads[x[0]] || x[1]) + "</h3>" + r[x[0]]) + "</section>"; }); });
 return h;
 }
 /* THE SITE BUTTON: FULL WIDTH AT THE TOP OF THE TOOLS; TAPPED, THE SITE'S TOOLS TAKE OVER THE TOOLS PANEL (tap it again to go back) */
@@ -1111,11 +1111,16 @@ NAME · STYLE (the paper: thickness, colour, decoration, edge) · LAYOUT (paddin
 A SECTION WITH NOTHING IN IT FOR THE SELECTION IS LEFT OUT. */
 var SECS = [["style", "Style"], ["layout", "Layout"], ["behave", "Behaviour"], ["content", "Content"], ["details", "Details"]];
 function B(o) { return Object.assign({ name: "", style: "", layout: "", behave: "", content: "", details: "", end: "", add: "", pad: "", blog: "", tabs: false, blk: null }, o || {}); }
-function F(label, inner, cls) { return '<div class="bd-of-f' + (cls ? " " + cls : "") + '">' + (label === "&nbsp;" ? "" : "<label>" + label + "</label>") + inner + "</div>"; }
+/* AN OFF / ON PAIR IS ONE TOGGLE (Walid, 4 Dec: "labels like this eat space … the toggle text is what it does, with an on / off indicator"): its name is the button, a tap sends the other value */
+var TOGRE = /^<div class="bd-of-seg"><button data-do="([^"]+)" data-v="([^"]*)"( class="is-on")?>Off<\/button><button data-do="\1" data-v="([^"]*)"( class="is-on")?>On<\/button><\/div>$/;
+function tog(label, inner) { var m = TOGRE.exec(inner || ""); if (!m) return ""; var on = !!m[5]; return '<button class="bd-of-tog' + (on ? " is-on" : "") + '" data-do="' + m[1] + '" data-v="' + (on ? m[2] : m[4]) + '" aria-pressed="' + on + '"><span>' + label + '</span><i class="bd-of-tgi" aria-hidden="true"></i></button>'; }
+function F(label, inner, cls) { var tg = tog(label, inner); if (tg) return '<div class="bd-of-f is-tog' + (cls ? " " + cls : "") + '">' + tg + "</div>"; return '<div class="bd-of-f' + (cls ? " " + cls : "") + '">' + (label === "&nbsp;" ? "" : "<label>" + label + "</label>") + inner + "</div>"; }
 /* ICONS ARE ALWAYS GOOGLE MATERIAL SYMBOLS (DESIGN.md); an icon button keeps its word as aria-label and title */
 /* ICONS (DESIGN.md §4): a BD icon when the library has one, a Google Material Symbol for everything else; both drawn at the same size and line weight */
 function MS(n) { if (BDI[n] && window.BD_ICONS && window.BD_ICONS[BDI[n]]) return '<bd-icon class="bd-of-ic is-bd" name="' + BDI[n] + '" aria-hidden="true"></bd-icon>'; return '<span class="bd-of-ic" aria-hidden="true">' + n + "</span>"; }
-function seg(act, cur, opts) { var ic = opts.some(function (o) { return o[2]; }); return '<div class="bd-of-seg' + (ic ? " is-icons" : "") + '">' + opts.map(function (o) { return '<button data-do="' + act + '" data-v="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) ? ' class="is-on"' : "") + (o[2] ? ' aria-label="' + esc(o[1]) + '" title="' + esc(o[1]) + '">' + MS(o[2]) + '<span class="bd-of-tn">' + esc(o[1]) + "</span>" : ">" + esc(o[1])) + "</button>"; }).join("") + "</div>"; }
+function seg(act, cur, opts) { var ic = opts.some(function (o) { return o[2]; }), two = !ic && opts.length >= 4 && opts.map(function (o) { return o[1]; }).join("").length > 26; return '<div class="bd-of-seg' + (ic ? " is-icons" : "") + (two ? " is-2col" : "") + '">' + opts.map(function (o) { return '<button data-do="' + act + '" data-v="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) ? ' class="is-on"' : "") + (o[2] ? ' aria-label="' + esc(o[1]) + '" title="' + esc(o[1]) + '">' + MS(o[2]) + '<span class="bd-of-tn">' + esc(o[1]) + "</span>" : ">" + esc(o[1])) + "</button>"; }).join("") + "</div>"; }
+/* A CHOICE THAT IS A LOOK IS DRAWN, NOT NAMED (Walid on the replica, 4 Dec: "a button with a line in it, not the word line"): o = [value, name for aria-label, what i.bd-of-ls draws] */
+function drawSeg(act, cur, opts) { return '<div class="bd-of-seg is-drawn">' + opts.map(function (o) { return '<button data-do="' + act + '" data-v="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) ? ' class="is-on"' : "") + ' aria-label="' + esc(o[1]) + '" title="' + esc(o[1]) + '"><i class="bd-of-ls is-' + o[2] + '" aria-hidden="true"></i></button>'; }).join("") + "</div>"; }
 function txt(set, v, ph, wide) { return '<input type="text" class="bd-of-in' + (wide ? " is-wide" : "") + '" data-set="' + set + '" value="' + esc(v) + '" placeholder="' + esc(ph || "") + '">'; }
 function num(set, v, ph) { return '<input type="text" inputmode="decimal" class="bd-of-in is-num" data-set="' + set + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(ph || "") + '">'; }
 function nameField(kind, set, v) { return '<div class="bd-of-f"><input type="text" class="bd-of-in is-name" data-set="' + set + '" value="' + esc(v) + '" placeholder="Name" aria-label="' + esc(kind) + ' name"></div>'; }
@@ -1130,11 +1135,12 @@ return '<div class="bd-of-sw">' + (first || []).map(function (o) { return '<butt
 var OWNED = {};
 function ownKey(act, key) { return U.p + "|" + (U.el || "") + "|" + act + "|" + key; }
 function srcTag(own, from, act, key) {
-if (!act) return '<span class="bd-of-src">' + esc(from) + "</span>";
+/* ONE ICON FOR EVERY MASTER (Walid on the replica, 4 Dec): a filled link = follows its master (Sheet, Site, All libraries, All stacks …); an open, broken link = its own. The master's name is in the label */
+if (!act) return '<span class="bd-of-src" title="Follows ' + esc(from) + '" aria-label="Follows ' + esc(from) + '">' + MS("link") + "</span>";
 var on = own || !!OWNED[ownKey(act, key)];
-return '<button class="bd-of-src' + (on ? " is-own" : "") + '" data-do="src" data-v="' + (own ? 2 : on ? 1 : 0) + "|" + act + "|" + esc(key) + '" aria-pressed="' + on + '" title="' + (on ? "Follow " + esc(from) + " again" : "Set its own") + '">' + (on ? "Own" : esc(from)) + "</button>";
+return '<button class="bd-of-src' + (on ? " is-own" : "") + '" data-do="src" data-v="' + (own ? 2 : on ? 1 : 0) + "|" + act + "|" + esc(key) + '" aria-pressed="' + !on + '" aria-label="' + (on ? "Its own · tap to follow " + esc(from) : "Follows " + esc(from) + " · tap to set its own") + '" title="' + (on ? "Its own · tap to follow " + esc(from) : "Follows " + esc(from) + " · tap to set its own") + '">' + MS(on ? "link_off" : "link") + "</button>";
 }
-function FT(label, tag, inner, cls) { var off = /^<button class="bd-of-src"/.test(tag || ""); return '<div class="bd-of-f' + (cls ? " " + cls : "") + (off ? " is-follow" : "") + '"><label class="has-src"><span>' + label + "</span>" + (tag || "") + "</label>" + inner + "</div>"; }
+function FT(label, tag, inner, cls) { var off = /^<button class="bd-of-src"/.test(tag || ""), tg = tog(label, inner); if (tg) return '<div class="bd-of-f is-tog has-tag' + (cls ? " " + cls : "") + (off ? " is-follow" : "") + '">' + tg + (tag || "") + "</div>"; return '<div class="bd-of-f' + (cls ? " " + cls : "") + (off ? " is-follow" : "") + '"><label class="has-src"><span>' + label + "</span>" + (tag || "") + "</label>" + inner + "</div>"; }
 /* A SETTING BETWEEN TWO ENDS IS A WIDE BAR (4 Dec; was a line and a knob): it fills up to its value, the number sits inside it, the two ends are named under it */
 function slider(set, lo, hi, v, label, a, b, step) {
 var at = Math.max(lo, Math.min(hi, isNaN(+v) || v === "" || v == null ? lo : +v));
@@ -1144,7 +1150,8 @@ return '<div class="bd-of-meter" style="--of-at:' + Math.round((at - lo) / (hi -
 function styleFields(look, src) {
 var h = "", t = function (k) { return src ? src(k) : ""; };
 h += FT("Tracing", t("thick"), slider("look.thick", 0, 100, look.thick, "Tracing", "see-through", "solid", 5));
-h += FT("Colour", t("color"), swatches("look.color", look.color));
+/* ONE SWATCH (4 Dec): the site's Paper is the master; a tap opens the wheel for this one's own colour */
+h += FT("Colour", t("color"), '<input type="color" class="bd-of-pick is-big" data-set="look.color" value="' + (/^#[0-9a-f]{6}$/i.test(String(look.color)) ? look.color : ((site().colors || {}).page || "#ffffff")) + '" aria-label="Colour">');
 h += FT("Decoration", t("deco"), seg("look.deco", look.deco, DECOS));
 h += edgeFields(look, t("edge"));
 return h;
@@ -1192,18 +1199,23 @@ function card(x) { return x ? '<div class="bd-of-card">' + x + "</div>" : ""; }
 function barHTML() {
 var r = B(barRows()), h = "";
 /* RELATED TOOLS SHARE ONE CARD (Walid, 4 Dec: "grouped smartly, relevant to each other"): the look with its padding · where it sits and how it behaves · a blog's own settings · what it holds · its details */
+/* THE NAME SITS IN THE FIRST CARD (Walid on the replica, 4 Dec): a page's or block's title shares the card of the styling it inherits */
+var withName = function (nm, body) { var at = body.indexOf('<div class="bd-of-card">'); return at < 0 ? card(nm) + body : body.slice(0, at) + '<div class="bd-of-card has-name">' + nm + body.slice(at + 24); };
 var list = function (x) { return x ? '<section class="bd-of-sec is-tab">' + x + "</section>" : ""; }, groups = function (q) { return list(card(q.style + q.pad) + card(q.layout + q.behave) + card(q.blog) + card(q.content) + card(q.details)); }, end = function (x) { return x ? '<div class="bd-of-end">' + x + "</div>" : ""; };
 if (r.tabs) {
 var paged = !(skOn() && selK()), b = r.blk;
-if (!paged || !r.add) return (r.name ? '<div class="bd-of-name">' + r.name + "</div>" : "") + groups(r) + end(r.end);
+if (!paged || !r.add) return (r.name ? withName('<div class="bd-of-name">' + r.name + "</div>", groups(r)) : groups(r)) + end(r.end);
 if (U.placing) U.ptab = "content";
 if (b && U.elTab !== U.el) U.ptab = "content";
 U.elTab = b ? U.el : "";
 var cur = U.ptab === "content" ? "content" : "look";
-h += '<div class="bd-of-name has-tabs">' + r.name + '<div class="bd-of-stabs">' + seg("ptab", cur, PTABS) + "</div></div>";
-if (cur === "look") return h + groups(r) + end(r.end);
+var nm = '<div class="bd-of-name has-tabs">' + r.name + '<div class="bd-of-stabs">' + seg("ptab", cur, PTABS) + "</div></div>";
+if (cur === "look") return withName(nm, groups(r)) + end(r.end);
+h += nm;
+/* A CHOSEN BLOCK SHOWS ONLY ITS OWN TOOLS (4 Dec): no page name, no tabs, no add tiles above it */
+if (b) return '<section class="bd-of-sec bd-of-blk" data-sec="block">' + withName(b.name, b.custom || card(b.style) + card(b.layout + b.behave) + card(b.content + b.details)) + "</section>" + end(b.end);
 h += '<section class="bd-of-sec is-tab" data-sec="add">' + r.add + "</section>";
-if (b) h += '<section class="bd-of-sec bd-of-blk" data-sec="block">' + b.name + (b.custom || card(b.style) + card(b.layout + b.behave) + card(b.content + b.details)) + "</section>" + end(b.end);
+if (false) h += '<section class="bd-of-sec bd-of-blk" data-sec="block">' + withName(b.name, b.custom || card(b.style) + card(b.layout + b.behave) + card(b.content + b.details)) + "</section>" + end(b.end);
 return h;
 }
 /* ONE SECTION ALONE NEEDS NO HEADING OVER ITS LABELS (note 48) */
@@ -1247,9 +1259,9 @@ r.layout = pageCols(p);
 if (hasM) r.layout += F("Margins", chips(chip("pm0", null, "Clear margins")));
 if (!k) r.layout += looseSpace(p);
 r.add = addHTML(p);
-if (!isFrame(p)) r.behave += F("Type", seg("type", isBlog(p) ? "blog" : libEl(p) ? "library" : "page", [["page", "Page"], ["blog", "Blog"], ["library", "Library"]]));
+/* NO TYPE SWITCH (Walid on the replica, 4 Dec): a page becomes a blog or a library by adding the Blog or Library block from Content */
 r.behave += headField(p);
-if (isBlog(p)) r.blog += F("Its posts come in", seg("pset", "postIn=" + (p.postIn || ""), [["postIn=", "Slide up", "north"], ["postIn=fade", "Fade", "gradient"], ["postIn=cut", "Cut", "content_cut"]]));
+/* "Its posts come in" is gone (4 Dec): Motion · Stacks on the site sets it */
 if (isBlog(p)) r.blog += F("Arrows on its posts", seg("pflag", "postArrows=" + (p.postArrows === false ? 0 : 1), [["postArrows=0", "Off"], ["postArrows=1", "On"]])) + F("Post details on its posts", seg("pflag", "postInfo=" + (p.postInfo === false ? 0 : 1), [["postInfo=0", "Off"], ["postInfo=1", "On"]])) + F("Its title shows", seg("pset", "titleMode=" + (p.titleMode || ""), [["titleMode=", "As the site"]].concat(HEADS.map(function (x) { return ["titleMode=" + x[0], x[1]]; }))));
 r.details = F("Description", txt("page.desc", p.desc || "", "For Google and link previews", true)) + addrField(p);
 var np = isBlog(p) ? posts(p.id).length : 0;
@@ -1262,8 +1274,8 @@ function colsCtl(who, L) {
 var h = "", ph = phone();
 if (!ph) {
 h += F("Columns", seg("cols-n", who + "|" + L.cols, [1, 2, 3].map(function (n) { return [who + "|" + n, String(n)]; })));
-if (L.cols === 1) h += F("Sits", seg("cols-al", who + "|" + (L.align || "center"), [[who + "|center", "Centred"], [who + "|spread", "Full width"]]));
-else h += F("Widths", '<select class="bd-of-in" data-set="col.' + who + '.spans" aria-label="Column widths">' + E.SPAN_PRESETS[L.cols].map(function (sp) { var v = sp.join("-"); return '<option value="' + v + '"' + (L.spans.join("-") === v ? " selected" : "") + ">" + sp.join(" · ") + "</option>"; }).join("") + "</select>") + F("Gap", num("col." + who + ".gutter", L.gutter, "px"));
+/* "Sits" is gone (4 Dec): the four padding gauges decide it */
+if (L.cols !== 1) h += F("Widths", '<select class="bd-of-in" data-set="col.' + who + '.spans" aria-label="Column widths">' + E.SPAN_PRESETS[L.cols].map(function (sp) { var v = sp.join("-"); return '<option value="' + v + '"' + (L.spans.join("-") === v ? " selected" : "") + ">" + sp.join(" · ") + "</option>"; }).join("") + "</select>") + F("Gap", num("col." + who + ".gutter", L.gutter, "px"));
 } else if (L.cols < 2) h += F("Columns · phone", '<span class="bd-of-tag is-ink">1</span>');
 else h += F("Columns · phone", seg("cols-m", who + "|" + (L.colsM || 1), [[who + "|1", "1"], [who + "|2", "2"]])) + (L.colsM === 2 ? F("Gap · phone", num("col." + who + ".gutterM", L.gutterM, "px")) : "");
 return h;
@@ -1293,7 +1305,7 @@ var pv = ph && dv != null && dv !== "" ? dv : "0";
 return gcell(x[1], '<input type="text" inputmode="decimal" class="bd-of-in bd-of-boxn is-' + x[0] + ((b[key] != null && b[key] !== "") ? " is-own" : "") + '" data-set="' + root + "." + key + '" value="' + esc(b[key] == null ? "" : b[key]) + '" placeholder="' + esc(pv) + '" aria-label="' + x[1] + (P === "m" ? " margin" : " padding") + '">', b[key] == null || b[key] === "" ? pv : b[key], 120);
 };
 var h = gsLock([["t", "Top"], ["r", "Right"], ["b", "Bottom"], ["l", "Left"]].map(n));
-return FT((P === "m" ? "Margins · " : "Padding · ") + (ph ? "phone" : "desktop"), tag || "", h);
+return FT(P === "m" ? "Margins" : "Padding", tag || "", h);
 }
 /* A LOOSE PAGE (on no sheet) LIES ON THE SITE'S BACKDROP: ITS MARGINS MAKE IT ANY SIZE, THE BACKDROP COLOUR SHOWS AROUND IT */
 var MARK4 = ["mt", "mr", "mb", "ml", "mtM", "mrM", "mbM", "mlM"];
@@ -1305,7 +1317,8 @@ function backdropPick() { var v = site().backdrop || ""; return swatches("site.b
 function padOwn(b) { return PADK.some(function (x) { return b[x] != null && b[x] !== ""; }); }
 /* ADDRESS (details) AND TITLE AT THE TOP (behaviour): THE SAME FOR EVERY PAGE AND POST */
 function addrField(p) { return p.slug !== "" ? F("Address", '<div class="bd-of-addr"><span>/</span>' + txt("page.slug", p.slug || "", "address") + "</div>") : ""; }
-function headField(p) { return F("Title at the top", seg("pflag", "header=" + (p.header === false ? 0 : 1), [["header=0", "Off"], ["header=1", "On"]])); }
+/* A PAGE'S TITLE FOLLOWS THE SITE'S (Walid, 4 Dec: "inherited from the master, but a page can break out and take its own"): the same Off / On and Top / Bottom buttons, with the master tag; grey while it follows */
+function headField(p) { var st = site(), own = p.header === true || p.header === false, on = own ? p.header : !!st.header, at = (own ? p.titleAt : st.titleAt) === "bottom" ? "bottom" : "top"; return '<div class="bd-of-f is-tog has-tag' + (own || OWNED[ownKey("hfollow", "header")] ? "" : " is-follow") + '"><span class="bd-of-tog' + (on ? " is-on" : "") + '"><span>Title</span></span><button class="bd-of-rtag bd-of-cyc' + (on ? " is-on" : "") + '" data-do="ptitle" data-v="' + (on ? 0 : 1) + '" aria-pressed="' + on + '">' + (on ? "On" : "Off") + '</button><button class="bd-of-rtag bd-of-cyc is-next' + (on ? " is-on" : "") + '" data-do="pset" data-v="titleAt=' + (at === "bottom" ? "top" : "bottom") + '"' + (on ? "" : " disabled") + ">" + (at === "bottom" ? "Bottom" : "Top") + "</button>" + srcTag(own, "the site", "hfollow", "header") + "</div>"; }
 function postBar(p) {
 var sib = posts(p.parent), i = sib.indexOf(p);
 var r = B({ name: nameField("Post", "page.title", p.title || ""), tabs: true });
@@ -1355,28 +1368,41 @@ function siteBar(tab) {
 var s = site(), st = s.styles || {}, b = st.body || {}, hd = st.heading || {}, L = s.layers || {}, c = s.colors || {};
 var dev = phone() ? "phone" : "desktop", r = B({ name: nameField("Site", "site.name", s.name || "") });
 if (tab === "type") {
-r.heads = { style: "Text", layout: "Headings", behave: "Links" };
-r.style = typeRole("body", b, dev);
-r.layout = typeRole("heading", hd, dev);
-var lk = s.link || {}, line = lk.line || (s.link ? "line" : "");
-r.behave = F("Line under links", seg("lnk", "line=" + (line || "line"), [["line=none", "None"], ["line=line", "Line"], ["line=dotted", "Dotted"], ["line=dashed", "Dashed"]]));
-r.behave += '<div class="bd-of-trio">' + F("Thickness", seg("lnk", "thick=" + (parseFloat(lk.thick) || 1), [["thick=1", "1"], ["thick=2", "2"], ["thick=3", "3"]])) + F("Gap", num("link.gap", lk.gap, "3")) + "</div>";
-r.behave += F("Colour", swatches("link.color", lk.color || "", [["lnk", "color=", !lk.color, "def", "As the text"]]));
-r.behave += F("When touched", seg("lnk", "hover=" + (lk.hover || "none"), [["hover=none", "Nothing"], ["hover=dim", "Fades"], ["hover=line", "Line"]]));
+/* ONE TYPE CARD (Walid's picture, 4 Dec): Text, a hairline, Headings, a hairline, Links. Links is two halves: the underline (tap its name to change it: none, line, dotted, dashed; it is drawn under the link icon) with its thickness, and what happens on hover (tap to change) with the gap */
+var lk = s.link || {}, line = lk.line || (s.link ? "line" : "") || "line", LN = ["none", "line", "dotted", "dashed"], LNN = { none: "No line", line: "Underline", dotted: "Dotted", dashed: "Dashed" }, HV = ["none", "dim", "line"], HVN = { none: "No hover", dim: "Fades", line: "Line" };
+var th = parseFloat(lk.thick) || 1, gp = parseFloat(lk.gap == null || lk.gap === "" ? 3 : lk.gap) || 0, hv = lk.hover || "none";
+var arr = function (act, up, dn, name) { return '<span class="bd-of-rarr"><button data-do="' + act + '" data-v="' + up + '" aria-label="' + name + ' up">▲</button><button data-do="' + act + '" data-v="' + dn + '" aria-label="' + name + ' down">▼</button></span>'; };
+var links = '<div class="bd-of-rlinks"><div class="bd-of-rlk"><span class="bd-of-rlic is-' + line + '">' + MS("link") + '</span><div><button class="bd-of-rlname" data-do="lnk" data-v="line=' + LN[(LN.indexOf(line) + 1) % 4] + '">' + LNN[line] + '</button><div class="bd-of-rlsub"><b>' + th + '</b><span>px thick</span>' + arr("lnk", "thick=" + Math.min(3, th + 1), "thick=" + Math.max(1, th - 1), "Thickness") + '</div></div></div><div class="bd-of-rlk"><span class="bd-of-rlic is-hover is-h' + hv + '">' + MS("link") + '</span><div><button class="bd-of-rlname" data-do="lnk" data-v="hover=' + HV[(HV.indexOf(hv) + 1) % 3] + '">' + HVN[hv] + '</button><div class="bd-of-rlsub"><b>' + gp + '</b><span>px gap</span>' + arr("setv", "link.gap=" + (gp + 1), "link.gap=" + Math.max(0, gp - 1), "Gap") + "</div></div></div></div>";
+r.heads = { style: "" };
+r.style = typeRole("body", b, dev) + '<hr class="bd-of-rhr">' + typeRole("heading", hd, dev) + '<hr class="bd-of-rhr">' + links;
 }
 if (tab === "colours") r.heads = { style: "Colours" };
-if (tab === "colours") r.style = F("Backdrop", backdropPick()) + '<div class="bd-of-trio">' + F("Page", '<input type="color" class="bd-of-pick is-big" data-set="color.page" value="' + esc(c.page || "#ffffff") + '">') + F("Lines", '<input type="color" class="bd-of-pick is-big" data-set="color.rule" value="' + esc(c.rule || "#111111") + '">') + F("Text", '<input type="color" class="bd-of-pick is-big" data-set="color.ink" value="' + esc(c.ink || "#111111") + '">') + "</div>";
+/* COLOURS (Walid on the replica, 4 Dec): four swatches two to a row, Base · Paper · Lines · Text (Paper = the colour of sheets, loose pages and stacks); a tap opens the colour wheel */
+if (tab === "colours") r.style = '<div class="bd-of-gs bd-of-c4">' + [["Base", "site.backdrop", s.backdrop || "#ffffff"], ["Paper", "color.page", c.page || "#ffffff"], ["Lines", "color.rule", c.rule || "#111111"], ["Text", "color.ink", c.ink || "#111111"]].map(function (x) { return F(x[0], '<input type="color" class="bd-of-pick is-big" data-set="' + x[1] + '" value="' + esc(/^#[0-9a-f]{6}$/i.test(x[2]) ? x[2] : "#ffffff") + '" aria-label="' + x[0] + ' colour">'); }).join("") + "</div>";
 if (tab === "frame") {
 r.heads = { layout: "Frame", behave: "Pages" };
-r.layout = F("Padding", gsLock([gnum("Top", "site.mt", s.mt, "0", 120), gnum("Sides", "site.pad", s.pad, "0", 120), gnum("Bottom", "site.mb", s.mb, "0", 120)])) + colsCtl("site", s.layout);
-r.behave = F("Page title at the top", seg("flag.header", s.header ? "on" : "", [["", "Off"], ["on", "On"]])) + F("Tap images to zoom", seg("flag.zoom", s.zoom ? "on" : "", [["", "Off"], ["on", "On"]]));
+r.layout = F("Padding", gsLock([gnum("Top", "site.mt", s.mt, "0", 120), gnum("Right", "site.pad", s.pad, "0", 120), gnum("Bottom", "site.mb", s.mb, "0", 120), gnum("Left", "site.pad", s.pad, "0", 120)])) + colsCtl("site", s.layout);
+/* PAGE TITLE (Walid on the replica, 4 Dec): one toggle, and beside it where the title sits, Top | Bottom, greyed while the title is off. Bottom is drawn only: the site has no title-at-the-bottom yet */
+/* TITLE (Walid on the replica, 4 Dec): its name, an Off / On button and a Top / Bottom button (dim while off) */
+var tst = !s.header ? "Off" : s.titleAt === "bottom" ? "Bottom" : "Top";
+r.behave = '<div class="bd-of-f is-tog"><span class="bd-of-tog' + (s.header ? " is-on" : "") + '"><span>Title</span></span><button class="bd-of-rtag bd-of-cyc' + (s.header ? " is-on" : "") + '" data-do="flag.header" data-v="' + (s.header ? "" : "on") + '" aria-pressed="' + !!s.header + '" aria-label="Title: ' + (s.header ? "on" : "off") + '">' + (s.header ? "On" : "Off") + '</button><button class="bd-of-rtag bd-of-cyc is-next' + (s.header ? " is-on" : "") + '" data-do="flag.titleAt" data-v="' + (s.titleAt === "bottom" ? "top" : "bottom") + '"' + (s.header ? "" : " disabled") + ' aria-label="Title sits at the ' + (s.titleAt === "bottom" ? "bottom" : "top") + '. Tap to change">' + (s.titleAt === "bottom" ? "Bottom" : "Top") + "</button></div>" + F("Image zoom", seg("flag.zoom", s.zoom ? "on" : "", [["", "Off"], ["on", "On"]]));
 }
 if (tab === "motion") {
 r.heads = { behave: "Motion" };
 var edges = K().map(function (k) { return phone() ? k.edgeM || k.edge : k.edge; });
 var same = edges.every(function (x) { return x === edges[0]; }) ? edges[0] : "";
-r.behave = F("Sheets leave by", seg("move", L.trans || "slide", MOVES)) + F("Towards · " + dev, seg("toward", same || "", SIDES)) + F("Speed", slider("site.dur", 200, 1400, parseInt(L.dur, 10) || 700, "Speed", "quick", "slow", 100));
+/* MOTION BY WHAT MOVES (Walid on the replica, 4 Dec): sheets, loose pages and stacks (blog pages) each have an in and an out; the direction comes from where a sheet sits, so Towards is gone. Only Sheets · out is wired to the site (L.trans) today: the rest are drawn and kept in U.mo */
+/* MOTION (Walid on the replica, 4 Dec): every row is None | Slide; pages and stacks add one arrow that turns the slide's direction a quarter at a time, sheets have no arrow (their direction comes from where they sit). Only Sheets · out is wired to the site (L.trans: none = cut) today: the rest are drawn and kept in U.mo */
+var MO = U.mo || (U.mo = {}), ARW = { up: "north", right: "east", down: "south", left: "west" };
+/* ONE LINE PER PAPER TYPE (Walid on the replica, 4 Dec): its name, then In and Out side by side; each is one toggle that says Slide (on / off), and for cards and stacks the direction arrow sits on the same mat */
+var moCell = function (cap, key, cur, dir, dirs) { var on = cur !== "none", d = dirs ? dirs.split(",") : [], nx = d.length ? d[(d.indexOf(dir) + 1) % d.length] : ""; return '<div class="bd-of-mcell"><span class="bd-of-mcap">' + cap + '</span><div class="bd-of-mbtns2"><button class="bd-of-rtag bd-of-cyc' + (on ? " is-on" : "") + '" data-do="motion" data-v="' + key + "=" + (on ? "none" : "slide") + '" aria-pressed="' + on + '">' + (on ? "Slide" : "Off") + "</button>" + (d.length ? '<button class="bd-of-rtag bd-of-cyc is-next' + (on ? " is-on" : "") + '" data-do="motion" data-v="' + key + "Dir=" + nx + '"' + (on ? "" : " disabled") + ' aria-label="Direction: ' + dir + '. Tap to change">' + MS(ARW[dir]) + "</button>" : "") + "</div></div>"; };
+/* ONE BUTTON PER DIRECTION (Walid on the replica, 4 Dec): it steps Off → the first way → the other way; a sheet's steps Off → Slide */
+var moRow = function (name, a, b, dirs) { return F(name, '<div class="bd-of-mpair">' + moCell("In", a[0], a[1], a[2], dirs) + moCell("Out", b[0], b[1], b[2], dirs) + "</div>"); };
+var sheetOut = L.trans === "cut" ? "none" : "slide";
+r.behave = moRow("Sheets", ["sheetIn", MO.sheetIn || "slide"], ["sheetOut", sheetOut]) + moRow("Cards", ["looseIn", MO.looseIn || "slide", MO.looseInDir || "up"], ["looseOut", MO.looseOut || "slide", MO.looseOutDir || "down"], "up,down") + moRow("Stacks", ["stackIn", MO.stackIn || "slide", MO.stackInDir || "up"], ["stackOut", MO.stackOut || "slide", MO.stackOutDir || "down"], "up,down") + F("Speed", slider("site.dur", 200, 1400, parseInt(L.dur, 10) || 700, "Speed", "quick", "slow", 100));
 }
+/* LIBRARIES (Walid on the replica, 4 Dec): the master every library follows until it is given its own */
+if (tab === "libraries") { var lm = (s.blockStyles || {}).library || {}, ltog = function (k2, label, dflt) { var v2 = lm[k2], on2 = v2 == null || v2 === "" ? dflt : v2 === "1" || v2 === 1 || v2 === true; return '<button class="bd-of-tog' + (on2 ? " is-on" : "") + '" data-do="mset" data-v="library.' + k2 + "=" + (on2 ? 0 : 1) + '" aria-pressed="' + on2 + '"><span>' + label + '</span><i class="bd-of-tgi" aria-hidden="true"></i></button>'; }; r.heads = { style: "Libraries" }; r.style = '<div class="bd-of-gs bd-of-c4 is-libm">' + gnum("Corners", "master.library.radius", lm.radius, "0", 60) + ltog("shadow", "Shadow", false) + ltog("filters", "Filter", true) + ltog("titles", "Titles", false) + "</div>"; }
 if (tab === "vault") r.heads = { behave: "Vault" };
 if (tab === "vault") r.behave = F("&nbsp;", '<div class="bd-of-chips">' + VAULT.map(function (x) { return '<button class="bd-of-chip' + (U.back[x[0]] ? " is-on" : " is-quiet") + '" data-do="vault" data-v="' + x[0] + '">' + esc(x[1]) + "</button>"; }).join("") + "</div>");
 return r;
@@ -1387,8 +1413,11 @@ function typeRole(role, st, dev) {
 var f = fontOfRole(role), ph = phone(), open = U.fontOpen === role, h = "";
 var fbtn = '<button class="bd-of-font' + (open ? " is-on" : "") + '" data-do="fontopen" data-v="' + role + '" style="font-family:\'' + esc(f) + '\'">' + esc(f || "Choose") + '<i aria-hidden="true">' + (open ? "⌃" : "⌄") + "</i></button>";
 if (open) h += '<div class="bd-of-fonts">' + FONT_GROUPS.map(function (g) { return '<p>' + g[0] + "</p>" + g[1].map(function (n) { return '<button class="' + (n === f ? "is-on" : "") + '" data-do="fontset" data-v="' + role + "|" + esc(n) + '" style="font-family:\'' + esc(n) + '\'">' + esc(n) + "</button>"; }).join(""); }).join("") + "</div>";
-h += '<div class="bd-of-trio">' + F("Size", num(ph ? "style." + role + ".sizeM" : "style." + role + ".size", ph ? st.sizeM : st.size, ph ? String(st.size || "") : "px")) + F("Line height", num(ph ? "style." + role + ".lhM" : "style." + role + ".lh", ph ? st.lhM : st.lh, ph ? String(st.lh || "") : "px")) + F("Spacing", num("style." + role + ".tracking", st.tracking || "", "0")) + "</div>";
-h = F("Font · letters", '<div class="bd-of-facerow">' + fbtn + seg("tcase", role + "|" + (st.textCase || "none"), [[role + "|none", "As typed", "match_case"], [role + "|uppercase", "Capitals", "uppercase"], [role + "|lowercase", "Lower case", "lowercase"]]) + "</div>") + h;
+/* A ROLE AS A READOUT (Walid's picture, 4 Dec): the font's name large at the top left with what it is under it, three rounded tags for the letter case at the top right with the chosen case named under them; a hairline; then Size · Line height · Spacing, each an icon, its number and two small arrows, its name under it */
+var cs = st.textCase || "none", CASES = [["none", "Aa", "As typed"], ["uppercase", "AA", "Capitals"], ["lowercase", "aa", "Lower case"]];
+var stat = function (icon, name, set, v, ph0, stp) { var n = parseFloat(v === "" || v == null ? ph0 : v) || 0, up = Math.round((n + stp) * 100) / 100, dn = Math.max(0, Math.round((n - stp) * 100) / 100); return '<div class="bd-of-rstat"><div class="bd-of-rnum">' + MS(icon) + '<input type="text" inputmode="decimal" class="bd-of-in bd-of-rin" data-set="' + set + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(parseFloat(ph0) || 0) + '" aria-label="' + name + '"><span class="bd-of-rarr"><button data-do="setv" data-v="' + set + "=" + up + '" aria-label="' + name + ' up">▲</button><button data-do="setv" data-v="' + set + "=" + dn + '" aria-label="' + name + ' down">▼</button></span></div><span class="bd-of-rcap">' + name + "</span></div>"; };
+var head = '<div class="bd-of-rhead"><div class="bd-of-rl">' + fbtn.replace(/<i aria-hidden="true">[^<]*<\/i>/, "") + '<span class="bd-of-rsub">' + (role === "body" ? "Text" : "Headings") + '</span></div><div class="bd-of-rr"><div class="bd-of-rtags">' + CASES.map(function (c2) { return '<button class="bd-of-rtag' + (cs === c2[0] ? " is-on" : "") + '" data-do="tcase" data-v="' + role + "|" + c2[0] + '" aria-label="' + c2[2] + '" title="' + c2[2] + '">' + c2[1] + "</button>"; }).join("") + '</div><span class="bd-of-rsub">' + CASES.filter(function (c2) { return c2[0] === cs; })[0][2] + "</span></div></div>";
+h = head + h + '<div class="bd-of-rstats">' + stat("format_size", "Size", ph ? "style." + role + ".sizeM" : "style." + role + ".size", ph ? st.sizeM : st.size, ph ? String(st.size || "") : "0", 1) + stat("format_line_spacing", "Line height", ph ? "style." + role + ".lhM" : "style." + role + ".lh", ph ? st.lhM : st.lh, ph ? String(st.lh || "") : "0", 1) + stat("format_letter_spacing", "Spacing", "style." + role + ".tracking", st.tracking || "", "0", 0.5) + "</div>";
 return h;
 }
 var fontsLoaded = false;
@@ -1408,7 +1437,7 @@ function rail(inner) { return '<div class="bd-of-chips is-rail">' + inner + "</d
 function chips(inner) { return '<div class="bd-of-chips">' + inner + "</div>"; }
 /* ON | OFF FOR ONE BLOCK PROP; dflt = WHAT A BLANK MEANS */
 function onoff(key, val, dflt) { var on = val == null || val === "" ? !!dflt : !!val && val !== "0"; return seg("prop", key + "=" + (on ? 1 : 0), [[key + "=0", "Off"], [key + "=1", "On"]]); }
-function updown(act, i, n) { return '<div class="bd-of-seg"><button data-do="' + act + '" data-v="-1"' + (i > 0 ? "" : " disabled") + ' aria-label="Move up" title="Move up">' + MS("arrow_upward") + '</button><button data-do="' + act + '" data-v="1"' + (i > -1 && i < n - 1 ? "" : " disabled") + ' aria-label="Move down" title="Move down">' + MS("arrow_downward") + '</button></div>'; }
+function updown(act, i, n) { return '<div class="bd-of-seg"><button data-do="' + act + '" data-v="-1"' + (i > 0 ? "" : " disabled") + ' aria-label="Move up" title="Move up">' + MS("north") + '</button><button data-do="' + act + '" data-v="1"' + (i > -1 && i < n - 1 ? "" : " disabled") + ' aria-label="Move down" title="Move down">' + MS("south") + '</button></div>'; }
 function count(i, n, word) { return '<span class="bd-of-tag is-ink">' + (i > -1 ? (i + 1) + " of " + n : n + " " + word) + "</span>"; }
 /* THE MENU OF THE SITE (the one the Sheet menu shows) */
 function menuIdx() {
@@ -1521,8 +1550,9 @@ if (!f) return;
 var k = f[2] === "dp" && ph ? key + "M" : key;
 var mine = e.props[k], has = mine !== "" && mine != null, mv = ms[k] != null && ms[k] !== "" ? ms[k] : (k !== key ? (e.props[key] !== "" && e.props[key] != null ? e.props[key] : ms[key]) : f[3]);
 if (has) anyOwn = true;
-var lab = (BLABEL[key] || f[1]) + (f[2] === "dp" ? " · " + (ph ? "phone" : "desktop") : ""), tag = srcTag(has, from, "bsfollow", k), inner = "";
-if (f[2] === "dp" || f[2] === "px") inner = num("bs." + e.id + "." + k, has ? mine : "", mv == null || mv === "" ? "auto" : String(mv));
+var lab = (BLABEL[key] || f[1]), tag = srcTag(has, from, "bsfollow", k), inner = "";
+/* A NUMBER IS ALWAYS A GAUGE (the last plain number field is gone, 4 Dec) */
+if (f[2] === "dp" || f[2] === "px") inner = '<div class="bd-of-gs is-1">' + gnum(lab, "bs." + e.id + "." + k, has ? mine : "", mv == null || mv === "" ? "0" : String(mv), 60) + "</div>";
 else if (f[2] === "color") inner = swatches("bs." + e.id + "." + k, has ? mine : (mv || ""));
 else if (f[2] === "bool") inner = seg("bsset", k + "=" + ((has ? mine : mv) === "1" || (has ? mine : mv) === 1 || (has ? mine : mv) === true ? 1 : 0), [[k + "=0", "Off"], [k + "=1", "On"]]);
 else if (f[2] === "sel") inner = seg("bsset", k + "=" + (has ? mine : mv), (f[4] || []).slice(0, 4).map(function (o) { return [k + "=" + o[0], o[1]]; }));
@@ -1533,7 +1563,7 @@ if (anyOwn) h += F("&nbsp;", chips(chip("bs-all", e.id, "Use this look for " + f
 return h;
 }
 /* ADD (Walid, 1 Dec): A PALETTE OF PICTURES. PICK ONE, THEN TAP A BLUE LINE ON THE PAGE WHERE IT GOES */
-var ADD_GROUPS = [["Write", [["text", "Text", "Paragraphs, typed on the page"], ["heading", "Heading", "A big line of words"], ["quote", "Quote", "Set apart"], ["list", "List", "Rows; can fold out"]]], ["Pictures", [["image", "Image", "One picture, a caption"], ["gallery", "Images", "A grid, columns or slides"]]], ["Media", [["embed", "Video", "A Vimeo or YouTube link"]]], ["Shape", [["rule", "Line", "A rule across"]]], ["Advanced", [["html", "Code", "HTML, an embed, <style>, <script>"]]]];
+var ADD_GROUPS = [["Write", [["text", "Text", "Paragraphs, typed on the page"], ["heading", "Heading", "A big line of words"], ["quote", "Quote", "Set apart"], ["list", "List", "Rows; can fold out"]]], ["Pictures", [["image", "Image", "One picture, a caption"], ["gallery", "Images", "A grid, columns or slides"]]], ["Media", [["embed", "Video", "A Vimeo or YouTube link"]]], ["Shape", [["rule", "Line", "A rule across"]]], ["Collections", [["posts", "Blog", "Turns the page into a blog: its posts as cards"], ["library", "Library", "Turns the page into a library: its books"]]], ["Advanced", [["html", "Code", "HTML, an embed, <style>, <script>"]]]];
 function tilePic(k) {
 var L = function (t, r) { return '<i class="is-l" style="top:' + t + "px;right:" + (r || 8) + 'px"></i>'; };
 if (k === "text") return L(9) + L(16) + L(23, 18) + L(30, 30);
@@ -1545,6 +1575,8 @@ if (k === "gallery") return [0, 1, 2].map(function (i) { return '<i class="is-b"
 if (k === "embed") return '<i class="is-b is-dk" style="inset:6px 8px"></i><span class="bd-of-ic is-play">play_arrow</span>';
 if (k === "rule") return '<i class="is-l is-h" style="top:20px;height:1.5px"></i>';
 if (k === "html") return '<span class="is-code">&lt;/&gt;</span>';
+if (k === "posts") return [0, 1].map(function (i) { return '<i class="is-b" style="left:8px;right:8px;top:' + (6 + i * 15) + 'px;height:11px"></i>'; }).join("");
+if (k === "library") return [0, 1, 2, 3].map(function (i) { return '<i class="is-b" style="top:8px;bottom:8px;left:' + (8 + i * 22) + '%;width:16%"></i>'; }).join("");
 return "";
 }
 function addHTML(p) {
@@ -1564,20 +1596,22 @@ var i = p.els.indexOf(e), bt = blockTools(e, p);
 /* THE LIBRARY'S TOOLS IN FIVE CARDS (Walid, 4 Dec): its look (corners + shadow, which follow all libraries) · Filter | Titles, one toggle each · its place on the page · the chosen book (cover, title, author, link, filter, remove) · adding books */
 var custom = "";
 if (e.type === "library") {
-var card = function (x, cls) { return x ? '<div class="bd-of-card' + (cls ? " " + cls : "") + '">' + x + "</div>" : ""; }, tog = function (key, val, dflt, label) { var on = val == null || val === "" ? !!dflt : !!val && val !== "0"; return '<button class="bd-of-chip ' + (on ? "is-on" : "is-quiet") + '" data-do="prop" data-v="' + key + "=" + (on ? 0 : 1) + '" aria-pressed="' + on + '">' + label + "</button>"; };
+var card = function (x, cls) { return x ? '<div class="bd-of-card' + (cls ? " " + cls : "") + '">' + x + "</div>" : ""; }, tog = function (key, val, dflt, label) { var on = val == null || val === "" ? !!dflt : !!val && val !== "0"; return '<button class="bd-of-tog' + (on ? " is-on" : "") + '" data-do="prop" data-v="' + key + "=" + (on ? 0 : 1) + '" aria-pressed="' + on + '"><span>' + label + '</span><i class="bd-of-tgi" aria-hidden="true"></i></button>'; };
 var bks = e.props.items || [], bk = bks[U.item];
 /* THE COVER AS THE OFFICE HAS IT; ONE NOT LOADED YET IS SHOWN FROM THE LIVE SITE */
 var csrc = bk && (bk.assetId || bk.file || bk.src) ? E.imgSrc(bk, "edit") : "";
 if (bk && bk.file && (!csrc || /^data:image\/(gif|svg)/.test(csrc))) csrc = "/images/" + bk.file;
-custom = card(blockLook(e)) + card('<div class="bd-of-pair">' + tog("filters", e.props.filters, true, "Filter") + tog("titles", e.props.titles, false, "Titles") + "</div>") + card(F("Place on the page", updown("el-move", i, p.els.length)));
-custom += card(bk ? '<button class="bd-of-bcover" data-do="cover" aria-label="Replace the cover" title="Replace the cover">' + (csrc ? '<img src="' + esc(csrc) + '" alt="">' : MS("add_photo_alternate")) + "</button>" + '<div class="bd-of-brow">' + count(U.item, bks.length, "books") + updown("item-move", U.item, bks.length) + "</div>" + F("Title", txt("item.title", bk.title || "", "Title")) + F("Author", txt("item.author", bk.author || "", "Author")) + F("Link", txt("item.href", bk.href || "", "https://", true)) + F("Filter", txt("item.topics", (bk.topics || []).join(", "), "Art, Poetry")) + chip("item-del", null, "Remove book", "is-quiet is-red") : '<div class="bd-of-brow">' + count(-1, bks.length, "books") + "</div>", "bd-of-book");
+/* FILTER | TITLES FOLLOW THE LIBRARIES MASTER TOO (Walid on the replica, 4 Dec): they sit in the look card, with the master icon */
+custom = card(blockLook(e) + '<div class="bd-of-f has-tag"><div class="bd-of-pair">' + tog("filters", e.props.filters, true, "Filter") + tog("titles", e.props.titles, false, "Titles") + "</div>" + srcTag(false, allOf(e.type)) + "</div>");
+custom += card(bk ? '<div class="bd-of-bhead"><div class="bd-of-bstack">' + count(U.item, bks.length, "books") + updown("item-move", U.item, bks.length) + '</div><button class="bd-of-bcover" data-do="cover" aria-label="Replace the cover" title="Replace the cover">' + (csrc ? '<img src="' + esc(csrc) + '" alt="">' : MS("add_photo_alternate")) + "</button></div>" + F("Title", txt("item.title", bk.title || "", "Title")) + F("Author", txt("item.author", bk.author || "", "Author")) + F("Link", txt("item.href", bk.href || "", "https://", true)) + F("Filter", txt("item.topics", (bk.topics || []).join(", "), "Art, Poetry")) + chip("item-del", null, "Remove book", "is-quiet is-red") : '<div class="bd-of-brow">' + count(-1, bks.length, "books") + "</div>", "bd-of-book");
 custom += card(chips(chip("item-add", null, PLUS + "book") + chip("pick", e.id, PLUS + "books from pictures")));
 }
 base.blk = {
 custom: custom,
-name: '<div class="bd-of-namerow"><span class="bd-of-tag is-ink">' + esc(NAMES[e.type] || e.type) + "</span>" + chip("el-done", null, "Done") + "</div>",
+/* A BLOCK'S NAME ROW (Walid on the replica, 4 Dec): its name, and beside it the two arrows that move it up or down the page; no Done */
+name: '<div class="bd-of-namerow"><span class="bd-of-tag is-ink">' + esc(NAMES[e.type] || e.type) + "</span>" + updown("el-move", i, p.els.length) + "</div>",
 style: blockLook(e),
-layout: bt.layout + F("Place on the page", updown("el-move", i, p.els.length)),
+layout: bt.layout,
 behave: bt.behave,
 content: bt.content,
 details: bt.details,
@@ -2489,6 +2523,8 @@ postgo: function (v) { var s = site(); change(function () { s.postGo = Object.as
 "font.body": function (v) { change(function () { site().styles.body.font = v; }); },
 "font.heading": function (v) { change(function () { site().styles.heading.font = v; }); },
 "flag.header": function (v) { change(function () { site().header = v === "on"; }); },
+"flag.titleAt": function (v) { change(function () { site().titleAt = v === "bottom" ? "bottom" : "top"; }); },
+ptitle: function (v) { var q = page(U.p); if (!q) return; change(function () { q.header = v === "1"; }); if (mode() === "window") restage(); },
 "flag.zoom": function (v) { change(function () { site().zoom = v === "on"; }); },
 move: function (v) { change(function () { site().layers.trans = v; K().forEach(function (k) { k.lv = ""; }); }); },
 toward: function (v) { change(function () { K().forEach(function (k) { if (phone()) k.edgeM = v; else k.edge = v; }); }); },
@@ -2500,6 +2536,12 @@ mfollow: function () { var p = page(U.p); if (!p) return; change(function () { v
 /* THE TABS OF THE TOOLS PANEL */
 ptab: function (v) { U.ptab = v; if (v !== "content") U.placing = ""; U.confirm = ""; drawBar(); },
 /* LOOK: GIVE ONE VALUE BACK TO THE SHEET / SITE; A PAGE WITH NO CARD VALUES LEFT IS PLAIN SHEET PAPER AGAIN */
+motion: function (v) { var a = v.split("="), mo = U.mo || (U.mo = {}), turn = ["up", "right", "down", "left"]; if (a[0] === "sheetOut") return DO.move(a[1] === "none" ? "cut" : "slide"); if (/Dir$/.test(a[0]) && a[1] !== "turn") mo[a[0]] = a[1]; else if (a[1] === "turn") { var def = { looseInDir: "up", looseOutDir: "down", stackInDir: "left", stackOutDir: "right" }[a[0]]; mo[a[0]] = turn[(turn.indexOf(mo[a[0]] || def) + 1) % 4]; } else mo[a[0]] = a[1]; drawBar(); },
+mset: function (v) { var a = v.split("="), k = a[0].split("."); change(function () { setPath("master." + k[0] + "." + k[1], a[1]); }); },
+setv: function (v) { var a = v.split("="); change(function () { setPath(a[0], a[1]); }); },
+titlecyc: function () { change(function () { var q = site(); if (!q.header) { q.header = true; q.titleAt = "top"; } else if (q.titleAt !== "bottom") q.titleAt = "bottom"; else q.header = false; }); },
+mocyc: function (v) { var a = v.split("|"), key = a[0], dirs = a[1] ? a[1].split(",") : [], mo = U.mo || (U.mo = {}), L = site().layers || {}; if (key === "sheetOut") return DO.move(L.trans === "cut" ? "slide" : "cut"); var on = (mo[key] || "slide") !== "none"; if (!dirs.length) mo[key] = on ? "none" : "slide"; else if (!on) { mo[key] = "slide"; mo[key + "Dir"] = dirs[0]; } else { var at = dirs.indexOf(mo[key + "Dir"]); if (at < 0 || at === dirs.length - 1) { if (at < 0) mo[key + "Dir"] = dirs[0]; else mo[key] = "none"; } else mo[key + "Dir"] = dirs[at + 1]; } drawBar(); },
+hfollow: function () { var q = page(U.p); if (!q) return; change(function () { delete q.header; delete q.titleAt; }); },
 plock: function () { U.plock = !U.plock; drawBar(); },
 src: function (v) { var a = v.split("|"), id = ownKey(a[1], a.slice(2).join("|")); if (a[0] === "0") OWNED[id] = 1; else { delete OWNED[id]; if (a[0] === "2" && DO[a[1]]) DO[a[1]](a.slice(2).join("|")); } drawBar(); },
 follow: function (key) {
@@ -2544,9 +2586,12 @@ DO["add-el"](t, null, v);
 var p = page(U.p);
 if (!p) return;
 if ((v === "image" || v === "gallery") && !files) { var f = $("bd-of-file"); f.multiple = v === "gallery"; f.bdEl = ""; f.bdNew = v; f.bdAt = at || ""; f.bdCover = ""; f.click(); return; }
+if (v === "posts" && isBlog(p)) return say("This page is a blog already");
+if (v === "library" && libEl(p)) return say("This page is a library already");
 U.placing = "";
 U.ptab = "content";
 E.snap();
+if (v === "posts") p.blog = true;
 var el = addEl(p, v, at);
 E.changed();
 U.el = el.id;
@@ -2717,6 +2762,10 @@ p[a[1]] = v;
 /* A LIVE ADDRESS NEVER CHANGES BY ITSELF: IT FOLLOWS THE NAME ONLY WHILE IT IS STILL THE ONE A NEW PAGE OR POST WAS GIVEN */
 if (a[1] === "title" && p.slug !== "" && /^(new-page|post|blog|page)(-\d+)?$/.test(p.slug || "")) p.slug = E.uniqueSlug(E.slugify(v) || "page", p.id);
 if (a[1] === "slug") p.slug = E.uniqueSlug(E.slugify(v) || E.slugify(p.title) || "page", p.id);
+} else if (a[0] === "master") {
+/* A BLOCK MASTER SET FROM THE SITE (Walid on the replica, 4 Dec: the Libraries card): master.<kind>.<key> */
+s.blockStyles = s.blockStyles || {};
+(s.blockStyles[a[1]] = s.blockStyles[a[1]] || {})[a[2]] = v;
 } else if (a[0] === "el") {
 var e = elOf(a[1]);
 /* NUMBERS: A BLANK PHONE VALUE FOLLOWS THE DESKTOP; A BLANK DESKTOP VALUE IS NOT WRITTEN */
@@ -2785,10 +2834,11 @@ document.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && e
 document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && U.placing) { U.placing = ""; drawBar(); } });
 /* SPACE: A NUMBER IN THE PADDING DRAWING IS DRAGGED UP (more) OR DOWN (less), 1 px A STEP; A TAP STILL TYPES */
 var SCRUB = null;
-document.addEventListener("pointerdown", function (ev) { var g = ev.target.closest(".bd-of-g"), n = g ? g.querySelector(".bd-of-boxn") : ev.target.closest(".bd-of-boxn"); if (!n || !E) return; SCRUB = { n: n, y: ev.clientY, v0: parseFloat(n.value) || parseFloat(n.placeholder) || 0, on: false }; }, true);
+document.addEventListener("pointerdown", function (ev) { var g = ev.target.closest(".bd-of-g"), n = g ? g.querySelector(".bd-of-boxn") : ev.target.closest(".bd-of-boxn"); if (!n || !E) return; SCRUB = { n: n, y: ev.clientY, x: ev.clientX, v0: parseFloat(n.value) || parseFloat(n.placeholder) || 0, on: false }; }, true);
 document.addEventListener("pointermove", function (ev) {
 if (!SCRUB) return;
-var dy = SCRUB.y - ev.clientY;
+/* A GAUGE IS A RULER NOW (4 Dec): it is dragged sideways, right = more; up and down scrolls the panel */
+var dy = ev.clientX - SCRUB.x;
 if (!SCRUB.on && Math.abs(dy) < 6) return;
 if (!SCRUB.on) { SCRUB.on = true; SCRUB.n.blur(); SCRUB.n.classList.add("is-drag"); }
 ev.preventDefault();

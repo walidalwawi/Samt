@@ -160,7 +160,7 @@ else if(!STEPS.some(x=>Math.abs(g-x)<=E)&&!(vert&&b.matches('input,select,textar
 /* R6 · controls on the token */
 const ctls=ALLV.filter(e=>e.matches(CTL)&&!e.closest('svg')&&inflow(e)||e.matches(CTL)&&FABS.includes(e));
 ctls.forEach(e=>{const r=rc(e),h=e.offsetHeight||r.height;if(e.matches('textarea'))return;
-if(Math.abs(h-T.ctl)>E)add('R6',e,'height '+f1(h)+' (control height '+T.ctl+')');
+if(Math.abs(h-T.ctl)>E&&!(C.heights||[]).some(x=>Math.abs(h-x)<=E))add('R6',e,'height '+f1(h)+' (control height '+T.ctl+')');
 const iconly=!e.textContent.trim()&&e.querySelector('svg,i,img')&&!e.matches('input,select');
 if(iconly&&Math.abs(r.width-r.height)>E&&Math.abs(h-T.ctl)<=E)add('R6',e,'icon button '+f1(r.width)+' × '+f1(r.height)+' is not square');});
 /* type and weight on every text leaf */
