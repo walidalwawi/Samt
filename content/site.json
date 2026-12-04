@@ -612,7 +612,7 @@
     "nudge": 0,
     "dur": "",
     "box": {
-     "ml": "",
+     "ml": "10%",
      "mr": "90%",
      "mt": "",
      "mb": "",
@@ -834,7 +834,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
