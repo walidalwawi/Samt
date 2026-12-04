@@ -183,3 +183,4 @@ One rule: **a line is solid, and its weight and colour say what it is.**
 
 - The office ground is always lighter than the tools panel, by day and by night.
 - Nothing solid sits behind the tools cards: the office shows through the cut-outs between them, on every device.
+- The tools are one window-high column: the name pinned on top, the actions at the bottom, the tools scrolling between them.

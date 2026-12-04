@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FFD600";
+var OF_BUILD = "#D50000";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1199,8 +1199,8 @@ function card(x) { return x ? '<div class="bd-of-card">' + x + "</div>" : ""; }
 function barHTML() {
 var r = B(barRows()), h = "";
 /* RELATED TOOLS SHARE ONE CARD (Walid, 4 Dec: "grouped smartly, relevant to each other"): the look with its padding · where it sits and how it behaves · a blog's own settings · what it holds · its details */
-/* THE NAME SITS IN THE FIRST CARD (Walid on the replica, 4 Dec): a page's or block's title shares the card of the styling it inherits */
-var withName = function (nm, body) { var at = body.indexOf('<div class="bd-of-card">'); return at < 0 ? card(nm) + body : body.slice(0, at) + '<div class="bd-of-card has-name">' + nm + body.slice(at + 24); };
+/* THE NAME IS PINNED (Walid, 4 Dec: one window-high panel; the tools between the name and Live scroll): it sits in .bd-of-pin, sticky at the top of the scroller, flush with the first card so the two still read as one */
+var withName = function (nm, body) { return '<div class="bd-of-pin">' + nm + "</div>" + body; };
 var list = function (x) { return x ? '<section class="bd-of-sec is-tab">' + x + "</section>" : ""; }, groups = function (q) { return list(card(q.style + q.pad) + card(q.layout + q.behave) + card(q.blog) + card(q.content) + card(q.details)); }, end = function (x) { return x ? '<div class="bd-of-end">' + x + "</div>" : ""; };
 if (r.tabs) {
 var paged = !(skOn() && selK()), b = r.blk;

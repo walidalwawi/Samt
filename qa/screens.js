@@ -26,7 +26,7 @@ head:'.bd-of-head,.bd-of-vseg,.bd-of-seg',
 floatSheet:NONE,
 surf:'.bd-of-tools,.bd-of-side,.bd-of-main,.bd-of-stree,.bd-of-panel,.bd-of-acts',
 ctl:'button,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]):not([type=color]),select,[role=button],.bd-of-in',
-stuck:'button',
+stuck:'button, .bd-of-pin, .bd-of-bar > .bd-of-name',
 stage:'.bd-of-panel',
 floatBody:'',
 floatEls:NONE

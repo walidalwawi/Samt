@@ -5539,6 +5539,72 @@ z-index: 1;
 mask: radial-gradient(circle 6px at -3.8px 50%, transparent 5.6px, #000 6px), radial-gradient(circle 6px at calc(100% + 3.8px) 50%, transparent 5.6px, #000 6px);
 mask-composite: intersect;
 }
+/* ONE WINDOW-HIGH html.is-th-draw body .bd-of-app .bd-of-toolsANEL (Walid, 4 Dec: "stop separating the Live / html.is-th-draw body .bd-of-app .bd-of-toolsublish / switch parts from the rest … one long, exactly window-height panel; the tools between the page name and Live scroll inline"): the name is pinned at the top, the actions and the site switch at the bottom, the tools scroll between them; when the tools are short a blank panel fills the rest, so the column always runs the full height */
+html.is-th-draw body .bd-of-app .bd-of-tools {
+display: flex;
+flex-direction: column;
+height: 100%;
+min-height: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-panel {
+flex: 1 1 0;
+min-height: 0;
+display: flex;
+flex-direction: column;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bar {
+flex: 1 1 0;
+min-height: 0;
+display: flex;
+flex-direction: column;
+overflow-y: auto;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bar::after {
+content: "";
+flex: 1 0 0;
+min-height: 0;
+border-radius: var(--of-sr);
+background: var(--of-st);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bar > .bd-of-name,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pin {
+position: sticky;
+top: 0;
+z-index: 4;
+flex: none;
+border-radius: var(--of-sr) var(--of-sr) 0 0;
+background: var(--of-st);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pin {
+padding: 16px 16px 12px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pin > .bd-of-name,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pin > .bd-of-namerow {
+margin: 0;
+padding: 0;
+border: 0;
+border-radius: 0;
+background: none;
+box-shadow: none;
+}
+/* the first card under the pinned name is flush with it: no corners, no curve between them */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bar > .bd-of-name + .bd-of-sec > .bd-of-card:first-child,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pin + .bd-of-sec > .bd-of-card:first-child,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pin + .bd-of-card,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec > .bd-of-pin + .bd-of-card {
+border-top-left-radius: 0;
+border-top-right-radius: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-bar > .bd-of-name + .bd-of-sec > .bd-of-card:first-child::before,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pin + .bd-of-sec > .bd-of-card:first-child::before,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pin + .bd-of-card::before {
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-acts,
+html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-swap {
+flex: none;
+margin: 0;
+}
 /* DARK (Walid, 4 Dec: "dark mode the office, and in light mode make the tool bar blue not black"). The office follows the device: light by day, dark when the device is dark. Only tokens change. --of-k is the ink as three numbers and --of-w the paper, for every wash and hairline written as rgba(). The tools sticker is blue on the light office and black on the dark one */
 @media (prefers-color-scheme: dark) {
 :root,
@@ -5876,6 +5942,14 @@ position: relative;
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools {
 padding-left: 6px;
 padding-right: 6px;
+}
+/* on a phone too the tools scroll INSIDE their own box, between the name bar and the actions: nothing slides over either */
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-panel {
+overflow: hidden;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-bar {
+overflow-x: hidden;
+overflow-y: auto;
 }
 /* NO GROUND BEHIND THE TOOLS (Walid, 4 Dec: "why would we have cut-outs in the panel edges if it is not see-through through them"): the raised tools are only their cards; the office shows through every dent and round every corner */
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools {
