@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#00C853";
+var OF_BUILD = "#2962FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1528,6 +1528,8 @@ r.content += F("&nbsp;", updown("item-move", U.item, bks.length)) + F("&nbsp;", 
 r.content += F("&nbsp;", chips(chip("item-add", null, PLUS + "book") + chip("pick", e.id, PLUS + "books from pictures")));
 r.behave += F("Titles under covers", onoff("titles", pp.titles, false)) + F("Topic filter", onoff("filters", pp.filters, true));
 } else if (t === "sheetmenu") {
+/* THE OPEN PAGE'S MARK (note 69): what stands before the link of the page that is open */
+r.behave += F("Open page", seg("prop", "marker=" + (pp.marker || ""), [["marker=", "None"], ["marker=\u2013\u2013\u2013", "\u2013\u2013\u2013"], ["marker=>", ">"], ["marker=\u2192", "\u2192"], ["marker=\u25cf", "\u25cf"]]));
 r.content += menuFields();
 } else if (t === "indexlink") {
 var mp = P().order.map(page).filter(function (q) { return q && (q.els || []).some(function (x) { return x.type === "sheetmenu"; }); })[0];
@@ -1536,6 +1538,8 @@ r.content += F("Words", txt("el." + e.id + ".label", pp.label || "", "Index;"));
 } else if (t === "posts") {
 r.layout += F("Cards", seg("prop", "layout=" + (pp.layout || "grid"), [["layout=grid", "Grid"], ["layout=masonry", "Columns"], ["layout=list", "List"]]));
 if (pp.layout !== "list") r.layout += F("Across · " + (phone() ? "phone" : "desktop"), num("el." + e.id + "." + (phone() ? "colsM" : "cols"), phone() ? pp.colsM : pp.cols, phone() ? String(pp.cols || "") : ""));
+/* IMAGE GAP (note 68): the step between a card's picture and its title */
+r.layout += F("Image gap", num("el." + e.id + ".imgGap", pp.imgGap, "12"));
 r.behave += F("Featured on top", seg("prop", "featured=" + (pp.featured || "none"), [["featured=none", "None"], ["featured=first", "First"], ["featured=marked", "★ post"]]));
 r.behave += F("Order", seg("prop", "sort=" + (pp.sort || "order"), [["sort=order", "As listed"], ["sort=newest", "Newest first"]]));
 r.content += F("Each card shows", chips([["showImage", "Image"], ["showTitle", "Title"], ["showDate", "Date"], ["showMeta", "Words"], ["showExcerpt", "Short text"]].map(function (x) { return '<button class="bd-of-chip ' + (pp[x[0]] ? "is-on" : "is-quiet") + '" data-do="propflip" data-v="' + x[0] + '">' + x[1] + "</button>"; }).join("")));
