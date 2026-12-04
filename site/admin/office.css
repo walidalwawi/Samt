@@ -4795,7 +4795,7 @@ html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-card,
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts,
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-swap,
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-grab {
---of-st: #131316;
+--of-st: #1b1b1f;
 --of-ink: #f2f1ee;
 --of-mute: #8b8b90;
 --of-line: rgba(255, 255, 255, 0.16);
@@ -4806,7 +4806,7 @@ html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-grab {
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card > h3 {
 margin: 0 -16px 4px;
 padding: 8px 16px;
-background: #1e1e22;
+background: #26262b;
 font: 400 11px / 14px var(--of-mono);
 letter-spacing: 0.14em;
 text-decoration: none;
@@ -4847,7 +4847,7 @@ box-shadow: none;
 color: var(--of-mute);
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg > button.is-on {
-background: #2b2b30;
+background: #33333a;
 color: var(--of-ink);
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg.is-2col {
@@ -5171,7 +5171,7 @@ min-width: 30px;
 padding: 0 6px;
 border: 0;
 border-radius: 7px;
-background: #2b2b30;
+background: #33333a;
 font: 600 12px / 1 Inter, sans-serif;
 color: var(--of-mute);
 }
@@ -5431,7 +5431,7 @@ width: 52px;
 height: 28px;
 border: 0;
 border-radius: 7px;
-background: #2b2b30;
+background: #33333a;
 font: 500 12px / 1 var(--of-mono);
 font-style: normal;
 letter-spacing: 0.08em;
@@ -5545,9 +5545,9 @@ mask-composite: intersect;
 html.is-th-draw {
 color-scheme: dark;
 --of-k: 244, 242, 236;
---of-w: 50, 50, 56;
---of-ground: #26262a;
---of-card: #323238;
+--of-w: 58, 58, 65;
+--of-ground: #2e2e33;
+--of-card: #3a3a41;
 --of-ink: #f4f2ec;
 --of-mute: #a9a69e;
 --of-faint: #5c5b57;
@@ -5566,8 +5566,8 @@ color-scheme: dark;
 }
 html.is-th-draw body,
 html.is-th-draw .bd-of-app {
-/* the office ground is LIGHTER than the tools panel (#131316), never darker (Walid, 4 Dec) */
-background: linear-gradient(180deg, #2c2c31 0%, #222226 100%) fixed;
+/* the office ground is LIGHTER than the tools panel (#1b1b1f), never darker (Walid, 4 Dec) */
+background: linear-gradient(180deg, #34343a 0%, #2a2a2f 100%) fixed;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools {
 --of-st: #000000;
