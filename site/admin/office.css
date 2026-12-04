@@ -5518,9 +5518,9 @@ display: none;
 html.is-th-draw {
 color-scheme: dark;
 --of-k: 244, 242, 236;
---of-w: 30, 30, 29;
---of-ground: #0e0e0d;
---of-card: #1e1e1d;
+--of-w: 50, 50, 56;
+--of-ground: #26262a;
+--of-card: #323238;
 --of-ink: #f4f2ec;
 --of-mute: #a9a69e;
 --of-faint: #5c5b57;
@@ -5539,7 +5539,8 @@ color-scheme: dark;
 }
 html.is-th-draw body,
 html.is-th-draw .bd-of-app {
-background: linear-gradient(180deg, #1a1a19 0%, #0b0b0a 100%) fixed;
+/* the office ground is LIGHTER than the tools panel (#131316), never darker (Walid, 4 Dec) */
+background: linear-gradient(180deg, #2c2c31 0%, #222226 100%) fixed;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools {
 --of-st: #000000;

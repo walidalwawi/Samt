@@ -180,3 +180,5 @@ One rule: **a line is solid, and its weight and colour say what it is.**
 - Inherited settings carry the master tag (link icon). Filled = follows its master; a tap breaks out, a tap goes back.
 - Buttons are outlined pills that fill the width; removal in a warm line; Publish is the only filled one.
 - Loose pages are called cards; blog pages are stacks.
+
+- The office ground is always lighter than the tools panel, by day and by night.
