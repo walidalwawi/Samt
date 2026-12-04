@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#2962FF";
+var OF_BUILD = "#FF6D00";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1119,8 +1119,12 @@ function seg(act, cur, opts) { var ic = opts.some(function (o) { return o[2]; })
 function txt(set, v, ph, wide) { return '<input type="text" class="bd-of-in' + (wide ? " is-wide" : "") + '" data-set="' + set + '" value="' + esc(v) + '" placeholder="' + esc(ph || "") + '">'; }
 function num(set, v, ph) { return '<input type="text" inputmode="decimal" class="bd-of-in is-num" data-set="' + set + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(ph || "") + '">'; }
 function nameField(kind, set, v) { return '<div class="bd-of-f"><input type="text" class="bd-of-in is-name" data-set="' + set + '" value="' + esc(v) + '" placeholder="Name" aria-label="' + esc(kind) + ' name"></div>'; }
-function swatches(act, cur) {
-return '<div class="bd-of-sw">' + COLORS.map(function (x) { return '<button data-do="' + act + '" data-v="' + x + '" style="background:' + x + '"' + (String(cur).toLowerCase() === x ? ' class="is-on"' : "") + ' aria-label="' + x + '"></button>'; }).join("") + '<input type="color" class="bd-of-pick" data-set="' + act + '" value="' + (/^#[0-9a-f]{6}$/i.test(String(cur)) ? cur : "#ffffff") + '" aria-label="Any colour"></div>';
+/* A COLOUR ROW (Walid, 4 Dec): default (a swatch with the link icon: it follows the master) · none (a slashed swatch) · the site's own three colours (Page, Lines, Text) · any colour. first = [[act, value, on, "def" | "none", name], …] */
+function swatches(act, cur, first) {
+var sc = site().colors || {}, three = [], lo = String(cur).toLowerCase();
+[sc.page || "#ffffff", sc.rule || "#111111", sc.ink || "#111111"].forEach(function (x) { x = String(x).toLowerCase(); if (three.indexOf(x) < 0) three.push(x); });
+var own = /^#[0-9a-f]{6}$/i.test(String(cur)) && three.indexOf(lo) < 0;
+return '<div class="bd-of-sw">' + (first || []).map(function (o) { return '<button class="is-' + o[3] + (o[2] ? " is-on" : "") + '" data-do="' + o[0] + '" data-v="' + esc(o[1]) + '" aria-label="' + esc(o[4]) + '" title="' + esc(o[4]) + '">' + (o[3] === "def" ? MS("link") : "") + "</button>"; }).join("") + three.map(function (x) { return '<button data-do="' + act + '" data-v="' + x + '" style="background:' + x + '"' + (lo === x ? ' class="is-on"' : "") + ' aria-label="' + x + '"></button>'; }).join("") + '<input type="color" class="bd-of-pick' + (own ? " is-on" : "") + '" data-set="' + act + '" value="' + (/^#[0-9a-f]{6}$/i.test(String(cur)) ? cur : "#ffffff") + '" aria-label="Any colour"></div>';
 }
 /* WHERE A VALUE COMES FROM (Walid's note 62, 3 Dec): A FIELD THAT FOLLOWS (the sheet, the site, all blocks of its kind) IS GREY AND CANNOT BE TOUCHED; ITS TAG IS A TOGGLE — TAPPED, THE FIELD IS THIS ONE'S OWN AND CAN BE SET; TAPPED AGAIN, IT FOLLOWS AGAIN. OWNED = opened here and not set yet */
 var OWNED = {};
@@ -1294,7 +1298,7 @@ function looseSpace(p) {
 var b = p.box || {}, own = MARK4.some(function (x) { return b[x] != null && b[x] !== ""; });
 return padFields("pbox", b, own ? srcTag(true, "Window", "mfollow", "") : "", "Backdrop", "m") + FT("Backdrop", srcTag(false, "Site"), backdropPick());
 }
-function backdropPick() { var v = site().backdrop || ""; return chips('<button class="bd-of-chip ' + (v ? "is-quiet" : "is-on") + '" data-do="site.backdrop" data-v="">None</button>') + swatches("site.backdrop", v); }
+function backdropPick() { var v = site().backdrop || ""; return swatches("site.backdrop", v, [["site.backdrop", "", !v, "none", "None"]]); }
 function padOwn(b) { return PADK.some(function (x) { return b[x] != null && b[x] !== ""; }); }
 /* ADDRESS (details) AND TITLE AT THE TOP (behaviour): THE SAME FOR EVERY PAGE AND POST */
 function addrField(p) { return p.slug !== "" ? F("Address", '<div class="bd-of-addr"><span>/</span>' + txt("page.slug", p.slug || "", "address") + "</div>") : ""; }
@@ -1354,7 +1358,7 @@ r.layout = typeRole("heading", hd, dev);
 var lk = s.link || {}, line = lk.line || (s.link ? "line" : "");
 r.behave = F("Line under links", seg("lnk", "line=" + (line || "line"), [["line=none", "None"], ["line=line", "Line"], ["line=dotted", "Dotted"], ["line=dashed", "Dashed"]]));
 r.behave += '<div class="bd-of-trio">' + F("Thickness", seg("lnk", "thick=" + (parseFloat(lk.thick) || 1), [["thick=1", "1"], ["thick=2", "2"], ["thick=3", "3"]])) + F("Gap", num("link.gap", lk.gap, "3")) + "</div>";
-r.behave += F("Colour", '<div class="bd-of-chips">' + '<button class="bd-of-chip ' + (lk.color ? "is-quiet" : "is-on") + '" data-do="lnk" data-v="color=">As the text</button></div>' + swatches("link.color", lk.color || ""));
+r.behave += F("Colour", swatches("link.color", lk.color || "", [["lnk", "color=", !lk.color, "def", "As the text"]]));
 r.behave += F("When touched", seg("lnk", "hover=" + (lk.hover || "none"), [["hover=none", "Nothing"], ["hover=dim", "Fades"], ["hover=line", "Line"]]));
 }
 if (tab === "colours") r.heads = { style: "Colours" };

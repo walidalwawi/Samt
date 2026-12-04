@@ -156,3 +156,8 @@ One rule: **a line is solid, and its weight and colour say what it is.**
 - A drag that would cut into content stops exactly on it, and the status line says what held it.
 - A page whose content is taller than one window scrolls, so one window is the least it must keep.
 - A page that is already too short can only be made larger.
+
+## Colour rows
+
+- One row, in this order: default (a swatch with the link icon, follows the master), none (a slashed swatch), the site's own colours (Page, Lines, Text), any colour.
+- Default and none are swatches, never word buttons.

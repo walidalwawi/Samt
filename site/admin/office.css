@@ -4107,6 +4107,26 @@ html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sw button.is-on {
 box-shadow: inset 0 0 0 2px var(--of-ink), inset 0 0 0 3px var(--of-st);
 outline: none;
 }
+/* DEFAULT AND NONE ARE SWATCHES TOO (Walid, 4 Dec): default carries the link icon, none a slash */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sw button.is-none {
+background: linear-gradient(to top right, transparent calc(50% - 1px), var(--of-danger) calc(50% - 1px), var(--of-danger) calc(50% + 1px), transparent calc(50% + 1px));
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sw button.is-def {
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 0;
+background: none;
+color: var(--of-ink);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sw button.is-def .bd-of-ic {
+font-size: 14px;
+width: 14px;
+height: 14px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sw .bd-of-pick.is-on {
+box-shadow: inset 0 0 0 2px var(--of-ink), inset 0 0 0 3px var(--of-st);
+}
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tag,
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tag.is-ink,
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-status,
