@@ -3475,6 +3475,29 @@ function sheetList() {
 var s = S.project.site;
 return (s.sheets || []).filter(function (k) { return k && k.id; });
 }
+/* ONE ORDER FOR ALL THE PAPER (Walid, 5 Dec: "I should be able to order them however I wish"): sheets and cards (pages on no sheet) in one stack, top first. site.stack keeps it as "k:<sheet id>" / "p:<page id>"; what it does not name falls where it always did (a sheet in its own order, a card at the bottom). A blog's posts go with their blog */
+function stackList() {
+var s = S.project.site, K = sheetList(), P = S.project.pages;
+var on = {}; K.forEach(function (k) { (k.pages || []).forEach(function (id) { on[id] = 1; }); });
+var cards = S.project.order.map(function (id) { return P[id]; }).filter(function (q) { return q && q.kind !== "pin" && !q.parent && !on[q.id]; });
+var st = s.stack || [], nb = {}, at = {}, seen = 0, has = {};
+K.forEach(function (k) { has["k:" + k.id] = 1; });
+st.forEach(function (x, i) { if (has[x]) seen++; else if (String(x).slice(0, 2) === "p:") { nb[x.slice(2)] = seen; at[x.slice(2)] = i; } });
+cards.forEach(function (q, i) { if (nb[q.id] == null || nb[q.id] >= seen) nb[q.id] = K.length; if (at[q.id] == null) at[q.id] = 1e6 + i; });
+cards.sort(function (a, b) { return at[a.id] - at[b.id]; });
+var out = [];
+for (var n = 0; n <= K.length; n++) {
+cards.forEach(function (q) { if (nb[q.id] === n) out.push({ p: q, below: K.length - n }); });
+if (n < K.length) out.push({ k: K[n] });
+}
+return out;
+}
+/* A CARD THAT LIES ABOVE SHEETS COVERS THEM WHEN IT IS OPEN: the ground layer, which shows the open card, rises over the sheets that lie below that card (sheets take the even steps, the ground the odd one between) */
+function stackCSS() {
+return stackList().filter(function (x) { return x.p && x.below > 0; }).map(function (x) {
+return '.bd-ly.is-v-post .bd-ly-content:has(> .bd-ly-art.is-shown[data-id="' + x.p.id + '"]),\n.bd-ly.is-v-post .bd-ly-content:has(> .bd-ly-art.is-shown[data-parent="' + x.p.id + '"]) {\nz-index: ' + (1 + 2 * x.below) + ";\n}";
+}).join("\n");
+}
 function sheetPage(id) {
 var q = id && S.project.pages[id];
 return q && q.kind !== "pin" ? q : null;
@@ -4033,7 +4056,7 @@ var kmt = sheetStrip(k) ? boxLen(boxVal(k.box || {}, "mt", phone), "t") : null;
 var kbase = sheetBoxIns(k, n, phone).top;
 var d = [kmt != null ? "--k-mt: " + kmt + ";" : "", "top: " + (kmt != null ? "calc(" + kbase + "px + var(--k-mt) - var(--k-up, 0px))" : ins.top) + ";", "right: " + ins.right + ";", "bottom: " + ins.bottom + ";", "left: " + ins.left + ";", "--k-peek: " + peek + "px;", "--k-sliver: " + sliverLen(k, n, phone) + ";", "--k-strip: " + (sheetStrip(k) ? peek : 0) + "px;", "--k-nudge: " + (k.hover === "nudge" ? parseFloat(k.nudge) || 14 : parseFloat(k.nudge) || 0) + "px;", "box-shadow: " + (sheetStrip(k) ? sheetLine(k, phone) : "none") + ";"];
 d = d.filter(Boolean);
-if (!phone) d = d.concat(["z-index: " + (2 + K.length - 1 - n) + ";"]);
+if (!phone) d = d.concat(["z-index: " + (2 + 2 * (K.length - 1 - n)) + ";"]);
 if (!phone && sheetStrip(k)) d = d.concat(["-webkit-backdrop-filter: blur(" + sheetBlur(k) + "px);", "backdrop-filter: blur(" + sheetBlur(k) + "px);"]);
 if (!phone && parseInt(k.dur, 10) > 0) d.push("--k-dur: " + parseInt(k.dur, 10) + "ms;");
 out.push(sel + " {\n" + d.join("\n") + "\n}");
@@ -4244,6 +4267,7 @@ Ls.lift ? ".bd-ly-k.is-moving {\nbox-shadow: 8px 8px 0 rgba(0, 0, 0, 0.06);\n}\n
 ".bd-ly-track.is-snap {\ntransition: none;\n}",
 ".bd-ly-pane {\nflex: 0 0 calc(100% / var(--n));\ndisplay: flex;\nflex-direction: column;\nmin-width: 0;\nmin-height: 0;\noverflow-y: auto;\n-webkit-overflow-scrolling: touch;\noverscroll-behavior: none;\n}",
 sheetBoxCSS(false),
+stackCSS(),
 sheetPinCSS(false),
 sheetStateCSS("is-e-", sheetEdges(false)),
 sheetMenuCSS(false),

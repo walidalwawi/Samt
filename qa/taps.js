@@ -38,9 +38,9 @@ await p.waitForTimeout(wait||700);const f=await fill();if(f)fail('T1',label+' ·
 if(!view&&!await p.evaluate(()=>window.__pill===document.getElementById('bd-of-vpill')))fail('T2',label+' rebuilt the view bar');};
 const foot=()=>p.evaluate(()=>{const q=s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return null;const r=e.getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom)];};return {acts:q('#bd-of-acts'),swap:q('#bd-of-swap'),panel:q('.bd-of-tools > .bd-of-panel'),vh:innerHeight};});
 /* T5 first, while no page has been loaded yet */
-await st('flat');await p.waitForTimeout(800);await st('win-edit');await p.waitForTimeout(380);await st('isolate');await p.waitForTimeout(1200);
+await st('flat');await p.waitForTimeout(800);await st('win-edit');await p.waitForTimeout(380);await st('flat');await p.waitForTimeout(1200);
 if(await p.evaluate(()=>!!(document.getElementById('bd-of-prev').bdFor)))fail('T5','Window loaded a page while only passing through');
-for(const v of ['flat','isolate','win-edit','explode','flat'])await tap('view '+v,()=>st(v),true,v==='win-edit'?1600:700);
+for(const v of ['flat','win-edit','explode','flat'])await tap('view '+v,()=>st(v),true,v==='win-edit'?1600:700);
 await tap('timeline',()=>clk('#bd-of-vtl'));
 const out=await p.evaluate(()=>[...document.querySelectorAll('.bd-of-list .bd-of-p')].filter(e=>e.getClientRects().length).length);
 const t1=await p.evaluate(()=>[...document.querySelectorAll('.bd-of-list .bd-of-p')].map(e=>e.className).join('|'));await p.waitForTimeout(900);

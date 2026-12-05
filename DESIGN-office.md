@@ -192,3 +192,12 @@ One rule: **a line is solid, and its weight and colour say what it is.**
 - The foot is Live, undo, Discard, Publish and the site switch as one part.
 - On a phone the bar with the arrow is the name field itself (same text and size). It is read-only while the tools are down and editable once the arrow has raised them. The name is never drawn twice.
 - This replaces "one window-high column" (v142): no sticky name, no filler.
+
+## One order for all the paper (v150)
+
+- Sheets, cards and stacks lie in one stack. Anything can be dragged above or below anything else in the timeline; Explode and the live site follow.
+- A sheet is always on screen. A card shows when it is opened: it then covers the sheets below it, and the sheets above it stay on top.
+- A blog's stack always goes with its blog.
+- The one rule left: the sheet that holds the pinned page stays on top.
+- There is no Isolate view. The views are Explode, Flat, Window (+ look), Cover (+ pen).
+- This replaces every "pages underneath" rule.

@@ -40,7 +40,7 @@ await clk('[data-do=undo]');await W(500);};
 for(const dev of ['desk','phone']){await clk('[data-do=device][data-v='+dev+']');await W(900);
 const ids=(await sizes()).map(x=>x.id);
 for(const id of ids.slice(0,8)){for(const jump of [false,true]){
-if(!await pick(id))continue;await W(400);await clk('[data-do=st][data-v=isolate]');await W(1300);
+if(!await pick(id))continue;await W(400);await clk('[data-do=st][data-v=flat]');await W(1300);
 const nm=dev+' · '+await p.evaluate(()=>document.getElementById('bd-of-gname').textContent||'page');
 await pull(nm,'page:b',jump);await pull(nm,'page:t',jump);
 await clk('.bd-of-lv [data-do=sheet]');await W(600);

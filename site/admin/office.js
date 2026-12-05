@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#2962FF";
+var OF_BUILD = "#FF6D00";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -62,7 +62,41 @@ function nameOf(p) { if (!p) return ""; if (isFrame(p)) return p.els[0].type ===
 function phone() { return U.device === "phone"; }
 function V() { return E.gridView(phone()); }
 function geo(k) { return E.sheetGeo(kIndex(k), phone()); }
-function under() { return P().order.map(page).filter(function (q) { return q && q.kind !== "pin" && !sheetOf(q.id) && !q.parent; }); }
+/* THE CARDS (pages on no sheet), IN THE ONE ORDER */
+function under() { return E.stackList().filter(function (x) { return x.p; }).map(function (x) { return x.p; }); }
+/* ONE ORDER FOR ALL THE PAPER (Walid, 5 Dec): sheets and cards as "k:<id>" / "p:<id>", top first (grid.js stackList, site.stack) */
+function stackKeys() { return E.stackList().map(function (x) { return x.k ? "k:" + x.k.id : "p:" + x.p.id; }); }
+function stackName(key) { var o = key.charAt(0) === "k" ? sheet(key.slice(2)) : page(key.slice(2)); return !o ? "" : key.charAt(0) === "k" ? o.name || "Sheet" : nameOf(o); }
+/* WHERE A DROP LANDS IN IT: above or below the sheet or card under the finger, or at the bottom */
+function stackAt(ev) {
+var el = document.elementFromPoint(ev.clientX, ev.clientY);
+if (!el) return null;
+var it = el.closest(".bd-of-list [data-stack]");
+if (it) { var r = it.getBoundingClientRect(); return { key: it.getAttribute("data-stack"), after: ev.clientY > r.top + r.height / 2, n: it }; }
+var end = el.closest("[data-under]");
+return end ? { end: true, n: end } : null;
+}
+/* MOVE ONE SHEET OR CARD TO THAT PLACE. The one rule left: the sheet that holds the pinned page lies on top (the pin is always on screen) */
+function stackMove(key, at) {
+var was = stackKeys(), list = was.filter(function (x) { return x !== key; });
+var i = at.end ? list.length : list.indexOf(at.key) + (at.after ? 1 : 0);
+if (!at.end && list.indexOf(at.key) < 0) return false;
+list.splice(i, 0, key);
+var isPin = function (x) { var k = x.charAt(0) === "k" && sheet(x.slice(2)); return !!(k && k.pin); }, last = -1;
+list.forEach(function (x, n) { if (isPin(x)) last = n; });
+if (list.slice(0, Math.max(0, last)).some(function (x) { return !isPin(x); })) { say(stackName(list[last]) + " holds the pinned page and stays on top"); return false; }
+if (list.join() === was.join()) return false;
+change(function () {
+if (key.charAt(0) === "p" && sheetOf(key.slice(2))) offSheets(key.slice(2));
+var all = site().sheets, ks = list.filter(function (x) { return x.charAt(0) === "k"; }).map(function (x) { return sheet(x.slice(2)); }).filter(function (k) { return k && all.indexOf(k) > -1; });
+all.forEach(function (k) { if (ks.indexOf(k) < 0) ks.push(k); });
+all.splice.apply(all, [0, all.length].concat(ks));
+site().stack = list;
+}, true);
+var j = list.indexOf(key);
+say(stackName(key) + (j === 0 ? " is now on top" : " now lies below " + stackName(list[j - 1])));
+return true;
+}
 function selK() { return sheet(U.k); }
 /* THE SHEET IS WHAT THE TOOLS EDIT: NOTHING PICKED, OR THE SHEET WAS TAPPED (its first page shows in the window) */
 function skOn() { return !U.p || (!!U.sk && !U.el); }
@@ -286,7 +320,10 @@ var sw = $("bd-of-swap");
 if (sw) put(sw, true ? "" : (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; }).map(function (x) { return '<button class="bd-of-siteopt" data-do="site-go" data-v="' + esc(x.repo) + '">Switch to ' + esc(x.name) + "<span>" + esc(x.domain) + "</span></button>"; }).join(""));
 }
 /* THE VIEW BAR (Walid's artifact, 1 Dec): ONE MAT OF SEVEN STOPS — Explode · Flat · Isolate · Window · eye · Cover · pen — ONE FILL BEHIND THEM AND A SMALL TRIANGLE ON A FAINT RULER BELOW. RED = EDITING, BLUE = LOOKING. THE FILL STRETCHES OVER THE EYE (looking at the window) AND OVER THE PEN (editing the cover); DRAGGING THE TRIANGLE OR THE FILL SCRUBS THROUGH ALL SEVEN, ITS SIZE AND COLOUR BLENDING AS IT GOES */
-var VST = ["explode", "flat", "isolate", "win-edit", "win-view", "cover-view", "cover-edit"];
+/* NO ISOLATE (Walid, 5 Dec: "remove the isolate view, flat is enough"): six stops. The ruler inside still runs 0 Explode · 100 Flat · 300 Window, so the stretch from Flat to Window is one stop long on the bar (fOfR / rOfF) and the map only passes through the old isolated drawing on its way */
+var VST = ["explode", "flat", "win-edit", "win-view", "cover-view", "cover-edit"];
+function fOfR(R) { return R <= 100 ? R / 100 : 1 + (R - 100) / 200; }
+function rOfF(f) { return f <= 1 ? f * 100 : 100 + (f - 1) * 200; }
 var VSPAN = { "win-view": ["win-edit", "win-view"], "cover-view": ["win-view", "cover-view"], "cover-edit": ["cover-view", "cover-edit"] };
 var VRED = [224, 49, 43], VBLUE = [45, 107, 228], VDRAG = null;
 /* THE VIEW FILL TAKES THE OFFICE'S OWN EDITING / LOOKING COLOURS (--of-red / --of-look), SO A THEME THAT CHANGES THEM CHANGES IT TOO */
@@ -300,7 +337,7 @@ function solidHTML() { return '<div class="bd-of-seg is-icons bd-of-solid"><butt
 /* THE HEAD IS TWO PARTS, EACH REDRAWN ONLY WHEN IT CHANGES: the view bar (never rebuilt by a tap on the site, the timeline, the device or Refresh, so its fill never restarts), and the controls beside it */
 function viewsHTML() {
 return '<div class="bd-of-vseg" id="bd-of-vseg"><i class="bd-of-vpill" id="bd-of-vpill"></i><button class="is-ico bd-of-vtl" id="bd-of-vtl" data-do="tl" aria-label="Timeline" title="Timeline">' + MS("account_tree") + "</button>" +
-[["explode", "Explode", "layers"], ["flat", "Flat", "grid_view"], ["isolate", "Isolate", "center_focus_strong"], ["win-edit", "Window", "web_asset"]].map(function (x) { return '<button data-do="st" data-v="' + x[0] + '" aria-label="' + x[1] + '"><span class="bd-of-vi">' + MS(x[2]) + '</span><span class="bd-of-vl">' + x[1] + "</span></button>"; }).join("") +
+[["explode", "Explode", "layers"], ["flat", "Flat", "grid_view"], ["win-edit", "Window", "web_asset"]].map(function (x) { return '<button data-do="st" data-v="' + x[0] + '" aria-label="' + x[1] + '"><span class="bd-of-vi">' + MS(x[2]) + '</span><span class="bd-of-vl">' + x[1] + "</span></button>"; }).join("") +
 '<button class="is-ico is-join" data-do="st" data-v="win-view" aria-label="Look at the window" title="Look">' + EYE_SVG + "</button>" +
 '<button data-do="st" data-v="cover-view" aria-label="Cover">' + BOOK_SVG + '<span class="bd-of-vl">Cover</span></button>' +
 '<button class="is-ico is-join" data-do="st" data-v="cover-edit" aria-label="Choose the cover" title="Choose the cover">' + PEN_SVG + "</button>" +
@@ -314,7 +351,7 @@ return (U.homev && U.homeEdit ? '<div class="bd-of-seg bd-of-vsave"><button clas
 function stNow() {
 if (U.homev) return U.homeEdit ? "cover-edit" : "cover-view";
 if (U.r >= 300) return U.eye ? "win-view" : "win-edit";
-return ["explode", "flat", "isolate", "win-edit"][Math.round(U.r / 100)];
+return U.r < 50 ? "explode" : U.r < 200 ? "flat" : "win-edit";
 }
 function vbtn(s) { return document.querySelector('#bd-of-vseg [data-v="' + s + '"]'); }
 /* THE VIEW BAR IS MEASURED ONCE (when it is drawn, on resize), NOT ON EVERY FRAME OF A GLIDE */
@@ -347,7 +384,7 @@ function vfrac(x) { var p = vxs(), i = 0; if (p.length < 2) return 0; while (i <
 function vbarSync(force) {
 if (VDRAG && VDRAG.moved) return;
 var R = ANIMATING && VTO != null ? VTO : U.r, s = stNow();
-var f = U.homev ? VST.indexOf(s) : R >= 300 ? VST.indexOf(U.eye ? "win-view" : "win-edit") : R / 100;
+var f = U.homev ? VST.indexOf(s) : R >= 300 ? VST.indexOf(U.eye ? "win-view" : "win-edit") : fOfR(R);
 /* WHILE THE MAP GLIDES THE FILL IS ALREADY ON ITS WAY (sent once); it is only placed again when the bar itself was redrawn or its buttons changed width */
 if (!ANIMATING || force) vdraw(f);
 var mp = $("bd-of-map"); if (mp) mp.classList.toggle("is-solid", !!solidNow());
@@ -355,6 +392,7 @@ var hd = $("bd-of-head"); if (hd) { hd.classList.toggle("is-fi", flatIso()); hd.
 }
 /* GO TO ONE OF THE SEVEN */
 function stGo(s, live) {
+if (s === "isolate") s = "flat";
 var cur = stNow();
 /* HALF WAY BETWEEN TWO VIEWS (after a drag) IS NOT "THERE": glide to the stop even when it rounds to the current view */
 var R0 = { explode: 0, flat: 100, isolate: 200, "win-edit": 300 }[s];
@@ -390,9 +428,9 @@ x = Math.max(p[0], Math.min(p[p.length - 1], x));
 var f = vfrac(x);
 VDRAG.f = f;
 $("bd-of-vpill").classList.add("is-drag"); $("bd-of-vtri").classList.add("is-drag");
-if (f <= 3) {
+if (f <= 2) {
 if (U.homev) { U.homev = false; U.homeEdit = false; var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; }
-ANIM++; ANIMATING = false; VTO = null; setR(Math.round(f * 100));
+ANIM++; ANIMATING = false; VTO = null; setR(Math.round(rOfF(f)));
 }
 vdraw(f);
 }
@@ -492,11 +530,22 @@ var m = 1, T0 = tile(), sw = T0.w, sh = T0.h;
 /* THE SCREEN IS A LANE, ONE WINDOW WIDE (Walid, 2 Dec): the red line is its left edge, a dotted line its right edge, a faint wash between; a page outside the lane is off the screen and is drawn faded and dashed */
 /* THREE COLUMNS (Walid, 2 Dec): the screen in the middle, a column on each side for a page that bleeds off to the left or the right */
 var h = '<div class="bd-of-bcol is-l" aria-hidden="true" data-bleed="left" style="width:' + sw + 'px"></div><div class="bd-of-bcol is-r" aria-hidden="true" data-bleed="right" style="width:' + sw + 'px"></div><div class="bd-of-lane" aria-hidden="true" style="width:' + sw + 'px"></div><div class="bd-of-redline" aria-hidden="true"></div>';
-K().forEach(function (k) {
+var V0 = V();
+E.stackList().forEach(function (it) {
+if (it.p) {
+/* A CARD IS DRAWN AT ITS TRUE SIZE AND PLACE (its margins) INSIDE A FAINT DOTTED WINDOW, AT ITS OWN PLACE IN THE ORDER */
+var q = it.p, bx = looseBox(q), fx = sw / V0.w, fy = sh / V0.h, cl = bx.l * fx, ct = bx.t * fy, cw = Math.max(8, (bx.r - bx.l) * fx), ch = Math.max(8, (bx.b - bx.t) * fy);
+h += '<div class="bd-of-under is-card" data-stack="p:' + q.id + '">';
+h += '<div class="bd-of-cap is-page' + (U.p === q.id && !U.pop ? " is-on" : "") + (hidden(q.id) ? " is-hid" : "") + '" data-drag="page" data-pg="' + q.id + '" style="margin-left:' + (-sw) + 'px">' + eyeBtn(q.id) + "<span>" + esc(nameOf(q)) + "</span></div>";
+h += '<div class="bd-of-u' + (hidden(q.id) ? " is-hid" : "") + '" data-drag="page" data-pg="' + q.id + '" style="width:' + sw.toFixed(1) + "px;height:" + sh.toFixed(1) + 'px"><div class="bd-of-ub' + (U.p === q.id ? " is-sel" : "") + '" style="left:' + cl.toFixed(1) + "px;top:" + ct.toFixed(1) + "px;width:" + cw.toFixed(1) + "px;height:" + ch.toFixed(1) + 'px">' + pageTag(q) + "</div></div>";
+h += "</div>";
+return;
+}
+var k = it.k;
 var g = schem(geo(k)), left = LX + g.rect.l * m, w = (g.rect.r - g.rect.l) * m, hh = (g.rect.b - g.rect.t) * m;
 /* THE PLACEMAT: THE TWO WINDOWS THE SHEET CAN LIE ON (side by side for a sheet that spreads sideways, one above the other for a stacked one); THE SHEET LIES ON IT AT ITS TRUE PLACE */
 var mt = g.mat, off = Math.max(0, (g.rect.t - mt.t) * m);
-h += '<div class="bd-of-row' + (U.k === k.id && skOn() ? " is-sel" : "") + (hidden(k.id) ? " is-hid" : "") + '" data-sheet="' + k.id + '">';
+h += '<div class="bd-of-row' + (U.k === k.id && skOn() ? " is-sel" : "") + (hidden(k.id) ? " is-hid" : "") + '" data-sheet="' + k.id + '" data-stack="k:' + k.id + '">';
 var kon = !U.pop && (U.k === k.id && skOn() || (k.pages || []).indexOf(U.p) > -1 || (k.pages || []).indexOf((page(U.p) || {}).parent) > -1);
 h += '<div class="bd-of-cap' + (kon ? " is-on" : "") + (hidden(k.id) ? " is-hid" : "") + '" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + (LX - sw) + 'px">' + eyeBtn(k.id) + "<span>" + esc(k.name || "Sheet") + "</span></div>";
 h += '<div class="bd-of-hold"><div class="bd-of-mat" aria-hidden="true" style="left:' + (LX + mt.l * m).toFixed(1) + "px;top:0;width:" + ((mt.r - mt.l) * m).toFixed(1) + "px;height:" + ((mt.b - mt.t) * m).toFixed(1) + 'px"></div><div class="bd-of-mini" data-drag="sheet" data-id="' + k.id + '" style="margin-left:' + left.toFixed(1) + "px;margin-top:" + off.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + Math.max(10, hh).toFixed(1) + "px;margin-bottom:" + Math.max(0, (mt.b - g.rect.b) * m).toFixed(1) + 'px">';
@@ -507,15 +556,7 @@ h += '<div class="bd-of-p' + (U.p === q.id && !skOn() ? " is-sel" : "") + (off ?
 h += "</div>";
 h += "</div></div>";
 });
-h += '<div class="bd-of-under" data-under="1">';
-/* A PAGE UNDERNEATH IS DRAWN AT ITS TRUE SIZE AND PLACE (its margins) INSIDE A FAINT DOTTED WINDOW: the most it could fill (Walid, 2 Dec) */
-var V0 = V();
-under().forEach(function (q) {
-var bx = looseBox(q), fx = sw / V0.w, fy = sh / V0.h, l = bx.l * fx, t = bx.t * fy, w = Math.max(8, (bx.r - bx.l) * fx), hh = Math.max(8, (bx.b - bx.t) * fy);
-/* ITS NAME SITS WHERE A SHEET'S NAME GOES (Walid, note 50), WITH THE SAME EYE */
-h += '<div class="bd-of-cap is-page' + (U.p === q.id && !U.pop ? " is-on" : "") + (hidden(q.id) ? " is-hid" : "") + '" data-drag="page" data-pg="' + q.id + '" style="margin-left:' + (-sw) + 'px">' + eyeBtn(q.id) + "<span>" + esc(nameOf(q)) + "</span></div>";
-h += '<div class="bd-of-u' + (hidden(q.id) ? " is-hid" : "") + '" data-drag="page" data-pg="' + q.id + '" style="width:' + sw.toFixed(1) + "px;height:" + sh.toFixed(1) + 'px"><div class="bd-of-ub' + (U.p === q.id ? " is-sel" : "") + '" style="left:' + l.toFixed(1) + "px;top:" + t.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + hh.toFixed(1) + 'px">' + pageTag(q) + "</div></div>";
-});
+h += '<div class="bd-of-under is-end" data-under="1">';
 return h + "</div>";
 }
 
@@ -1046,8 +1087,11 @@ var RP_T = null;
 /* THE STACK OF PAPER FROM THE TOP (Walid, 1 Dec): every sheet, and right under it the posts stack of each blog that lies on it (nothing ever comes between a blog and its posts), then the pages underneath in order (a blog underneath followed by its posts) */
 function paperItems() {
 var out = [], hasP = function (q) { return q && isBlog(q) && posts(q.id).length; };
-K().forEach(function (k, i) { out.push({ k: i }); (k.pages || []).forEach(function (id) { var q = page(id); if (hasP(q)) out.push({ st: { q: q } }); }); });
-under().forEach(function (q) { out.push({ pg: q }); if (hasP(q)) out.push({ st: { q: q } }); });
+var ks = K();
+E.stackList().forEach(function (it) {
+if (it.k) { out.push({ k: ks.indexOf(it.k) }); (it.k.pages || []).forEach(function (id) { var q = page(id); if (hasP(q)) out.push({ st: { q: q } }); }); }
+else { out.push({ pg: it.p }); if (hasP(it.p)) out.push({ st: { q: it.p } }); }
+});
 return out;
 }
 function guides(box, a) {
@@ -2339,7 +2383,7 @@ var fr = $("bd-of-prev"); if (fr) fr.bdFor = "";
 note("Cover saved · the site opens on " + nameOf(page(hid)) + (ph ? " (phone)" : ""), false);
 draw();
 },
-view: function (v) { var was = U.homev; U.homev = false; U.homeEdit = false; if (was) { heads(); var fr0 = $("bd-of-prev"); if (fr0) fr0.bdFor = ""; } U.tab = U.tab === "site" ? "site" : ""; animTo({ explode: 0, flat: 100, isolate: 200, window: 300 }[v]); },
+view: function (v) { var was = U.homev; U.homev = false; U.homeEdit = false; if (was) { heads(); var fr0 = $("bd-of-prev"); if (fr0) fr0.bdFor = ""; } U.tab = U.tab === "site" ? "site" : ""; animTo({ explode: 0, flat: 100, isolate: 100, window: 300 }[v]); },
 device: function (v) { U.device = v; U.say = ""; keepUI(); draw(); },
 tab: function (v) { U.tab = U.tab === v ? "" : v; U.confirm = ""; U.say = ""; draw(); },
 fontopen: function (v) { U.fontOpen = U.fontOpen === v ? "" : v; loadFonts(); drawBar(); },
@@ -2769,7 +2813,7 @@ var f = DO[b.getAttribute("data-do")];
 if (!f && /^bs\./.test(b.getAttribute("data-do"))) { var bp = b.getAttribute("data-do"); f = function (v) { change(function () { setPath(bp, v); }); }; }
 if (f) f(b.getAttribute("data-v"));
 /* Walid: a sheet goes to Flat, a page (or its posts / books) to Isolate; Explode stays */
-if (f && b.closest(".bd-of-ptag") && /^(sheet|page|posts|books|under)$/.test(b.getAttribute("data-do")) && stNow() !== "explode") { var want = b.getAttribute("data-do") === "sheet" ? "flat" : "isolate"; if (stNow() !== want) { stGo(want); heads(); } }
+if (f && b.closest(".bd-of-ptag") && /^(sheet|page|posts|books|under)$/.test(b.getAttribute("data-do")) && stNow() !== "explode") { var want = "flat"; if (stNow() !== want) { stGo(want); heads(); } }
 });
 document.addEventListener("mousedown", function (ev) { if (ev.target.closest("[data-cmd], [data-do=link]")) ev.preventDefault(); });
 
@@ -2995,7 +3039,7 @@ if (dEl && !ev.target.closest("[data-do]")) DRAG = { type: dEl.getAttribute("dat
 function target(ev) {
 var el = document.elementFromPoint(ev.clientX, ev.clientY);
 if (!el) return {};
-return { pg: el.closest(".bd-of-list [data-pg]"), row: el.closest(".bd-of-list [data-sheet]"), under: el.closest("[data-under]"), u: el.closest(".bd-of-u[data-pg]") };
+return { pg: el.closest(".bd-of-list [data-pg]"), row: el.closest(".bd-of-list [data-sheet]"), under: el.closest("[data-under]"), u: el.closest(".bd-of-u[data-pg]"), mini: el.closest(".bd-of-mini") };
 }
 document.addEventListener("pointermove", function (ev) {
 if (!DRAG) return;
@@ -3077,18 +3121,18 @@ DRAG.ghost.style.left = ev.clientX + "px";
 DRAG.ghost.style.top = ev.clientY + "px";
 document.querySelectorAll(".is-drop").forEach(function (n) { n.classList.remove("is-drop"); });
 document.querySelectorAll(".bd-of-mini, .bd-of-u").forEach(function (n) { n.classList.remove("is-drop-l", "is-drop-r", "is-drop-t", "is-drop-b"); });
-document.querySelectorAll(".is-drop-a, .is-drop-b2").forEach(function (n) { n.classList.remove("is-drop-a", "is-drop-b2"); });
+document.querySelectorAll(".is-drop-a, .is-drop-b2, .is-stk-t, .is-stk-b").forEach(function (n) { n.classList.remove("is-drop-a", "is-drop-b2", "is-stk-t", "is-stk-b"); });
 if (DRAG.type === "el") { var wt = wireTarget(ev, DRAG.id); if (wt) wt.n.classList.add(wt.ref ? (wt.after ? "is-drop-a" : "is-drop-b2") : "is-drop"); return; }
 var t = target(ev);
 if (DRAG.type === "page") {
 var tk = t.row && sheet(t.row.getAttribute("data-sheet")), mini = t.row && t.row.querySelector(".bd-of-mini");
+var sa = stackAt(ev);
 if (tk && t.pg && t.pg.getAttribute("data-pg") !== DRAG.id && tk !== sheetOf(DRAG.id) && tk.pages.length >= 2) t.pg.classList.add("is-drop");
-else if (tk && mini) mini.classList.add("is-drop-" + sideOf(ev, mini));
-else if (t.u && t.u.getAttribute("data-pg") !== DRAG.id) { var ru = t.u.getBoundingClientRect(); t.u.classList.add(ev.clientY < ru.top + ru.height / 2 ? "is-drop-t" : "is-drop-b"); }
-else if (t.under) t.under.classList.add("is-drop");
+else if (tk && mini && (t.mini || tk === sheetOf(DRAG.id))) mini.classList.add("is-drop-" + sideOf(ev, mini));
+else if (sa && sa.end) sa.n.classList.add("is-drop");
+else if (sa && sa.key !== "p:" + DRAG.id) sa.n.classList.add(sa.after ? "is-stk-b" : "is-stk-t");
 } else if (bleedTo(ev, DRAG)) { var bc = document.querySelector('.bd-of-bcol[data-bleed="' + bleedTo(ev, DRAG) + '"]'); if (bc) bc.classList.add("is-drop"); }
-else if (t.row && t.row.getAttribute("data-sheet") !== DRAG.id) t.row.classList.add("is-drop");
-else if (t.under) t.under.classList.add("is-drop");
+else { var sb = stackAt(ev); if (sb && sb.end) sb.n.classList.add("is-drop"); else if (sb && sb.key !== "k:" + DRAG.id) sb.n.classList.add(sb.after ? "is-stk-b" : "is-stk-t"); }
 });
 /* A SHEET DRAGGED SIDEWAYS BY MORE THAN HALF A TILE GOES TO THAT SIDE COLUMN */
 function bleedTo(ev, d) {
@@ -3151,24 +3195,12 @@ var t = target(ev);
 if (d.type === "page") {
 var tk = t.row && sheet(t.row.getAttribute("data-sheet")), mini = t.row && t.row.querySelector(".bd-of-mini");
 if (tk && t.pg && t.pg.getAttribute("data-pg") !== d.id && tk !== sheetOf(d.id) && tk.pages.length >= 2) change(function () { swapInto(d.id, tk, t.pg.getAttribute("data-pg")); }, true);
-else if (tk && mini) { E.snap(); if (placeSide(d.id, tk, sideOf(ev, mini))) E.changed(); else E.doUndo(); }
-/* PAGES UNDERNEATH LIE ONE ABOVE THE OTHER: dropped on the top half of one = above it, on the bottom half = below it (a page from a sheet comes off it first) */
-else if (t.u && t.u.getAttribute("data-pg") !== d.id) { var ru2 = t.u.getBoundingClientRect(), tid = t.u.getAttribute("data-pg"), below = ev.clientY > ru2.top + ru2.height / 2; change(function () { if (sheetOf(d.id)) offSheets(d.id); var o = P().order, i = o.indexOf(d.id); if (i > -1) o.splice(i, 1); var j = o.indexOf(tid); o.splice(j + (below ? 1 : 0), 0, d.id); }, true); say(nameOf(page(d.id)) + " now lies " + (below ? "below " : "above ") + nameOf(page(tid))); }
-else if (t.under && sheetOf(d.id)) { change(function () { offSheets(d.id); }, true); say(nameOf(page(d.id)) + " now lies underneath"); }
+else if (tk && mini && (t.mini || tk === sheetOf(d.id))) { E.snap(); if (placeSide(d.id, tk, sideOf(ev, mini))) E.changed(); else E.doUndo(); }
+/* ANYWHERE ELSE IN THE ORDER: above or below a sheet or a card, or at the bottom (a page from a sheet comes off it first) */
+else { var sa = stackAt(ev); if (sa && (sa.end || sa.key !== "p:" + d.id)) stackMove("p:" + d.id, sa); }
 pick(d.id);
 } else if (bleedTo(ev, d)) { bleed(sheet(d.id), bleedTo(ev, d)); } else {
-var all = site().sheets, from = all.indexOf(sheet(d.id)), to = -1;
-if (t.row) { to = all.indexOf(sheet(t.row.getAttribute("data-sheet"))); var r = t.row.getBoundingClientRect(); if (ev.clientY > r.top + r.height / 2) to++; }
-else if (t.under) to = all.length;
-if (to > -1 && from > -1) {
-var mv = all.slice(), k2 = mv.splice(from, 1)[0];
-if (to > from) to--;
-mv.splice(to, 0, k2);
-/* THE ENGINE KEEPS A SHEET WITH A PINNED PAGE ON TOP OF THE STACK (sheetPinOrder): AN ORDER IT WOULD UNDO IS NOT WRITTEN */
-var low = mv.filter(function (k) { return !k.pin; })[0], bad = low && mv.slice(mv.indexOf(low)).filter(function (k) { return k.pin; })[0];
-if (bad) say((bad.name || "Sheet") + " always lies on top");
-else if (mv.some(function (k, i) { return k !== all[i]; })) change(function () { all.splice.apply(all, [0, all.length].concat(mv)); say((k2.name || "Sheet") + " is now sheet " + (to + 1) + " from the top"); }, true);
-}
+var sb = stackAt(ev); if (sb && (sb.end || sb.key !== "k:" + d.id)) stackMove("k:" + d.id, sb);
 }
 draw();
 }

@@ -384,6 +384,33 @@ box-shadow: 0 -3px 0 0 var(--of-red);
 .bd-of-u.is-drop-b {
 box-shadow: 0 3px 0 0 var(--of-red);
 }
+/* ONE ORDER (Walid, 5 Dec): a card lies at its own place among the sheets; a drop above or below a sheet or a card shows a line on that side */
+.bd-of-under.is-card {
+min-height: 0;
+padding-bottom: 16px;
+}
+.bd-of-under.is-end {
+min-height: 70px;
+}
+.bd-of-list [data-stack].is-stk-t::before,
+.bd-of-list [data-stack].is-stk-b::after {
+content: "";
+position: absolute;
+left: 0;
+right: 0;
+height: 3px;
+background: var(--of-red);
+pointer-events: none;
+}
+.bd-of-list [data-stack].is-stk-t::before {
+top: -9px;
+}
+.bd-of-list [data-stack].is-stk-b::after {
+bottom: -9px;
+}
+.bd-of-under.is-card.is-stk-b::after {
+bottom: 6px;
+}
 /* WHAT CAN BE DRAGGED IS NEVER SELECTED AS TEXT OR HELD FOR A CALLOUT (iPad long press) */
 .bd-of-cap,
 .bd-of-mini,

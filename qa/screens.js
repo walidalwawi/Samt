@@ -62,7 +62,7 @@ const siteOn=p=>p.evaluate(()=>{if(document.querySelector('.bd-of-site.is-on'))r
 const STATES=[
 {id:'explode',go:view('explode')},
 {id:'flat',go:view('flat')},
-{id:'isolate',go:view('isolate')},
+
 {id:'window editing',go:view('win-edit')},
 {id:'window looking',go:view('win-view')},
 {id:'cover',go:view('cover-view')},
