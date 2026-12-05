@@ -651,8 +651,8 @@
     "id": "glg17d2m",
     "name": "Reading",
     "pages": [
-     "fji5ongj",
-     "b2lr3tkr"
+     "b2lr3tkr",
+     "fji5ongj"
     ],
     "restPage": "",
     "edge": "top",
@@ -660,7 +660,7 @@
     "rest": "still",
     "peek": 200,
     "peekM": 52,
-    "axis": "y",
+    "axis": "x",
     "covers": "all",
     "coverPages": [
      "56ud3gky"
@@ -696,11 +696,12 @@
     "pin": "",
     "vcM": "",
     "vrM": 1,
-    "mainM": "fji5ongj",
+    "mainM": "",
     "axisM": "x",
     "rim": {
      "sides": "trbl"
-    }
+    },
+    "revM": false
    }
   ],
   "editor": {
@@ -834,7 +835,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -844,19 +845,24 @@
    "gap": "5"
   },
   "backdrop": "#dbe6f3",
-  "titleAt": "top"
+  "titleAt": "top",
+  "stack": [
+   "k:menu",
+   "p:co7ol2c0",
+   "k:glg17d2m"
+  ]
  },
  "order": [
   "56ud3gky",
   "aj2hm4y8",
   "fji5ongj",
+  "co7ol2c0",
   "ipk7ns57",
   "k2b6e868",
   "ap7jj2t4",
   "1bp9xrs5",
   "b2lr3tkr",
-  "nsye72w3",
-  "co7ol2c0"
+  "nsye72w3"
  ],
  "pages": {
   "fji5ongj": {
