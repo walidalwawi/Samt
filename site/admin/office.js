@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FF6D00";
+var OF_BUILD = "#AA00FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1510,13 +1510,14 @@ function menuFields() {
 var m = (site().menus || [])[menuIdx()];
 if (!m) return "";
 var items = m.items || [], sel = U.mi || "";
-var lab = function (x) { var q = x.type === "page" ? page(x.page) : null; return esc(x.label || (q ? nameOf(q) : x.type === "heading" ? "Heading" : x.url || "Link")); };
-var off = P().order.map(page).filter(function (q) { return q && q.kind !== "pin" && !q.parent && !isFrame(q) && !items.some(function (x) { return x.type === "page" && x.page === q.id; }); });
+var lab = function (x) { var q = x.type === "page" ? page(x.page) : null; return esc(x.label || (q ? q.title || nameOf(q) : x.type === "heading" ? "Heading" : x.url || "Link")); };
+/* EVERY PAGE CAN BE A LINK (Walid, 5 Dec: "I can't get Fish in the menu"): only the page that holds the links itself is left out; a page with nothing but a back link (Fish Bird) used to be left out too, so once switched off it could not come back */
+var off = P().order.map(page).filter(function (q) { return q && q.kind !== "pin" && !q.parent && !(q.els || []).some(function (e) { return e.type === "sheetmenu"; }) && !items.some(function (x) { return x.type === "page" && x.page === q.id; }); });
 /* ONE TAP (Walid, 2 Dec): a page's chip switches it in or out of the links at once (filled = shown); the small pen beside a shown link opens its words and order */
 var h = F("Page links", chips(items.map(function (x, n) {
 var pg = x.type === "page";
 return '<span class="bd-of-mchip' + (sel === "i:" + n ? " is-edit" : "") + '"><button class="bd-of-chip is-on" data-do="' + (pg ? "mtog" : "mitem") + '" data-v="i:' + n + '">' + lab(x) + '</button><button class="bd-of-mpen" data-do="mitem" data-v="i:' + n + '" aria-label="Words and order" title="Words and order">' + MS("edit") + "</button></span>";
-}).join("") + off.map(function (q) { return '<button class="bd-of-chip is-quiet is-off" data-do="mtog" data-v="p:' + q.id + '">' + esc(nameOf(q)) + "</button>"; }).join("")));
+}).join("") + off.map(function (q) { return '<button class="bd-of-chip is-quiet is-off" data-do="mtog" data-v="p:' + q.id + '">' + esc(q.title || nameOf(q)) + "</button>"; }).join("")));
 var n = /^i:/.test(sel) ? +sel.slice(2) : -1, it = items[n];
 if (it) {
 if (it.type === "link") h += F("Address", txt("mitem.url", it.url || "", "https://"));

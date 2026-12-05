@@ -6159,8 +6159,9 @@ box-shadow: none;
 -webkit-backdrop-filter: none;
 backdrop-filter: none;
 }
+/* THE PANEL IS THE PAPER (Walid, 5 Dec: "don't let the tool bar ever have this gap above the Live tools, it is all connected"): since v143 the panel is one piece, so on a phone it keeps its own ground down to the foot however short its tools are. Still nothing behind the tools as a whole: only the two pinches are see-through */
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-panel {
-background: none;
+background: var(--of-st);
 }
 html.is-th-draw body .bd-of-app .bd-of-tools > .bd-of-grab {
 padding-left: 16px;
