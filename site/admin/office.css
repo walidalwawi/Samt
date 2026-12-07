@@ -5708,7 +5708,8 @@ white-space: nowrap;
 text-overflow: ellipsis;
 }
 /* DARK (Walid, 4 Dec: "dark mode the office, and in light mode make the tool bar blue not black"). The office follows the device: light by day, dark when the device is dark. Only tokens change. --of-k is the ink as three numbers and --of-w the paper, for every wash and hairline written as rgba(). The tools sticker is blue on the light office and black on the dark one */
-@media (prefers-color-scheme: dark) {
+/* THE OFFICE IS ALWAYS DARK (Walid, 7 Dec): these tokens no longer wait for prefers-color-scheme */
+@media all {
 :root,
 html.is-th-draw {
 color-scheme: dark;
