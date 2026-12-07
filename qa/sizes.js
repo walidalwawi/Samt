@@ -27,7 +27,7 @@ await p.goto('http://localhost:'+srv.address().port+'/office');await p.waitForSe
 console.log('SIZES · /office · '+SITE);
 const W=ms=>p.waitForTimeout(ms);
 const clk=(sel,i)=>p.evaluate(([sel,i])=>{const e=[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length)[i||0];if(!e)return false;e.click();return true;},[sel,i]);
-const pick=id=>p.evaluate(id=>{const n=document.querySelector('.bd-of-list .bd-of-p[data-pg="'+id+'"]');if(!n)return false;const r=n.getBoundingClientRect(),o={bubbles:true,clientX:r.left+6,clientY:r.top+6,pointerId:1};n.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));return true;},id);
+const pick=id=>p.evaluate(id=>{const n=document.querySelector('.bd-of-list [data-pg="'+id+'"]');if(!n)return false;const r=n.getBoundingClientRect(),o={bubbles:true,clientX:r.left+6,clientY:r.top+6,pointerId:1};n.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));return true;},id);
 const sizes=()=>p.evaluate(()=>window.bdOfSizes());
 let pulls=0,moved=0;
 const pull=async(what,h,jump)=>{const at=await p.evaluate(h=>{const e=[...document.querySelectorAll('#bd-of-map [data-h="'+h+'"]')].filter(e=>e.getClientRects().length)[0];if(!e)return null;const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];},h);if(!at)return;

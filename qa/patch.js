@@ -33,13 +33,13 @@ const snap=async()=>{await p.evaluate(()=>{try{document.getElementById('bd-of-pr
 const same=(a,b)=>{if(a.length!==b.length)return a.length+' parts ≠ '+b.length;for(let i=0;i<a.length;i++)for(let k=0;k<a[i].length;k++){const x=a[i][k],y=b[i][k];if(typeof x==='number'?Math.abs(x-y)>Math.max(6,Math.abs(x)*0.004):x!==y)return a[i][0].slice(0,40)+' · '+x+' ≠ '+y;}return '';};
 await p.evaluate(()=>{window.__loads=0;new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.tagName==='IFRAME')window.__loads++;}))).observe(document.getElementById('bd-of-win'),{childList:true});});
 const loads=()=>p.evaluate(()=>window.__loads);
-const pages=await p.evaluate(()=>{const a=[];document.querySelectorAll('.bd-of-list .bd-of-p[data-pg]').forEach(n=>a.push(n.getAttribute('data-pg')));return [...new Set(a)];});
+const pages=await p.evaluate(()=>{const a=[];document.querySelectorAll('.bd-of-list [data-pg]').forEach(n=>a.push(n.getAttribute('data-pg')));return [...new Set(a)];});
 let did=0;
 const step=async(pg,name,fn,full)=>{const l0=await loads();const ok=await fn();if(!ok)return;did++;await W(full?3200:1300);const l1=await loads();
 if(!full&&l1>l0)fail('P1',pg+' · '+name+' loaded the page again · '+await p.evaluate(()=>window.bdOfWhy()));if(full&&l1===l0)fail('P3',pg+' · '+name+' did not load the page again');
 const a=await snap();await p.evaluate(()=>window.bdOfFull());await W(2600);const d=same(a,await snap());if(d)fail(full?'P3':'P2',pg+' · '+name+' · '+d);};
 for(const id of pages.slice(0,6)){
-await p.evaluate(id=>{const n=document.querySelector('.bd-of-list .bd-of-p[data-pg="'+id+'"]');const r=n.getBoundingClientRect(),o={bubbles:true,clientX:r.left+6,clientY:r.top+6,pointerId:1};n.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));},id);
+await p.evaluate(id=>{const n=document.querySelector('.bd-of-list [data-pg="'+id+'"]');const r=n.getBoundingClientRect(),o={bubbles:true,clientX:r.left+6,clientY:r.top+6,pointerId:1};n.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));},id);
 await W(500);await clk('[data-do=st][data-v="win-edit"]');await W(2600);
 const pg=await p.evaluate(()=>document.getElementById('bd-of-gname').textContent||'page');
 if(!await p.evaluate(()=>{const f=document.getElementById('bd-of-prev');try{return !!f.contentDocument.getElementById('bd-ly');}catch(e){return false;}}))continue;

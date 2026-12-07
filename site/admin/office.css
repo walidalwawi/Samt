@@ -6226,3 +6226,255 @@ border-radius: var(--of-sr);
 html.is-th-draw .bd-of-tools > .bd-of-panel {
 border-radius: var(--of-sr) var(--of-sr) 0 0;
 }
+/* THE LAYERS TREE (Walid's paper artifact, 7 Dec): the left column is one near-black panel like the tools. + Sheet · + Page head it; under them one row each for the site, every sheet (a grip moves it) with its pages on a tree line, a blog's Posts hung from the blog, every card. The chosen row has a white line round it. It took the place of the drawn timeline: every older .bd-of-side rule below this section's selectors is overridden here */
+html body .bd-of-app > .bd-of-side {
+display: flex;
+flex-direction: column;
+min-height: 0;
+padding: 16px 0 16px 16px;
+--of-dx: 0px;
+}
+html body .bd-of-app {
+--of-sidew: clamp(232px, 21vw, 280px);
+}
+html body .bd-of-app .bd-of-side > .bd-of-trh {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 8px;
+flex: none;
+padding: 8px;
+border-radius: 20px 20px 0 0;
+background: #131316;
+}
+html body .bd-of-app .bd-of-trn {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+height: var(--of-ctl);
+padding: 0 8px;
+border: 0;
+border-radius: 8px;
+background: rgba(255, 255, 255, 0.08);
+color: #a9a9ae;
+font: 500 11px/1 "JetBrains Mono", ui-monospace, monospace;
+letter-spacing: 0.14em;
+text-transform: uppercase;
+white-space: nowrap;
+}
+html body .bd-of-app .bd-of-side > .bd-of-list.bd-of-tr {
+position: relative;
+display: flex;
+flex: 1 1 auto;
+flex-direction: column;
+gap: 4px;
+width: auto;
+min-height: 0;
+max-height: none;
+margin: 0;
+padding: 0 8px 12px;
+overflow-x: hidden;
+overflow-y: auto;
+overscroll-behavior: contain;
+border-radius: 0 0 20px 20px;
+background: #131316 !important;
+}
+html body .bd-of-app .bd-of-trk {
+position: relative;
+display: flex;
+flex-direction: column;
+gap: 2px;
+}
+html body .bd-of-app .bd-of-trr {
+position: relative;
+display: flex;
+align-items: center;
+gap: 8px;
+flex: none;
+width: auto;
+min-height: calc(var(--of-ctl) + 4px);
+margin: 0;
+padding: 0 8px 0 10px;
+border: 0;
+border-radius: 8px;
+background: rgba(255, 255, 255, 0.07);
+color: #f4f2ec;
+font: 400 14px/20px Inter, system-ui, sans-serif;
+text-align: left;
+cursor: pointer;
+touch-action: pan-y;
+user-select: none;
+-webkit-user-select: none;
+}
+html body .bd-of-app .bd-of-trr.is-on {
+box-shadow: inset 0 0 0 1.5px #f4f2ec;
+}
+html body .bd-of-app .bd-of-trr > span {
+flex: 1 1 auto;
+min-width: 0;
+overflow: hidden;
+white-space: nowrap;
+text-overflow: ellipsis;
+}
+html body .bd-of-app .bd-of-trr.is-hid > span {
+opacity: 0.45;
+text-decoration: line-through;
+}
+html body .bd-of-app .bd-of-trd {
+flex: none;
+width: 5px;
+height: 5px;
+border-radius: 1.5px;
+background: #8f8cff;
+}
+html body .bd-of-app .bd-of-trr.is-site .bd-of-trd {
+background: #f4f2ec;
+}
+html body .bd-of-app .bd-of-trr.is-card .bd-of-trd {
+background: #f0a35e;
+}
+html body .bd-of-app .bd-of-trr.is-posts .bd-of-trd {
+background: #6fd3a5;
+}
+/* a sheet's pages hang from it on a tree line; Posts hang one step further in, from the blog page */
+html body .bd-of-app .bd-of-trr.is-page,
+html body .bd-of-app .bd-of-trr.is-posts.is-ofcard {
+margin-left: 26px;
+min-height: var(--of-ctl);
+}
+html body .bd-of-app .bd-of-trr.is-posts {
+margin-left: 52px;
+min-height: var(--of-ctl);
+}
+html body .bd-of-app .bd-of-trr.is-page::before,
+html body .bd-of-app .bd-of-trr.is-posts::before {
+content: "";
+position: absolute;
+left: -14px;
+top: -3px;
+bottom: 50%;
+width: 9px;
+border-left: 1px solid rgba(255, 255, 255, 0.28);
+border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+pointer-events: none;
+}
+html body .bd-of-app .bd-of-trr.is-page:not(.is-last)::after {
+content: "";
+position: absolute;
+left: -14px;
+top: 50%;
+bottom: -3px;
+border-left: 1px solid rgba(255, 255, 255, 0.28);
+pointer-events: none;
+}
+html body .bd-of-app .bd-of-trr > small {
+flex: none;
+color: #8b8b90;
+font: 400 10px/1 "JetBrains Mono", ui-monospace, monospace;
+letter-spacing: 0.1em;
+}
+html body .bd-of-app .bd-of-trc {
+flex: none;
+height: 20px;
+padding: 0 6px;
+border: 0;
+border-radius: 5px;
+background: rgba(255, 255, 255, 0.08);
+color: #a9a9ae;
+font: 400 9px/20px "JetBrains Mono", ui-monospace, monospace;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+white-space: nowrap;
+}
+html body .bd-of-app .bd-of-trc.is-on {
+background: #f4f2ec;
+color: #131316;
+}
+html body .bd-of-app .bd-of-trpin {
+flex: none;
+color: #8b8b90;
+font-size: 14px;
+line-height: 1;
+}
+html body .bd-of-app .bd-of-trpin .material-symbols-outlined,
+html body .bd-of-app .bd-of-trg .material-symbols-outlined {
+font-size: inherit;
+}
+html body .bd-of-app .bd-of-trg {
+flex: none;
+color: #6d6d73;
+font-size: 16px;
+line-height: 1;
+cursor: grab;
+}
+html body .bd-of-app .bd-of-tr .bd-of-eyeb {
+flex: none;
+width: 24px;
+height: 24px;
+margin: 0;
+color: #6d6d73;
+font-size: 15px;
+}
+html body .bd-of-app .bd-of-tr .bd-of-eyeb::after {
+inset: -6px -2px;
+}
+html body .bd-of-app .bd-of-tr .bd-of-eyeb.is-off {
+color: #f4f2ec;
+}
+html body .bd-of-app .bd-of-tr > .bd-of-under.is-end {
+flex: 1 0 28px;
+width: auto;
+min-height: 28px;
+margin: 0;
+border: 0;
+border-radius: 8px;
+background: none;
+}
+html body .bd-of-app .bd-of-tr > .bd-of-under.is-end.is-drop {
+background: rgba(255, 255, 255, 0.07);
+}
+/* where a dragged row will land: a white line above or below; a page that will change places with another: that row filled */
+html body .bd-of-app .bd-of-tr [data-stack].is-stk-t::before,
+html body .bd-of-app .bd-of-tr [data-stack].is-stk-b::after,
+html body .bd-of-app .bd-of-tr .bd-of-trr.is-stk-t::before,
+html body .bd-of-app .bd-of-tr .bd-of-trr.is-stk-b::after {
+content: "";
+position: absolute;
+left: 0;
+right: 0;
+top: auto;
+bottom: auto;
+width: auto;
+height: 2px;
+border: 0;
+border-radius: 1px;
+background: #f4f2ec;
+z-index: 3;
+}
+html body .bd-of-app .bd-of-tr [data-stack].is-stk-t::before,
+html body .bd-of-app .bd-of-tr .bd-of-trr.is-stk-t::before {
+top: -3px;
+}
+html body .bd-of-app .bd-of-tr [data-stack].is-stk-b::after,
+html body .bd-of-app .bd-of-tr .bd-of-trr.is-stk-b::after {
+bottom: -3px;
+}
+html body .bd-of-app .bd-of-tr .bd-of-trr.is-drop {
+background: rgba(255, 255, 255, 0.22);
+}
+@media (max-width: 600px) {
+html body .bd-of-app > .bd-of-side {
+padding: 0 6px 8px;
+}
+html body .bd-of-app.is-tl .bd-of-side > .bd-of-list.bd-of-tr {
+max-height: 62vh;
+overflow-x: hidden;
+}
+html body .bd-of-app .bd-of-trr {
+min-height: calc(var(--of-ctl) + 8px);
+}
+html body .bd-of-app .bd-of-trr.is-page,
+html body .bd-of-app .bd-of-trr.is-posts {
+min-height: calc(var(--of-ctl) + 4px);
+}
+}
