@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#D50000";
+var OF_BUILD = "#00C853";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -323,9 +323,10 @@ if (sw) put(sw, true ? "" : (window.BD_SITES || []).filter(function (x) { return
 }
 /* THE VIEW BAR (Walid's artifact, 1 Dec): ONE MAT OF SEVEN STOPS — Explode · Flat · Isolate · Window · eye · Cover · pen — ONE FILL BEHIND THEM AND A SMALL TRIANGLE ON A FAINT RULER BELOW. RED = EDITING, BLUE = LOOKING. THE FILL STRETCHES OVER THE EYE (looking at the window) AND OVER THE PEN (editing the cover); DRAGGING THE TRIANGLE OR THE FILL SCRUBS THROUGH ALL SEVEN, ITS SIZE AND COLOUR BLENDING AS IT GOES */
 /* NO ISOLATE (Walid, 5 Dec: "remove the isolate view, flat is enough"): six stops. The ruler inside still runs 0 Explode · 100 Flat · 300 Window, so the stretch from Flat to Window is one stop long on the bar (fOfR / rOfF) and the map only passes through the old isolated drawing on its way */
-var VST = ["explode", "flat", "win-edit", "win-view", "cover-view", "cover-edit"];
-function fOfR(R) { return R <= 100 ? R / 100 : 1 + (R - 100) / 200; }
-function rOfF(f) { return f <= 1 ? f * 100 : 100 + (f - 1) * 200; }
+/* ISOLATE IS BACK (Walid, 7 Dec, with the paper artifact): seven stops again, one per hundred of the ruler up to Window. It sits between Flat and Window because the map zooms through it on the way, and because the eye must touch both Window and Cover */
+var VST = ["explode", "flat", "isolate", "win-edit", "win-view", "cover-view", "cover-edit"];
+function fOfR(R) { return R / 100; }
+function rOfF(f) { return f * 100; }
 var VSPAN = { "win-view": ["win-edit", "win-view"], "cover-view": ["win-view", "cover-view"], "cover-edit": ["cover-view", "cover-edit"] };
 var VRED = [224, 49, 43], VBLUE = [45, 107, 228], VDRAG = null;
 /* THE VIEW FILL TAKES THE OFFICE'S OWN EDITING / LOOKING COLOURS (--of-red / --of-look), SO A THEME THAT CHANGES THEM CHANGES IT TOO */
@@ -339,7 +340,7 @@ function solidHTML() { return '<div class="bd-of-seg is-icons bd-of-solid"><butt
 /* THE HEAD IS TWO PARTS, EACH REDRAWN ONLY WHEN IT CHANGES: the view bar (never rebuilt by a tap on the site, the timeline, the device or Refresh, so its fill never restarts), and the controls beside it */
 function viewsHTML() {
 return '<div class="bd-of-vseg" id="bd-of-vseg"><i class="bd-of-vpill" id="bd-of-vpill"></i><button class="is-ico bd-of-vtl" id="bd-of-vtl" data-do="tl" aria-label="Timeline" title="Timeline">' + MS("account_tree") + '</button><button class="is-ico bd-of-vadd" id="bd-of-vadd" data-do="addp" aria-label="Add to the page" title="Add">' + MS("add") + "</button>" +
-[["explode", "Explode", "layers"], ["flat", "Flat", "grid_view"], ["win-edit", "Window", "web_asset"]].map(function (x) { return '<button data-do="st" data-v="' + x[0] + '" aria-label="' + x[1] + '"><span class="bd-of-vi">' + MS(x[2]) + '</span><span class="bd-of-vl">' + x[1] + "</span></button>"; }).join("") +
+[["explode", "Explode", "layers"], ["flat", "Flat", "grid_view"], ["isolate", "Isolate", "center_focus_strong"], ["win-edit", "Window", "web_asset"]].map(function (x) { return '<button data-do="st" data-v="' + x[0] + '" aria-label="' + x[1] + '"><span class="bd-of-vi">' + MS(x[2]) + '</span><span class="bd-of-vl">' + x[1] + "</span></button>"; }).join("") +
 '<button class="is-ico is-join" data-do="st" data-v="win-view" aria-label="Look at the window" title="Look">' + EYE_SVG + "</button>" +
 '<button data-do="st" data-v="cover-view" aria-label="Cover">' + BOOK_SVG + '<span class="bd-of-vl">Cover</span></button>' +
 '<button class="is-ico is-join" data-do="st" data-v="cover-edit" aria-label="Choose the cover" title="Choose the cover">' + PEN_SVG + "</button>" +
@@ -353,7 +354,7 @@ return (U.homev && U.homeEdit ? '<div class="bd-of-seg bd-of-vsave"><button clas
 function stNow() {
 if (U.homev) return U.homeEdit ? "cover-edit" : "cover-view";
 if (U.r >= 300) return U.eye ? "win-view" : "win-edit";
-return U.r < 50 ? "explode" : U.r < 200 ? "flat" : "win-edit";
+return ["explode", "flat", "isolate", "win-edit"][Math.round(U.r / 100)];
 }
 function vbtn(s) { return document.querySelector('#bd-of-vseg [data-v="' + s + '"]'); }
 /* THE VIEW BAR IS MEASURED ONCE (when it is drawn, on resize), NOT ON EVERY FRAME OF A GLIDE */
@@ -394,7 +395,6 @@ var hd = $("bd-of-head"); if (hd) { hd.classList.toggle("is-fi", flatIso()); hd.
 }
 /* GO TO ONE OF THE SEVEN */
 function stGo(s, live) {
-if (s === "isolate") s = "flat";
 var cur = stNow();
 /* HALF WAY BETWEEN TWO VIEWS (after a drag) IS NOT "THERE": glide to the stop even when it rounds to the current view */
 var R0 = { explode: 0, flat: 100, isolate: 200, "win-edit": 300 }[s];
@@ -430,7 +430,7 @@ x = Math.max(p[0], Math.min(p[p.length - 1], x));
 var f = vfrac(x);
 VDRAG.f = f;
 $("bd-of-vpill").classList.add("is-drag"); $("bd-of-vtri").classList.add("is-drag");
-if (f <= 2) {
+if (f <= 3) {
 if (U.homev) { U.homev = false; U.homeEdit = false; var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; }
 ANIM++; ANIMATING = false; VTO = null; setR(Math.round(rOfF(f)));
 }
@@ -1223,7 +1223,8 @@ if (U.tab === "posts") return postsBar();
 if (U.tab === "blog") return blogBar();
 if (U.tab === "books") return booksBar();
 if (U.sk && !U.el && selK()) return sheetBar(selK());
-if (m === "window") return windowBar();
+/* A BLOCK CHOSEN ON THE MAP (Isolate) HAS ITS TOOLS TOO, as in Window */
+if (m === "window" || (U.el && page(U.p))) return windowBar();
 var p = page(U.p), k = selK();
 if (p) return p.parent ? postBar(p) : pageBar(p);
 if (k) return sheetBar(k);
@@ -2320,7 +2321,7 @@ var fr = $("bd-of-prev"); if (fr) fr.bdFor = "";
 note("Cover saved · the site opens on " + nameOf(page(hid)) + (ph ? " (phone)" : ""), false);
 draw();
 },
-view: function (v) { var was = U.homev; U.homev = false; U.homeEdit = false; if (was) { heads(); var fr0 = $("bd-of-prev"); if (fr0) fr0.bdFor = ""; } U.tab = U.tab === "site" ? "site" : ""; animTo({ explode: 0, flat: 100, isolate: 100, window: 300 }[v]); },
+view: function (v) { var was = U.homev; U.homev = false; U.homeEdit = false; if (was) { heads(); var fr0 = $("bd-of-prev"); if (fr0) fr0.bdFor = ""; } U.tab = U.tab === "site" ? "site" : ""; animTo({ explode: 0, flat: 100, isolate: 200, window: 300 }[v]); },
 device: function (v) { U.device = v; U.say = ""; keepUI(); draw(); },
 tab: function (v) { U.tab = U.tab === v ? "" : v; U.confirm = ""; U.say = ""; draw(); },
 fontopen: function (v) { U.fontOpen = U.fontOpen === v ? "" : v; loadFonts(); drawBar(); },
