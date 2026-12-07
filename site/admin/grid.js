@@ -4128,6 +4128,7 @@ var panesK = sheetPanes(k);
 /* A CARD KEEPS THE SITE'S BACKDROP BEHIND IT (WHAT A LOOSE PAGE LAY ON): THE WINDOW BEHIND ITS PAPER IS THAT COLOUR WHILE IT IS IN */
 var kun = k.card ? k.under || S.project.site.backdrop || "" : "";
 if (!phone && kun) out.push('.bd-ly-k[data-k="' + k.id + '"].is-st-open {\nbackground: ' + bgVal(kun) + ";\n}");
+var under = {};
 (phone && sheetRev(k) ? sheetPanes(k, true) : (k.pages || []).map(sheetPage).filter(Boolean)).forEach(function (q, qi, qa) {
 var st = sheetStrip(k);
 var sel = st && st.id === q.id ? '.bd-ly-k[data-k="' + k.id + '"] > .bd-ly-strip' : '.bd-ly-pane[data-page="' + q.id + '"] > .bd-ly-paper';
@@ -4135,17 +4136,21 @@ if (!st) {
 var pm = sheetPaperMargins(k, q, phone);
 var pa = sheetPinAbove(n, phone);
 var psd = sheetPaperSides(k, q, phone);
-var took = {}, under = [];
+var took = {};
 [["t", "top"], ["r", "right"], ["b", "bottom"], ["l", "left"]].forEach(function (x) {
 if (!pa[x[1]] || !psd[x[0]]) return;
 /* A CARD (A ONE-PAGE SHEET MADE FROM A LOOSE PAGE): A MARGIN IT HAS IS MEASURED FROM THE WINDOW'S EDGE, NEVER ADDED TO A PINNED STRIP */
 if (k.card && boxLen(boxVal(k.box || {}, "m" + x[0], phone), x[0]) != null) { took[x[1]] = pa[x[1]]; return; }
 pm[x[0]] = "calc(" + pinEdgeLen(x[1], pa[x[1]]) + " + " + pm[x[0]] + ")";
 took[x[1]] = pa[x[1]];
-/* A PIN PUSHES THE CONTENT, NOT THE PAPER (Walid, 8 Dec: "the green of the Library page should be full height"): the paper's colour runs on under the pinned page (drawn as a shadow of the paper as deep as the pin, so nothing on the paper moves) */
-var pl = pinEdgeLen(x[1], pa[x[1]]);
-under.push((x[0] === "l" ? "calc(-1 * " + pl + ")" : x[0] === "r" ? pl : "0") + " " + (x[0] === "t" ? "calc(-1 * " + pl + ")" : x[0] === "b" ? pl : "0") + " 0 0 " + paperEdgeColor(k));
+under[x[1]] = pinEdgeLen(x[1], pa[x[1]]);
 });
+/* A PIN PUSHES THE CONTENT, NOT THE PAPER (Walid, 8 Dec: "the green of the Library page should be full height"; then "all the flashing why"): the sheet's colour runs on under the pinned page as ONE layer of the sheet itself (.bd-ly-k::before, a band as deep as the pin on each pinned side), so it does not slide with a pane, scroll with a page or blink when the sheet changes page. Nothing on the paper moves */
+if (!under.done && (under.top || under.bottom || under.left || under.right)) {
+under.done = 1;
+var uc = paperEdgeColor(k), ug = "linear-gradient(" + uc + ", " + uc + ")";
+out.push('.bd-ly-k[data-k="' + k.id + '"]::before {\ncontent: "";\nposition: absolute;\ntop: 0;\nright: 0;\nbottom: 0;\nleft: 0;\npointer-events: none;\nbackground: ' + ["top", "bottom", "left", "right"].filter(function (sd) { return under[sd]; }).map(function (sd) { return ug + " " + sd + " / " + (sd === "top" || sd === "bottom" ? "100% " + under[sd] : under[sd] + " 100%") + " no-repeat"; }).join(", ") + ";\n}");
+}
 /* ON A PINNED SHEET THE SIDE MARGINS BELONG TO THE PANE (SO ITS HIT AREA IS THE PAPER, NO CLIP-PATH, AND THE BLUR STILL SEES WHAT LIES UNDER IT) */
 var kpin = sheetPin(k, phone);
 var hitPane = !!kpin && kpin !== String(q.id);
@@ -4153,7 +4158,7 @@ var hitPane = !!kpin && kpin !== String(q.id);
 var gP = sheetPinGeo(k, phone);
 if (gP && gP.x && gP.id === String(q.id)) pm[gP.key] = "min(" + pm[gP.key] + ", max(0px, calc(" + gP.wc + " - var(--k-pl, 0px))))";
 if (gP && gP.auto && hitPane && String(q.id) === gP.P[0]) pm.l = "calc(" + pm.l + " + " + gP.ext + ")";
-out.push(sel + " {\nmargin: " + pm.t + " " + (hitPane ? "0" : pm.r) + " 0 " + (hitPane ? "0" : pm.l) + ";\nmin-height: calc(100% - " + pm.t + " - " + pm.b + ");\nbox-shadow: " + (under.length ? (sheetLine(k, phone) === "none" ? "" : sheetLine(k, phone) + ", ") + under.join(", ") : sheetLine(k, phone)) + ";\n" + sheetJoinClip(k, qi, qa.length, phone) + sheetRadius(k, qi, qa.length, hitPane === false && !!kpin, phone) + "}");
+out.push(sel + " {\nmargin: " + pm.t + " " + (hitPane ? "0" : pm.r) + " 0 " + (hitPane ? "0" : pm.l) + ";\nmin-height: calc(100% - " + pm.t + " - " + pm.b + ");\nbox-shadow: " + sheetLine(k, phone) + ";\n" + sheetJoinClip(k, qi, qa.length, phone) + sheetRadius(k, qi, qa.length, hitPane === false && !!kpin, phone) + "}");
 var rp = rimPaperCSS(k, q, qi, qa.length, phone, sel);
 if (rp) out.push(rp);
 /* THE PHONE UNDOES WHAT THE DESKTOP RULE PUT ON THE PANE (samt Cover: side by side on desktop with About inset 15%, stacked on a phone — the desktop flex-basis made About 58px shorter on a phone, so the Menu strip slid up and showed only its last link) */
