@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#AA00FF";
+var OF_BUILD = "#FFD600";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -375,10 +375,11 @@ if (sw) put(sw, true ? "" : (window.BD_SITES || []).filter(function (x) { return
 /* THE VIEW BAR (Walid's artifact, 1 Dec): ONE MAT OF SEVEN STOPS — Explode · Flat · Isolate · Window · eye · Cover · pen — ONE FILL BEHIND THEM AND A SMALL TRIANGLE ON A FAINT RULER BELOW. RED = EDITING, BLUE = LOOKING. THE FILL STRETCHES OVER THE EYE (looking at the window) AND OVER THE PEN (editing the cover); DRAGGING THE TRIANGLE OR THE FILL SCRUBS THROUGH ALL SEVEN, ITS SIZE AND COLOUR BLENDING AS IT GOES */
 /* NO ISOLATE (Walid, 5 Dec: "remove the isolate view, flat is enough"): six stops. The ruler inside still runs 0 Explode · 100 Flat · 300 Window, so the stretch from Flat to Window is one stop long on the bar (fOfR / rOfF) and the map only passes through the old isolated drawing on its way */
 /* ISOLATE IS BACK (Walid, 7 Dec, with the paper artifact): seven stops again, one per hundred of the ruler up to Window. It sits between Flat and Window because the map zooms through it on the way, and because the eye must touch both Window and Cover */
-var VST = ["explode", "flat", "isolate", "win-edit", "win-view", "cover-view", "cover-edit"];
-function fOfR(R) { return R / 100; }
-function rOfF(f) { return f * 100; }
-var VSPAN = { "win-view": ["win-edit", "win-view"], "cover-view": ["win-view", "cover-view"], "cover-edit": ["cover-view", "cover-edit"] };
+/* THE VIEWS IN THE ARTIFACT'S ORDER (Walid, 8 Dec: "fix the view modes to match the artifact"): Explode · Flat · Window (+ its eye) · Isolate · Cover (+ its pen). The map's own ruler is unchanged (0 explode · 100 flat · 200 isolate · 300 window): fOfR / rOfF carry it to and from the bar's order, so Flat glides into Window through the zoom and Isolate lies after it */
+var VST = ["explode", "flat", "win-edit", "win-view", "isolate", "cover-view", "cover-edit"];
+function fOfR(R) { return R <= 100 ? R / 100 : R >= 300 ? 2 : Math.abs(R - 200) < 1 ? 4 : 1 + (R - 100) / 200; }
+function rOfF(f) { return f <= 1 ? f * 100 : f <= 2 ? 100 + (f - 1) * 200 : f <= 3 ? 300 : f <= 4 ? 300 - (f - 3) * 100 : 200; }
+var VSPAN = { "win-view": ["win-edit", "win-view"], "cover-edit": ["cover-view", "cover-edit"] };
 var VRED = [224, 49, 43], VBLUE = [45, 107, 228], VDRAG = null;
 /* THE VIEW FILL TAKES THE OFFICE'S OWN EDITING / LOOKING COLOURS (--of-red / --of-look), SO A THEME THAT CHANGES THEM CHANGES IT TOO */
 function vcols() { var d = document.createElement("i"), out = function (v, fb) { d.style.color = "var(" + v + ")"; document.body.appendChild(d); var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(d).color); d.remove(); return m ? [+m[1], +m[2], +m[3]] : fb; }; VRED = out("--of-red", VRED); VBLUE = out("--of-look", VBLUE); }
@@ -390,9 +391,10 @@ var BOOK_SVG = MS("menu_book");
 function solidHTML() { return '<div class="bd-of-seg is-icons bd-of-solid"><button data-do="solid"' + (U.solid ? ' class="is-on" aria-pressed="true"' : ' aria-pressed="false"') + ' aria-label="Solid paper" title="Solid paper">' + MS("opacity") + "</button></div>"; }
 /* THE HEAD IS TWO PARTS, EACH REDRAWN ONLY WHEN IT CHANGES: the view bar (never rebuilt by a tap on the site, the timeline, the device or Refresh, so its fill never restarts), and the controls beside it */
 function viewsHTML() {
+var vb = function (x) { return '<button data-do="st" data-v="' + x[0] + '" aria-label="' + x[1] + '"><span class="bd-of-vi">' + MS(x[2]) + '</span><span class="bd-of-vl">' + x[1] + "</span></button>"; };
 return '<div class="bd-of-vseg" id="bd-of-vseg"><i class="bd-of-vpill" id="bd-of-vpill"></i><button class="is-ico bd-of-vtl" id="bd-of-vtl" data-do="tl" aria-label="Timeline" title="Timeline">' + MS("account_tree") + '</button><button class="is-ico bd-of-vadd" id="bd-of-vadd" data-do="addp" aria-label="Add to the page" title="Add">' + MS("add") + "</button>" +
-[["explode", "Explode", "layers"], ["flat", "Flat", "grid_view"], ["isolate", "Isolate", "center_focus_strong"], ["win-edit", "Window", "web_asset"]].map(function (x) { return '<button data-do="st" data-v="' + x[0] + '" aria-label="' + x[1] + '"><span class="bd-of-vi">' + MS(x[2]) + '</span><span class="bd-of-vl">' + x[1] + "</span></button>"; }).join("") +
-'<button class="is-ico is-join" data-do="st" data-v="win-view" aria-label="Look at the window" title="Look">' + EYE_SVG + "</button>" +
+[["explode", "Explode", "layers"], ["flat", "Flat", "grid_view"], ["win-edit", "Window", "web_asset"]].map(vb).join("") +
+'<button class="is-ico is-join" data-do="st" data-v="win-view" aria-label="Look at the window" title="Look">' + EYE_SVG + "</button>" + vb(["isolate", "Isolate", "center_focus_strong"]) +
 '<button data-do="st" data-v="cover-view" aria-label="Cover">' + BOOK_SVG + '<span class="bd-of-vl">Cover</span></button>' +
 '<button class="is-ico is-join" data-do="st" data-v="cover-edit" aria-label="Choose the cover" title="Choose the cover">' + PEN_SVG + "</button>" +
 '</div><div class="bd-of-vrail" id="bd-of-vrail" aria-label="Slide between views"><div class="bd-of-vticks" id="bd-of-vticks"></div><i class="bd-of-vtri" id="bd-of-vtri"></i></div>';
@@ -481,7 +483,7 @@ x = Math.max(p[0], Math.min(p[p.length - 1], x));
 var f = vfrac(x);
 VDRAG.f = f;
 $("bd-of-vpill").classList.add("is-drag"); $("bd-of-vtri").classList.add("is-drag");
-if (f <= 3) {
+if (f <= 4) {
 if (U.homev) { U.homev = false; U.homeEdit = false; var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; }
 ANIM++; ANIMATING = false; VTO = null; setR(Math.round(rOfF(f)));
 }
