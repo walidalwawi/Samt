@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FFD600";
+var OF_BUILD = "#D50000";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -289,7 +289,7 @@ function draw() {
 if (!U.ready) return;
 var app = $("bd-of-app");
 /* LIVE · UNDO · PUBLISH SIT AT THE FOOT OF THE TOOLS, ABOVE THE SITE SWITCH; THE TIMELINE STANDS ON ITS OWN */
-if (!$("bd-of-map")) { app.setAttribute("data-th", "draw"); app.innerHTML = '<section class="bd-of-main"><div class="bd-of-head" id="bd-of-head"></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><div class="bd-of-grab" id="bd-of-grab"><span class="bd-of-gname" id="bd-of-gname"></span><button class="bd-of-chip is-quiet bd-of-icon" id="bd-of-garrow" data-do="tools-up" aria-label="Open the tools" aria-expanded="false">' + MS("keyboard_arrow_up") + '</button></div><aside class="bd-of-side" id="bd-of-side"></aside><div class="bd-of-split" id="bd-of-split" role="separator" aria-orientation="horizontal" aria-label="Drag to share the height between the tree and the tools"></div><div class="bd-of-panel"><div class="bd-of-bar" id="bd-of-bar"></div></div><div class="bd-of-acts" id="bd-of-acts"></div><div class="bd-of-swap" id="bd-of-swap"></div></div>'; }
+if (!$("bd-of-map")) { app.setAttribute("data-th", "draw"); app.innerHTML = '<section class="bd-of-main"><div class="bd-of-head" id="bd-of-head"></div><div class="bd-of-addp" id="bd-of-addp" hidden></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><div class="bd-of-grab" id="bd-of-grab"><span class="bd-of-gname" id="bd-of-gname"></span><button class="bd-of-chip is-quiet bd-of-icon" id="bd-of-garrow" data-do="tools-up" aria-label="Open the tools" aria-expanded="false">' + MS("keyboard_arrow_up") + '</button></div><aside class="bd-of-side" id="bd-of-side"></aside><div class="bd-of-split" id="bd-of-split" role="separator" aria-orientation="horizontal" aria-label="Drag to share the height between the tree and the tools"></div><div class="bd-of-panel"><div class="bd-of-bar" id="bd-of-bar"></div></div><div class="bd-of-acts" id="bd-of-acts"></div><div class="bd-of-swap" id="bd-of-swap"></div></div>'; }
 app.className = appCls();
 if (U.split) app.style.setProperty("--of-split", U.split + "%");
 /* THE LAYERS TREE (Walid's paper artifact, 7 Dec): + Sheet · + Page at its head, then the site, every sheet with its pages under it, every card; it took the place of the drawn timeline */
@@ -338,7 +338,7 @@ var BOOK_SVG = MS("menu_book");
 function solidHTML() { return '<div class="bd-of-seg is-icons bd-of-solid"><button data-do="solid"' + (U.solid ? ' class="is-on" aria-pressed="true"' : ' aria-pressed="false"') + ' aria-label="Solid paper" title="Solid paper">' + MS("opacity") + "</button></div>"; }
 /* THE HEAD IS TWO PARTS, EACH REDRAWN ONLY WHEN IT CHANGES: the view bar (never rebuilt by a tap on the site, the timeline, the device or Refresh, so its fill never restarts), and the controls beside it */
 function viewsHTML() {
-return '<div class="bd-of-vseg" id="bd-of-vseg"><i class="bd-of-vpill" id="bd-of-vpill"></i><button class="is-ico bd-of-vtl" id="bd-of-vtl" data-do="tl" aria-label="Timeline" title="Timeline">' + MS("account_tree") + "</button>" +
+return '<div class="bd-of-vseg" id="bd-of-vseg"><i class="bd-of-vpill" id="bd-of-vpill"></i><button class="is-ico bd-of-vtl" id="bd-of-vtl" data-do="tl" aria-label="Timeline" title="Timeline">' + MS("account_tree") + '</button><button class="is-ico bd-of-vadd" id="bd-of-vadd" data-do="addp" aria-label="Add to the page" title="Add">' + MS("add") + "</button>" +
 [["explode", "Explode", "layers"], ["flat", "Flat", "grid_view"], ["win-edit", "Window", "web_asset"]].map(function (x) { return '<button data-do="st" data-v="' + x[0] + '" aria-label="' + x[1] + '"><span class="bd-of-vi">' + MS(x[2]) + '</span><span class="bd-of-vl">' + x[1] + "</span></button>"; }).join("") +
 '<button class="is-ico is-join" data-do="st" data-v="win-view" aria-label="Look at the window" title="Look">' + EYE_SVG + "</button>" +
 '<button data-do="st" data-v="cover-view" aria-label="Cover">' + BOOK_SVG + '<span class="bd-of-vl">Cover</span></button>' +
@@ -469,6 +469,7 @@ put($("bd-of-hrest"), headHTML());
 var he = !!U.homev && !!U.homeEdit, mp = $("bd-of-map"), vs = $("bd-of-vseg");
 if (vs) vs.classList.toggle("is-tl", !!U.tl);
 var vt = $("bd-of-vtl"); if (vt) { vt.classList.toggle("is-tlon", !!U.tl); vt.setAttribute("aria-pressed", !!U.tl); }
+var va = $("bd-of-vadd"); if (va) { va.classList.toggle("is-tlon", !!U.addp); va.setAttribute("aria-pressed", !!U.addp); }
 hd.classList.toggle("is-home", !!U.homev);
 hd.classList.toggle("is-homeedit", he);
 if (mp) mp.classList.toggle("is-homeedit", he);
@@ -488,7 +489,7 @@ if (!pb) { pb = document.createElement("div"); pb.id = "bd-of-pinbox"; pb.classN
 pb.innerHTML = cut > -1 ? bh.slice(0, cut) : "";
 pb.classList.toggle("has-tabs", /bd-of-stabs/.test(pb.innerHTML));
 n.innerHTML = levelsHTML() + (cut > -1 ? bh.slice(cut + 11) : bh);
-grabSync(); if (U.pop) n.scrollTop = k; else if (fresh && U.el) barToBlock(n); } drawSite(); }
+grabSync(); if (U.pop) n.scrollTop = k; else if (fresh && U.el) barToBlock(n); } drawSite(); drawAdd(); }
 
 /* A PAGE CARRIES ONLY ITS NAME; A BLOG A TAG WITH ITS POSTS, A LIBRARY A TAG WITH ITS BOOKS (Walid, 2 Dec) */
 function pageTag(q) {
@@ -1207,18 +1208,8 @@ if (r.tabs) {
 var paged = !(skOn() && selK()), b = r.blk;
 /* A CHOSEN BLOCK COMES FIRST (Walid, 4 Dec: "I can't get into the settings of the links item"): the menu page has no Content tab, so its block's tools were never reached */
 if (paged && b) return withName(b.name, '<section class="bd-of-sec bd-of-blk" data-sec="block">' + (b.custom || card(b.style) + card(b.layout + b.behave) + card(b.content + b.details)) + "</section>") + end(b.end);
-if (!paged || !r.add) return (r.name ? withName('<div class="bd-of-name">' + r.name + "</div>", groups(r)) : groups(r)) + end(r.end);
-if (U.placing) U.ptab = "content";
-if (b && U.elTab !== U.el) U.ptab = "content";
-U.elTab = b ? U.el : "";
-var cur = U.ptab === "content" ? "content" : "look";
-var nm = '<div class="bd-of-name has-tabs">' + r.name + '<div class="bd-of-stabs">' + seg("ptab", cur, PTABS) + "</div></div>";
-if (cur === "look") return withName(nm, groups(r)) + end(r.end);
-/* A CHOSEN BLOCK SHOWS ONLY ITS OWN TOOLS (4 Dec): no page name, no tabs, no add tiles above it */
-
-h += withName(nm, '<section class="bd-of-sec is-tab" data-sec="add">' + r.add + "</section>");
-if (false) h += '<section class="bd-of-sec bd-of-blk" data-sec="block">' + withName(b.name, b.custom || card(b.style) + card(b.layout + b.behave) + card(b.content + b.details)) + "</section>" + end(b.end);
-return h;
+/* NO STYLE | CONTENT TABS (Walid's paper artifact, 7 Dec): the tools are the style; what can be added sits in the Add panel (the + of the view bar, drawAdd) */
+return (r.name ? withName('<div class="bd-of-name">' + r.name + "</div>", groups(r)) : groups(r)) + end(r.end);
 }
 /* ONE SECTION ALONE NEEDS NO HEADING OVER ITS LABELS (note 48) */
 var nSec = SECS.filter(function (x) { return r[x[0]]; }).length;
@@ -1588,11 +1579,12 @@ return "";
 }
 function addHTML(p) {
 if (isFrame(p)) return "";
-var h = U.placing ? chips(chip("add-at", "end", "At the end") + chip("add-pick", "", "Cancel", "is-quiet is-red")) : "";
-h += '<div class="bd-of-pal">';
+var h = '<div class="bd-of-pal">';
 ADD_GROUPS.forEach(function (g) { h += g[1].map(function (x) { return '<button class="bd-of-tile' + (U.placing === x[0] ? " is-on" : "") + '" data-do="add-pick" data-v="' + x[0] + '"><span class="bd-of-tpic" aria-hidden="true">' + tilePic(x[0]) + "</span><b>" + x[1] + "</b></button>"; }).join(""); });
-return h + "</div>";
+return (U.placing ? '<div class="bd-of-addk">' + chip("add-at", "end", "At the end") + chip("add-pick", "", "Cancel", "is-quiet is-red") + "</div>" : "") + h + "</div>";
 }
+/* THE ADD PANEL (Walid's paper artifact, 7 Dec): the + of the view bar opens it beside the map (a row under the view bar on a phone). It lists what the chosen page can take; a tile is picked, then a blue line on the page is tapped */
+function drawAdd() { var n = $("bd-of-addp"); if (!n) return; var p = page(U.p), on = !!U.addp; n.hidden = !on; if (!on) { put(n, ""); return; } var h = '<div class="bd-of-addh"><span>Add</span><button data-do="addp" aria-label="Close">' + MS("close") + "</button></div>"; if (!p || U.pop) h += '<p class="bd-of-addn">Choose a page first.</p>'; else if (isFrame(p)) h += '<p class="bd-of-addn">' + esc(nameOf(p)) + " holds only its links.</p>"; else h += addHTML(p); var y = n.scrollTop, x = n.scrollLeft; if (put(n, h)) { n.scrollTop = y; n.scrollLeft = x; } }
 function addName(v) { var n = ""; ADD_GROUPS.forEach(function (g) { g[1].forEach(function (x) { if (x[0] === v) n = x[1]; }); }); return n || v; }
 function windowBar() {
 var p = page(U.p);
@@ -2542,6 +2534,7 @@ vault: function (v) { U.back[v] = !U.back[v]; keepUI(); drawBar(); },
 "site.backdrop": function (v) { change(function () { if (v) site().backdrop = v; else delete site().backdrop; }); if (mode() === "window") restage(); },
 mfollow: function () { var p = page(U.p); if (!p) return; change(function () { var b = p.box || {}; MARK4.forEach(function (x) { delete b[x]; }); }); },
 /* THE TABS OF THE TOOLS PANEL */
+addp: function () { U.addp = !U.addp; if (!U.addp && U.placing) U.placing = ""; heads(); drawBar(); },
 ptab: function (v) { U.ptab = v; if (v !== "content") U.placing = ""; U.confirm = ""; drawBar(); },
 /* LOOK: GIVE ONE VALUE BACK TO THE SHEET / SITE; A PAGE WITH NO CARD VALUES LEFT IS PLAIN SHEET PAPER AGAIN */
 motion: function (v) { var a = v.split("="), mo = U.mo || (U.mo = {}), turn = ["up", "right", "down", "left"]; if (a[0] === "sheetOut") return DO.move(a[1] === "none" ? "cut" : "slide"); if (/Dir$/.test(a[0]) && a[1] !== "turn") mo[a[0]] = a[1]; else if (a[1] === "turn") { var def = { looseInDir: "up", looseOutDir: "down", stackInDir: "left", stackOutDir: "right" }[a[0]]; mo[a[0]] = turn[(turn.indexOf(mo[a[0]] || def) + 1) % 4]; } else mo[a[0]] = a[1]; drawBar(); },

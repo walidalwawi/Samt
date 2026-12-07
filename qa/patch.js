@@ -43,7 +43,7 @@ await p.evaluate(id=>{const n=document.querySelector('.bd-of-list [data-pg="'+id
 await W(500);await clk('[data-do=st][data-v="win-edit"]');await W(2600);
 const pg=await p.evaluate(()=>document.getElementById('bd-of-gname').textContent||'page');
 if(!await p.evaluate(()=>{const f=document.getElementById('bd-of-prev');try{return !!f.contentDocument.getElementById('bd-ly');}catch(e){return false;}}))continue;
-await clk('[data-do=ptab][data-v=look]');await W(300);
+
 await step(pg,'tracing',async()=>{await clk('button.bd-of-src[data-v="0|follow|thick"]');await W(200);return set('.bd-of-rng','80');});
 await step(pg,'padding',()=>set('.bd-of-boxn.is-t','40'));
 await step(pg,'title at the top',()=>clk('[data-do=pflag][data-v^="header="]:not(.is-on)'));
