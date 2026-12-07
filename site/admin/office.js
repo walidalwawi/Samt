@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#AA00FF";
+var OF_BUILD = "#FFD600";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -103,7 +103,7 @@ function isCardK(k) { return !!k && !!k.card && (k.pages || []).length === 1; }
 function paperCard(pg) {
 var s = site(), b = pg.box = pg.box || {}, below = 0;
 E.stackList().forEach(function (x) { if (x.p && x.p.id === pg.id) below = x.below; });
-var k = Object.assign(JSON.parse(JSON.stringify(E.SHEET_DEFAULTS)), { id: "c" + pg.id, name: pg.title || "Card", pages: [pg.id], main: pg.id, rest: "hidden", edge: "bottom", edgeM: "bottom", out: "hide", card: true, under: s.backdrop || "",
+var k = Object.assign(JSON.parse(JSON.stringify(E.SHEET_DEFAULTS)), { id: "c" + pg.id, name: pg.title || "Card", pages: [pg.id], main: pg.id, rest: "hidden", edge: "bottom", edgeM: "bottom", out: "hide", card: true,
 color: b.card && b.card !== "none" ? b.card : ((s.colors || {}).page || "#ffffff"), alpha: b.cardA != null && b.cardA !== "" ? b.cardA : 0, blur: parseFloat(b.blur) || 0, shadow: b.shadow || "none", grain: 0, pattern: pg.pattern && pg.pattern !== "none" ? pg.pattern : "", box: {} });
 ["shadowSize", "shadowA", "radius", "rim"].forEach(function (f) { if (b[f] != null) { k[f] = b[f]; delete b[f]; } });
 MARK.forEach(function (m) { if (b[m] != null) { k.box[m] = b[m]; delete b[m]; } });

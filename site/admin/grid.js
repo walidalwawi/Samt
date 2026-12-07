@@ -3243,10 +3243,13 @@ var num = headNumber(page);
 if (m === "num") return "<h1>" + esc(num) + "</h1>\n";
 return (m === "both" ? '<span class="bd-num">' + esc(num) + "</span>\n" : "") + "<h1>" + name + "</h1>\n";
 }
-function headHTML(page) {
-var s = S.project.site;
-if (!s.header || page.header === false || page.kind === "pin") return "";
-return '<header class="bd-head">\n' + headInner(page) + "</header>\n";
+/* THE TITLE (Walid's tools, wired 7 Dec): a page's own switch (page.header true / false) wins over the site's; it sits on top or at the bottom (page.titleAt, else site.titleAt). where = "bottom" asks for the one that closes the page */
+function headHTML(page, where) {
+var s = S.project.site, own = page.header === true || page.header === false;
+if (!(own ? page.header : s.header) || page.kind === "pin") return "";
+var at = (own ? page.titleAt : s.titleAt) === "bottom" ? "bottom" : "top";
+if (at !== (where || "top")) return "";
+return '<header class="bd-head' + (at === "bottom" ? " is-bottom" : "") + '">\n' + headInner(page) + "</header>\n";
 }
 /* LAYERS */
 function layersOn() {
@@ -3605,7 +3608,7 @@ return { st: k.rest === "hidden" ? "hidden" : "peek", i: pane };
 function layerBody(page, ctx) {
 var keep = S.renderPage;
 S.renderPage = page;
-var out = '<div class="bd-panel bd-pg-' + page.id + '">\n<main class="bd-main">\n' + headHTML(page) + contentHTML(page, ctx) + "\n</main>\n</div>";
+var out = '<div class="bd-panel bd-pg-' + page.id + '">\n<main class="bd-main">\n' + headHTML(page) + contentHTML(page, ctx) + headHTML(page, "bottom") + "\n</main>\n</div>";
 S.renderPage = keep;
 return out;
 }
@@ -4095,7 +4098,8 @@ function layerPageCSS(phone) {
 var out = [];
 var ins = sheetInsets(1e9, phone);
 /* THE BACKDROP (Walid, 1 Dec): one colour of the site that lies behind every loose page (a page on no sheet). With it, a loose page is paper of the page colour lying on the backdrop, so its margins show and it can be any size; without it nothing changes */
-var bdrop = !phone && S.project.site.backdrop ? bgVal(S.project.site.backdrop) : "";
+/* POSTS ARE PAPER, NOT BACKDROP (Walid, 7 Dec: "fix the background of posts"): the backdrop lies behind cards only. Once every card is its own paper (k.card) nothing loose is left but posts, and they lie on the page colour */
+var bdrop = !phone && S.project.site.backdrop && sheetContent().some(function (q) { return !q.parent; }) ? bgVal(S.project.site.backdrop) : "";
 if (bdrop) out.push(".bd-ly-content {\nbackground: " + bdrop + ";\n}");
 sheetContent().forEach(function (q) {
 var sel = '.bd-ly-art[data-id="' + q.id + '"]';
@@ -4111,7 +4115,8 @@ var padIns = sheetPadIns(k, n, phone);
 if (!phone && !sheetStrip(k) && sheetBlur(k) > 0) out.push('.bd-ly-k[data-k="' + k.id + '"] > .bd-ly-blur {\nposition: absolute;\ntop: 0;\nleft: 0;\nwidth: 100%;\nheight: 100%;\npointer-events: none;\n-webkit-backdrop-filter: blur(' + sheetBlur(k) + 'px);\nbackdrop-filter: blur(' + sheetBlur(k) + 'px);\n}');
 var panesK = sheetPanes(k);
 /* A CARD KEEPS THE SITE'S BACKDROP BEHIND IT (WHAT A LOOSE PAGE LAY ON): THE WINDOW BEHIND ITS PAPER IS THAT COLOUR WHILE IT IS IN */
-if (!phone && k.card && k.under) out.push('.bd-ly-k[data-k="' + k.id + '"] {\nbackground: ' + bgVal(k.under) + ";\n}");
+var kun = k.card ? k.under || S.project.site.backdrop || "" : "";
+if (!phone && kun) out.push('.bd-ly-k[data-k="' + k.id + '"].is-st-open {\nbackground: ' + bgVal(kun) + ";\n}");
 (phone && sheetRev(k) ? sheetPanes(k, true) : (k.pages || []).map(sheetPage).filter(Boolean)).forEach(function (q, qi, qa) {
 var st = sheetStrip(k);
 var sel = st && st.id === q.id ? '.bd-ly-k[data-k="' + k.id + '"] > .bd-ly-strip' : '.bd-ly-pane[data-page="' + q.id + '"] > .bd-ly-paper';
@@ -5072,7 +5077,7 @@ return out;
 function pageHTMLInner(page, ctx) {
 var s = S.project.site;
 var edit = ctx === "edit";
-if (layersOn() && page.kind !== "pin") return '<div class="bd-panel bd-pg-' + page.id + '">\n<main class="bd-main">\n\n' + (headHTML(page) ? "<!-- HEADER -->\n" + headHTML(page) + "\n" : "") + "<!-- CONTENT -->\n" + contentHTML(page, ctx) + "\n\n</main>\n</div>";
+if (layersOn() && page.kind !== "pin") return '<div class="bd-panel bd-pg-' + page.id + '">\n<main class="bd-main">\n\n' + (headHTML(page) ? "<!-- HEADER -->\n" + headHTML(page) + "\n" : "") + "<!-- CONTENT -->\n" + contentHTML(page, ctx) + "\n" + headHTML(page, "bottom") + "\n</main>\n</div>";
 var top = pinsFor(page, "top", false).map(function (p) { return pinHTML(p, ctx); }).join("\n");
 var bottom = pinsFor(page, "bottom", false).map(function (p) { return pinHTML(p, ctx); }).join("\n");
 var fixed = pinsFor(page, "top", true).concat(pinsFor(page, "bottom", true)).map(function (p) { return pinHTML(p, ctx); }).join("\n");
