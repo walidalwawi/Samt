@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FF6D00";
+var OF_BUILD = "#AA00FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -830,6 +830,7 @@ clearInterval(fr.bdT);
 /* THE PAGE'S OWN TOP MARGIN AS THIS DRAWING HAS IT: the blocks are measured from the top of the paper, margin included, and pageNeed() takes it off again */
 fr.bdMt = 0;
 try { if (k) geo(k).slots.forEach(function (sl) { if (sl.q.id === q.id) fr.bdMt = sl.pm.t || 0; }); } catch (err) {}
+/* A PIN PUSHES THE CONTENT, NOT THE PAPER (v164): what a pinned page above takes off the top is not the page's own need either */
 try { fr.srcdoc = pageDoc(q); } catch (err) { fr.classList.remove("is-load"); return; }
 fr.bdT = setInterval(function () {
 var fd = null;

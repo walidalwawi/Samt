@@ -3337,6 +3337,8 @@ if (!g) return "";
 var a = Math.round(g * 0.9) / 100;
 return "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 " + a + " 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>\") 0 0 / 160px 160px repeat local";
 }
+/* THE COLOUR AT A PAPER'S EDGE (a gradient's first colour), with the sheet's see-through */
+function paperEdgeColor(k) { var hex = (String(k.color || "#E4E1DA").match(/#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}/) || ["#E4E1DA"])[0]; return hexAlpha(hex, sheetSolid(k)); }
 function sheetPaper(k, pct, j, N) {
 var f = fillCSS(k.color || "#E4E1DA", pct);
 var g = parseFill(k.color || "");
@@ -4133,13 +4135,16 @@ if (!st) {
 var pm = sheetPaperMargins(k, q, phone);
 var pa = sheetPinAbove(n, phone);
 var psd = sheetPaperSides(k, q, phone);
-var took = {};
+var took = {}, under = [];
 [["t", "top"], ["r", "right"], ["b", "bottom"], ["l", "left"]].forEach(function (x) {
 if (!pa[x[1]] || !psd[x[0]]) return;
 /* A CARD (A ONE-PAGE SHEET MADE FROM A LOOSE PAGE): A MARGIN IT HAS IS MEASURED FROM THE WINDOW'S EDGE, NEVER ADDED TO A PINNED STRIP */
 if (k.card && boxLen(boxVal(k.box || {}, "m" + x[0], phone), x[0]) != null) { took[x[1]] = pa[x[1]]; return; }
 pm[x[0]] = "calc(" + pinEdgeLen(x[1], pa[x[1]]) + " + " + pm[x[0]] + ")";
 took[x[1]] = pa[x[1]];
+/* A PIN PUSHES THE CONTENT, NOT THE PAPER (Walid, 8 Dec: "the green of the Library page should be full height"): the paper's colour runs on under the pinned page (drawn as a shadow of the paper as deep as the pin, so nothing on the paper moves) */
+var pl = pinEdgeLen(x[1], pa[x[1]]);
+under.push((x[0] === "l" ? "calc(-1 * " + pl + ")" : x[0] === "r" ? pl : "0") + " " + (x[0] === "t" ? "calc(-1 * " + pl + ")" : x[0] === "b" ? pl : "0") + " 0 0 " + paperEdgeColor(k));
 });
 /* ON A PINNED SHEET THE SIDE MARGINS BELONG TO THE PANE (SO ITS HIT AREA IS THE PAPER, NO CLIP-PATH, AND THE BLUR STILL SEES WHAT LIES UNDER IT) */
 var kpin = sheetPin(k, phone);
@@ -4148,7 +4153,7 @@ var hitPane = !!kpin && kpin !== String(q.id);
 var gP = sheetPinGeo(k, phone);
 if (gP && gP.x && gP.id === String(q.id)) pm[gP.key] = "min(" + pm[gP.key] + ", max(0px, calc(" + gP.wc + " - var(--k-pl, 0px))))";
 if (gP && gP.auto && hitPane && String(q.id) === gP.P[0]) pm.l = "calc(" + pm.l + " + " + gP.ext + ")";
-out.push(sel + " {\nmargin: " + pm.t + " " + (hitPane ? "0" : pm.r) + " 0 " + (hitPane ? "0" : pm.l) + ";\nmin-height: calc(100% - " + pm.t + " - " + pm.b + ");\nbox-shadow: " + sheetLine(k, phone) + ";\n" + sheetJoinClip(k, qi, qa.length, phone) + sheetRadius(k, qi, qa.length, hitPane === false && !!kpin, phone) + "}");
+out.push(sel + " {\nmargin: " + pm.t + " " + (hitPane ? "0" : pm.r) + " 0 " + (hitPane ? "0" : pm.l) + ";\nmin-height: calc(100% - " + pm.t + " - " + pm.b + ");\nbox-shadow: " + (under.length ? (sheetLine(k, phone) === "none" ? "" : sheetLine(k, phone) + ", ") + under.join(", ") : sheetLine(k, phone)) + ";\n" + sheetJoinClip(k, qi, qa.length, phone) + sheetRadius(k, qi, qa.length, hitPane === false && !!kpin, phone) + "}");
 var rp = rimPaperCSS(k, q, qi, qa.length, phone, sel);
 if (rp) out.push(rp);
 /* THE PHONE UNDOES WHAT THE DESKTOP RULE PUT ON THE PANE (samt Cover: side by side on desktop with About inset 15%, stacked on a phone — the desktop flex-basis made About 58px shorter on a phone, so the Menu strip slid up and showed only its last link) */
