@@ -48,9 +48,9 @@ const t2=await p.evaluate(()=>[...document.querySelectorAll('.bd-of-list [data-p
 if(!out)fail('T4','the timeline did not show');if(t1!==t2)fail('T4','the timeline names moved after it was shown');
 const up=()=>p.evaluate(()=>document.getElementById('bd-of-app').classList.contains('is-sh'));
 const gname=()=>p.evaluate(()=>{const g=document.getElementById('bd-of-gname'),i=g.querySelector('input');return i?i.value+' · '+i.getAttribute('data-set'):g.textContent;});
-await clk('.bd-of-list [data-pg]');await p.waitForTimeout(400);if(await up())fail('T6','a tap on a page in the timeline slid the tools up');const n1=await gname();if(!n1)fail('T6','the tools bar shows no name');
-await clk('[data-do=switch]');await p.waitForTimeout(400);if(await up())fail('T6','a tap on the site slid the tools up');if(await gname()===n1)fail('T6','the tools bar kept the page name after the site was tapped');
-await tap('timeline off',()=>clk('#bd-of-vtl'));
+if(!await up())fail('T6','the tree button did not raise the tools with the tree');await clk('.bd-of-list [data-pg]');await p.waitForTimeout(400);if(!await up())fail('T6','a tap on a page in the tree lowered the tools');const n1=await gname();if(!n1)fail('T6','the tools bar shows no name');
+await clk('[data-do=switch]');await p.waitForTimeout(400);if(await gname()===n1)fail('T6','the tools bar kept the page name after the site was tapped');
+await tap('timeline off',()=>clk('#bd-of-vtl'));if(await p.evaluate(()=>!!document.querySelector('.bd-of-list [data-pg]').getClientRects().length))fail('T4','the tree button did not put the tree away');await clk('#bd-of-garrow');await p.waitForTimeout(450);if(await up())fail('T6','the arrow did not lower the tools');
 await tap('tools up',()=>clk('#bd-of-garrow'));if(!await up())fail('T6','the arrow did not open the tools');
 const f1=await foot();if(!f1.acts||f1.acts[1]>f1.vh+1)fail('T3','the foot is cut by the window (site tools)');if(f1.swap&&f1.swap[1]>f1.acts[0]+1)fail('T3','Switch site lies over the foot');if(f1.panel[1]>(f1.swap||f1.acts)[0]+1)fail('T3','the tools run under the foot');
 await tap('device phone',()=>clk('[data-do=device][data-v=phone]'));await tap('device desk',()=>clk('[data-do=device][data-v=desk]'));

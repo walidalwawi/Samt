@@ -5886,17 +5886,6 @@ display: none;
 .bd-of-app > .bd-of-tools {
 order: 3;
 }
-.bd-of-app.is-tl > .bd-of-side {
-display: flex;
-}
-.bd-of-app.is-tl .bd-of-list {
-max-height: none;
-overflow-x: auto;
-}
-.bd-of-app.is-tl .bd-of-map,
-.bd-of-app.is-tl .bd-of-say {
-display: none;
-}
 html body .bd-of-head .bd-of-solid {
 order: 3;
 margin-right: 0;
@@ -5969,7 +5958,7 @@ html body .bd-of-app .bd-of-vseg button.is-on {
 flex: 2 1 auto;
 }
 /* THE MAP TAKES ALL THE ROOM LEFT UNDER THE VIEW BAR, DOWN TO THE TOOLS SHEET'S HANDLE (Walid, 3 Dec: use the whole phone) */
-.bd-of-app:not(.is-tl) > .bd-of-main {
+.bd-of-app > .bd-of-main {
 display: flex;
 flex-direction: column;
 height: calc(100dvh - 56px - env(safe-area-inset-bottom));
@@ -6227,24 +6216,27 @@ html.is-th-draw .bd-of-tools > .bd-of-panel {
 border-radius: var(--of-sr) var(--of-sr) 0 0;
 }
 /* THE LAYERS TREE (Walid's paper artifact, 7 Dec): the left column is one near-black panel like the tools. + Sheet · + Page head it; under them one row each for the site, every sheet (a grip moves it) with its pages on a tree line, a blog's Posts hung from the blog, every card. The chosen row has a white line round it. It took the place of the drawn timeline: every older .bd-of-side rule below this section's selectors is overridden here */
-html body .bd-of-app > .bd-of-side {
+html body .bd-of-app .bd-of-tools > .bd-of-side {
+position: relative;
 display: flex;
+flex: 0 1 auto;
 flex-direction: column;
-min-height: 0;
-padding: 16px 0 16px 16px;
+min-height: 96px;
+max-height: var(--of-split, 36%);
+margin: 0;
+padding: 0;
+border-radius: 20px;
+background: #131316;
+overflow: hidden;
 --of-dx: 0px;
 }
-html body .bd-of-app {
---of-sidew: clamp(232px, 21vw, 280px);
-}
-html body .bd-of-app .bd-of-side > .bd-of-trh {
+html body .bd-of-app .bd-of-tools .bd-of-side > .bd-of-trh {
 display: grid;
 grid-template-columns: 1fr 1fr;
 gap: 8px;
 flex: none;
 padding: 8px;
-border-radius: 20px 20px 0 0;
-background: #131316;
+background: none;
 }
 html body .bd-of-app .bd-of-trn {
 display: flex;
@@ -6262,7 +6254,7 @@ letter-spacing: 0.14em;
 text-transform: uppercase;
 white-space: nowrap;
 }
-html body .bd-of-app .bd-of-side > .bd-of-list.bd-of-tr {
+html body .bd-of-app .bd-of-tools .bd-of-side > .bd-of-list.bd-of-tr {
 position: relative;
 display: flex;
 flex: 1 1 auto;
@@ -6276,8 +6268,8 @@ padding: 0 8px 12px;
 overflow-x: hidden;
 overflow-y: auto;
 overscroll-behavior: contain;
-border-radius: 0 0 20px 20px;
-background: #131316 !important;
+border-radius: 0;
+background: none !important;
 }
 html body .bd-of-app .bd-of-trk {
 position: relative;
@@ -6462,13 +6454,91 @@ bottom: -3px;
 html body .bd-of-app .bd-of-tr .bd-of-trr.is-drop {
 background: rgba(255, 255, 255, 0.22);
 }
-@media (max-width: 600px) {
-html body .bd-of-app > .bd-of-side {
-padding: 0 6px 8px;
+/* ONE COLUMN (Walid's paper artifact, 7 Dec: the tools sit under the tree): the tree · a pinch · the name and the tools as one panel · a pinch · the foot. The map has all the rest. The pinch under the tree is a handle: dragged, it shares the height (--of-split) */
+html body .bd-of-app .bd-of-split {
+position: relative;
+z-index: 3;
+flex: none;
+height: 0;
+cursor: ns-resize;
+touch-action: none;
 }
-html body .bd-of-app.is-tl .bd-of-side > .bd-of-list.bd-of-tr {
-max-height: 62vh;
-overflow-x: hidden;
+html body .bd-of-app .bd-of-split::before {
+content: "";
+position: absolute;
+left: 7.2px;
+right: 7.2px;
+top: -4.62px;
+height: 9.24px;
+background: #131316;
+pointer-events: none;
+-webkit-mask: radial-gradient(circle 6px at -3.8px 50%, transparent 5.6px, #000 6px), radial-gradient(circle 6px at calc(100% + 3.8px) 50%, transparent 5.6px, #000 6px);
+-webkit-mask-composite: source-in;
+mask: radial-gradient(circle 6px at -3.8px 50%, transparent 5.6px, #000 6px), radial-gradient(circle 6px at calc(100% + 3.8px) 50%, transparent 5.6px, #000 6px);
+mask-composite: intersect;
+}
+html body .bd-of-app .bd-of-split::after {
+content: "";
+position: absolute;
+left: 0;
+right: 0;
+top: -12px;
+height: 24px;
+background: radial-gradient(closest-side, rgba(255, 255, 255, 0.34) 99%, transparent) center / 28px 3px no-repeat;
+}
+html body .bd-of-app .bd-of-split.is-drag::after {
+background: radial-gradient(closest-side, #f4f2ec 99%, transparent) center / 36px 3px no-repeat;
+}
+@media (min-width: 601px) {
+html body .bd-of-app {
+grid-template-columns: clamp(300px, 28vw, 344px) minmax(0, 1fr);
+}
+html body .bd-of-app > .bd-of-tools {
+grid-column: 1;
+grid-row: 1;
+padding: 16px 0 16px 16px;
+}
+html body .bd-of-app > .bd-of-main {
+grid-column: 2;
+grid-row: 1;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox {
+border-radius: 20px 20px 0 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox::after {
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-pinbox:not(:empty) + .bd-of-panel {
+border-top: 1px solid var(--of-line);
+border-top-left-radius: 0;
+border-top-right-radius: 0;
+}
+}
+@media (max-width: 600px) {
+/* ON A PHONE the tree is the first part of the tools sheet, under the name bar: the tree button of the view bar shows it and puts it away. The tree and the tools are one piece of paper there, with the handle on the line between them */
+html body .bd-of-app .bd-of-tools > .bd-of-side,
+html body .bd-of-app .bd-of-tools > .bd-of-split {
+display: none;
+}
+html body .bd-of-app.is-tl .bd-of-tools > .bd-of-side {
+display: flex;
+flex: 0 1 auto;
+min-height: 96px;
+max-height: var(--of-split, 38%);
+border-radius: 20px 20px 0 0;
+}
+html body .bd-of-app.is-tl .bd-of-tools > .bd-of-split {
+display: block;
+height: 1px;
+background: rgba(255, 255, 255, 0.16);
+}
+html body .bd-of-app.is-tl .bd-of-tools > .bd-of-split::before {
+display: none;
+}
+html.is-th-draw body .bd-of-app.is-tl .bd-of-tools.bd-of-tools > .bd-of-pinbox,
+html.is-th-draw body .bd-of-app.is-tl .bd-of-tools.bd-of-tools > .bd-of-panel {
+border-top-left-radius: 0;
+border-top-right-radius: 0;
 }
 html body .bd-of-app .bd-of-trr {
 min-height: calc(var(--of-ctl) + 8px);

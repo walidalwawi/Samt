@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#00B8D4";
+var OF_BUILD = "#FFD600";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -115,7 +115,7 @@ function say(m) { U.say = m || ""; clearTimeout(U.sayT); if (U.say && !DRAG) U.s
 function note(m, warn) { U.note = String(m || ""); U.noteWarn = warn !== false; clearTimeout(U.noteT); sayDraw(); U.noteT = setTimeout(function () { U.note = ""; sayDraw(); }, 7000); }
 /* OFFICE LOOK: Drawing is the only look (Walid, 3 Dec: Clean and Instrument retired). html.is-th-draw is always on. */
 function themeOn() { document.documentElement.classList.add("is-th-draw"); document.documentElement.style.setProperty("--of-build", OF_BUILD); if (document.body) vcols(); }
-function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye, pen: U.pen, theme: "draw", hid: U.hid || {}, solid: U.solid || 0 })); } catch (err) {} }
+function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye, pen: U.pen, theme: "draw", hid: U.hid || {}, solid: U.solid || 0, split: U.split || 0 })); } catch (err) {} }
 
 /* THE RULER: 0 EXPLODE · 100 FLAT · 200 ISOLATE · 300 WINDOW */
 /* THE APP'S CLASS: THE VIEW, AND (PHONE) THE TIMELINE SHOWN AS ITS OWN VIEW */
@@ -226,7 +226,7 @@ return a.join(" › ");
 function boot() {
 var key = "";
 try { key = localStorage.getItem(KEY) || ""; } catch (err) {}
-try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); if (u.device) U.device = u.device; if (u.back) U.back = u.back; U.eye = !!u.eye; U.pen = !u.eye; U.theme = "draw"; U.hid = u.hid || {}; U.solid = +u.solid || 0; } catch (err) {}
+try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); if (u.device) U.device = u.device; if (u.back) U.back = u.back; U.eye = !!u.eye; U.pen = !u.eye; U.theme = "draw"; U.hid = u.hid || {}; U.solid = +u.solid || 0; U.split = +u.split || 0; } catch (err) {}
 themeOn();
 if (!key) return gate("");
 $("bd-of-app").innerHTML = '<p class="bd-of-wait">Opening your site…</p>';
@@ -289,8 +289,9 @@ function draw() {
 if (!U.ready) return;
 var app = $("bd-of-app");
 /* LIVE · UNDO · PUBLISH SIT AT THE FOOT OF THE TOOLS, ABOVE THE SITE SWITCH; THE TIMELINE STANDS ON ITS OWN */
-if (!$("bd-of-map")) { app.setAttribute("data-th", "draw"); app.innerHTML = '<aside class="bd-of-side" id="bd-of-side"></aside><section class="bd-of-main"><div class="bd-of-head" id="bd-of-head"></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><div class="bd-of-grab" id="bd-of-grab"><span class="bd-of-gname" id="bd-of-gname"></span><button class="bd-of-chip is-quiet bd-of-icon" id="bd-of-garrow" data-do="tools-up" aria-label="Open the tools" aria-expanded="false">' + MS("keyboard_arrow_up") + '</button></div><div class="bd-of-panel"><div class="bd-of-bar" id="bd-of-bar"></div></div><div class="bd-of-acts" id="bd-of-acts"></div><div class="bd-of-swap" id="bd-of-swap"></div></div>'; }
+if (!$("bd-of-map")) { app.setAttribute("data-th", "draw"); app.innerHTML = '<section class="bd-of-main"><div class="bd-of-head" id="bd-of-head"></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><div class="bd-of-grab" id="bd-of-grab"><span class="bd-of-gname" id="bd-of-gname"></span><button class="bd-of-chip is-quiet bd-of-icon" id="bd-of-garrow" data-do="tools-up" aria-label="Open the tools" aria-expanded="false">' + MS("keyboard_arrow_up") + '</button></div><aside class="bd-of-side" id="bd-of-side"></aside><div class="bd-of-split" id="bd-of-split" role="separator" aria-orientation="horizontal" aria-label="Drag to share the height between the tree and the tools"></div><div class="bd-of-panel"><div class="bd-of-bar" id="bd-of-bar"></div></div><div class="bd-of-acts" id="bd-of-acts"></div><div class="bd-of-swap" id="bd-of-swap"></div></div>'; }
 app.className = appCls();
+if (U.split) app.style.setProperty("--of-split", U.split + "%");
 /* THE LAYERS TREE (Walid's paper artifact, 7 Dec): + Sheet · + Page at its head, then the site, every sheet with its pages under it, every card; it took the place of the drawn timeline */
 if (!$("bd-of-list")) $("bd-of-side").innerHTML = '<div class="bd-of-trh" id="bd-of-thead"></div><div class="bd-of-list bd-of-tr" id="bd-of-list"></div>';
 put($("bd-of-thead"), theadHTML());
@@ -2288,13 +2289,14 @@ reload: function () { try { if (E && E.saveNow) E.saveNow(); } catch (err) {} lo
 key: function () { var v = ($("bd-of-key").value || "").trim(); if (!v) return; try { localStorage.setItem(KEY, v); } catch (err) {} location.reload(); },
 "switch": function () { U.pop = !U.pop; draw(); },
 "tools-up": function () { sheetUp(!U.sh); },
-tl: function () { U.tl = !U.tl; if (U.tl) U.sh = false; $("bd-of-app").className = appCls(); heads(); if (U.tl) { drawList(); } else drawMap(); },
+/* THE TREE BUTTON (phone): the tree is the first part of the tools sheet. Off: it shows the tree and raises the sheet. On with the sheet down: it raises the sheet. On with the sheet up: it puts the tree away */
+tl: function () { if (!U.tl) { U.tl = true; U.sh = true; } else if (!U.sh) U.sh = true; else U.tl = false; $("bd-of-app").className = appCls(); heads(); drawList(); grabSync(); },
 hide: function (v) { U.hid = U.hid || {}; if (U.hid[v]) delete U.hid[v]; else U.hid[v] = 1; keepUI(); drawList(); drawMap(); viewApply(); },
 solid: function () { U.solid = U.solid ? 0 : 100; keepUI(); heads(); drawMap(); },
 wel: function (v) { var a = v.split("|"); if (a[0] !== U.p || skOn()) pick(a[0]); U.el = a[1]; U.item = -1; U.confirm = ""; U.linking = false; draw(); },
 "site-go": function (v) { if (E.REPO && E.REPO.repo === v) { U.pop = false; return draw(); } try { E.saveNow && E.saveNow(); localStorage.setItem(SITE, v); } catch (err) {} location.reload(); },
 homev: function () { U.homev = !U.homev; U.homeEdit = false; U.confirm = ""; keepUI(); heads(); if (mode() === "window") { var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); } else animTo(300); },
-st: function (v) { if (U.tl) { U.tl = false; $("bd-of-app").className = appCls(); } var cur = stNow(); if (v === cur && v === "cover-edit") v = "cover-view"; else if (v === cur && v === "win-view") v = "win-edit"; stGo(v); heads(); /* EXPLODE IS THE WHOLE SITE (note 63): going to it opens the site's tools */ if (v === "explode" && cur !== "explode" && !U.pop) { U.pop = true; U.el = ""; draw(); } },
+st: function (v) { var cur = stNow(); if (v === cur && v === "cover-edit") v = "cover-view"; else if (v === cur && v === "win-view") v = "win-edit"; stGo(v); heads(); /* EXPLODE IS THE WHOLE SITE (note 63): going to it opens the site's tools */ if (v === "explode" && cur !== "explode" && !U.pop) { U.pop = true; U.el = ""; draw(); } },
 "home-edit": function () { U.homeEdit = true; heads(); },
 "home-no": function () { U.homeEdit = false; heads(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); },
 pin: function (v) {
@@ -3149,6 +3151,8 @@ var sb = stackAt(ev); if (sb && (sb.end || sb.key !== "k:" + d.id)) stackMove("k
 }
 draw();
 }
+/* THE SEAM BETWEEN THE TREE AND THE TOOLS IS A HANDLE: dragged, it shares the column's height between them (kept with the office's own settings) */
+document.addEventListener("pointerdown", function (ev) { var sp = ev.target.closest && ev.target.closest("#bd-of-split"); if (!sp) return; ev.preventDefault(); var tl = $("bd-of-tools"), sd = $("bd-of-side"), app = $("bd-of-app"); if (!tl || !sd) return; var move = function (e) { var r = tl.getBoundingClientRect(), top = sd.getBoundingClientRect().top; U.split = Math.round(Math.max(12, Math.min(70, (e.clientY - top) / r.height * 100)) * 10) / 10; app.style.setProperty("--of-split", U.split + "%"); }, up = function () { document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up); sp.classList.remove("is-drag"); keepUI(); }; sp.classList.add("is-drag"); document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up); });
 document.addEventListener("pointerup", endDrag);
 document.addEventListener("pointercancel", function () { if (DRAG && DRAG.ghost) DRAG.ghost.remove(); if (DRAG && DRAG.type === "h" && !DRAG.first) E.changed(); DRAG = null; U.say = ""; if (E) draw(); });
 window.addEventListener("resize", function () { vforget(); if (E) drawMap(); });
