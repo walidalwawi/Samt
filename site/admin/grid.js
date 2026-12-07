@@ -4097,6 +4097,8 @@ if (u.indexOf(x) < 0) u.push(x);
 return u;
 }
 /* PER PAGE: WHAT'S BEHIND IT, ITS SPACE AND CARD — UNDERNEATH (OFFSET BY THE PEEKING SHEETS) OR ON A SHEET */
+/* A POST'S GROUND: "none" is no choice (a post is never see-through: the one before would show under it) */
+function postBg(v) { return v && v !== "none" ? bgVal(v) : ""; }
 function layerPageCSS(phone) {
 var out = [];
 var ins = sheetInsets(1e9, phone);
@@ -4104,10 +4106,14 @@ var ins = sheetInsets(1e9, phone);
 /* POSTS ARE PAPER, NOT BACKDROP (Walid, 7 Dec: "fix the background of posts"): the backdrop lies behind cards only. Once every card is its own paper (k.card) nothing loose is left but posts, and they lie on the page colour */
 var bdrop = !phone && S.project.site.backdrop && sheetContent().some(function (q) { return !q.parent; }) ? bgVal(S.project.site.backdrop) : "";
 if (bdrop) out.push(".bd-ly-content {\nbackground: " + bdrop + ";\n}");
+/* EVERY POST HAS A GROUND (the posts' master site.postBox.sheetBg, else the page colour): the post that slides up covers the one before it */
+if (!phone) out.push(".bd-ly-art[data-parent] {\nmin-height: 100%;\nbackground: " + (postBg((S.project.site.postBox || {}).sheetBg) || "var(--bd-page)") + ";\n}");
 sheetContent().forEach(function (q) {
 var sel = '.bd-ly-art[data-id="' + q.id + '"]';
 if (bdrop) out.push(sel + " > .bd-panel {\nbackground: var(--bd-page);\n}");
-if (!phone && q.sheetBg) out.push(sel + " {\nmin-height: 100%;\nbackground: " + bgVal(q.sheetBg) + ";\n}");
+/* A POST IS PAPER: it always has a ground (its own, the posts' master site.postBox.sheetBg, else the page colour), so the post that slides up covers the one before */
+var qe = effPage(q);
+if (!phone && (q.parent ? postBg(qe.sheetBg) : qe.sheetBg)) out.push(sel + " {\nmin-height: 100%;\nbackground: " + bgVal(qe.sheetBg) + ";\n}");
 var bx = pageBoxCSS(q, phone, sel + " > .bd-panel", ins);
 if (bx) out.push(bx);
 var upx = underPatternCSS(q, sel + " > .bd-panel", phone);

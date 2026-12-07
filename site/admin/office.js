@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#D50000";
+var OF_BUILD = "#00C853";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1424,7 +1424,9 @@ return r;
 function postsBar() {
 var b = page(U.blog);
 if (!b) return B();
-return B({ content: F("Posts", rail(posts(b.id).map(function (q) { return '<button class="bd-of-chip is-quiet' + (U.p === q.id ? " is-on" : "") + '" data-do="page" data-v="' + q.id + '">' + esc(q.h1 || q.title) + "</button>"; }).join(""))) + F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="add-post"><span class="bd-of-plus" aria-hidden="true">+</span>post</button>') });
+/* POSTS ARE PAPER (Walid, 7 Dec: a post slid up over the one before with nothing behind it): every post has a ground, the site's Paper unless a colour is chosen here (site.postBox.sheetBg, all blogs) */
+var pbg = (site().postBox || {}).sheetBg || ""; if (pbg === "none") pbg = "";
+return B({ style: F("Paper", swatches("site.postBg", pbg, [["site.postBg", "", !pbg, "def", "Site paper"]])), content: F("Posts", rail(posts(b.id).map(function (q) { return '<button class="bd-of-chip is-quiet' + (U.p === q.id ? " is-on" : "") + '" data-do="page" data-v="' + q.id + '">' + esc(q.h1 || q.title) + "</button>"; }).join(""))) + F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="add-post"><span class="bd-of-plus" aria-hidden="true">+</span>post</button>') });
 }
 function booksBar() {
 var q = page(U.p), e = libEl(q);
@@ -2641,6 +2643,7 @@ toward: function (v) { change(function () { K().forEach(function (k) { if (phone
 eye: function () { if (U.eye) return; U.eye = true; if (U.pen) { U.pen = false; U.el = ""; U.item = -1; var w0 = $("bd-of-isow"); if (w0) w0.innerHTML = ""; drawBar(); } keepUI(); heads(); vbarSync(true); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); },
 pen: function () { if (U.pen) return; U.pen = true; U.eye = false; keepUI(); heads(); vbarSync(true); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; var w = $("bd-of-isow"); if (w) w.innerHTML = ""; drawMap(); drawBar(); },
 vault: function (v) { U.back[v] = !U.back[v]; keepUI(); drawBar(); },
+"site.postBg": function (v) { change(function () { var s = site(); s.postBox = s.postBox || {}; if (v) s.postBox.sheetBg = v; else delete s.postBox.sheetBg; }); if (mode() === "window") restage(); },
 "site.backdrop": function (v) { change(function () { if (v) site().backdrop = v; else delete site().backdrop; }); if (mode() === "window") restage(); },
 mfollow: function () { var p = page(U.p); if (!p) return; change(function () { var b = p.box || {}; MARK4.forEach(function (x) { delete b[x]; }); }); },
 /* THE TABS OF THE TOOLS PANEL */
@@ -2899,6 +2902,7 @@ var mn = /^i:/.test(U.mi || "") ? +U.mi.slice(2) : -1;
 if (mm && mm.items[mn]) mm.items[mn][a[1]] = v;
 }
 else if (a[0] === "sheet" && k) k[a[1]] = /^sliver/.test(a[1]) ? (v === "" ? "" : parseFloat(v) || 0) : v;
+else if (a[0] === "site" && a[1] === "postBg") { s.postBox = s.postBox || {}; if (v) s.postBox.sheetBg = v; else delete s.postBox.sheetBg; }
 else if (a[0] === "site") {
 if (a[1] === "dur") s.layers.dur = parseInt(v, 10) || 700;
 else s[a[1]] = /^(pad|mt|mb)$/.test(a[1]) ? parseFloat(v) || 0 : v;
@@ -2938,7 +2942,7 @@ if (/^(look\.|sheet\.name|page\.title|page\.h1|site\.name)/.test(key)) { drawLis
 document.addEventListener("change", function (ev) {
 var t = ev.target;
 /* A LOOK FIELD THAT WAS TYPED IN (corners, shadow, line) IS DRAWN AGAIN WHEN THE FINGER LEAVES IT: A PAGE MAY HAVE BECOME A CARD */
-if (t.hasAttribute("data-set") && /^look\.|^color\.|^bs\.|^pbox\.|^kbox\.|^kmar\.|^site\.backdrop|^site\.dur/.test(t.getAttribute("data-set"))) { afterTap(drawBar); return; }
+if (t.hasAttribute("data-set") && /^look\.|^color\.|^bs\.|^pbox\.|^kbox\.|^kmar\.|^site\.backdrop|^site\.postBg|^site\.dur/.test(t.getAttribute("data-set"))) { afterTap(drawBar); return; }
 /* A CHOICE FROM A LIST IS WRITTEN AT ONCE */
 if (t.tagName === "SELECT" && t.hasAttribute("data-set")) { E.snap(); setPath(t.getAttribute("data-set"), t.value); E.changed(); if (mode() === "window") restage(); else draw(); return; }
 if (t.id === "bd-of-lpg") { if (t.value) $("bd-of-lurl").value = t.value; return; }
