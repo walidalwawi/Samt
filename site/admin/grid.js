@@ -4108,6 +4108,8 @@ sheetList().forEach(function (k, n) {
 var padIns = sheetPadIns(k, n, phone);
 if (!phone && !sheetStrip(k) && sheetBlur(k) > 0) out.push('.bd-ly-k[data-k="' + k.id + '"] > .bd-ly-blur {\nposition: absolute;\ntop: 0;\nleft: 0;\nwidth: 100%;\nheight: 100%;\npointer-events: none;\n-webkit-backdrop-filter: blur(' + sheetBlur(k) + 'px);\nbackdrop-filter: blur(' + sheetBlur(k) + 'px);\n}');
 var panesK = sheetPanes(k);
+/* A CARD KEEPS THE SITE'S BACKDROP BEHIND IT (WHAT A LOOSE PAGE LAY ON): THE WINDOW BEHIND ITS PAPER IS THAT COLOUR WHILE IT IS IN */
+if (!phone && k.card && k.under) out.push('.bd-ly-k[data-k="' + k.id + '"] {\nbackground: ' + bgVal(k.under) + ";\n}");
 (phone && sheetRev(k) ? sheetPanes(k, true) : (k.pages || []).map(sheetPage).filter(Boolean)).forEach(function (q, qi, qa) {
 var st = sheetStrip(k);
 var sel = st && st.id === q.id ? '.bd-ly-k[data-k="' + k.id + '"] > .bd-ly-strip' : '.bd-ly-pane[data-page="' + q.id + '"] > .bd-ly-paper';
@@ -4118,6 +4120,8 @@ var psd = sheetPaperSides(k, q, phone);
 var took = {};
 [["t", "top"], ["r", "right"], ["b", "bottom"], ["l", "left"]].forEach(function (x) {
 if (!pa[x[1]] || !psd[x[0]]) return;
+/* A CARD (A ONE-PAGE SHEET MADE FROM A LOOSE PAGE): A MARGIN IT HAS IS MEASURED FROM THE WINDOW'S EDGE, NEVER ADDED TO A PINNED STRIP */
+if (k.card && boxLen(boxVal(k.box || {}, "m" + x[0], phone), x[0]) != null) { took[x[1]] = pa[x[1]]; return; }
 pm[x[0]] = "calc(" + pinEdgeLen(x[1], pa[x[1]]) + " + " + pm[x[0]] + ")";
 took[x[1]] = pa[x[1]];
 });
