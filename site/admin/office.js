@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FF6D00";
+var OF_BUILD = "#AA00FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -73,7 +73,7 @@ function stackAt(ev) {
 var el = document.elementFromPoint(ev.clientX, ev.clientY);
 if (!el) return null;
 var it = el.closest(".bd-of-list [data-stack]");
-if (it) { var r = it.getBoundingClientRect(); return { key: it.getAttribute("data-stack"), after: ev.clientY > r.top + r.height / 2, n: it }; }
+if (it) { var r = it.getBoundingClientRect(), f = (ev.clientY - r.top) / (r.height || 1); return { key: it.getAttribute("data-stack"), after: f > 0.5, mid: it.classList.contains("is-card") && f > 0.3 && f < 0.7, n: it }; }
 var end = el.closest("[data-under]");
 return end ? { end: true, n: end } : null;
 }
@@ -114,11 +114,37 @@ s.sheets = s.sheets.filter(function (x) { return x.id !== k.id; });
 s.sheets.splice(Math.max(0, s.sheets.length - below), 0, k);
 if (s.stack) s.stack = s.stack.map(function (x) { return x === "p:" + pg.id ? "k:" + k.id : x; });
 }
+/* A SET (Walid, 5 / 6 Dec): cards dragged onto each other. They come in and go out together (one In | Out), lie next to each other in the order, and follow the look of the set's first card unless a card breaks out (k.own). k.set = the set's id, site.sets[id] = { name } */
+var SETLOOK = ["color", "alpha", "blur", "rim", "radius", "shadow", "shadowSize", "shadowA", "pattern", "grain", "under"];
+function setCards(id) { return id ? K().filter(function (k) { return isCardK(k) && k.set === id; }) : []; }
+function setName(id) { var o = (site().sets || {})[id]; return (o && o.name) || "Set"; }
+function setJoin(a, b) {
+if (!isCardK(a) || !isCardK(b) || a === b) return false;
+var s = site(); s.sets = s.sets || {};
+if (!b.set) { b.set = "s" + b.id; s.sets[b.set] = { name: "Set" }; }
+a.set = b.set; delete a.own; a.rest = b.rest;
+return true;
+}
+function setTidy() {
+var s = site(), n = {}; s.sets = s.sets || {};
+s.sheets.forEach(function (k) { if (k.set && !isCardK(k)) delete k.set; if (k.set) n[k.set] = (n[k.set] || 0) + 1; });
+s.sheets.forEach(function (k) { if (k.set && n[k.set] < 2) { delete k.set; delete k.own; } });
+Object.keys(s.sets).forEach(function (id) { if (!(n[id] > 1)) delete s.sets[id]; });
+Object.keys(s.sets).forEach(function (id) {
+var c = setCards(id), lead = c[0], rest = c.slice(1), K = s.sheets.filter(function (k) { return rest.indexOf(k) < 0; });
+K.splice.apply(K, [K.indexOf(lead) + 1, 0].concat(rest));
+s.sheets = K;
+if (s.stack) { var keys = rest.map(function (k) { return "k:" + k.id; }), st = s.stack.filter(function (x) { return keys.indexOf(x) < 0; }), at = st.indexOf("k:" + lead.id); if (at > -1) { st.splice.apply(st, [at + 1, 0].concat(keys)); s.stack = st; } }
+rest.forEach(function (k) { k.rest = lead.rest; if (!k.own) SETLOOK.forEach(function (f) { if (lead[f] == null) delete k[f]; else k[f] = lead[f]; }); });
+});
+if (U.set && setCards(U.set).length < 2) U.set = "";
+}
 function paperAll() {
 var s = site(), on = {};
 s.sheets = s.sheets.filter(function (k) { return (k.pages || []).some(function (id) { return !!page(id); }); });
 s.sheets.forEach(function (k) { if (k.card && k.pages.length !== 1) { delete k.card; delete k.under; } k.pages.forEach(function (id) { on[id] = 1; }); });
 P().order.map(page).filter(function (q) { return q && q.kind !== "pin" && !q.parent && !on[q.id]; }).forEach(paperCard);
+setTidy();
 if (U.p && !U.el && !U.pop && !U.tab && isCardK(sheetOf(U.p))) { U.k = sheetOf(U.p).id; U.sk = true; }
 }
 function selK() { return sheet(U.k); }
@@ -563,6 +589,7 @@ if (isBlog(q)) { var np = posts(q.id).length; r += '<button class="bd-of-trr is-
 return r; };
 E.stackList().forEach(function (it) {
 if (it.p) { h += '<div class="bd-of-trk is-card" data-stack="p:' + it.p.id + '">' + pageRow(it.p, null, true) + "</div>"; return; }
+if (isCardK(it.k) && it.k.set) { var sc = setCards(it.k.set); if (sc[0] !== it.k) return; h += '<div class="bd-of-trk is-card is-set" data-stack="k:' + it.k.id + '"><div class="bd-of-trr is-card' + (U.set === it.k.set ? " is-on" : "") + '" data-drag="sheet" data-id="' + it.k.id + '"><i class="bd-of-trd"></i><span>' + esc(setName(it.k.set)) + '</span><b class="bd-of-trc">' + sc.length + '</b><i class="bd-of-trg">' + MS("drag_handle") + "</i></div></div>"; return; }
 if (isCardK(it.k)) { h += '<div class="bd-of-trk is-card' + (hidden(it.k.id) ? " is-hid" : "") + '" data-stack="k:' + it.k.id + '">' + pageRow(page(it.k.pages[0]), null, true) + "</div>"; return; }
 var k = it.k, g = geo(k), x = g.ax === "x", sl = g.slots.slice().sort(function (a, b) { return x ? a.box.l - b.box.l : a.box.t - b.box.t; });
 h += '<div class="bd-of-trk' + (hidden(k.id) ? " is-hid" : "") + '" data-sheet="' + k.id + '" data-stack="k:' + k.id + '"><div class="bd-of-trr is-sheet' + (!U.pop && U.k === k.id && skOn() ? " is-on" : "") + '" data-drag="sheet" data-id="' + k.id + '"><i class="bd-of-trd"></i><span>' + esc(k.name || "Sheet") + "</span>" + eyeBtn(k.id) + '<i class="bd-of-trg" aria-hidden="true">' + MS("drag_handle") + "</i></div>";
@@ -1248,6 +1275,7 @@ var m = mode();
 if (U.tab === "posts") return postsBar();
 if (U.tab === "blog") return blogBar();
 if (U.tab === "books") return booksBar();
+if (U.set && !U.p && !U.pop && setCards(U.set).length) return setBar(U.set);
 if (U.sk && !U.el && selK()) return isCardK(selK()) && page(selK().pages[0]) ? cardBar(selK()) : sheetBar(selK());
 /* A BLOCK CHOSEN ON THE MAP (Isolate) HAS ITS TOOLS TOO, as in Window */
 if (m === "window" || (U.el && page(U.p))) return windowBar();
@@ -1275,6 +1303,18 @@ var p = page(k.pages[0]), r = pageBar(p);
 r.style = styleFields(sheetLook(k));
 r.place = placeFields(k);
 r.layout = pageCols(p) + padFields("kmar", k.box || {}, "", "Card", "m");
+/* IN A SET: the set owns In | Out; the look follows the set until the card breaks out */
+if (k.set) {
+var lead = setCards(k.set)[0] === k;
+r.place = F(esc(setName(k.set)), prow(chip("set", k.set, MS("layers") + "Open") + (lead ? "" : chip("own", null, MS(k.own ? "link_off" : "link") + (k.own ? "Own" : "Linked"), k.own ? "is-on" : "is-quiet")) + chip("set-leave", null, "Leave")) + '<span class="bd-of-hint">' + (lead ? "The set follows this card's look" : k.own ? "Its look is its own" : "Its look follows the set") + "</span>") + F("Place", prow(chip("turn", null, MS("rotate_right") + "Rotate")));
+if (!lead && !k.own) r.style = "";
+}
+return r;
+}
+function setBar(id) {
+var c = setCards(id), lead = c[0], r = B({ name: nameField("Set", "setname", setName(id)), style: styleFields(sheetLook(lead)), tabs: true });
+r.place = F("Starts", seg("setrest", lead.rest === "hidden" ? "out" : "in", [["in", "In"], ["out", "Out"]])) + F("Cards · " + c.length, prow(c.map(function (k) { var q = page(k.pages[0]); return chip("setcard", q.id, esc(nameOf(q)) + (k.own ? " ·" : ""), "is-quiet"); }).join("")));
+r.end = chips(chip("set-off", null, "Dissolve set"));
 return r;
 }
 function prow(x) { return '<div class="bd-of-prow">' + x + "</div>"; }
@@ -2196,6 +2236,7 @@ U.pop = false;
 var k = sheetOf(pid);
 U.p = pid;
 U.sk = isCardK(k);
+U.set = "";
 U.k = k ? k.id : "";
 U.el = "";
 U.item = -1;
@@ -2330,7 +2371,14 @@ var DO = {
 /* REFRESH: what is not saved yet is saved first, then the page loads again (the newest office, the dot in its new colour) */
 reload: function () { try { if (E && E.saveNow) E.saveNow(); } catch (err) {} location.reload(); },
 key: function () { var v = ($("bd-of-key").value || "").trim(); if (!v) return; try { localStorage.setItem(KEY, v); } catch (err) {} location.reload(); },
-"switch": function () { U.pop = !U.pop; draw(); },
+"switch": function () { U.pop = !U.pop; U.set = ""; draw(); },
+/* A SET'S ROW: its tools are the set's own (name, In | Out, its cards, the look all its cards follow) */
+set: function (v) { var c = setCards(v); if (!c.length) return; U.set = v; U.pop = false; U.p = ""; U.el = ""; U.tab = ""; U.confirm = ""; U.k = c[0].id; U.sk = true; say(""); draw(); },
+setcard: function (v) { pick(v); draw(); },
+setrest: function (v) { var c = setCards(U.set); if (!c.length) return; change(function () { c[0].rest = v === "out" ? "hidden" : "open"; }); },
+"set-off": function () { var c = setCards(U.set); if (!c.length) return; change(function () { c.forEach(function (k) { delete k.set; delete k.own; }); U.set = ""; }); say("The set is cards again"); },
+"set-leave": function () { var k = selK(); if (!k || !k.set) return; change(function () { delete k.set; delete k.own; }); },
+own: function () { var k = selK(); if (!k || !k.set) return; change(function () { if (k.own) delete k.own; else k.own = true; }); },
 "tools-up": function () { sheetUp(!U.sh); },
 /* THE TREE BUTTON (phone): the tree is the first part of the tools sheet. Off: it shows the tree and raises the sheet. On with the sheet down: it raises the sheet. On with the sheet up: it puts the tree away */
 tl: function () { if (!U.tl) { U.tl = true; U.sh = true; } else if (!U.sh) U.sh = true; else U.tl = false; $("bd-of-app").className = appCls(); heads(); drawList(); grabSync(); },
@@ -2844,6 +2892,7 @@ else if (a[0] === "style") { var st = s.styles[a[1]]; if (st) st[a[2]] = v === "
 else if (a[0] === "color") { s.colors = s.colors || {}; s.colors[a[1]] = v; }
 else if (a[0] === "link") { s.link = s.link || {}; s.link[a[1]] = v; }
 else if (a[0] === "look") setLook(a[1], a[1] === "thick" ? parseFloat(v) || 0 : v);
+else if (a[0] === "setname" && U.set) { s.sets = s.sets || {}; s.sets[U.set] = s.sets[U.set] || {}; s.sets[U.set].name = v; }
 else if (a[0] === "kmar" && k) { k.box = k.box || {}; var mv = String(v).trim(); if (mv === "") delete k.box[a[1]]; else k.box[a[1]] = mv; }
 else if (a[0] === "pbox" && p) { p.box = p.box || {}; var pv = String(v).trim(); if (pv === "") delete p.box[a[1]]; else p.box[a[1]] = pv; }
 else if (a[0] === "kbox" && k) { k.box = k.box || {}; var kv = String(v).trim(), kn = parseFloat(kv); if (kv === "" || isNaN(kn)) delete k.box[a[1]]; else k.box[a[1]] = String(kn); }
@@ -3126,7 +3175,7 @@ if (tk && t.pg && t.pg.getAttribute("data-pg") !== DRAG.id && tk !== sheetOf(DRA
 else if (tk && t.pg && t.pg.getAttribute("data-pg") !== DRAG.id) t.pg.classList.add(/[lt]/.test(rowSide(ev, tk, t.pg)) ? "is-stk-t" : "is-stk-b");
 else if (tk && t.pg) {}
 else if (sa && sa.end) sa.n.classList.add("is-drop");
-else if (sa && sa.key !== stackKeyOf(DRAG.id)) sa.n.classList.add(sa.after ? "is-stk-b" : "is-stk-t");
+else if (sa && sa.key !== stackKeyOf(DRAG.id)) sa.n.classList.add(sa.mid && isCardK(sheetOf(DRAG.id)) ? "is-drop" : sa.after ? "is-stk-b" : "is-stk-t");
 } else { var sb = stackAt(ev); if (sb && sb.end) sb.n.classList.add("is-drop"); else if (sb && sb.key !== "k:" + DRAG.id) sb.n.classList.add(sb.after ? "is-stk-b" : "is-stk-t"); }
 });
 /* A SHEET DRAGGED SIDEWAYS BY MORE THAN HALF A TILE GOES TO THAT SIDE COLUMN */
@@ -3180,7 +3229,7 @@ return;
 }
 if (!d.moved) {
 if (d.type === "page") pick(d.id);
-else { U.confirm = ""; return DO.sheet(d.id); }
+else { U.confirm = ""; var k0 = sheet(d.id); if (isCardK(k0) && k0.set) return DO.set(k0.set); return DO.sheet(d.id); }
 U.confirm = "";
 say("");
 draw();
@@ -3193,7 +3242,9 @@ if (tk && t.pg && t.pg.getAttribute("data-pg") !== d.id && tk !== sheetOf(d.id) 
 else if (tk && t.pg && t.pg.getAttribute("data-pg") !== d.id) { E.snap(); if (placeSide(d.id, tk, rowSide(ev, tk, t.pg))) E.changed(); else E.doUndo(); }
 else if (tk && t.pg) {}
 /* ANYWHERE ELSE IN THE ORDER: above or below a sheet or a card, or at the bottom (a page from a sheet comes off it first) */
-else { var sa = stackAt(ev); if (sa && (sa.end || sa.key !== stackKeyOf(d.id))) stackMove(stackKeyOf(d.id), sa); }
+else { var sa = stackAt(ev), ck = sheetOf(d.id), tk2 = sa && sa.key ? sheet(sa.key.slice(2)) : null;
+if (sa && sa.mid && isCardK(ck) && isCardK(tk2) && ck !== tk2 && !(ck.set && ck.set === tk2.set)) { change(function () { setJoin(ck, tk2); }); say(nameOf(page(d.id)) + " joined the set"); DO.set(ck.set); return; }
+if (sa && (sa.end || sa.key !== stackKeyOf(d.id))) stackMove(stackKeyOf(d.id), sa); }
 pick(d.id);
 } else {
 var sb = stackAt(ev); if (sb && (sb.end || sb.key !== "k:" + d.id)) stackMove("k:" + d.id, sb);
