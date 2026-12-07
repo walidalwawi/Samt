@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#00C853";
+var OF_BUILD = "#2962FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1300,7 +1300,8 @@ ROTATE turns the sheet a quarter round the page on the screen: its hidden page h
 /* A CARD'S TOOLS: the page's own (name, padding, columns, title, delete) with the paper's look, margins, place and In | Out from its sheet */
 function cardBar(k) {
 var p = page(k.pages[0]), r = pageBar(p);
-r.style = styleFields(sheetLook(k));
+/* BACKDROP: what lies behind the card while it is in; the link swatch = the site's Base */
+r.style = styleFields(sheetLook(k)) + F("Backdrop", swatches("kun", k.under || "", [["kun", "", !k.under, "def", "Site base"]]));
 r.place = placeFields(k);
 r.layout = pageCols(p) + padFields("kmar", k.box || {}, "", "Card", "m");
 /* IN A SET: the set owns In | Out; the look follows the set until the card breaks out */
@@ -1308,6 +1309,7 @@ if (k.set) {
 var lead = setCards(k.set)[0] === k;
 r.place = F(esc(setName(k.set)), prow(chip("set", k.set, MS("layers") + "Open") + (lead ? "" : chip("own", null, MS(k.own ? "link_off" : "link") + (k.own ? "Own" : "Linked"), k.own ? "is-on" : "is-quiet")) + chip("set-leave", null, "Leave")) + '<span class="bd-of-hint">' + (lead ? "The set follows this card's look" : k.own ? "Its look is its own" : "Its look follows the set") + "</span>") + F("Place", prow(chip("turn", null, MS("rotate_right") + "Rotate")));
 if (!lead && !k.own) r.style = "";
+else if (!lead) r.style = F("Look", prow(chip("own", null, MS("link") + "Take the set's look"))) + r.style;
 }
 return r;
 }
@@ -1467,7 +1469,9 @@ if (tab === "colours") r.heads = { style: "Colours" };
 if (tab === "colours") r.style = '<div class="bd-of-gs bd-of-c4">' + [["Base", "site.backdrop", s.backdrop || "#ffffff"], ["Paper", "color.page", c.page || "#ffffff"], ["Lines", "color.rule", c.rule || "#111111"], ["Text", "color.ink", c.ink || "#111111"]].map(function (x) { return F(x[0], '<input type="color" class="bd-of-pick is-big" data-set="' + x[1] + '" value="' + esc(/^#[0-9a-f]{6}$/i.test(x[2]) ? x[2] : "#ffffff") + '" aria-label="' + x[0] + ' colour">'); }).join("") + "</div>";
 if (tab === "frame") {
 r.heads = { layout: "Frame", behave: "Pages" };
-r.layout = F("Padding", gsLock([gnum("Top", "site.mt", s.mt, "0", 120), gnum("Right", "site.pad", s.pad, "0", 120), gnum("Bottom", "site.mb", s.mb, "0", 120), gnum("Left", "site.pad", s.pad, "0", 120)])) + colsCtl("site", s.layout);
+/* FOUR SIDES, EACH ITS OWN (wired 7 Dec): site.mt / mr / mb / ml, and on a phone the phone's own (mtM …), which is what the sites read */
+var fm = phone() ? "M" : "";
+r.layout = F("Padding", gsLock([["Top", "mt"], ["Right", "mr"], ["Bottom", "mb"], ["Left", "ml"]].map(function (x) { return gnum(x[0], "site." + x[1] + fm, s[x[1] + fm], "0", 120); }))) + colsCtl("site", s.layout);
 /* PAGE TITLE (Walid on the replica, 4 Dec): one toggle, and beside it where the title sits, Top | Bottom, greyed while the title is off. Bottom is drawn only: the site has no title-at-the-bottom yet */
 /* TITLE (Walid on the replica, 4 Dec): its name, an Off / On button and a Top / Bottom button (dim while off) */
 var tst = !s.header ? "Off" : s.titleAt === "bottom" ? "Bottom" : "Top";
@@ -2644,6 +2648,7 @@ eye: function () { if (U.eye) return; U.eye = true; if (U.pen) { U.pen = false; 
 pen: function () { if (U.pen) return; U.pen = true; U.eye = false; keepUI(); heads(); vbarSync(true); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; var w = $("bd-of-isow"); if (w) w.innerHTML = ""; drawMap(); drawBar(); },
 vault: function (v) { U.back[v] = !U.back[v]; keepUI(); drawBar(); },
 "site.postBg": function (v) { change(function () { var s = site(); s.postBox = s.postBox || {}; if (v) s.postBox.sheetBg = v; else delete s.postBox.sheetBg; }); if (mode() === "window") restage(); },
+kun: function (v) { var k = selK(); if (!k) return; change(function () { if (v) k.under = v; else delete k.under; }); if (mode() === "window") restage(); },
 "site.backdrop": function (v) { change(function () { if (v) site().backdrop = v; else delete site().backdrop; }); if (mode() === "window") restage(); },
 mfollow: function () { var p = page(U.p); if (!p) return; change(function () { var b = p.box || {}; MARK4.forEach(function (x) { delete b[x]; }); }); },
 /* THE TABS OF THE TOOLS PANEL */
@@ -2905,10 +2910,14 @@ else if (a[0] === "sheet" && k) k[a[1]] = /^sliver/.test(a[1]) ? (v === "" ? "" 
 else if (a[0] === "site" && a[1] === "postBg") { s.postBox = s.postBox || {}; if (v) s.postBox.sheetBg = v; else delete s.postBox.sheetBg; }
 else if (a[0] === "site") {
 if (a[1] === "dur") s.layers.dur = parseInt(v, 10) || 700;
-else s[a[1]] = /^(pad|mt|mb)$/.test(a[1]) ? parseFloat(v) || 0 : v;
+else s[a[1]] = /^(pad|m[trbl]M?)$/.test(a[1]) ? parseFloat(v) || 0 : v;
 }
 else if (a[0] === "style") { var st = s.styles[a[1]]; if (st) st[a[2]] = v === "" ? "" : parseFloat(v) || 0; if (st && a[2] === "lh" && st.lh) st.lh = st.lh; }
-else if (a[0] === "color") { s.colors = s.colors || {}; s.colors[a[1]] = v; }
+else if (a[0] === "color") { s.colors = s.colors || {};
+/* PAPER IS THE COLOUR OF SHEETS, CARDS AND STACKS (wired 7 Dec): every sheet and card that had the old Paper takes the new one; one given its own colour keeps it. Posts read the page colour themselves */
+if (a[1] === "page") { var oldP = String(s.colors.page || "#ffffff").toLowerCase(); K().forEach(function (x) { if (String(x.color || "#ffffff").toLowerCase() === oldP) x.color = v; }); }
+s.colors[a[1]] = v; }
+else if (a[0] === "kun" && k) { if (v) k.under = v; else delete k.under; }
 else if (a[0] === "link") { s.link = s.link || {}; s.link[a[1]] = v; }
 else if (a[0] === "look") setLook(a[1], a[1] === "thick" ? parseFloat(v) || 0 : v);
 else if (a[0] === "setname" && U.set) { s.sets = s.sets || {}; s.sets[U.set] = s.sets[U.set] || {}; s.sets[U.set].name = v; }
@@ -2942,7 +2951,7 @@ if (/^(look\.|sheet\.name|page\.title|page\.h1|site\.name)/.test(key)) { drawLis
 document.addEventListener("change", function (ev) {
 var t = ev.target;
 /* A LOOK FIELD THAT WAS TYPED IN (corners, shadow, line) IS DRAWN AGAIN WHEN THE FINGER LEAVES IT: A PAGE MAY HAVE BECOME A CARD */
-if (t.hasAttribute("data-set") && /^look\.|^color\.|^bs\.|^pbox\.|^kbox\.|^kmar\.|^site\.backdrop|^site\.postBg|^site\.dur/.test(t.getAttribute("data-set"))) { afterTap(drawBar); return; }
+if (t.hasAttribute("data-set") && /^look\.|^color\.|^bs\.|^pbox\.|^kbox\.|^kmar\.|^site\.backdrop|^site\.postBg|^kun|^site\.dur/.test(t.getAttribute("data-set"))) { afterTap(drawBar); return; }
 /* A CHOICE FROM A LIST IS WRITTEN AT ONCE */
 if (t.tagName === "SELECT" && t.hasAttribute("data-set")) { E.snap(); setPath(t.getAttribute("data-set"), t.value); E.changed(); if (mode() === "window") restage(); else draw(); return; }
 if (t.id === "bd-of-lpg") { if (t.value) $("bd-of-lurl").value = t.value; return; }
