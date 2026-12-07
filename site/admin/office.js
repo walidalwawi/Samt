@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FFD600";
+var OF_BUILD = "#D50000";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1482,8 +1482,15 @@ var MO = U.mo || (U.mo = {}), ARW = { up: "north", right: "east", down: "south",
 var moCell = function (cap, key, cur, dir, dirs) { var on = cur !== "none", d = dirs ? dirs.split(",") : [], nx = d.length ? d[(d.indexOf(dir) + 1) % d.length] : ""; return '<div class="bd-of-mcell"><span class="bd-of-mcap">' + cap + '</span><div class="bd-of-mbtns2"><button class="bd-of-rtag bd-of-cyc' + (on ? " is-on" : "") + '" data-do="motion" data-v="' + key + "=" + (on ? "none" : "slide") + '" aria-pressed="' + on + '">' + (on ? "Slide" : "Off") + "</button>" + (d.length ? '<button class="bd-of-rtag bd-of-cyc is-next' + (on ? " is-on" : "") + '" data-do="motion" data-v="' + key + "Dir=" + nx + '"' + (on ? "" : " disabled") + ' aria-label="Direction: ' + dir + '. Tap to change">' + MS(ARW[dir]) + "</button>" : "") + "</div></div>"; };
 /* ONE BUTTON PER DIRECTION (Walid on the replica, 4 Dec): it steps Off → the first way → the other way; a sheet's steps Off → Slide */
 var moRow = function (name, a, b, dirs) { return F(name, '<div class="bd-of-mpair">' + moCell("In", a[0], a[1], a[2], dirs) + moCell("Out", b[0], b[1], b[2], dirs) + "</div>"); };
-var sheetOut = L.trans === "cut" ? "none" : "slide";
-r.behave = moRow("Sheets", ["sheetIn", MO.sheetIn || "slide"], ["sheetOut", sheetOut]) + moRow("Cards", ["looseIn", MO.looseIn || "slide", MO.looseInDir || "up"], ["looseOut", MO.looseOut || "slide", MO.looseOutDir || "down"], "up,down") + moRow("Stacks", ["stackIn", MO.stackIn || "slide", MO.stackInDir || "up"], ["stackOut", MO.stackOut || "slide", MO.stackOutDir || "down"], "up,down") + F("Speed", slider("site.dur", 200, 1400, parseInt(L.dur, 10) || 700, "Speed", "quick", "slow", 100));
+/* MOTION IS WIRED (Walid, 7 Dec: every tool shown works on the sites). Sheets · out = site.layers.trans; Sheets · in = every sheet's k.arrive; Cards · in / out = every card's k.arrive / k.lv, and their arrow = the edge every card leaves and comes back by; Stacks = how a blog's posts come in (page.postIn). What is read here is what the sites hold */
+var KS = K(), plain = KS.filter(function (k) { return !isCardK(k); }), cards = KS.filter(isCardK), blogsM = P().order.map(page).filter(function (q) { return q && q.blog; });
+var allM = function (list, f) { return list.length && list.every(f) ? "none" : "slide"; };
+var cdir = cards.length ? { top: "up", bottom: "down", left: "left", right: "right" }[(phone() ? cards[0].edgeM : cards[0].edge) || "bottom"] : "down";
+var one = function (name, cells) { return F(name, '<div class="bd-of-mpair">' + cells + "</div>"); };
+r.behave = one("Sheets", moCell("In", "sheetIn", allM(plain, function (k) { return k.arrive === "cut"; })) + moCell("Out", "sheetOut", L.trans === "cut" ? "none" : "slide"))
++ (cards.length ? one("Cards", moCell("In", "looseIn", allM(cards, function (k) { return k.arrive === "cut"; })) + moCell("Out", "looseOut", allM(cards, function (k) { return k.lv === "cut"; }), cdir, "up,right,down,left")) : "")
++ (blogsM.length ? one("Stacks", moCell("In", "stackIn", allM(blogsM, function (q) { return q.postIn === "cut"; }))) : "")
++ F("Speed", slider("site.dur", 200, 1400, parseInt(L.dur, 10) || 700, "Speed", "quick", "slow", 100));
 }
 /* LIBRARIES (Walid on the replica, 4 Dec): the master every library follows until it is given its own */
 if (tab === "libraries") { var lm = (s.blockStyles || {}).library || {}, ltog = function (k2, label, dflt) { var v2 = lm[k2], on2 = v2 == null || v2 === "" ? dflt : v2 === "1" || v2 === 1 || v2 === true; return '<button class="bd-of-tog' + (on2 ? " is-on" : "") + '" data-do="mset" data-v="library.' + k2 + "=" + (on2 ? 0 : 1) + '" aria-pressed="' + on2 + '"><span>' + label + '</span><i class="bd-of-tgi" aria-hidden="true"></i></button>'; }; r.heads = { style: "Libraries" }; r.style = '<div class="bd-of-gs bd-of-c4 is-libm">' + gnum("Corners", "master.library.radius", lm.radius, "0", 60) + ltog("shadow", "Shadow", false) + ltog("filters", "Filter", true) + ltog("titles", "Titles", false) + "</div>"; }
@@ -2640,7 +2647,15 @@ mfollow: function () { var p = page(U.p); if (!p) return; change(function () { v
 addp: function () { U.addp = !U.addp; if (!U.addp && U.placing) U.placing = ""; heads(); drawBar(); },
 ptab: function (v) { U.ptab = v; if (v !== "content") U.placing = ""; U.confirm = ""; drawBar(); },
 /* LOOK: GIVE ONE VALUE BACK TO THE SHEET / SITE; A PAGE WITH NO CARD VALUES LEFT IS PLAIN SHEET PAPER AGAIN */
-motion: function (v) { var a = v.split("="), mo = U.mo || (U.mo = {}), turn = ["up", "right", "down", "left"]; if (a[0] === "sheetOut") return DO.move(a[1] === "none" ? "cut" : "slide"); if (/Dir$/.test(a[0]) && a[1] !== "turn") mo[a[0]] = a[1]; else if (a[1] === "turn") { var def = { looseInDir: "up", looseOutDir: "down", stackInDir: "left", stackOutDir: "right" }[a[0]]; mo[a[0]] = turn[(turn.indexOf(mo[a[0]] || def) + 1) % 4]; } else mo[a[0]] = a[1]; drawBar(); },
+motion: function (v) { var a = v.split("="), key = a[0], off = a[1] === "none"; if (key === "sheetOut") return DO.move(off ? "cut" : "slide");
+var cards = K().filter(isCardK), plain = K().filter(function (k) { return !isCardK(k); }), setF = function (list, f) { list.forEach(function (k) { if (off) k[f] = "cut"; else if (f === "arrive") k[f] = "slide"; else delete k[f]; }); };
+change(function () {
+if (key === "sheetIn") setF(plain, "arrive");
+else if (key === "looseIn") setF(cards, "arrive");
+else if (key === "looseOut") setF(cards, "lv");
+else if (key === "looseOutDir") { var e = { up: "top", down: "bottom", left: "left", right: "right" }[a[1]] || "bottom"; cards.forEach(function (k) { if (phone()) k.edgeM = e; else k.edge = e; }); }
+else if (key === "stackIn") P().order.map(page).forEach(function (q) { if (q && q.blog) { if (off) q.postIn = "cut"; else delete q.postIn; } });
+}); },
 mset: function (v) { var a = v.split("="), k = a[0].split("."); change(function () { setPath("master." + k[0] + "." + k[1], a[1]); }); },
 setv: function (v) { var a = v.split("="); change(function () { setPath(a[0], a[1]); }); },
 titlecyc: function () { change(function () { var q = site(); if (!q.header) { q.header = true; q.titleAt = "top"; } else if (q.titleAt !== "bottom") q.titleAt = "bottom"; else q.header = false; }); },

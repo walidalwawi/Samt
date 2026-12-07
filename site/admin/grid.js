@@ -3076,12 +3076,15 @@ var books = p.items || [];
 var lcls = " bd-library" + (ON(e, "book") ? " is-book" : "") + (ON(e, "shadow") ? " has-shadow" : "") + " is-hov-" + (E(e, "hover") || "none");
 if (!books.length) return ctx === "export" ? "" : '<div class="' + base + lcls + '"><div class="bd-ed-gempty">Library · add books in the panel</div></div>';
 var topics = libTopics(p);
-var bar = p.filters !== false && topics.length ? '<nav class="bd-lib-filter" aria-label="Topics">\n<button type="button" class="is-on" data-t="">' + esc(p.allLabel || "All") + "</button>\n" + topics.map(function (t) { return '<button type="button" data-t="' + esc(slugify(t)) + '">' + esc(t) + "</button>"; }).join("\n") + "\n</nav>\n" : "";
+/* THE LIBRARIES MASTER (wired 7 Dec): a library with no Filter / Titles choice of its own follows site.blockStyles.library */
+var lmst = (S.project.site.blockStyles || {}).library || {}, lyes = function (v) { return v === true || v === 1 || v === "1"; }, lno = function (v) { return v === false || v === 0 || v === "0"; };
+var lFil = p.filters != null ? p.filters !== false : !lno(lmst.filters), lTit = p.titles != null ? !!p.titles : lyes(lmst.titles);
+var bar = lFil && topics.length ? '<nav class="bd-lib-filter" aria-label="Topics">\n<button type="button" class="is-on" data-t="">' + esc(p.allLabel || "All") + "</button>\n" + topics.map(function (t) { return '<button type="button" data-t="' + esc(slugify(t)) + '">' + esc(t) + "</button>"; }).join("\n") + "\n</nav>\n" : "";
 var cells = books.map(function (b) {
 var src = libCover(b, ctx);
 var tags = (b.topics || []).map(slugify).join(" ");
 var cover = '<span class="bd-lib-cover">' + (src ? '<img src="' + esc(src) + '" alt="' + esc(b.title || "") + '"' + (ctx === "export" ? ' loading="lazy"' : ' draggable="false"') + ">" : '<span class="bd-lib-blank">' + esc(b.title || "Untitled") + "</span>") + "</span>";
-var inner = cover + (p.titles ? '<span class="bd-lib-t">' + esc(b.title || "") + (b.author ? '<br><i>' + esc(b.author) + "</i>" : "") + "</span>" : "");
+var inner = cover + (lTit ? '<span class="bd-lib-t">' + esc(b.title || "") + (b.author ? '<br><i>' + esc(b.author) + "</i>" : "") + "</span>" : "");
 var attrs = ' data-t="' + esc(tags) + '" data-k="' + esc(b.id) + '"';
 return b.href ? '<a class="bd-lib-item" href="' + esc(b.href) + '" target="_blank" rel="noopener"' + attrs + ' title="' + esc(b.title || "") + '">' + inner + "</a>" : '<div class="bd-lib-item"' + attrs + ">" + inner + "</div>";
 }).join("\n");
