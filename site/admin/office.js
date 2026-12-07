@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#2962FF";
+var OF_BUILD = "#FF6D00";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1554,13 +1554,13 @@ var off = P().order.map(page).filter(function (q) { return q && q.kind !== "pin"
 /* ONE TAP (Walid, 2 Dec): a page's chip switches it in or out of the links at once (filled = shown); the small pen beside a shown link opens its words and order */
 var h = F("Page links", chips(items.map(function (x, n) {
 var pg = x.type === "page";
-return '<span class="bd-of-mchip' + (sel === "i:" + n ? " is-edit" : "") + '"><button class="bd-of-chip is-on" data-do="' + (pg ? "mtog" : "mitem") + '" data-v="i:' + n + '">' + lab(x) + '</button><button class="bd-of-mpen" data-do="mitem" data-v="i:' + n + '" aria-label="Words and order" title="Words and order">' + MS("edit") + "</button></span>";
+/* THE ORDER IS ON EVERY LINK (Walid, 8 Dec: "I need to be able to arrange the order of the links"): each shown link is a row, its name, an up and a down arrow, the pen */
+return '<span class="bd-of-mchip is-row' + (sel === "i:" + n ? " is-edit" : "") + '"><button class="bd-of-chip is-on" data-do="' + (pg ? "mtog" : "mitem") + '" data-v="i:' + n + '">' + lab(x) + '</button><button class="bd-of-mpen is-mv" data-do="mrow-move" data-v="' + n + ':-1"' + (n > 0 ? "" : " disabled") + ' aria-label="Move up" title="Move up">' + MS("north") + '</button><button class="bd-of-mpen is-mv" data-do="mrow-move" data-v="' + n + ':1"' + (n < items.length - 1 ? "" : " disabled") + ' aria-label="Move down" title="Move down">' + MS("south") + '</button><button class="bd-of-mpen" data-do="mitem" data-v="i:' + n + '" aria-label="Words and order" title="Words and order">' + MS("edit") + "</button></span>";
 }).join("") + off.map(function (q) { return '<button class="bd-of-chip is-quiet is-off" data-do="mtog" data-v="p:' + q.id + '">' + esc(q.title || nameOf(q)) + "</button>"; }).join("")));
 var n = /^i:/.test(sel) ? +sel.slice(2) : -1, it = items[n];
 if (it) {
 if (it.type === "link") h += F("Address", txt("mitem.url", it.url || "", "https://"));
 h += F("Words", txt("mitem.label", it.label || "", it.type === "page" && page(it.page) ? nameOf(page(it.page)) : "Label"));
-h += F("Order", updown("mitem-move", n, items.length));
 if (it.type !== "page") h += F("&nbsp;", chip("mitem-del", null, "Remove", "is-quiet is-red"));
 }
 h += F("&nbsp;", chip("mitem-add", "link", PLUS + "link"));
@@ -2793,6 +2793,7 @@ if (v === "1" && /^p:/.test(sel)) { change(function () { m.items.push({ id: E.ui
 else if (v === "0" && /^i:/.test(sel)) { var it = m.items[+sel.slice(2)]; if (!it || it.type !== "page") return; change(function () { m.items.splice(+sel.slice(2), 1); }, true); U.mi = "p:" + it.page; }
 restage();
 },
+"mrow-move": function (v) { var a = v.split(":"), m = site().menus[menuIdx()], i = +a[0], j = i + (+a[1]); if (!m || j < 0 || j >= m.items.length) return; E.snap(); var x = m.items[i]; m.items[i] = m.items[j]; m.items[j] = x; if (U.mi === "i:" + i) U.mi = "i:" + j; else if (U.mi === "i:" + j) U.mi = "i:" + i; E.changed(); restage(); },
 "mitem-move": function (v) { var m = site().menus[menuIdx()], i = /^i:/.test(U.mi || "") ? +U.mi.slice(2) : -1, j = i + (+v); if (!m || i < 0 || j < 0 || j >= m.items.length) return; E.snap(); var x = m.items[i]; m.items[i] = m.items[j]; m.items[j] = x; U.mi = "i:" + j; E.changed(); restage(); },
 "mitem-del": function () { var m = site().menus[menuIdx()], i = /^i:/.test(U.mi || "") ? +U.mi.slice(2) : -1; if (!m || i < 0) return; E.snap(); m.items.splice(i, 1); U.mi = ""; E.changed(); restage(); },
 "mitem-add": function () { var m = site().menus[menuIdx()]; if (!m) return; E.snap(); m.items.push({ id: E.uid(), type: "link", label: "Link", url: "https://", newTab: true }); U.mi = "i:" + (m.items.length - 1); E.changed(); restage(); },

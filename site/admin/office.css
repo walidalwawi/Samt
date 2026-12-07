@@ -3057,6 +3057,32 @@ background: var(--of-redfaint);
 color: var(--of-red);
 }
 
+/* A SHOWN LINK IS A ROW: ITS NAME, UP, DOWN, THE PEN */
+.bd-of-mchip.is-row {
+display: flex;
+width: 100%;
+gap: 4px;
+}
+.bd-of-mchip.is-row .bd-of-chip {
+flex: 1 1 auto;
+min-width: 0;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+.bd-of-mchip.is-row .bd-of-mpen {
+flex: 0 0 30px;
+width: 30px;
+height: var(--of-ctl);
+}
+.bd-of-mpen:disabled {
+opacity: 0.25;
+}
+.bd-of-mchip.is-edit .bd-of-mpen.is-mv {
+background: none;
+color: var(--of-mute);
+}
+
 /* BD ICONS · the hairline library beside Material Symbols: same box, same size (1em of the icon's font size), same line */
 bd-icon.bd-of-ic {
 display: inline-block;
