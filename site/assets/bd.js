@@ -5,6 +5,8 @@ var p = prev && prev[n];
 var pane = p ? p.i : k.main || 0;
 var cov = !k.covers || k.covers.indexOf(f.id) > -1 || k.panes.indexOf(f.id) > -1;
 if (f.k === n) return { st: "open", i: f.i };
+/* A SET: ITS CARDS COME IN AND GO OUT TOGETHER. ONE OF THEM OPENS, THE REST OF THE SET OPENS WITH IT */
+if (k.set && f.k > -1 && K[f.k] && K[f.k].set === k.set) return { st: "open", i: pane };
 if (k.pin > -1) return { st: "open", i: k.main };
 /* "STRIP ONLY FOR ITS POSTS" (Walid, 1 Nov): A POST OF THIS SHEET'S BLOG OPENS → THE SHEET LEAVES A STRIP YOU CAN TAP TO COME BACK; ANY OTHER PAGE UNDERNEATH, OR A PAGE ON A SHEET BELOW IT (e.g. Commentary under Art) → IT SLIDES FULLY AWAY */
 if (k.out === "posts" && (f.k < 0 || n < f.k) && k.rest !== "still") return { st: f.par && (k.bl || []).indexOf(f.par) > -1 ? "tuck" : "hidden", i: pane };
@@ -683,9 +685,9 @@ bdLayers(document, !!window.BD_PREVIEW);
 });
 
 /* DATA */
-var BD_DATA = {"site":"Samt","menu":false,"groups":[{"label":"","items":[{"title":"Library","slug":"library"},
-{"title":"About","slug":"about"},
-{"title":"Journal","slug":""}]}],"pager":false,"nav":{"icon":"text","label":"ص مت","openLabel":"×","corner":"right","headings":false,"accordion":true,"current":"arrow","title":"hide"},"sections":[],"pages":[{"section":"","slug":"menu","num":"","title":"Index"},
+var BD_DATA = {"site":"Samt","menu":false,"groups":[{"label":"","items":[{"title":"Journal","slug":""},
+{"title":"Library","slug":"library"},
+{"title":"About","slug":"about"}]}],"pager":false,"nav":{"icon":"text","label":"ص مت","openLabel":"×","corner":"right","headings":false,"accordion":true,"current":"arrow","title":"hide"},"sections":[],"pages":[{"section":"","slug":"menu","num":"","title":"Index"},
 {"section":"","slug":"how-to-deseed-a-watermelon","num":"","title":"How To Deseed A Watermelon For Safe Consumption"},
 {"section":"","slug":"","num":"","title":"Journal"},
 {"section":"","slug":"f","num":"","title":"FISH BIRD"},

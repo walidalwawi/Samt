@@ -18,8 +18,8 @@
   "colors": {
    "page": "#ffffff",
    "panel": "#ffffff",
-   "ink": "#16140F",
-   "rule": "#16140F"
+   "ink": "#000000",
+   "rule": "#0a1000"
   },
   "sans": "IBM Plex Sans Arabic",
   "mono": "DM Mono",
@@ -524,6 +524,12 @@
     "name": "Main menu",
     "items": [
      {
+      "id": "wcq9bt50",
+      "type": "page",
+      "page": "fji5ongj",
+      "label": ""
+     },
+     {
       "id": "t7fct4z3",
       "type": "page",
       "page": "b2lr3tkr",
@@ -533,12 +539,6 @@
       "id": "uwmrp51o",
       "type": "page",
       "page": "nsye72w3",
-      "label": ""
-     },
-     {
-      "id": "wcq9bt50",
-      "type": "page",
-      "page": "fji5ongj",
       "label": ""
      }
     ]
@@ -648,6 +648,47 @@
     "revM": false
    },
    {
+    "id": "cco7ol2c0",
+    "name": "FISH BIRD",
+    "pages": [
+     "co7ol2c0"
+    ],
+    "restPage": "",
+    "edge": "bottom",
+    "edgeM": "bottom",
+    "rest": "hidden",
+    "peek": 200,
+    "peekM": 52,
+    "axis": "y",
+    "covers": "all",
+    "coverPages": [],
+    "color": "#ffffff",
+    "alpha": 0,
+    "blur": 0,
+    "shadow": "none",
+    "grain": 0,
+    "nudge": 0,
+    "dur": "",
+    "box": {
+     "mt": "25%",
+     "mr": "25%",
+     "mb": "25%",
+     "ml": "25%"
+    },
+    "pattern": "",
+    "patColor": "#000000",
+    "patSize": 28,
+    "patAlpha": 14,
+    "out": "hide",
+    "lv": "",
+    "arrive": "slide",
+    "main": "co7ol2c0",
+    "hover": "",
+    "card": true,
+    "under": "#dbe6f3",
+    "rim": {}
+   },
+   {
     "id": "glg17d2m",
     "name": "Reading",
     "pages": [
@@ -665,7 +706,7 @@
     "coverPages": [
      "56ud3gky"
     ],
-    "color": "#ffffff",
+    "color": "#d6f2ff",
     "alpha": 81,
     "blur": 8,
     "shadow": "none",
@@ -844,13 +885,14 @@
    "hover": "dim",
    "gap": "5"
   },
-  "backdrop": "#dbe6f3",
+  "backdrop": "#0003a1",
   "titleAt": "top",
   "stack": [
    "k:menu",
-   "p:co7ol2c0",
+   "k:cco7ol2c0",
    "k:glg17d2m"
-  ]
+  ],
+  "sets": {}
  },
  "order": [
   "56ud3gky",
@@ -4715,13 +4757,7 @@
     "gap": "",
     "gapM": ""
    },
-   "box": {
-    "rim": {},
-    "ml": "25%",
-    "mr": "25%",
-    "mt": "25%",
-    "mb": "25%"
-   },
+   "box": {},
    "ownLayout": false,
    "colset": {
     "cols": 2,
@@ -4733,7 +4769,8 @@
     "colsM": 1,
     "gutter": 40,
     "gutterM": 24
-   }
+   },
+   "mode": "sheet"
   }
  }
 }
