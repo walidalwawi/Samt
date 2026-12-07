@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#00C853";
+var OF_BUILD = "#2962FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1112,7 +1112,7 @@ var PLUS = '<span class="bd-of-plus" aria-hidden="true">+</span>';
 NAME · STYLE (the paper: thickness, colour, decoration, edge) · LAYOUT (padding, columns, margins) · BEHAVIOUR (what it does: type, switches, motion) · CONTENT (what is on it: add, the tapped block) · DETAILS (words about it: description, address, date…) · AT THE BOTTOM WHAT DELETES.
 A SECTION WITH NOTHING IN IT FOR THE SELECTION IS LEFT OUT. */
 var SECS = [["style", "Style"], ["layout", "Layout"], ["behave", "Behaviour"], ["content", "Content"], ["details", "Details"]];
-function B(o) { return Object.assign({ name: "", style: "", layout: "", behave: "", content: "", details: "", end: "", add: "", pad: "", blog: "", tabs: false, blk: null }, o || {}); }
+function B(o) { return Object.assign({ name: "", style: "", layout: "", behave: "", content: "", details: "", end: "", add: "", pad: "", blog: "", place: "", tabs: false, blk: null }, o || {}); }
 /* AN OFF / ON PAIR IS ONE TOGGLE (Walid, 4 Dec: "labels like this eat space … the toggle text is what it does, with an on / off indicator"): its name is the button, a tap sends the other value */
 var TOGRE = /^<div class="bd-of-seg"><button data-do="([^"]+)" data-v="([^"]*)"( class="is-on")?>Off<\/button><button data-do="\1" data-v="([^"]*)"( class="is-on")?>On<\/button><\/div>$/;
 function tog(label, inner) { var m = TOGRE.exec(inner || ""); if (!m) return ""; var on = !!m[5]; return '<button class="bd-of-tog' + (on ? " is-on" : "") + '" data-do="' + m[1] + '" data-v="' + (on ? m[2] : m[4]) + '" aria-pressed="' + on + '"><span>' + label + '</span><i class="bd-of-tgi" aria-hidden="true"></i></button>'; }
@@ -1203,7 +1203,7 @@ var r = B(barRows()), h = "";
 /* RELATED TOOLS SHARE ONE CARD (Walid, 4 Dec: "grouped smartly, relevant to each other"): the look with its padding · where it sits and how it behaves · a blog's own settings · what it holds · its details */
 /* THE NAME IS PINNED (Walid, 4 Dec: one window-high panel; the tools between the name and Live scroll): it sits in .bd-of-pin, sticky at the top of the scroller, flush with the first card so the two still read as one */
 var withName = function (nm, body) { return '<div class="bd-of-pin">' + nm + "</div><!--/pin-->" + body; };
-var list = function (x) { return x ? '<section class="bd-of-sec is-tab">' + x + "</section>" : ""; }, groups = function (q) { return list(card(q.style + q.pad) + card(q.layout + q.behave) + card(q.blog) + card(q.content) + card(q.details)); }, end = function (x) { return x ? '<div class="bd-of-end">' + x + "</div>" : ""; };
+var list = function (x) { return x ? '<section class="bd-of-sec is-tab">' + x + "</section>" : ""; }, groups = function (q) { return list(card(q.place) + card(q.style + q.pad) + card(q.layout + q.behave) + card(q.blog) + card(q.content) + card(q.details)); }, end = function (x) { return x ? '<div class="bd-of-end">' + x + "</div>" : ""; };
 if (r.tabs) {
 var paged = !(skOn() && selK()), b = r.blk;
 /* A CHOSEN BLOCK COMES FIRST (Walid, 4 Dec: "I can't get into the settings of the links item"): the menu page has no Content tab, so its block's tools were never reached */
@@ -1234,13 +1234,28 @@ function sheetBar(k) {
 var r = B({ name: nameField("Sheet", "sheet.name", k.name || ""), style: styleFields(sheetLook(k)), tabs: true });
 var dev = phone() ? "phone" : "desktop";
 r.pad = padFields("kbox", k.box || {}, "", "Sheet");
-if ((k.pages || []).length > 1) r.layout += F("Pages · " + dev, seg("ax", E.sheetAx(k, phone()), [["x", "⇆"], ["y", "⇅"]]));
-if ((k.pages || []).length > 1) r.layout += F("Screen rests on · " + dev, seg("star", E.layStar(k, phone()), (k.pages || []).map(function (id, i) { return [i, nameOf(page(id))]; })));
+r.place = placeFields(k);
+if ((k.pages || []).length > 1) r.place += F("Screen rests on · " + dev, seg("star", E.layStar(k, phone()), (k.pages || []).map(function (id, i) { return [i, nameOf(page(id))]; })));
 /* PINNED (Walid's note 57, 3 Dec; was "Always on screen" on each page): the sheet names its two pages; the tapped one always stays on screen, a second tap lets it go. One page on the whole site */
-if ((k.pages || []).length === 2) r.layout += F("Pinned", seg("pin", E.sheetPin(k) || "", (k.pages || []).map(function (id) { return [id, nameOf(page(id))]; })));
+if ((k.pages || []).length === 2) r.place += F("Pinned", seg("pin", E.sheetPin(k) || "", (k.pages || []).map(function (id) { return [id, nameOf(page(id))]; })));
 r.end = confirmBtn("dissolve", "Dissolve", "dissolve-yes");
 return r;
 }
+/* THE PAPER RULES (Walid's paper artifact, 7 Dec), on what the engine already does:
+ROTATE turns the sheet a quarter round the page on the screen: its hidden page hangs to the right → below → to the left → above (a one-page sheet: the side it leaves by). SWITCH makes the two pages change places on the sheet; the screen stays where it is, so the other page comes onto it (a pinned page stays on the screen and the sheet shifts instead). A SHEET LEAVES THE WAY ITS HIDDEN PAGE HANGS: both write k.edge (phone: k.edgeM) = hangOf(). IN | OUT is what lies on the screen when the site opens: k.rest "open" / "still" = in, "hidden" = out */
+function prow(x) { return '<div class="bd-of-prow">' + x + "</div>"; }
+function hangOf(k) { var ph = phone(); if ((k.pages || []).length < 2) return (ph ? k.edgeM : k.edge) || (ph ? "top" : "left"); var x = E.sheetAx(k, ph) === "x", first = E.layStar(k, ph) === 0; return x ? (first ? "right" : "left") : (first ? "bottom" : "top"); }
+function hangSet(k, side, mainId) { var ph = phone(), ax = side === "left" || side === "right" ? "x" : "y", want = side === "right" || side === "bottom" ? 0 : 1;
+if ((k.pages || []).length < 2) { if (ph) k.edgeM = side; else k.edge = side; return; }
+if (ph) k.axisM = ax; else k.axis = ax;
+var ids = E.sheetGeo(kIndex(k), ph).pages.map(function (q) { return q.id; });
+if (ids.indexOf(mainId) !== want) { if (!ph) k.pages.reverse(); k.revM = !k.revM; if (!k.revM) delete k.revM; }
+if (ph) k.mainM = mainId; else k.main = mainId;
+if (ph) k.edgeM = side; else k.edge = side; }
+function placeFields(k, p) { var two = (k.pages || []).length > 1, dev = phone() ? "phone" : "desktop", side = hangOf(k), W = { right: "to the right", left: "to the left", bottom: "below", top: "above" }[side];
+var h = F((p ? "Sheet · " : "Place · ") + dev, prow(chip("turn", null, MS("rotate_right") + "Rotate") + (two ? chip("flip", null, MS("swap_horiz") + "Switch") : "") + (p && two ? chip("pin", p.id, MS("push_pin") + (E.sheetPin(k) === p.id ? "Pinned" : "Pin"), E.sheetPin(k) === p.id ? "is-on" : "is-quiet") : "")) + '<span class="bd-of-hint">' + (two ? "Its other page hangs " + W : "It leaves " + ({ right: "to the right", left: "to the left", bottom: "downwards", top: "upwards" }[side])) + "</span>");
+if (!p) h += F("Starts", seg("rest", k.rest === "hidden" ? "out" : "in", [["in", "In"], ["out", "Out"]]));
+return h; }
 var PADK = ["pt", "pr", "pb", "pl", "ptM", "prM", "pbM", "plM"], MARK = ["mt", "mr", "mb", "ml", "mtM", "mrM", "mbM", "mlM"];
 function pageBar(p) {
 var k = sheetOf(p.id), r = B({ name: nameField("Page", "page.title", p.title || ""), tabs: true });
@@ -1249,6 +1264,7 @@ r.style = styleFields(pageLook(p, k), pageSrc(p));
 /* SPACE: THE PADDING DRAWING, COLUMNS, AND THE MARGINS DRAGGED ON THE MAP */
 var cpm = k ? curPM(geo(k), p.id) : null, hasM = !!(cpm && (cpm.l || cpm.r || cpm.t || cpm.b));
 r.pad = padFields("pbox", p.box || {}, srcTag(padOwn(p.box || {}), "Site", "padfollow", "pbox"), "Page");
+r.place = k ? placeFields(k, p) : "";
 r.layout = pageCols(p);
 if (hasM) r.layout += F("Margins", chips(chip("pm0", null, "Clear margins")));
 if (!k) r.layout += looseSpace(p);
@@ -2454,7 +2470,11 @@ if (parent && page(parent)) { U.tab = "posts"; U.blog = parent; } else U.tab = "
 if (mode() === "window") { draw(); animTo(100); } else draw();
 },
 "dissolve-yes": function () { var k = selK(); if (!k) return; change(function () { site().sheets = site().sheets.filter(function (x) { return x !== k; }); }, true); U.k = ""; U.confirm = ""; say("The sheet’s pages now lie underneath"); draw(); },
-star: function (v) { var k = selK(); change(function () { E.layWrite(kIndex(k), phone(), { star: +v }); }); },
+star: function (v) { var k = selK(); change(function () { E.layWrite(kIndex(k), phone(), { star: +v }); var hs = hangOf(k); if (phone()) k.edgeM = hs; else k.edge = hs; }); },
+turn: function () { var k = selK() || sheetOf(U.p); if (!k) return; var ph = phone(), nx = { right: "bottom", bottom: "left", left: "top", top: "right" }[hangOf(k)], g = E.sheetGeo(kIndex(k), ph), m = g.pages[g.star]; change(function () { hangSet(k, nx, m ? m.id : ""); }); say((k.pages || []).length > 1 ? "Its other page hangs " + { right: "to the right", left: "to the left", bottom: "below", top: "above" }[nx] : (k.name || "Sheet") + " leaves " + { right: "to the right", left: "to the left", bottom: "downwards", top: "upwards" }[nx]); if (mode() === "window") restage(); },
+flip: function () { var k = selK() || sheetOf(U.p); if (!k || (k.pages || []).length < 2) return; var ph = phone(), g = E.sheetGeo(kIndex(k), ph), ids = g.pages.map(function (q) { return q.id; }), pin = E.sheetPin(k, ph), side = hangOf(k), opp = { right: "left", left: "right", top: "bottom", bottom: "top" }[side];
+change(function () { if (pin) hangSet(k, opp, pin); else hangSet(k, side, ids[1 - g.star]); if (!pin && !ph) { /* the screen stays on its slot: the other page is the one on it now */ } }); say(pin ? nameOf(page(pin)) + " stays on the screen, the sheet shifts" : nameOf(page(ids[1 - g.star])) + " is on the screen now"); if (mode() === "window") restage(); },
+rest: function (v) { var k = selK(); if (!k) return; if (v === "out" && E.sheetPin(k)) return say((k.name || "Sheet") + " holds the pinned page: it is always on the screen"); U.restWas = U.restWas || {}; change(function () { if (v === "out") { if (k.rest !== "hidden") U.restWas[k.id] = k.rest; k.rest = "hidden"; } else k.rest = E.sheetPin(k) ? "still" : U.restWas[k.id] && U.restWas[k.id] !== "hidden" ? U.restWas[k.id] : "open"; }); say((k.name || "Sheet") + (v === "out" ? " starts off the screen" : " starts on the screen")); },
 ax: function (v) { var k = selK(); change(function () { if (phone()) k.axisM = v; else k.axis = v; }); },
 out: function (v) { var k = selK(); change(function () { k.out = v; if (v === "posts" && !k.sliver) k.sliver = 36; }); },
 type: function (v) {

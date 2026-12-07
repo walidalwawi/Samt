@@ -6489,6 +6489,33 @@ background: radial-gradient(closest-side, rgba(255, 255, 255, 0.34) 99%, transpa
 html body .bd-of-app .bd-of-split.is-drag::after {
 background: radial-gradient(closest-side, #f4f2ec 99%, transparent) center / 36px 3px no-repeat;
 }
+/* A SMALL LINE UNDER A TOOL that says what it did (the paper rules: where the other page hangs) */
+html body .bd-of-app .bd-of-tools .bd-of-prow {
+display: flex;
+gap: 8px;
+width: 100%;
+}
+html body .bd-of-app .bd-of-tools .bd-of-prow > .bd-of-chip {
+flex: 1 1 0;
+gap: 6px;
+min-width: 0;
+width: auto;
+padding: 0 8px;
+justify-content: center;
+}
+html body .bd-of-app .bd-of-tools .bd-of-prow > .bd-of-chip.is-on {
+background: var(--of-ink);
+color: var(--of-st);
+}
+html body .bd-of-app .bd-of-tools .bd-of-hint {
+display: block;
+width: 100%;
+margin-top: 8px;
+color: #8b8b90;
+font: 400 10px/14px "JetBrains Mono", ui-monospace, monospace;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+}
 /* THE ADD PANEL (Walid's paper artifact, 7 Dec): the + of the view bar opens it. A near-black strip of tiles at the right edge of the map; a row under the view bar on a phone. A tile is a small drawing over its name; the picked one is white */
 html body .bd-of-app .bd-of-vseg .bd-of-vadd {
 display: inline-flex;
