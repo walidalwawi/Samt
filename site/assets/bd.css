@@ -1,4 +1,4 @@
-/* PUBLISHED mxf4qeyh */
+/* PUBLISHED mxf4w6um */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=DM+Mono:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #8c8c8c;
+background: #000000;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -1695,7 +1695,7 @@ mix-blend-mode: multiply;
 --prow: 50px;
 --ppad: 0px;
 --pminh: 80px;
---pimg-gap: 0px;
+--pimg-gap: 20px;
 --pmgap: 10px;
 --pratio: 1;
 }

@@ -875,7 +875,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2,
+  "pubDot": 0,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -948,7 +948,7 @@
       "showExcerpt": false,
       "imagePos": "top",
       "ratio": "1",
-      "imgGap": "",
+      "imgGap": "20",
       "cardPad": "",
       "cardPadM": "",
       "minH": "",
