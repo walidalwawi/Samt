@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 82,
+ "next": 83,
  "items": [
   {
    "n": 1,
@@ -2355,6 +2355,34 @@
    "vh": 1160,
    "office": "175",
    "at": "2026-12-08T20:30:54.286Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 82,
+   "text": "3 settings next to each other : underline (underit)1px then gap ()underit) 2px then hover(underit) fade",
+   "site": "samt",
+   "view": "window",
+   "device": "phone",
+   "path": "[Site]",
+   "area": "tools",
+   "el": {
+    "tag": "DIV",
+    "text": "Underline 1 PX THICK ▲ ▼",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-rlk",
+    "field": ""
+   },
+   "anchor": "#bd-of-tools",
+   "px": 48.4,
+   "py": 74.3,
+   "where": "samt · window · phone · [Site] · tools · Underline 1 PX THICK ▲ ▼",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "175",
+   "at": "2026-12-08T20:32:01.183Z",
    "status": "open",
    "reply": ""
   }
