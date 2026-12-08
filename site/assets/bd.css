@@ -1,4 +1,4 @@
-/* PUBLISHED mxf8v7co */
+/* PUBLISHED mxf9iwbr */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=DM+Mono:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #000000;
+background: #ffffff;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -2845,11 +2845,11 @@ visibility: visible;
 }
 .bd-ly-art[data-parent] {
 min-height: 100%;
-background: #cbf0ff;
+background: #ffffff;
 }
 .bd-ly-art[data-id="aj2hm4y8"] {
 min-height: 100%;
-background: #cbf0ff;
+background: #ffffff;
 }
 .bd-ly-art[data-id="aj2hm4y8"] > .bd-panel {
 padding-left: calc(192px + max(0px, calc(var(--bd-pin-left, 0px) - 192px)) + var(--bd-wl));
@@ -2858,7 +2858,7 @@ box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
 }
 .bd-ly-art[data-id="ipk7ns57"] {
 min-height: 100%;
-background: #cbf0ff;
+background: #ffffff;
 }
 .bd-ly-art[data-id="ipk7ns57"] > .bd-panel {
 padding-left: calc(192px + max(0px, calc(var(--bd-pin-left, 0px) - 192px)) + var(--bd-wl));
@@ -2867,7 +2867,7 @@ box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
 }
 .bd-ly-art[data-id="k2b6e868"] {
 min-height: 100%;
-background: #cbf0ff;
+background: #ffffff;
 }
 .bd-ly-art[data-id="k2b6e868"] > .bd-panel {
 padding-left: calc(192px + max(0px, calc(var(--bd-pin-left, 0px) - 192px)) + var(--bd-wl));
@@ -2876,7 +2876,7 @@ box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
 }
 .bd-ly-art[data-id="ap7jj2t4"] {
 min-height: 100%;
-background: #cbf0ff;
+background: #ffffff;
 }
 .bd-ly-art[data-id="ap7jj2t4"] > .bd-panel {
 padding-left: calc(192px + max(0px, calc(var(--bd-pin-left, 0px) - 192px)) + var(--bd-wl));
@@ -2885,7 +2885,7 @@ box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
 }
 .bd-ly-art[data-id="1bp9xrs5"] {
 min-height: 100%;
-background: #cbf0ff;
+background: #ffffff;
 }
 .bd-ly-art[data-id="1bp9xrs5"] > .bd-panel {
 padding-left: calc(192px + max(0px, calc(var(--bd-pin-left, 0px) - 192px)) + var(--bd-wl));
