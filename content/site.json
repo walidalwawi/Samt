@@ -839,7 +839,7 @@
    "pb": "",
    "maxW": "",
    "ink": "",
-   "sheetBg": "#ff4015"
+   "sheetBg": "#cbf0ff"
   },
   "stayV1": true,
   "postLayout": {
@@ -876,7 +876,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2,
+  "pubDot": 0,
   "home": "fji5ongj",
   "link": {
    "line": "line",
