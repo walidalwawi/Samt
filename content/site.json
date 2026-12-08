@@ -30,7 +30,7 @@
   "fsM": 18,
   "lhM": 23,
   "msM": 13,
-  "mlM": 20,
+  "mlM": 25,
   "header": false,
   "menu": false,
   "pager": false,
@@ -317,9 +317,9 @@
   "mt": 50,
   "mr": 50,
   "mb": 50,
-  "mtM": 20,
-  "mrM": 20,
-  "mbM": 31,
+  "mtM": 25,
+  "mrM": 25,
+  "mbM": 25,
   "blockStyles": {
    "quote": {
     "style": "small",
@@ -641,7 +641,8 @@
     "rim": {
      "sides": "b",
      "color": "#000000",
-     "at": ""
+     "at": "",
+     "shape": "stamp"
     },
     "shadowSize": 10,
     "shadowA": 15,
@@ -876,7 +877,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",

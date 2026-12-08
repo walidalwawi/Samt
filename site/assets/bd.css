@@ -1,4 +1,4 @@
-/* PUBLISHED mxf5yyuq */
+/* PUBLISHED mxf6fphu */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=DM+Mono:ital,wght@0,400;1,400&display=swap");
 
@@ -1397,7 +1397,7 @@ z-index: 2147483000;
 width: 8px;
 height: 8px;
 border-radius: 50%;
-background: #ffffff;
+background: #8c8c8c;
 box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
 pointer-events: none;
 }
@@ -1551,6 +1551,15 @@ transition: opacity 0.15s;
 .bd-site .bd-sheetmenu a:hover,
 .bd-site a.bd-link:hover {
 opacity: 0.55;
+}
+.bd-site .bd-sheetmenu a.bd-ly-a {
+text-decoration: none;
+}
+.bd-site .bd-sheetmenu a.bd-ly-a .bd-ly-t {
+text-decoration-line: underline;
+text-decoration-style: solid;
+text-decoration-thickness: 1px;
+text-underline-offset: 2px;
 }
 
 /* COLUMNS */
@@ -2896,6 +2905,16 @@ min-height: calc(100% - 0px - 0px);
 box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
 clip-path: inset(-60px 0 -60px -60px);
 }
+.bd-ly-pane[data-page="nsye72w3"] > .bd-ly-paper {
+position: relative;
+-webkit-mask: linear-gradient(#000 0 0) 0px 0px / calc(100% - 0px) calc(100% - 5px) no-repeat, radial-gradient(circle at 50% 100%, #0000 5px, #000 5.5px) 0 100% / 16px 5px round no-repeat;
+mask: linear-gradient(#000 0 0) 0px 0px / calc(100% - 0px) calc(100% - 5px) no-repeat, radial-gradient(circle at 50% 100%, #0000 5px, #000 5.5px) 0 100% / 16px 5px round no-repeat;
+box-shadow: none;
+}
+.bd-ly-pane[data-page="nsye72w3"] {
+filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.15));
+clip-path: inset(-80px 0 -80px -80px);
+}
 .bd-ly-pane[data-page="nsye72w3"] {
 --pm-b: 0px;
 margin-left: calc(15vw + max(0px, calc(var(--k-pl, 0px) - 15vw - 0px)));
@@ -2916,6 +2935,16 @@ margin: 0px min(85vw, max(0px, calc(100vw - var(--k-pl, 0px)))) 0 0px;
 min-height: calc(100% - 0px - 0px);
 box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
 clip-path: inset(-60px -60px -60px 0);
+}
+.bd-ly-pane[data-page="56ud3gky"] > .bd-ly-paper {
+position: relative;
+-webkit-mask: linear-gradient(#000 0 0) 0px 0px / calc(100% - 0px) calc(100% - 5px) no-repeat, radial-gradient(circle at 50% 100%, #0000 5px, #000 5.5px) 0 100% / 16px 5px round no-repeat;
+mask: linear-gradient(#000 0 0) 0px 0px / calc(100% - 0px) calc(100% - 5px) no-repeat, radial-gradient(circle at 50% 100%, #0000 5px, #000 5.5px) 0 100% / 16px 5px round no-repeat;
+box-shadow: none;
+}
+.bd-ly-pane[data-page="56ud3gky"] {
+filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.15));
+clip-path: inset(-80px -80px -80px 0);
 }
 .bd-ly-pane[data-page="56ud3gky"] {
 --pm-b: 0px;
@@ -3067,11 +3096,11 @@ margin-top: 120px;
 @media (max-width: 760px) {
 :root {
 --bd-top: 0px;
---bd-wt: 20px;
---bd-wr: 20px;
---bd-wb: 31px;
---bd-wl: 20px;
---bd-pad: 20px;
+--bd-wt: 25px;
+--bd-wr: 25px;
+--bd-wb: 25px;
+--bd-wl: 25px;
+--bd-pad: 25px;
 --bd-cols: 6;
 --bd-gap: 0px;
 --bd-indent: 0px;
@@ -3901,6 +3930,18 @@ min-height: calc(100% - 0px - 0px);
 box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
 clip-path: inset(-60px -60px 0 -60px);
 }
+.bd-ly-pane[data-page="nsye72w3"] > .bd-ly-paper {
+position: relative;
+-webkit-mask: none;
+mask: none;
+}
+.bd-ly-pane[data-page="nsye72w3"] {
+filter: none;
+}
+.bd-ly-pane[data-page="nsye72w3"] > .bd-ly-paper::before,
+.bd-ly-pane[data-page="nsye72w3"] > .bd-ly-paper::after {
+display: none;
+}
 .bd-ly-pane[data-page="nsye72w3"] {
 --pm-b: 0px;
 margin-left: 0px;
@@ -3923,6 +3964,16 @@ margin: 0px 0px 0 0px;
 min-height: calc(100% - 0px - calc(var(--bd-vh, 1vh) * 80.95));
 box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
 clip-path: inset(0 -60px -60px -60px);
+}
+.bd-ly-pane[data-page="56ud3gky"] > .bd-ly-paper {
+position: relative;
+-webkit-mask: linear-gradient(#000 0 0) 0px 0px / calc(100% - 0px) calc(100% - 5px) no-repeat, radial-gradient(circle at 50% 100%, #0000 5px, #000 5.5px) 0 100% / 16px 5px round no-repeat;
+mask: linear-gradient(#000 0 0) 0px 0px / calc(100% - 0px) calc(100% - 5px) no-repeat, radial-gradient(circle at 50% 100%, #0000 5px, #000 5.5px) 0 100% / 16px 5px round no-repeat;
+box-shadow: none;
+}
+.bd-ly-pane[data-page="56ud3gky"] {
+filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.15));
+clip-path: inset(0 -80px -80px -80px);
 }
 .bd-ly-pane[data-page="56ud3gky"] {
 --pm-b: calc(var(--bd-vh, 1vh) * 80.95);
