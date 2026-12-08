@@ -875,7 +875,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -884,7 +884,6 @@
    "hover": "dim",
    "gap": "2"
   },
-  "backdrop": "#0003a1",
   "titleAt": "bottom",
   "stack": [
    "k:menu",
@@ -2334,11 +2333,22 @@
    "parent": "fji5ongj",
    "date": "",
    "excerpt": "",
-   "featured": true,
+   "featured": false,
    "box": {},
    "ownLayout": false,
    "sheetBg": "#ffffff",
-   "header": false
+   "header": false,
+   "colset": {
+    "cols": 2,
+    "align": "spread",
+    "spans": [
+     5,
+     7
+    ],
+    "colsM": 1,
+    "gutter": 50,
+    "gutterM": 24
+   }
   },
   "ap7jj2t4": {
    "id": "ap7jj2t4",
