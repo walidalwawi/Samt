@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#AA00FF";
+var OF_BUILD = "#FFD600";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -67,8 +67,14 @@ function geo(k) { return E.sheetGeo(kIndex(k), phone()); }
 /* THE CARDS (pages on no sheet), IN THE ONE ORDER */
 function under() { return E.stackList().filter(function (x) { return x.p; }).map(function (x) { return x.p; }); }
 /* ONE ORDER FOR ALL THE PAPER (Walid, 5 Dec): sheets and cards as "k:<id>" / "p:<id>", top first (grid.js stackList, site.stack) */
-function stackKeys() { return E.stackList().map(function (x) { return x.k ? "k:" + x.k.id : "p:" + x.p.id; }); }
-function stackName(key) { var o = key.charAt(0) === "k" ? sheet(key.slice(2)) : page(key.slice(2)); return !o ? "" : isCardK(o) ? nameOf(page(o.pages[0])) : key.charAt(0) === "k" ? o.name || "Sheet" : nameOf(o); }
+/* 9 Dec: a blog's posts are a stack with its own place in the order ("b:<blog page id>"); a stack that was never moved lies at the bottom, under every sheet */
+function stackKeys() {
+var list = E.stackList().map(function (x) { return x.k ? "k:" + x.k.id : "p:" + x.p.id; }), raw = site().stack || [], blogs = P().order.map(page).filter(function (q) { return q && isBlog(q) && posts(q.id).length; }).map(function (q) { return "b:" + q.id; });
+blogs.forEach(function (b) { var at = raw.indexOf(b), i, j = -1; if (at < 0) { list.push(b); return; } for (i = at - 1; i >= 0 && j < 0; i--) j = list.indexOf(raw[i]); list.splice(j + 1, 0, b); });
+return list;
+}
+function stackName(key) { if (key.charAt(0) === "b") return nameOf(page(key.slice(2))) + " posts"; var o = key.charAt(0) === "k" ? sheet(key.slice(2)) : page(key.slice(2)); return !o ? "" : isCardK(o) ? nameOf(page(o.pages[0])) : key.charAt(0) === "k" ? o.name || "Sheet" : nameOf(o); }
+function skey(id) { return String(id).slice(0, 2) === "b:" ? id : "k:" + id; }
 function stackKeyOf(pid) { var k = sheetOf(pid); return isCardK(k) ? "k:" + k.id : "p:" + pid; }
 /* WHERE A DROP LANDS IN IT: above or below the sheet or card under the finger, or at the bottom */
 function stackAt(ev) {
@@ -76,7 +82,7 @@ var el = document.elementFromPoint(ev.clientX, ev.clientY);
 if (!el) return null;
 var it = el.closest(".bd-of-list [data-stack]");
 if (it) { /* on a phone the tree runs sideways: before / after is left / right there */
-var r = it.getBoundingClientRect(), f = PHONEQ.matches ? (ev.clientX - r.left) / (r.width || 1) : (ev.clientY - r.top) / (r.height || 1); return { key: it.getAttribute("data-stack"), after: f > 0.5, mid: it.classList.contains("is-card") && f > 0.3 && f < 0.7, n: it }; }
+var r = it.getBoundingClientRect(), f = PHONEQ.matches ? (ev.clientX - r.left) / (r.width || 1) : (ev.clientY - r.top) / (r.height || 1); return { key: it.getAttribute("data-stack"), after: f > 0.5, mid: it.classList.contains("is-card") && !it.classList.contains("is-stk") && f > 0.3 && f < 0.7, n: it }; }
 var end = el.closest("[data-under]");
 return end ? { end: true, n: end } : null;
 }
@@ -149,6 +155,7 @@ s.sheets.forEach(function (k) { if (k.card && k.pages.length !== 1) { delete k.c
 P().order.map(page).filter(function (q) { return q && q.kind !== "pin" && !q.parent && !on[q.id]; }).forEach(paperCard);
 setTidy();
 pinTidy();
+hangTidy();
 if (U.p && !U.el && !U.pop && !U.tab && isCardK(sheetOf(U.p))) { U.k = sheetOf(U.p).id; U.sk = true; }
 }
 /* THE PIN LIMITS ITS NEIGHBOUR (Walid's rule of 5 Dec, his note 89 of 9 Dec): on a two-page sheet with a pinned page the other page is never longer than the window less the pin (a pin 20% wide: the other page 80% at most). Side by side the two lengths are two separate margins of the sheet, so the other page could be pulled to the full window; pinTidy() brings it back, on each device, after every change (never while an edge is being pulled). One above the other the sites already give the other page the window less the pin (the pin keeps its strip and covers that much of the page's far end; a margin there would push the page's content down), so only the map was wrong: pinGeo() is the sheet's geometry for DRAWING, with that covered end taken off */
@@ -161,6 +168,18 @@ if (P <= 0 || cut <= 0.5) return G;
 var side = pi === 1 ? "t" : "b", d = pi === 1 ? cut : -cut;
 o.slot[side] += d; o.box[side] += d; G.rect[side] += d;
 return G;
+}
+/* A SHEET LEAVES THE WAY ITS HIDDEN PAGE HANGS (Walid's rule of 5 Dec; 9 Dec: "do this"): it was written only when Rotate or Switch was tapped, so an older sheet kept its old side (samt Reading: pages side by side, leaving upwards). hangTidy() writes it on every draw, for each device */
+function hangTidy() {
+if (DRAG) return;
+K().forEach(function (k, n) {
+if (isCardK(k) || (k.pages || []).length !== 2) return;
+[false, true].forEach(function (ph) {
+var G = E.sheetGeo(n, ph); if (!G || G.N !== 2) return;
+var side = G.ax === "x" ? (G.star === 0 ? "right" : "left") : (G.star === 0 ? "bottom" : "top"), f = ph ? "edgeM" : "edge";
+if (k[f] !== side) k[f] = side;
+});
+});
 }
 function pinTidy() {
 if (DRAG) return;
@@ -642,10 +661,14 @@ function listHTML() {
 var cur = curSite(), h = '<button class="bd-of-trr is-site' + (U.pop ? " is-on" : "") + '" data-do="switch" aria-pressed="' + !!U.pop + '" title="' + esc(cur.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(cur.name) + "</span></button>";
 var pageRow = function (q, k, last) {
 var on = U.p === q.id && !U.pop && (!k || !skOn()) && U.tab !== "posts", lb = libEl(q), nb = lb ? (lb.props.items || []).length : 0, npo = isBlog(q) ? posts(q.id).length : 0, r = "";
-r += '<div class="bd-of-trr ' + (k ? "is-page" : "is-card") + (on ? " is-on" : "") + (last ? " is-last" : "") + (hidden(q.id) ? " is-hid" : "") + '" data-drag="page" data-pg="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(nameOf(q)) + "</span>" + (k && E.sheetPin(k) === q.id ? '<i class="bd-of-trpin" title="Pinned: always on screen">' + MS("push_pin") + "</i>" : "") + (lb ? '<button class="bd-of-trc' + (U.tab === "books" && U.p === q.id ? " is-on" : "") + '" data-do="books" data-v="' + q.id + '">' + nb + (nb === 1 ? " book" : " books") + "</button>" : "") + (isBlog(q) ? '<button class="bd-of-trc is-posts' + (U.tab === "posts" && U.blog === q.id ? " is-on" : "") + '" data-do="posts" data-v="' + q.id + '">' + npo + (npo === 1 ? " post" : " posts") + "</button>" : "") + eyeBtn(q.id) + (k ? "" : '<i class="bd-of-trg" aria-hidden="true">' + MS("drag_handle") + "</i>") + "</div>";
+r += '<div class="bd-of-trr ' + (k ? "is-page" : "is-card") + (on ? " is-on" : "") + (last ? " is-last" : "") + (hidden(q.id) ? " is-hid" : "") + '" data-drag="page" data-pg="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(nameOf(q)) + "</span>" + (k && E.sheetPin(k) === q.id ? '<i class="bd-of-trpin" title="Pinned: always on screen">' + MS("push_pin") + "</i>" : "") + (lb ? '<button class="bd-of-trc' + (U.tab === "books" && U.p === q.id ? " is-on" : "") + '" data-do="books" data-v="' + q.id + '">' + nb + (nb === 1 ? " book" : " books") + "</button>" : "") + eyeBtn(q.id) + (k ? "" : '<i class="bd-of-trg" aria-hidden="true">' + MS("drag_handle") + "</i>") + "</div>";
 /* v182 (note 86): the posts are a tag in the blog page's row, like a library's books; no row of their own */
 return r; };
-E.stackList().forEach(function (it) {
+var items = {}; E.stackList().forEach(function (x) { items[x.k ? "k:" + x.k.id : "p:" + x.p.id] = x; });
+stackKeys().forEach(function (key) {
+/* A STACK (9 Dec): a blog's posts, a row of their own in the order, dragged like a sheet; the count opens the posts (note 86: a tag, not a list) */
+if (key.charAt(0) === "b") { var bq = page(key.slice(2)), nq = posts(bq.id).length; h += '<div class="bd-of-trk is-card is-stk" data-stack="' + key + '"><div class="bd-of-trr is-card' + (U.tab === "posts" && U.blog === bq.id ? " is-on" : "") + '" data-drag="sheet" data-id="' + key + '"><i class="bd-of-trd"></i><span>' + esc(nameOf(bq)) + '</span><button class="bd-of-trc is-posts' + (U.tab === "posts" && U.blog === bq.id ? " is-on" : "") + '" data-do="posts" data-v="' + bq.id + '">' + nq + (nq === 1 ? " post" : " posts") + '</button><i class="bd-of-trg" aria-hidden="true">' + MS("drag_handle") + "</i></div></div>"; return; }
+var it = items[key]; if (!it) return;
 if (it.p) { h += '<div class="bd-of-trk is-card" data-stack="p:' + it.p.id + '">' + pageRow(it.p, null, true) + "</div>"; return; }
 if (isCardK(it.k) && it.k.set) { var sc = setCards(it.k.set); if (sc[0] !== it.k) return; h += '<div class="bd-of-trk is-card is-set" data-stack="k:' + it.k.id + '"><div class="bd-of-trr is-card' + (U.set === it.k.set ? " is-on" : "") + '" data-drag="sheet" data-id="' + it.k.id + '"><i class="bd-of-trd"></i><span>' + esc(setName(it.k.set)) + '</span><b class="bd-of-trc">' + sc.length + '</b><i class="bd-of-trg">' + MS("drag_handle") + "</i></div></div>"; return; }
 if (isCardK(it.k)) { h += '<div class="bd-of-trk is-card' + (hidden(it.k.id) ? " is-hid" : "") + '" data-stack="k:' + it.k.id + '">' + pageRow(page(it.k.pages[0]), null, true) + "</div>"; return; }
@@ -766,9 +789,10 @@ function ruler(box, t) {
 var el = $("bd-of-ruler");
 if (!el) return;
 if (U.homev || !t || !(t.s > 0)) { el.innerHTML = ""; return; }
-var v = V(), cw = SZ.w || box.clientWidth, ch = SZ.h || box.clientHeight, h = "", i, x, c, sx = v.w * 0.05, sy = v.h * 0.05;
-var mark = function (i) { return i % 20 === 0 ? " is-edge" : i % 5 === 0 ? " is-big" : ""; };
-var px = sx * t.s >= 5 ? 1 : 5, py = sy * t.s >= 5 ? 1 : 5;
+var v = V(), cw = SZ.w || box.clientWidth, ch = SZ.h || box.clientHeight, h = "", i, x, c, sx = v.w / 12, sy = v.h / 12;
+/* 9 Dec: the ruler shows the grids: a dash every twelfth of the window, longer every sixth (where edges land), red on every window edge */
+var mark = function (i) { return i % 12 === 0 ? " is-edge" : i % 2 === 0 ? " is-big" : ""; };
+var px = sx * t.s >= 5 ? 1 : 2, py = sy * t.s >= 5 ? 1 : 2;
 for (i = Math.ceil(-t.ox / t.s / sx); (x = t.ox + i * sx * t.s) <= cw - pd(28); i++) { c = mark(i); if (x >= 12 && (i % px === 0 || c)) h += '<i class="bd-of-tk is-x' + c + '" style="left:' + x.toFixed(1) + 'px"></i>'; }
 for (i = Math.ceil(-t.oy / t.s / sy); (x = t.oy + i * sy * t.s) <= ch - 12; i++) { c = mark(i); if (x >= pd(28) && (i % py === 0 || c)) h += '<i class="bd-of-tk is-y' + c + '" style="top:' + x.toFixed(1) + 'px"></i>'; }
 el.innerHTML = h;
@@ -1109,6 +1133,11 @@ if (!S3 && W === 0 && k.id === sel) {
 if (!skOn() && (k.pages || []).indexOf(U.p) > -1) g.slots.forEach(function (sl) { if (sl.q.id === U.p) top += (U.el ? "" : handles(sl.box, t, "page")) + sizeTag(sl.box, t, 0); });
 else if (skOn()) { top += handles(g.rect, t, "sheet") + sizeTag(g.rect, t, 0); top += guide(k, g, t); }
 }
+/* THE OTHER STATE OF A CARD (Walid, 5 Dec; applied 9 Dec): once a card is chosen, a faint copy shows where it hides: just outside the window, on the same line it comes in by. A card of a set: every card of that set */
+if (!S3 && W === 0 && I < 1 && isCardK(k) && sel && sheet(sel) && (k.id === sel || (k.set && sheet(sel).set === k.set))) {
+var eg = (phone() ? k.edgeM : k.edge) || "bottom", R = g.rect, dx = eg === "left" ? -R.r : eg === "right" ? v.w - R.l : 0, dy = eg === "top" ? -R.b : eg === "bottom" ? v.h - R.t : 0;
+top = '<div class="bd-of-phm" aria-hidden="true" style="' + pos({ l: R.l + dx, r: R.r + dx, t: R.t + dy, b: R.b + dy }, t) + '"><span>' + (k.rest === "hidden" ? "starts here" : "out") + "</span></div>" + top;
+}
 });
 /* THE CHOSEN BLOCK'S BARS ON ITS WIREFRAME (only where its page lies on the map) */
 var mpn = $("bd-of-map"); if (mpn) mpn.classList.toggle("has-blk", !!U.el && !skOn());
@@ -1148,9 +1177,12 @@ var RP_T = null;
 function paperItems() {
 var out = [], hasP = function (q) { return q && isBlog(q) && posts(q.id).length; };
 var ks = K();
-E.stackList().forEach(function (it) {
-if (it.k) { out.push({ k: ks.indexOf(it.k) }); (it.k.pages || []).forEach(function (id) { var q = page(id); if (hasP(q)) out.push({ st: { q: q } }); }); }
-else { out.push({ pg: it.p }); if (hasP(it.p)) out.push({ st: { q: it.p } }); }
+/* 9 Dec: a posts stack lies where the order has it (stackKeys), no longer always right under its blog's sheet */
+var items = {}; E.stackList().forEach(function (x) { items[x.k ? "k:" + x.k.id : "p:" + x.p.id] = x; });
+stackKeys().forEach(function (key) {
+if (key.charAt(0) === "b") { var bq = page(key.slice(2)); if (hasP(bq)) out.push({ st: { q: bq } }); return; }
+var it = items[key]; if (!it) return;
+if (it.k) out.push({ k: ks.indexOf(it.k) }); else out.push({ pg: it.p });
 });
 return out;
 }
@@ -1265,12 +1297,15 @@ var at = Math.max(lo, Math.min(hi, isNaN(+v) || v === "" || v == null ? lo : +v)
 return '<div class="bd-of-meter" style="--of-at:' + Math.round((at - lo) / (hi - lo) * 100) + '%"><b class="bd-of-mv">' + at + '</b><input type="range" class="bd-of-rng" data-set="' + set + '" min="' + lo + '" max="' + hi + '" step="' + (step || 1) + '" value="' + at + '" aria-label="' + esc(label) + '"></div><div class="bd-of-ends"><span>' + esc(a) + "</span><span>" + esc(b) + "</span></div>";
 }
 
-function styleFields(look, src) {
+/* master (Walid, 6 Dec; applied 9 Dec): a set's card that broke out shows the set's value inside each control, so he can pick it again: a square swatch = the set's colour, a red line on the tracing ruler = the set's tracing */
+function styleFields(look, src, master) {
 var h = "", t = function (k) { return src ? src(k) : ""; };
 /* v179 (Walid, 9 Dec): Colour, then Tracing, on one line */
 var trc = FT("Tracing", t("thick"), slider("look.thick", 0, 100, look.thick, "Tracing", "see-through", "solid", 5));
+if (master) trc = trc.replace('<b class="bd-of-mv">', '<i class="bd-of-mmk" title="The set: ' + master.thick + '" style="left:' + Math.max(0, Math.min(100, +master.thick || 0)) + '%"></i><b class="bd-of-mv">');
+var msw = master && /^#[0-9a-f]{6}$/i.test(String(master.color)) ? '<button class="bd-of-msw' + (String(master.color).toLowerCase() === String(look.color).toLowerCase() ? " is-on" : "") + '" data-do="look.color" data-v="' + master.color + '" style="background:' + master.color + '" aria-label="The set\u2019s colour" title="The set\u2019s colour"></button>' : "";
 /* ONE SWATCH (4 Dec): the site's Paper is the master; a tap opens the wheel for this one's own colour */
-h += '<div class="bd-of-ct">' + FT("Colour", t("color"), '<input type="color" class="bd-of-pick is-big" data-set="look.color" value="' + (/^#[0-9a-f]{6}$/i.test(String(look.color)) ? look.color : ((site().colors || {}).page || "#ffffff")) + '" aria-label="Colour">') + trc + "</div>";
+h += '<div class="bd-of-ct">' + FT("Colour", t("color"), msw + '<input type="color" class="bd-of-pick is-big" data-set="look.color" value="' + (/^#[0-9a-f]{6}$/i.test(String(look.color)) ? look.color : ((site().colors || {}).page || "#ffffff")) + '" aria-label="Colour">') + trc + "</div>";
 h += FT("Decoration", t("deco"), seg("look.deco", look.deco, DECOS));
 h += edgeFields(look, t("edge"));
 return h;
@@ -1375,7 +1410,7 @@ if (k.set) {
 var lead = setCards(k.set)[0] === k;
 r.place = F(esc(setName(k.set)), prow(chip("set", k.set, MS("layers") + "Open") + (lead ? "" : chip("own", null, MS(k.own ? "link_off" : "link") + (k.own ? "Own" : "Linked"), k.own ? "is-on" : "is-quiet")) + chip("set-leave", null, "Leave")) + '<span class="bd-of-hint">' + (lead ? "The set follows this card's look" : k.own ? "Its look is its own" : "Its look follows the set") + "</span>") + F("Place", prow(chip("turn", null, MS("rotate_right") + "Rotate")));
 if (!lead && !k.own) r.style = "";
-else if (!lead) r.style = F("Look", prow(chip("own", null, MS("link") + "Take the set's look"))) + r.style;
+else if (!lead) r.style = F("Look", prow(chip("own", null, MS("link") + "Take the set's look"))) + styleFields(sheetLook(k), null, sheetLook(setCards(k.set)[0])) + F("Backdrop", swatches("kun", k.under || "", [["kun", "", !k.under, "def", "Site base"]]));
 }
 return r;
 }
@@ -3207,7 +3242,9 @@ var pid = host ? host.getAttribute("data-page") || host.getAttribute("data-id") 
 if (!page(pid)) return null;
 return col ? { p: pid, col: +col.getAttribute("data-col"), rect: col.getBoundingClientRect() } : { p: pid, rect: host.getBoundingClientRect() };
 }
-function snapTo(val, dim, q) { var st = dim * (q || 0.05); return Math.round(val / st) * st; }
+/* THE WINDOW GRID IS 6 BY 6 (Walid, 5 Dec, the paper artifact; applied 9 Dec): every edge of a sheet, a page and a card lands on a sixth of the window, never a free size. In Window the edge still follows the finger and lands on the grid when it is let go */
+var G6 = 1 / 6;
+function snapTo(val, dim, q) { var st = dim * (q || G6); return Math.round(val / st) * st; }
 document.addEventListener("pointerdown", function (ev) {
 if (!E) return;
 var hEl = ev.target.closest("[data-h]"), dEl = ev.target.closest("[data-drag]");
@@ -3265,7 +3302,7 @@ return;
 }
 if (DRAG.type === "h" && DRAG.kind === "lmove") {
 var mv = V(), st0 = DRAG.start, bw0 = mv.w - st0.l - st0.r, bh0 = mv.h - st0.t - st0.b;
-var nl = Math.max(0, Math.min(mv.w - bw0, snapTo(st0.l + (ev.clientX - DRAG.x) / DRAG.t.s, mv.w, 0.25))), nt = Math.max(0, Math.min(mv.h - bh0, snapTo(st0.t + (ev.clientY - DRAG.y) / DRAG.t.s, mv.h, 0.25)));
+var nl = Math.max(0, Math.min(mv.w - bw0, snapTo(st0.l + (ev.clientX - DRAG.x) / DRAG.t.s, mv.w, G6))), nt = Math.max(0, Math.min(mv.h - bh0, snapTo(st0.t + (ev.clientY - DRAG.y) / DRAG.t.s, mv.h, G6)));
 if (DRAG.first) { E.snap(); DRAG.first = false; }
 var lq = page(U.p), LM = phone() ? "M" : "", mm = { l: nl, t: nt, r: mv.w - bw0 - nl, b: mv.h - bh0 - nt };
 lq.box = lq.box || {};
@@ -3283,21 +3320,21 @@ var dpx = (horiz ? ev.clientX - DRAG.x : ev.clientY - DRAG.y) / DRAG.t.s, sign =
 /* IN WINDOW THE EDGE FOLLOWS THE FINGER (Walid, 8 Dec: "the windows can resize smoothly and proper"): quarter-percent steps while it is dragged, the real page redrawn every frame (liveWin); it lands on the 5% grid when it is let go (DRAG.land) */
 var fine = mode() === "window" && !DRAG.land;
 DRAG.last = { clientX: ev.clientX, clientY: ev.clientY, preventDefault: function () {} };
-var val = Math.max(0, snapTo(DRAG.start[side] + sign * dpx, dim, DRAG.kind === "loose" ? (fine ? 0.0025 : 0.25) : fine ? 0.0025 : 0.05)), opp = { l: "r", r: "l", t: "b", b: "t" }[side];
+var val = Math.max(0, snapTo(DRAG.start[side] + sign * dpx, dim, fine ? 0.0025 : G6)), opp = { l: "r", r: "l", t: "b", b: "t" }[side];
 var g = DRAG.g, along = (horiz && g.ax === "x") || (!horiz && g.ax === "y"), two = g.N > 1, m = {};
-["l", "r", "t", "b"].forEach(function (s) { m[s] = DRAG.kind === "loose" ? snapTo(DRAG.start[s], s === "l" || s === "r" ? v.w : v.h, 0.25) : DRAG.start[s]; });
+["l", "r", "t", "b"].forEach(function (s) { m[s] = DRAG.kind === "loose" ? snapTo(DRAG.start[s], s === "l" || s === "r" ? v.w : v.h, G6) : DRAG.start[s]; });
 /* STRICT SIZES (Walid, 4 Dec: "a page can go past its content and a sheet can go past a page", never the other way): no drag may leave a page shorter than what it holds. A page longer than one window scrolls, so one window is all it must keep. A page that is already too short may only grow */
 if (DRAG.k && !DRAG.h0) DRAG.h0 = pageHeights(DRAG.k);
 if (DRAG.first) { E.snap(); DRAG.first = false; }
 var one = false, held = false;
 if (DRAG.kind === "sheet") {
-m[side] = Math.min(val, Math.max(0, along && two ? dim * 0.9 : dim * 0.9 - m[opp]));
+m[side] = Math.min(val, Math.max(0, along && two ? dim * 5 / 6 : dim * 5 / 6 - m[opp]));
 if (along && two) { var want = g.N * dim - dim - m[opp]; if (want >= 0 && Math.abs(m[side] - want) < dim * 0.04) { m[side] = want; one = true; } }
 sheetEdges(DRAG.k, m);
 if (!pagesFit(DRAG.k, DRAG.h0)) { held = true; one = false; m[side] = holdAt((DRAG.m || DRAG.start)[side], m[side], function (x) { m[side] = x; sheetEdges(DRAG.k, m); }); }
 say((DRAG.k.name || "Sheet") + " · " + names[side] + " edge " + Math.round(m[side] / dim * 100) + "%" + (held ? " · held by its pages" : one ? " · 1 window" : ""));
 } else {
-var sl = DRAG.start.slot, room = (horiz ? sl.r - sl.l : sl.b - sl.t) - dim * (DRAG.kind === "loose" ? 0.25 : 0.1) - m[opp];
+var sl = DRAG.start.slot, room = (horiz ? sl.r - sl.l : sl.b - sl.t) - dim * G6 - m[opp];
 m[side] = Math.min(val, Math.max(0, room));
 var p = page(U.p), M = phone() ? "M" : "";
 p.box = p.box || {};
@@ -3336,7 +3373,7 @@ else if (tk && t.pg && t.pg.getAttribute("data-pg") !== DRAG.id) t.pg.classList.
 else if (tk && t.pg) {}
 else if (sa && sa.end) sa.n.classList.add("is-drop");
 else if (sa && sa.key !== stackKeyOf(DRAG.id)) sa.n.classList.add(sa.mid && isCardK(sheetOf(DRAG.id)) ? "is-drop" : sa.after ? "is-stk-b" : "is-stk-t");
-} else { var sb = stackAt(ev); if (sb && sb.end) sb.n.classList.add("is-drop"); else if (sb && sb.key !== "k:" + DRAG.id) sb.n.classList.add(sb.after ? "is-stk-b" : "is-stk-t"); }
+} else { var sb = stackAt(ev); if (sb && sb.end) sb.n.classList.add("is-drop"); else if (sb && sb.key !== skey(DRAG.id)) sb.n.classList.add(sb.after ? "is-stk-b" : "is-stk-t"); }
 }
 /* A SHEET DRAGGED SIDEWAYS BY MORE THAN HALF A TILE GOES TO THAT SIDE COLUMN */
 function bleedTo(ev, d) {
@@ -3389,7 +3426,7 @@ return;
 }
 if (!d.moved) {
 if (d.type === "page") pick(d.id);
-else { U.confirm = ""; var k0 = sheet(d.id); if (isCardK(k0) && k0.set) return DO.set(k0.set); return DO.sheet(d.id); }
+else { U.confirm = ""; if (d.id.slice(0, 2) === "b:") return DO.posts(d.id.slice(2)); var k0 = sheet(d.id); if (isCardK(k0) && k0.set) return DO.set(k0.set); return DO.sheet(d.id); }
 U.confirm = "";
 say("");
 draw();
@@ -3407,7 +3444,7 @@ if (sa && sa.mid && isCardK(ck) && isCardK(tk2) && ck !== tk2 && !(ck.set && ck.
 if (sa && (sa.end || sa.key !== stackKeyOf(d.id))) stackMove(stackKeyOf(d.id), sa); }
 pick(d.id);
 } else {
-var sb = stackAt(ev); if (sb && (sb.end || sb.key !== "k:" + d.id)) stackMove("k:" + d.id, sb);
+var sb = stackAt(ev); if (sb && (sb.end || sb.key !== skey(d.id))) stackMove(skey(d.id), sb);
 }
 draw();
 }

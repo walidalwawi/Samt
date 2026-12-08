@@ -3519,11 +3519,22 @@ if (n < K.length) out.push({ k: K[n] });
 }
 return out;
 }
+/* STACKS IN THE ONE ORDER (Walid, 5 Dec: "one free order for sheets, cards and stacks"; applied 9 Dec): a blog's posts are a stack, kept in site.stack as "b:<blog page id>". No entry = at the bottom, under every sheet, as it always was. below = how many sheets lie under the stack */
+function stackPosts() {
+var s = S.project.site, st = s.stack || [], K = sheetList(), has = {}, seen = 0, out = [];
+K.forEach(function (k) { has["k:" + k.id] = 1; });
+st.forEach(function (x) { var q; if (has[x]) seen++; else if (String(x).slice(0, 2) === "b:" && (q = S.project.pages[x.slice(2)]) && q.blog) out.push({ b: q.id, below: K.length - seen }); });
+return out;
+}
+/* THE BLOGS WHOSE STACK LIES ABOVE SHEET n: a post of theirs opens OVER this sheet, so the sheet stays as it is */
+function stackOver(n) { var N = sheetList().length; return stackPosts().filter(function (x) { return n >= N - x.below; }).map(function (x) { return x.b; }); }
 /* A CARD THAT LIES ABOVE SHEETS COVERS THEM WHEN IT IS OPEN: the ground layer, which shows the open card, rises over the sheets that lie below that card (sheets take the even steps, the ground the odd one between) */
 function stackCSS() {
 return stackList().filter(function (x) { return x.p && x.below > 0; }).map(function (x) {
 return '.bd-ly.is-v-post .bd-ly-content:has(> .bd-ly-art.is-shown[data-id="' + x.p.id + '"]),\n.bd-ly.is-v-post .bd-ly-content:has(> .bd-ly-art.is-shown[data-parent="' + x.p.id + '"]) {\nz-index: ' + (1 + 2 * x.below) + ";\n}";
-}).join("\n");
+}).concat(stackPosts().filter(function (x) { return x.below > 0; }).map(function (x) {
+return '.bd-ly.is-v-post .bd-ly-content:has(> .bd-ly-art.is-shown[data-parent="' + x.b + '"]) {\nz-index: ' + (1 + 2 * x.below) + ";\n}";
+})).join("\n");
 }
 function sheetPage(id) {
 var q = id && S.project.pages[id];
@@ -3588,10 +3599,10 @@ var f = posts.filter(function (q) { return q.featured; })[0] || posts[0] || shee
 return f ? f.id : "";
 }
 function sheetModel() {
-return sheetList().map(function (k) {
+return sheetList().map(function (k, n) {
 var pids = sheetPanes(k).map(function (q) { return q.id; });
 var pe = postEdges(k);
-return { rest: k.rest || "open", covers: k.covers === "some" ? (k.coverPages || []).slice() : null, panes: pids, main: Math.max(0, pids.indexOf(k.main)), pin: pids.indexOf(sheetPin(k)), pe: pe ? pe.d : "", blogs: pe ? sheetBlogs(k) : [], out: k.out || "peek", bl: k.out === "posts" ? sheetBlogs(k) : [], set: k.card && k.set ? k.set : "" };
+return { rest: k.rest || "open", covers: k.covers === "some" ? (k.coverPages || []).slice() : null, panes: pids, main: Math.max(0, pids.indexOf(k.main)), pin: pids.indexOf(sheetPin(k)), pe: pe ? pe.d : "", blogs: pe ? sheetBlogs(k) : [], out: k.out || "peek", bl: k.out === "posts" ? sheetBlogs(k) : [], set: k.card && k.set ? k.set : "", over: stackOver(n) };
 });
 }
 function sheetFocus(page) {
@@ -3616,6 +3627,8 @@ if (f.k === n) return { st: "open", i: f.i };
 /* A SET: ITS CARDS COME IN AND GO OUT TOGETHER. ONE OF THEM OPENS, THE REST OF THE SET OPENS WITH IT */
 if (k.set && f.k > -1 && K[f.k] && K[f.k].set === k.set) return { st: "open", i: pane };
 if (k.pin > -1) return { st: "open", i: k.main };
+/* A POST OPENS AND ITS STACK LIES ABOVE THIS SHEET IN THE ORDER: the post covers the sheet, the sheet stays as it was (only what lies above the stack steps away) */
+if (f.k < 0 && f.par && (k.over || []).indexOf(f.par) > -1) return p ? { st: p.st, i: p.i } : { st: k.rest === "hidden" ? "hidden" : k.rest === "peek" ? "peek" : "open", i: pane };
 /* "STRIP ONLY FOR ITS POSTS" (Walid, 1 Nov): A POST OF THIS SHEET'S BLOG OPENS → THE SHEET LEAVES A STRIP YOU CAN TAP TO COME BACK; ANY OTHER PAGE UNDERNEATH, OR A PAGE ON A SHEET BELOW IT (e.g. Commentary under Art) → IT SLIDES FULLY AWAY */
 if (k.out === "posts" && (f.k < 0 || n < f.k) && k.rest !== "still") return { st: f.par && (k.bl || []).indexOf(f.par) > -1 ? "tuck" : "hidden", i: pane };
 /* THE BLOG ANIMATION TOOL: A POST OF THIS SHEET'S BLOG OPENS UNDERNEATH, SO THE SHEET LEAVES TO THE CHOSEN SIDE */
@@ -3714,7 +3727,7 @@ var onPage = pl.st === "peek" && strip ? strip : panes[pl.i] || strip;
 var pe = postEdges(k);
 var fq = S.project.pages[f.id];
 var usePe = !!(pe && pl.st !== "open" && fq && fq.parent && sheetBlogs(k).indexOf(fq.parent) > -1);
-return '<section class="bd-ly-sheet bd-ly-k' + (strip ? "" : " is-paper") + ' is-e-' + esc(usePe ? pe.d : k.edge || "left") + " is-em-" + esc(usePe ? pe.m : k.edgeM || "top") + " is-r-" + esc(k.rest || "open") + " is-st-" + pl.st + (onPage ? " is-on-" + onPage.id : "") + (k.lv ? " is-lv-" + esc(k.lv) : "") + (k.hover === "lift" ? " is-hv-lift" : "") + (k.arrive === "fade" || k.arrive === "cut" ? " is-ap-" + k.arrive : "") + '" data-k="' + esc(k.id) + '" data-rest="' + esc(k.rest || "open") + '" data-edge="' + esc(k.edge || "left") + '" data-edge-m="' + esc(k.edgeM || "top") + '"' + (pe ? ' data-blogs="' + esc(sheetBlogs(k).join(" ")) + '" data-pe="' + pe.d + '" data-pe-m="' + pe.m + '"' : "") + (k.out === "posts" ? ' data-out="posts" data-bl="' + esc(sheetBlogs(k).join(" ")) + '"' : "") + ' data-main="' + Math.max(0, panes.map(function (q) { return q.id; }).indexOf(k.main)) + '" data-main-m="' + Math.max(0, panes.map(function (q) { return q.id; }).indexOf(sheetMain(k, true))) + '" data-pin="' + panes.map(function (q) { return q.id; }).indexOf(sheetPin(k)) + '" data-pin-m="' + panes.map(function (q) { return q.id; }).indexOf(sheetPin(k, true)) + '"' + (sheetRev(k) ? ' data-rev-m="1"' : "") + ' data-covers="' + (k.covers === "some" ? esc((k.coverPages || []).join(",")) : "all") + '" aria-label="' + esc(k.name || "Sheet") + '">\n'
+return '<section class="bd-ly-sheet bd-ly-k' + (strip ? "" : " is-paper") + ' is-e-' + esc(usePe ? pe.d : k.edge || "left") + " is-em-" + esc(usePe ? pe.m : k.edgeM || "top") + " is-r-" + esc(k.rest || "open") + " is-st-" + pl.st + (onPage ? " is-on-" + onPage.id : "") + (k.lv ? " is-lv-" + esc(k.lv) : "") + (k.hover === "lift" ? " is-hv-lift" : "") + (k.arrive === "fade" || k.arrive === "cut" ? " is-ap-" + k.arrive : "") + '" data-k="' + esc(k.id) + '" data-rest="' + esc(k.rest || "open") + '" data-edge="' + esc(k.edge || "left") + '" data-edge-m="' + esc(k.edgeM || "top") + '"' + (pe ? ' data-blogs="' + esc(sheetBlogs(k).join(" ")) + '" data-pe="' + pe.d + '" data-pe-m="' + pe.m + '"' : "") + (k.out === "posts" ? ' data-out="posts" data-bl="' + esc(sheetBlogs(k).join(" ")) + '"' : "") + (stackOver(n).length ? ' data-over="' + esc(stackOver(n).join(" ")) + '"' : "") + ' data-main="' + Math.max(0, panes.map(function (q) { return q.id; }).indexOf(k.main)) + '" data-main-m="' + Math.max(0, panes.map(function (q) { return q.id; }).indexOf(sheetMain(k, true))) + '" data-pin="' + panes.map(function (q) { return q.id; }).indexOf(sheetPin(k)) + '" data-pin-m="' + panes.map(function (q) { return q.id; }).indexOf(sheetPin(k, true)) + '"' + (sheetRev(k) ? ' data-rev-m="1"' : "") + ' data-covers="' + (k.covers === "some" ? esc((k.coverPages || []).join(",")) : "all") + '" aria-label="' + esc(k.name || "Sheet") + '">\n'
 + (!strip && sheetBlur(k) > 0 ? '<div class="bd-ly-blur" aria-hidden="true"></div>\n' : "") + '<div class="bd-ly-body">\n<div class="bd-ly-track is-ax-' + sheetAx(k) + " is-axm-" + sheetAx(k, true) + '" style="--n: ' + Math.max(1, panes.length) + "; --i: " + pl.i + ';">\n'
 + panes.map(function (q, j) {
 return '<div class="bd-ly-pane' + (j === pl.i ? " is-on" : "") + '"' + "" + ' data-page="' + q.id + '" data-slug="' + esc(q.slug) + '" data-title="' + esc(q.title) + '">\n<div class="bd-ly-paper">\n' + layerBody(q, ctx) + "\n</div>\n</div>";
@@ -4377,7 +4390,7 @@ var before = home;
 var model = els.map(function (k) {
 var c = k.getAttribute("data-covers");
 var st = k.querySelector(".bd-ly-strip > .bd-panel");
-return { el: k, e0: k.getAttribute("data-edge") || "left", em0: k.getAttribute("data-edge-m") || "top", pe: k.getAttribute("data-pe") || "", peM: k.getAttribute("data-pe-m") || "", blogs: (k.getAttribute("data-blogs") || "").split(" ").filter(Boolean), out: k.getAttribute("data-out") || "", bl: (k.getAttribute("data-bl") || "").split(" ").filter(Boolean), rest: k.getAttribute("data-rest") || "open", main: parseInt(k.getAttribute(window.matchMedia("(max-width: 760px)").matches && k.hasAttribute("data-main-m") ? "data-main-m" : "data-main"), 10) || 0, pin: isNaN(parseInt(k.getAttribute(window.matchMedia("(max-width: 760px)").matches && k.hasAttribute("data-pin-m") ? "data-pin-m" : "data-pin"), 10)) ? -1 : parseInt(k.getAttribute(window.matchMedia("(max-width: 760px)").matches && k.hasAttribute("data-pin-m") ? "data-pin-m" : "data-pin"), 10), rev: k.hasAttribute("data-rev-m"), covers: c && c !== "all" ? c.split(",") : null, panes: Array.prototype.map.call(k.querySelectorAll(".bd-ly-pane"), function (p) { return p.getAttribute("data-page"); }), track: k.querySelector(".bd-ly-track"), strip: st ? (st.className.match(/\bbd-pg-(\S+)/) || [])[1] || "" : "" };
+return { el: k, e0: k.getAttribute("data-edge") || "left", em0: k.getAttribute("data-edge-m") || "top", pe: k.getAttribute("data-pe") || "", peM: k.getAttribute("data-pe-m") || "", blogs: (k.getAttribute("data-blogs") || "").split(" ").filter(Boolean), over: (k.getAttribute("data-over") || "").split(" ").filter(Boolean), out: k.getAttribute("data-out") || "", bl: (k.getAttribute("data-bl") || "").split(" ").filter(Boolean), rest: k.getAttribute("data-rest") || "open", main: parseInt(k.getAttribute(window.matchMedia("(max-width: 760px)").matches && k.hasAttribute("data-main-m") ? "data-main-m" : "data-main"), 10) || 0, pin: isNaN(parseInt(k.getAttribute(window.matchMedia("(max-width: 760px)").matches && k.hasAttribute("data-pin-m") ? "data-pin-m" : "data-pin"), 10)) ? -1 : parseInt(k.getAttribute(window.matchMedia("(max-width: 760px)").matches && k.hasAttribute("data-pin-m") ? "data-pin-m" : "data-pin"), 10), rev: k.hasAttribute("data-rev-m"), covers: c && c !== "all" ? c.split(",") : null, panes: Array.prototype.map.call(k.querySelectorAll(".bd-ly-pane"), function (p) { return p.getAttribute("data-page"); }), track: k.querySelector(".bd-ly-track"), strip: st ? (st.className.match(/\bbd-pg-(\S+)/) || [])[1] || "" : "" };
 });
 /* THE PHONE'S OWN PAGE ORDER: --i COUNTS PAGES AS THEY LIE (CSS order), THE PLAN COUNTS THEM IN THE MARKUP */
 var vis = function (m, i) { return m.rev && window.matchMedia("(max-width: 760px)").matches ? m.panes.length - 1 - i : i; };
