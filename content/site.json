@@ -45,7 +45,7 @@
     "font": "sans",
     "size": 12,
     "lh": 20,
-    "sizeM": "",
+    "sizeM": 11,
     "lhM": 18,
     "weight": 400,
     "italic": false,
@@ -57,7 +57,7 @@
     "font": "sans",
     "size": 15,
     "lh": 22,
-    "sizeM": 16,
+    "sizeM": 25,
     "lhM": 21,
     "weight": "400",
     "italic": false,
@@ -319,7 +319,7 @@
   "mb": 50,
   "mtM": 20,
   "mrM": 20,
-  "mbM": 30,
+  "mbM": 31,
   "blockStyles": {
    "quote": {
     "style": "small",
@@ -389,7 +389,7 @@
     "hover": "tilt",
     "blend": "",
     "backdrop": "",
-    "titles": "0",
+    "titles": "1",
     "filters": "1"
    },
    "toggle": {
@@ -466,9 +466,9 @@
     "align": "left"
    },
    "text": {
-    "size": 13,
+    "size": "",
     "sizeM": "",
-    "lh": 20,
+    "lh": "",
     "lhM": "",
     "ink": "#000000",
     "tracking": "",
@@ -579,7 +579,7 @@
    "lift": true,
    "reveal": "focus",
    "focusBlur": 5,
-   "trans": "rise"
+   "trans": "slide"
   },
   "motion": {
    "gDur": 450,
@@ -612,7 +612,7 @@
     "nudge": 0,
     "dur": "",
     "box": {
-     "ml": "10%",
+     "ml": "15%",
      "mr": "85%",
      "mt": "",
      "mb": "",
@@ -680,7 +680,6 @@
     "patSize": 28,
     "patAlpha": 14,
     "out": "hide",
-    "lv": "",
     "arrive": "slide",
     "main": "co7ol2c0",
     "hover": "",
@@ -876,17 +875,17 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",
    "thick": "1",
    "color": "",
    "hover": "dim",
-   "gap": "5"
+   "gap": "2"
   },
   "backdrop": "#0003a1",
-  "titleAt": "top",
+  "titleAt": "bottom",
   "stack": [
    "k:menu",
    "k:cco7ol2c0",
