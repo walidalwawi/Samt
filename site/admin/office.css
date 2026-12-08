@@ -6683,6 +6683,9 @@ color: #ff6a4d;
 html body .bd-of-app {
 grid-template-columns: clamp(300px, 28vw, 344px) minmax(0, 1fr);
 }
+html.is-th-draw body .bd-of-app .bd-of-main > .bd-of-treebox.bd-of-tools.bd-of-tools {
+display: none;
+}
 html body .bd-of-app > .bd-of-tools {
 grid-column: 1;
 grid-row: 1;
@@ -6705,30 +6708,67 @@ border-top-right-radius: 0;
 }
 }
 @media (max-width: 600px) {
-/* ON A PHONE the tree is the first part of the tools sheet, under the name bar: the tree button of the view bar shows it and puts it away. The tree and the tools are one piece of paper there, with the handle on the line between them */
-html body .bd-of-app .bd-of-tools > .bd-of-side,
+/* ON A PHONE (Walid, 8 Dec): the tree lies under the view bar, upright, where the Add row was and as high as it was; it scrolls inside. The tree button shows it and puts it away. The Add row is thinner (names only) and sits at the bottom of the window, on the name bar of the tools, joined to it */
 html body .bd-of-app .bd-of-tools > .bd-of-split {
 display: none;
 }
-html body .bd-of-app.is-tl .bd-of-tools > .bd-of-side {
-display: flex;
-flex: 0 1 auto;
-min-height: 96px;
-max-height: var(--of-split, 38%);
-border-radius: 20px 20px 0 0;
+html.is-th-draw body .bd-of-app .bd-of-main > .bd-of-treebox.bd-of-tools.bd-of-tools {
+position: static;
+display: none;
+flex: none;
+width: auto;
+height: auto;
+margin: 0 0 8px;
+padding: 0;
+border-radius: 0;
+background: none;
+box-shadow: none;
+transform: none;
+overflow: visible;
 }
-html body .bd-of-app.is-tl .bd-of-tools > .bd-of-split {
+html.is-th-draw body .bd-of-app.is-tl .bd-of-main > .bd-of-treebox.bd-of-tools.bd-of-tools {
 display: block;
-height: 1px;
-background: rgba(255, 255, 255, 0.16);
 }
-html body .bd-of-app.is-tl .bd-of-tools > .bd-of-split::before {
+html body .bd-of-app .bd-of-treebox > .bd-of-side {
+display: flex;
+height: 104px;
+min-height: 0;
+max-height: none;
+border-radius: 20px;
+}
+html body .bd-of-app .bd-of-treebox .bd-of-side > .bd-of-trh {
 display: none;
 }
-html.is-th-draw body .bd-of-app.is-tl .bd-of-tools.bd-of-tools > .bd-of-pinbox,
-html.is-th-draw body .bd-of-app.is-tl .bd-of-tools.bd-of-tools > .bd-of-panel {
+html body .bd-of-app .bd-of-tools > .bd-of-addp {
+position: static;
+flex: none;
+height: 44px;
+margin: 0;
+padding: 6px;
+border-radius: 20px 20px 0 0;
+box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.16);
+}
+html body .bd-of-app .bd-of-tools > .bd-of-addp[hidden] {
+display: none;
+}
+/* the sheet shows the Add row above its name bar while it is down */
+html.is-th-draw body .bd-of-app.is-addp:not(.is-sh) > .bd-of-tools {
+transform: translateY(calc(100% - 88px));
+}
+html body .bd-of-app.is-addp .bd-of-say {
+bottom: 62px;
+}
+html.is-th-draw body .bd-of-app.is-addp .bd-of-tools.bd-of-tools > .bd-of-grab {
 border-top-left-radius: 0;
 border-top-right-radius: 0;
+}
+html body .bd-of-app .bd-of-tools > .bd-of-addp .bd-of-tpic {
+display: none;
+}
+html body .bd-of-app .bd-of-tools > .bd-of-addp .bd-of-tile {
+width: auto;
+height: var(--of-ctl);
+padding: 0 12px;
 }
 html body .bd-of-app .bd-of-trr {
 min-height: calc(var(--of-ctl) + 8px);

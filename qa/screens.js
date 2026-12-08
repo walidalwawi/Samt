@@ -40,7 +40,7 @@ const ALLOW=[
 {rule:'R6',sel:'.bd-of-seg>button,.bd-of-vseg>button',why:'DESIGN.md §2: a choice inside a track is the control height minus 4 (it follows the token).'},
 {rule:'R8',sel:'.bd-of-vpill,.bd-of-vtri',why:'DESIGN-office.md, the view bar: one fill lies behind the stops and the triangle rides under them on purpose.'},
 {rule:'R8',sel:'.bd-of-acts,#bd-of-swap,.bd-of-siteopt',why:'The tools panel scrolls under its own foot (Live, Undo, Publish, Switch site): what lies under it is reached by scrolling.'},
-{rule:'R4',sel:'.bd-of-panel,.bd-of-acts,.bd-of-add,.bd-of-pinbox',why:'DESIGN-office.md: the site button, the tools and their foot are one card, joined by a hairline (Walid, note 33).'},
+{rule:'R4',sel:'.bd-of-panel,.bd-of-acts,.bd-of-add,.bd-of-pinbox,.bd-of-grab',why:'DESIGN-office.md: the site button, the tools and their foot are one card, joined by a hairline (Walid, note 33).'},
 {rule:'R5',sel:'.bd-of-main',why:'The map fills the rest of the main column; it is a drawing and the gate does not measure inside it.'},
 {rule:'R6',sel:'.bd-of-siteopt',why:'A site to switch to is drawn like the site button: its name over its domain.'},
 {rule:'R3',sel:'.bd-of-tools,.bd-of-side',why:'A column carries the window margin (16) on its outer side only; the cards inside it are measured.'},
