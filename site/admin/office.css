@@ -3057,6 +3057,12 @@ background: var(--of-redfaint);
 color: var(--of-red);
 }
 
+/* THE + IS OFF WHILE LOOKING */
+.bd-of-vseg .bd-of-vadd.is-off {
+opacity: 0.25;
+pointer-events: none;
+}
+
 /* A SHOWN LINK IS A ROW: ITS NAME, UP, DOWN, THE PEN */
 .bd-of-mchip.is-row {
 display: flex;

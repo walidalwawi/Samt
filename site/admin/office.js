@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#D50000";
+var OF_BUILD = "#00C853";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -58,7 +58,9 @@ function posts(id) { return E.postsOf(id) || []; }
 function libEl(p) { return p && !p.parent ? (p.els || []).filter(function (e) { return e.type === "library"; })[0] || null : null; }
 function isBlog(p) { return !!p && !p.parent && (!!p.blog || (p.els || []).some(function (e) { return e.type === "posts"; })); }
 function isFrame(p) { return !!p && p.els.length > 0 && p.els.every(function (e) { return e.type === "sheetmenu" || e.type === "indexlink" || e.type === "menubtn"; }); }
-function nameOf(p) { if (!p) return ""; if (isFrame(p)) return p.els[0].type === "sheetmenu" ? "Menu" : "Index"; return p.title || "Untitled"; }
+/* A LINKS PAGE KEEPS ITS NAME WHEN IT TAKES OTHER BLOCKS (v167: it may hold more than its links): Menu / Index for as long as its title was never changed from the first one */
+function navKind(p) { var e = p && p.els.filter(function (x) { return x.type === "sheetmenu" || x.type === "indexlink" || x.type === "menubtn"; })[0]; return e ? (e.type === "sheetmenu" ? "Menu" : "Index") : ""; }
+function nameOf(p) { if (!p) return ""; if (isFrame(p) || (navKind(p) && /^(index|menu|untitled)?$/i.test(p.title || ""))) return navKind(p); return p.title || "Untitled"; }
 function phone() { return U.device === "phone"; }
 function V() { return E.gridView(phone()); }
 function geo(k) { return E.sheetGeo(kIndex(k), phone()); }
@@ -409,6 +411,8 @@ if (U.homev) return U.homeEdit ? "cover-edit" : "cover-view";
 if (U.r >= 300) return U.eye ? "win-view" : "win-edit";
 return ["explode", "flat", "isolate", "win-edit"][Math.round(U.r / 100)];
 }
+/* LOOKING (the eye, the cover as the visitor sees it): nothing is added there, so the + is off and its panel is put away (Walid, 8 Dec: "why am I able to tap plus when I'm in looking mode") */
+function looking() { var s = stNow(); return s === "win-view" || s === "cover-view"; }
 function vbtn(s) { return document.querySelector('#bd-of-vseg [data-v="' + s + '"]'); }
 /* THE VIEW BAR IS MEASURED ONCE (when it is drawn, on resize), NOT ON EVERY FRAME OF A GLIDE */
 var VX = null, VG = {};
@@ -443,6 +447,8 @@ var R = ANIMATING && VTO != null ? VTO : U.r, s = stNow();
 var f = U.homev ? VST.indexOf(s) : R >= 300 ? VST.indexOf(U.eye ? "win-view" : "win-edit") : fOfR(R);
 /* WHILE THE MAP GLIDES THE FILL IS ALREADY ON ITS WAY (sent once); it is only placed again when the bar itself was redrawn or its buttons changed width */
 if (!ANIMATING || force) vdraw(f);
+var va = $("bd-of-vadd"), lk = looking(); if (va) { va.disabled = lk; va.classList.toggle("is-off", lk); if (lk) va.classList.remove("is-tlon"); }
+if (lk && U.addp) { U.addp = false; U.placing = ""; drawAdd(); }
 var mp = $("bd-of-map"); if (mp) mp.classList.toggle("is-solid", !!solidNow());
 var hd = $("bd-of-head"); if (hd) { hd.classList.toggle("is-fi", flatIso()); hd.classList.toggle("is-eye", s === "win-view"); hd.classList.toggle("is-home", !!U.homev); }
 }
@@ -1685,13 +1691,12 @@ if (k === "library") return [0, 1, 2, 3].map(function (i) { return '<i class="is
 return "";
 }
 function addHTML(p) {
-if (isFrame(p)) return "";
 var h = '<div class="bd-of-pal">';
 ADD_GROUPS.forEach(function (g) { h += g[1].map(function (x) { return '<button class="bd-of-tile' + (U.placing === x[0] ? " is-on" : "") + '" data-do="add-pick" data-v="' + x[0] + '"><span class="bd-of-tpic" aria-hidden="true">' + tilePic(x[0]) + "</span><b>" + x[1] + "</b></button>"; }).join(""); });
 return (U.placing ? '<div class="bd-of-addk">' + chip("add-at", "end", "At the end") + chip("add-pick", "", "Cancel", "is-quiet is-red") + "</div>" : "") + h + "</div>";
 }
 /* THE ADD PANEL (Walid's paper artifact, 7 Dec): the + of the view bar opens it beside the map (a row under the view bar on a phone). It lists what the chosen page can take; a tile is picked, then a blue line on the page is tapped */
-function drawAdd() { var n = $("bd-of-addp"); if (!n) return; var p = page(U.p), on = !!U.addp; n.hidden = !on; if (!on) { put(n, ""); return; } var h = '<div class="bd-of-addh"><span>Add</span><button data-do="addp" aria-label="Close">' + MS("close") + "</button></div>"; if (!p || U.pop) h += '<p class="bd-of-addn">Choose a page first.</p>'; else if (isFrame(p)) h += '<p class="bd-of-addn">' + esc(nameOf(p)) + " holds only its links.</p>"; else h += addHTML(p); var y = n.scrollTop, x = n.scrollLeft; if (put(n, h)) { n.scrollTop = y; n.scrollLeft = x; } }
+function drawAdd() { var n = $("bd-of-addp"); if (!n) return; var p = page(U.p), on = !!U.addp; n.hidden = !on; if (!on) { put(n, ""); return; } var h = '<div class="bd-of-addh"><span>Add</span><button data-do="addp" aria-label="Close">' + MS("close") + "</button></div>"; if (!p || U.pop) h += '<p class="bd-of-addn">Choose a page first.</p>'; else h += addHTML(p); var y = n.scrollTop, x = n.scrollLeft; if (put(n, h)) { n.scrollTop = y; n.scrollLeft = x; } }
 function addName(v) { var n = ""; ADD_GROUPS.forEach(function (g) { g[1].forEach(function (x) { if (x[0] === v) n = x[1]; }); }); return n || v; }
 function windowBar() {
 var p = page(U.p);
@@ -2655,7 +2660,7 @@ kun: function (v) { var k = selK(); if (!k) return; change(function () { if (v) 
 "site.backdrop": function (v) { change(function () { if (v) site().backdrop = v; else delete site().backdrop; }); if (mode() === "window") restage(); },
 mfollow: function () { var p = page(U.p); if (!p) return; change(function () { var b = p.box || {}; MARK4.forEach(function (x) { delete b[x]; }); }); },
 /* THE TABS OF THE TOOLS PANEL */
-addp: function () { U.addp = !U.addp; if (!U.addp && U.placing) U.placing = ""; heads(); drawBar(); },
+addp: function () { if (looking()) return; U.addp = !U.addp; if (!U.addp && U.placing) U.placing = ""; heads(); drawBar(); },
 ptab: function (v) { U.ptab = v; if (v !== "content") U.placing = ""; U.confirm = ""; drawBar(); },
 /* LOOK: GIVE ONE VALUE BACK TO THE SHEET / SITE; A PAGE WITH NO CARD VALUES LEFT IS PLAIN SHEET PAPER AGAIN */
 motion: function (v) { var a = v.split("="), key = a[0], off = a[1] === "none"; if (key === "sheetOut") return DO.move(off ? "cut" : "slide");
