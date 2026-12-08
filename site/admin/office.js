@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#D50000";
+var OF_BUILD = "#00C853";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -658,7 +658,7 @@ function solidOf(see) { var a = parseFloat(see); if (isNaN(a)) a = E.SHEET_DEFAU
 function fillCSS(c, see, deco) { var col = /^#[0-9a-f]{6}$/i.test(String(c || "")) ? c : "#ffffff"; return "background-color:" + rgba(col, 0.14 + 0.86 * solidOf(seeV(see))) + ";" + decoCSS(deco, dark(col)) + (dark(col) ? "color:#fff;" : ""); }
 /* LOOK OF A SHEET AND OF A PAGE: A PAGE BORROWS ITS SHEET'S LOOK UNTIL IT HAS ITS OWN (a Card page) */
 /* EDGE OF A SHEET OR A CARD: ITS CUT (stamp) OR THIN LINE (rim), CORNERS AND SHADOW, AS THE ENGINE STORES THEM */
-function edgeOf(o) { var r = o.rim || {}; return { edge: r.shape === "stamp" ? "stamp" : "", line: r.shape === "line", lineColor: r.color || "", lineSize: r.size, radius: o.radius, shadow: o.shadow || "none", shadowSize: o.shadowSize, shadowA: o.shadowA }; }
+function edgeOf(o) { var r = o.rim || {}; return { sides: r.sides == null ? "trbl" : String(r.sides), edge: r.shape === "stamp" ? "stamp" : "", line: r.shape === "line", lineColor: r.color || "", lineSize: r.size, gap: r.gap, radius: o.radius, shadow: o.shadow || "none", shadowSize: o.shadowSize, shadowA: o.shadowA }; }
 function sheetLook(k) { return Object.assign(edgeOf(k), { thick: E.paperOf(k.alpha, k.blur, E.SHEET_DEFAULTS.alpha).thick, color: k.color || "#ffffff", deco: k.pattern || "", see: k.alpha, card: false }); }
 function ownLook(p) { return E.pageMode(p) === "card"; }
 /* A PAGE HAS ITS OWN LOOK WHEN IT IS A CARD, OR WHEN IT ONLY CHANGED ITS DECORATION (THAT LIES ON THE SHEET'S PAPER, NO CARD NEEDED) */
@@ -1236,9 +1236,10 @@ return '<div class="bd-of-meter" style="--of-at:' + Math.round((at - lo) / (hi -
 
 function styleFields(look, src) {
 var h = "", t = function (k) { return src ? src(k) : ""; };
-h += FT("Tracing", t("thick"), slider("look.thick", 0, 100, look.thick, "Tracing", "see-through", "solid", 5));
+/* v179 (Walid, 9 Dec): Colour, then Tracing, on one line */
+var trc = FT("Tracing", t("thick"), slider("look.thick", 0, 100, look.thick, "Tracing", "see-through", "solid", 5));
 /* ONE SWATCH (4 Dec): the site's Paper is the master; a tap opens the wheel for this one's own colour */
-h += FT("Colour", t("color"), '<input type="color" class="bd-of-pick is-big" data-set="look.color" value="' + (/^#[0-9a-f]{6}$/i.test(String(look.color)) ? look.color : ((site().colors || {}).page || "#ffffff")) + '" aria-label="Colour">');
+h += '<div class="bd-of-ct">' + FT("Colour", t("color"), '<input type="color" class="bd-of-pick is-big" data-set="look.color" value="' + (/^#[0-9a-f]{6}$/i.test(String(look.color)) ? look.color : ((site().colors || {}).page || "#ffffff")) + '" aria-label="Colour">') + trc + "</div>";
 h += FT("Decoration", t("deco"), seg("look.deco", look.deco, DECOS));
 h += edgeFields(look, t("edge"));
 return h;
@@ -1261,8 +1262,10 @@ var t = U.etab || "shape", sh = l.shadow === "soft" ? "soft" : l.shadow === "non
 var has = { shape: l.edge === "stamp", line: l.line, corners: parseFloat(l.radius) > 0, shadow: l.shadow !== "none" };
 var h = '<div class="bd-of-seg">' + ETABS.map(function (x) { return '<button data-do="etab" data-v="' + x[0] + '" class="' + (t === x[0] ? "is-on" : "") + (has[x[0]] ? " has-v" : "") + '">' + x[1] + "</button>"; }).join("") + "</div>";
 var sub = "";
-if (t === "shape") sub = seg("look.edge", l.edge, [["", "Straight"], ["stamp", "Stamp"]]);
-if (t === "line") sub = seg("look.line", l.line ? "1" : "0", [["0", "Off"], ["1", "On"]]) + (l.line ? '<input type="color" class="bd-of-pick" data-set="look.lineColor" value="' + (/^#[0-9a-f]{6}$/i.test(l.lineColor) ? l.lineColor : "#111111") + '" aria-label="Line colour">' + '<div class="bd-of-gs">' + gnum("Thickness", "look.lineSize", l.lineSize, "1", 12) + "</div>" : "");
+/* THE SIDES THAT ARE CUT OR LINED (v179: the office had no tool for them, and Samt's Cover kept "bottom only" from the old editor, where a full-height sheet shows nothing) */
+var sides = '<div class="bd-of-seg is-sides">' + [["t", "Top"], ["r", "Right"], ["b", "Bottom"], ["l", "Left"]].map(function (x) { return '<button data-do="look.side" data-v="' + x[0] + '"' + ((l.sides || "").indexOf(x[0]) > -1 ? ' class="is-on"' : "") + ' aria-pressed="' + ((l.sides || "").indexOf(x[0]) > -1) + '">' + x[1] + "</button>"; }).join("") + "</div>";
+if (t === "shape") sub = seg("look.edge", l.edge, [["", "Straight"], ["stamp", "Stamp"]]) + (l.edge === "stamp" ? '<div class="bd-of-gs">' + gnum("Hole", "look.lineSize", l.lineSize, "5", 40) + gnum("Gap", "look.gap", l.gap, "6", 60) + "</div>" + sides : "");
+if (t === "line") sub = seg("look.line", l.line ? "1" : "0", [["0", "Off"], ["1", "On"]]) + (l.line ? '<input type="color" class="bd-of-pick" data-set="look.lineColor" value="' + (/^#[0-9a-f]{6}$/i.test(l.lineColor) ? l.lineColor : "#111111") + '" aria-label="Line colour">' + '<div class="bd-of-gs">' + gnum("Thickness", "look.lineSize", l.lineSize, "1", 12) + "</div>" + sides : "");
 if (t === "corners") sub = '<div class="bd-of-gs">' + gnum("Corners", "look.radius", l.radius, "0", 60) + "</div>";
 if (t === "shadow") sub = seg("look.shadow", sh, [["none", "None"], ["soft", "Soft"]]) + (l.shadow !== "none" ? '<div class="bd-of-gs">' + gnum("Size", "look.shadowSize", l.shadowSize, l.card ? 50 : 28, 100) + gnum("Strength", "look.shadowA", l.shadowA, l.card ? 12 : 16, 60) + "</div>" : "");
 return FT("Edge", tag || "", '<div class="bd-of-edge">' + h + sub + "</div>");
@@ -2350,16 +2353,18 @@ DECORATION LIES ON THE SHEET'S PAPER AS IT IS. COLOUR, THICKNESS AND EDGE NEED A
 /* THE EDGE: A SHAPE (stamp) AND A THIN LINE ARE ONE FIELD IN THE ENGINE (rim.shape), SO ONE REPLACES THE OTHER; A NEW SHAPE DROPS THE OLD SHAPE'S SIZE (a stamp's hole size is not a line's width). CORNERS, SHADOW AND ITS NUMBERS ARE PLAIN KEYS */
 function edgeSet(o, key, val) {
 var r = o.rim || {}, cur = r.shape || "";
-var shape = function (x) { if (x === cur) return; var n = Object.assign({}, r); delete n.size; delete n.gap; if (x) n.shape = x; else delete n.shape; o.rim = n; };
+var shape = function (x) { if (x === cur) return; var n = Object.assign({}, r); delete n.size; delete n.gap; if (x && !cur) delete n.sides; if (x) n.shape = x; else delete n.shape; o.rim = n; };
 var numv = function (v) { var n = parseFloat(v); return v === "" || v == null || isNaN(n) ? null : n; };
 if (key === "edge") { if (val === "stamp") { if (cur === "line") say("The stamp replaces the line"); shape("stamp"); } else if (cur === "stamp") shape(""); }
 if (key === "line") { if (val === "1") { if (cur === "stamp") say("The line replaces the stamp"); shape("line"); } else if (cur === "line") shape(""); }
+if (key === "side") { var sd = r.sides == null ? "trbl" : String(r.sides), ns = "trbl".split("").filter(function (c) { return (sd.indexOf(c) > -1) !== (c === val); }).join(""); if (ns) o.rim = Object.assign({}, r, { sides: ns }); else say("One side stays"); }
 if (key === "lineColor") o.rim = Object.assign({}, r, { color: val });
 if (key === "lineSize") { var ls = numv(val), nr = Object.assign({}, r); if (ls == null) delete nr.size; else nr.size = ls; o.rim = nr; }
+if (key === "gap") { var gv = numv(val), gr = Object.assign({}, r); if (gv == null) delete gr.gap; else gr.gap = gv; o.rim = gr; }
 if (key === "radius" || key === "shadowSize" || key === "shadowA") { var nv = numv(val); if (nv == null) delete o[key]; else o[key] = nv; }
 if (key === "shadow") o.shadow = val;
 }
-var EDGE_KEYS = ["edge", "line", "lineColor", "lineSize", "radius", "shadow", "shadowSize", "shadowA"];
+var EDGE_KEYS = ["side", "edge", "line", "lineColor", "lineSize", "gap", "radius", "shadow", "shadowSize", "shadowA"];
 function setLook(key, val) {
 /* WHEN THE SHEET ITSELF IS CHOSEN (its first page is up too), THE LOOK GOES ON THE SHEET, NOT THAT PAGE */
 var p = skOn() && selK() ? null : page(U.p), k = p ? sheetOf(p.id) : selK();
@@ -2678,6 +2683,7 @@ if (mode() === "window") restage();
 "look.color": function (v) { change(function () { setLook("color", v); }); },
 "look.deco": function (v) { change(function () { setLook("deco", v); }); },
 "look.edge": function (v) { change(function () { setLook("edge", v); }); },
+"look.side": function (v) { change(function () { setLook("side", v); }); },
 "look.line": function (v) { change(function () { setLook("line", v); }); },
 "look.shadow": function (v) { change(function () { setLook("shadow", v); }); },
 etab: function (v) { U.etab = v; drawBar(); },
