@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 84,
+ "next": 85,
  "items": [
   {
    "n": 1,
@@ -2411,6 +2411,34 @@
    "vh": 1160,
    "office": "175",
    "at": "2026-12-08T20:33:57.336Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 84,
+   "text": "Settings and tabs toolbar needs slight more width and more padding",
+   "site": "samt",
+   "view": "window",
+   "device": "phone",
+   "path": "Reading › [Journal]",
+   "area": "pages",
+   "el": {
+    "tag": "DIV",
+    "text": "Cover drag_handle About Menu push_pin",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-trk",
+    "field": ""
+   },
+   "anchor": "#bd-of-side",
+   "px": 2.6,
+   "py": 81.3,
+   "where": "samt · window · phone · Reading › [Journal] · pages · Cover drag_handle About Menu push_pin",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "175",
+   "at": "2026-12-08T20:34:30.099Z",
    "status": "open",
    "reply": ""
   }
