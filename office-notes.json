@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 73,
+ "next": 74,
  "items": [
   {
    "n": 1,
@@ -2087,6 +2087,34 @@
    "vh": 1160,
    "office": "174",
    "at": "2026-12-08T20:02:28.952Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 73,
+   "text": "I dont know what lines is and i dont think its a thing",
+   "site": "samt",
+   "view": "window",
+   "device": "phone",
+   "path": "[Site]",
+   "area": "tools",
+   "el": {
+    "tag": "INPUT",
+    "text": "Lines colour",
+    "do": "color.rule",
+    "v": "",
+    "cls": "bd-of-pick is-big",
+    "field": "LINES"
+   },
+   "anchor": "#bd-of-tools",
+   "px": 14.2,
+   "py": 70.3,
+   "where": "samt · window · phone · [Site] · tools · Lines colour",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "174",
+   "at": "2026-12-08T20:03:43.062Z",
    "status": "open",
    "reply": ""
   }
