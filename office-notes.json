@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 83,
+ "next": 84,
  "items": [
   {
    "n": 1,
@@ -2383,6 +2383,34 @@
    "vh": 1160,
    "office": "175",
    "at": "2026-12-08T20:32:01.183Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 83,
+   "text": "All on buttons are white not gray",
+   "site": "samt",
+   "view": "window",
+   "device": "phone",
+   "path": "Reading › [Journal]",
+   "area": "tools",
+   "el": {
+    "tag": "BUTTON",
+    "text": "Word count",
+    "do": "pinfo",
+    "v": "words=0",
+    "cls": "bd-of-tog is-on",
+    "field": ""
+   },
+   "anchor": "#bd-of-tools",
+   "px": 87.8,
+   "py": 40,
+   "where": "samt · window · phone · Reading › [Journal] · tools · Word count",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "175",
+   "at": "2026-12-08T20:33:57.336Z",
    "status": "open",
    "reply": ""
   }
