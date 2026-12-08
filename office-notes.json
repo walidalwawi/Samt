@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 85,
+ "next": 86,
  "items": [
   {
    "n": 1,
@@ -2448,6 +2448,34 @@
    "status": "done",
    "reply": "Done (v176): the column is wider (388 at most, was 344) and its insides have 20px, was 16.",
    "doneAt": "2026-12-08T20:45:29.207620+00:00"
+  },
+  {
+   "n": 85,
+   "text": "Isn’t this what pinned is",
+   "site": "samt",
+   "view": "window",
+   "device": "desktop",
+   "path": "[Cover]",
+   "area": "tools",
+   "el": {
+    "tag": "LABEL",
+    "text": "SCREEN RESTS ON · DESKTOP",
+    "do": "",
+    "v": "",
+    "cls": "",
+    "field": "SCREEN RESTS ON · DESKTOP"
+   },
+   "anchor": "#bd-of-tools",
+   "px": 45.2,
+   "py": 25.6,
+   "where": "samt · window · desktop · [Cover] · tools · SCREEN RESTS ON · DESKTOP",
+   "dev": "phone",
+   "vw": 402,
+   "vh": 812,
+   "office": "176",
+   "at": "2026-12-08T20:53:09.265Z",
+   "status": "open",
+   "reply": ""
   }
  ]
 }
