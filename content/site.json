@@ -604,9 +604,9 @@
     "axis": "x",
     "covers": "all",
     "coverPages": [],
-    "color": "#ffffff",
-    "alpha": 71,
-    "blur": 13,
+    "color": "#ebebeb",
+    "alpha": 76,
+    "blur": 10,
     "shadow": "soft",
     "grain": 22,
     "nudge": 0,
@@ -706,7 +706,7 @@
     "coverPages": [
      "56ud3gky"
     ],
-    "color": "#d6f2ff",
+    "color": "#ebebeb",
     "alpha": 81,
     "blur": 8,
     "shadow": "none",
@@ -876,7 +876,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
