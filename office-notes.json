@@ -2031,8 +2031,9 @@
    "vh": 1160,
    "office": "174",
    "at": "2026-12-08T19:57:35.574Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v175): the Type card's last part reads Links, with letter case (as typed, capitals, lower case, each word), colour, then the line with its thickness and the hover with its gap.",
+   "doneAt": "2026-12-08T20:22:02.483843+00:00"
   },
   {
    "n": 71,
@@ -2059,8 +2060,9 @@
    "vh": 1160,
    "office": "174",
    "at": "2026-12-08T20:01:06.639Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v175): no arrow on Cards. A card leaves by the side it came in from.",
+   "doneAt": "2026-12-08T20:22:02.483843+00:00"
   },
   {
    "n": 72,
@@ -2087,8 +2089,9 @@
    "vh": 1160,
    "office": "174",
    "at": "2026-12-08T20:02:28.952Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v175): the Libraries card is gone from the site's tools. Corners, shadow, Filter and Titles are on the library itself.",
+   "doneAt": "2026-12-08T20:22:02.483843+00:00"
   },
   {
    "n": 73,
@@ -2115,8 +2118,9 @@
    "vh": 1160,
    "office": "174",
    "at": "2026-12-08T20:03:43.062Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v175): Lines is gone from Colours and from every swatch row.",
+   "doneAt": "2026-12-08T20:22:02.483843+00:00"
   },
   {
    "n": 74,
@@ -2143,8 +2147,9 @@
    "vh": 1160,
    "office": "174",
    "at": "2026-12-08T20:07:34.627Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v175): Posts, Content now has four switches: Word count, Read time, Back link, Next post. With Next post on: Arrows or Word, align left, centre or right, and the word itself (type a symbol if you like).",
+   "doneAt": "2026-12-08T20:22:02.483843+00:00"
   },
   {
    "n": 75,
@@ -2178,8 +2183,9 @@
    "vh": 1160,
    "office": "174",
    "at": "2026-12-08T20:13:00.089Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v175): that post had its own white paper. Cleared, so it follows the posts' Paper. Refresh the office before you publish.",
+   "doneAt": "2026-12-08T20:22:02.483843+00:00"
   },
   {
    "n": 76,
@@ -2206,8 +2212,9 @@
    "vh": 1160,
    "office": "174",
    "at": "2026-12-08T20:13:56.575Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v175): a colour that is not one of the site's now shows as its own swatch, marked, beside the picker.",
+   "doneAt": "2026-12-08T20:22:02.483843+00:00"
   },
   {
    "n": 77,
@@ -2234,8 +2241,9 @@
    "vh": 1160,
    "office": "174",
    "at": "2026-12-08T20:14:56.084Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v175): Isolate sits before Window again.",
+   "doneAt": "2026-12-08T20:22:02.483843+00:00"
   }
  ]
 }
