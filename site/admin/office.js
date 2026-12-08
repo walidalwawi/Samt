@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#2962FF";
+var OF_BUILD = "#FF6D00";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1368,7 +1368,7 @@ if (ids.indexOf(mainId) !== want) { if (!ph) k.pages.reverse(); k.revM = !k.revM
 if (ph) k.mainM = mainId; else k.main = mainId;
 if (ph) k.edgeM = side; else k.edge = side; }
 function placeFields(k, p) { var two = (k.pages || []).length > 1, dev = phone() ? "phone" : "desktop", side = hangOf(k), W = { right: "to the right", left: "to the left", bottom: "below", top: "above" }[side];
-var h = F((p ? "Sheet · " : "Place · ") + dev, prow(chip("turn", null, MS("rotate_right") + "Rotate") + (two ? chip("flip", null, MS("swap_horiz") + "Switch") : "") + (p && two ? chip("pin", p.id, MS("push_pin") + (E.sheetPin(k) === p.id ? "Pinned" : "Pin"), E.sheetPin(k) === p.id ? "is-on" : "is-quiet") : "")) + '<span class="bd-of-hint">' + (two ? "Its other page hangs " + W : "It leaves " + ({ right: "to the right", left: "to the left", bottom: "downwards", top: "upwards" }[side])) + "</span>");
+var h = F((p ? "Sheet · " : "Place · ") + dev, prow(chip("turn", null, MS("rotate_right") + "Rotate") + (two ? chip("flip", null, MS("swap_horiz") + "Switch") : "") ) + '<span class="bd-of-hint">' + (two ? "Its other page hangs " + W : "It leaves " + ({ right: "to the right", left: "to the left", bottom: "downwards", top: "upwards" }[side])) + "</span>");
 if (!p) h += F("Starts", seg("rest", k.rest === "hidden" ? "out" : "in", [["in", "In"], ["out", "Out"]]));
 return h; }
 var PADK = ["pt", "pr", "pb", "pl", "ptM", "prM", "pbM", "plM"], MARK = ["mt", "mr", "mb", "ml", "mtM", "mrM", "mbM", "mlM"];

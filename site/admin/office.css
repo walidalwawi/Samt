@@ -7113,3 +7113,14 @@ html body .bd-of-app .bd-of-draw > .bd-of-out {
 position: absolute;
 inset: 0;
 }
+/* v181 (Walid's phone screenshot, 9 Dec: "this whole sheet settings looks terrible"): in the Colour | Tracing row a field that follows has no grey box, only its dimmed control; both names sit on one line */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card > .bd-of-ct > .bd-of-f.bd-of-f,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-card > .bd-of-ct > .bd-of-f.bd-of-f.is-follow {
+padding-top: 0;
+padding-bottom: 0;
+background: none;
+border-radius: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-ct > .bd-of-f > label {
+gap: 8px;
+}
