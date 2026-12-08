@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FF6D00";
+var OF_BUILD = "#AA00FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -148,7 +148,34 @@ s.sheets = s.sheets.filter(function (k) { return (k.pages || []).some(function (
 s.sheets.forEach(function (k) { if (k.card && k.pages.length !== 1) { delete k.card; delete k.under; } k.pages.forEach(function (id) { on[id] = 1; }); });
 P().order.map(page).filter(function (q) { return q && q.kind !== "pin" && !q.parent && !on[q.id]; }).forEach(paperCard);
 setTidy();
+pinTidy();
 if (U.p && !U.el && !U.pop && !U.tab && isCardK(sheetOf(U.p))) { U.k = sheetOf(U.p).id; U.sk = true; }
+}
+/* THE PIN LIMITS ITS NEIGHBOUR (Walid's rule of 5 Dec, his note 89 of 9 Dec): on a two-page sheet with a pinned page the other page is never longer than the window less the pin (a pin 20% wide: the other page 80% at most). Side by side the two lengths are two separate margins of the sheet, so the other page could be pulled to the full window; pinTidy() brings it back, on each device, after every change (never while an edge is being pulled). One above the other the sites already give the other page the window less the pin (the pin keeps its strip and covers that much of the page's far end; a margin there would push the page's content down), so only the map was wrong: pinGeo() is the sheet's geometry for DRAWING, with that covered end taken off */
+function pinGeo(n, ph) {
+var G = E.sheetGeo(n, ph), k = G && G.k, id = k && E.sheetPin(k, ph);
+if (!id || G.N !== 2 || G.cutSide || G.ax !== "y" || isCardK(k)) return G;
+var pi = G.pages.map(function (q) { return q.id; }).indexOf(id); if (pi < 0 || G.star !== pi) return G;
+var a = G.slots[pi], o = G.slots[1 - pi], P = a.slot.b - a.slot.t, O = o.slot.b - o.slot.t, cut = O - (G.L - P);
+if (P <= 0 || cut <= 0.5) return G;
+var side = pi === 1 ? "t" : "b", d = pi === 1 ? cut : -cut;
+o.slot[side] += d; o.box[side] += d; G.rect[side] += d;
+return G;
+}
+function pinTidy() {
+if (DRAG) return;
+K().forEach(function (k, n) {
+if (isCardK(k) || (k.pages || []).length !== 2 || k.rest === "peek") return;
+[false, true].forEach(function (ph) {
+var id = E.sheetPin(k, ph); if (!id) return;
+var G = E.sheetGeo(n, ph); if (!G || G.N !== 2 || G.cutSide || G.ax !== "x") return;
+var len = function (sl) { return G.ax === "x" ? sl.slot.r - sl.slot.l : sl.slot.b - sl.slot.t; };
+var pi = G.pages.map(function (q) { return q.id; }).indexOf(id); if (pi < 0 || G.star !== pi) return;
+var P = len(G.slots[pi]), O = len(G.slots[1 - pi]);
+if (P <= 0 || P >= G.L || O <= G.L - P + 0.5) return;
+E.layWrite(n, ph, pi === 1 ? { mStart: P } : { mEnd: P });
+});
+});
 }
 function selK() { return sheet(U.k); }
 /* THE SHEET IS WHAT THE TOOLS EDIT: NOTHING PICKED, OR THE SHEET WAS TAPPED (its first page shows in the window) */
@@ -614,9 +641,9 @@ function listHTML() {
 /* ONE ROW EACH: the site; a sheet (its grip moves it in the order) with its pages under it on a tree line, in the order they lie; a blog's Posts hang from the blog page; a library says how many books it holds; a card is a row of its own. The eye hides one on the map */
 var cur = curSite(), h = '<button class="bd-of-trr is-site' + (U.pop ? " is-on" : "") + '" data-do="switch" aria-pressed="' + !!U.pop + '" title="' + esc(cur.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(cur.name) + "</span></button>";
 var pageRow = function (q, k, last) {
-var on = U.p === q.id && !U.pop && (!k || !skOn()) && U.tab !== "posts", lb = libEl(q), nb = lb ? (lb.props.items || []).length : 0, r = "";
-r += '<div class="bd-of-trr ' + (k ? "is-page" : "is-card") + (on ? " is-on" : "") + (last ? " is-last" : "") + (hidden(q.id) ? " is-hid" : "") + '" data-drag="page" data-pg="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(nameOf(q)) + "</span>" + (k && E.sheetPin(k) === q.id ? '<i class="bd-of-trpin" title="Pinned: always on screen">' + MS("push_pin") + "</i>" : "") + (lb ? '<button class="bd-of-trc' + (U.tab === "books" && U.p === q.id ? " is-on" : "") + '" data-do="books" data-v="' + q.id + '">' + nb + (nb === 1 ? " book" : " books") + "</button>" : "") + eyeBtn(q.id) + (k ? "" : '<i class="bd-of-trg" aria-hidden="true">' + MS("drag_handle") + "</i>") + "</div>";
-if (isBlog(q)) { var np = posts(q.id).length; r += '<button class="bd-of-trr is-posts' + (k ? "" : " is-ofcard") + (last ? " is-last" : "") + (U.tab === "posts" && U.blog === q.id ? " is-on" : "") + '" data-do="posts" data-v="' + q.id + '"><i class="bd-of-trd"></i><span>Posts</span><small>' + np + "</small></button>"; }
+var on = U.p === q.id && !U.pop && (!k || !skOn()) && U.tab !== "posts", lb = libEl(q), nb = lb ? (lb.props.items || []).length : 0, npo = isBlog(q) ? posts(q.id).length : 0, r = "";
+r += '<div class="bd-of-trr ' + (k ? "is-page" : "is-card") + (on ? " is-on" : "") + (last ? " is-last" : "") + (hidden(q.id) ? " is-hid" : "") + '" data-drag="page" data-pg="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(nameOf(q)) + "</span>" + (k && E.sheetPin(k) === q.id ? '<i class="bd-of-trpin" title="Pinned: always on screen">' + MS("push_pin") + "</i>" : "") + (lb ? '<button class="bd-of-trc' + (U.tab === "books" && U.p === q.id ? " is-on" : "") + '" data-do="books" data-v="' + q.id + '">' + nb + (nb === 1 ? " book" : " books") + "</button>" : "") + (isBlog(q) ? '<button class="bd-of-trc is-posts' + (U.tab === "posts" && U.blog === q.id ? " is-on" : "") + '" data-do="posts" data-v="' + q.id + '">' + npo + (npo === 1 ? " post" : " posts") + "</button>" : "") + eyeBtn(q.id) + (k ? "" : '<i class="bd-of-trg" aria-hidden="true">' + MS("drag_handle") + "</i>") + "</div>";
+/* v182 (note 86): the posts are a tag in the blog page's row, like a library's books; no row of their own */
 return r; };
 E.stackList().forEach(function (it) {
 if (it.p) { h += '<div class="bd-of-trk is-card" data-stack="p:' + it.p.id + '">' + pageRow(it.p, null, true) + "</div>"; return; }
@@ -759,7 +786,7 @@ function sizeOf(r) { var v = V(); return Math.round((r.r - r.l) / v.w * 100) + "
 function sizeTag(r, t, dy) { return '<div class="bd-of-size" style="left:' + (t.ox + r.r * t.s).toFixed(1) + "px;top:" + (t.oy + (r.b + (dy || 0)) * t.s).toFixed(1) + 'px">' + sizeOf(r) + "</div>"; }
 function sizeNow() {
 var k = selK() || (U.p ? sheetOf(U.p) : null); if (!k) return "";
-var g = geo(k), out = "";
+var g = pinGeo(kIndex(k), phone()), out = "";
 if (U.p) g.slots.forEach(function (sl) { if (sl.q.id === U.p) out = nameOf(sl.q) + " · " + sizeOf(sl.box) + stripNeed(k, sl); });
 else out = (k.name || "Sheet") + " · " + sizeOf(g.rect);
 return out;
@@ -1049,7 +1076,7 @@ h += ZE + low;
 var list = K().map(function (k, i) { return i; }).reverse();
 if (sel && !S3) list.sort(function (a, b) { return (K()[a].id === sel) - (K()[b].id === sel); });
 list.forEach(function (i) {
-var k = K()[i], g = E.sheetGeo(i, phone()), on = fk && k.id === fk.id;
+var k = K()[i], g = pinGeo(i, phone()), on = fk && k.id === fk.id;
 if (I >= 1 && !on) return;
 if (hidden(k.id)) return;
 var org = { l: t.ox + g.rect.l * t.s, t: t.oy + g.rect.t * t.s };
@@ -1379,7 +1406,8 @@ r.style = styleFields(pageLook(p, k), pageSrc(p));
 /* SPACE: THE PADDING DRAWING, COLUMNS, AND THE MARGINS DRAGGED ON THE MAP */
 var cpm = k ? curPM(geo(k), p.id) : null, hasM = !!(cpm && (cpm.l || cpm.r || cpm.t || cpm.b));
 r.pad = padFields("pbox", p.box || {}, srcTag(padOwn(p.box || {}), "Site", "padfollow", "pbox"), "Page");
-r.place = k ? placeFields(k, p) : "";
+/* v182 (note 87): Rotate and Switch are the sheet's; a page of a sheet no longer repeats them */
+r.place = "";
 r.layout = pageCols(p);
 if (hasM) r.layout += F("Margins", chips(chip("pm0", null, "Clear margins")));
 if (!k) r.layout += looseSpace(p);
