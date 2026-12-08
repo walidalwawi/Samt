@@ -7095,3 +7095,21 @@ border-top: 1px solid var(--of-line);
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-edge > .bd-of-gs + .bd-of-seg.is-sides {
 margin-top: 12px;
 }
+/* ONE SHEET AT A TIME IN FLAT (v180): the paper he is not on is faint, bare and takes no taps */
+html body .bd-of-app .bd-of-draw .bd-of-ms.is-dim,
+html body .bd-of-app .bd-of-draw .bd-of-post.is-dim {
+opacity: 0.22;
+filter: grayscale(1);
+cursor: default;
+}
+html body .bd-of-app .bd-of-draw .bd-of-ms.is-dim .bd-of-mn,
+html body .bd-of-app .bd-of-draw .bd-of-ms.is-dim em,
+html body .bd-of-app .bd-of-draw .bd-of-ms.is-dim .bd-of-join,
+html body .bd-of-app .bd-of-draw .bd-of-ms.is-dim .bd-of-real,
+html body .bd-of-app .bd-of-draw .bd-of-post.is-dim span {
+display: none;
+}
+html body .bd-of-app .bd-of-draw > .bd-of-out {
+position: absolute;
+inset: 0;
+}

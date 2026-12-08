@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#00C853";
+var OF_BUILD = "#2962FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1009,6 +1009,8 @@ ruler(box, t);
 winFade(box, t);
 var v = V(), Ex = exAmt(), I = isoAmt(), W = winAmt(), fk = focusK(), sel = U.k, h = "", top = "", low = "";
 var names = Math.max(0, 1 - Ex / 0.4).toFixed(2), ro = Math.min(1, Ex * 2), sp = Math.max(0, Ex * 2 - 1), wf = wireFade(Ex);
+/* ONE SHEET AT A TIME IN FLAT (v180, Walid's phone recording, 9 Dec: "hell to understand what I'm clicking on, and I don't need to leave a sheet I'm on from within the flat view"): while a sheet, a card or one of their pages is chosen, every other paper is drawn faint, with no wireframe and no names, and takes no taps. The tree, or a tap on the empty ground, lets go of it */
+var foc = !S3 && W === 0 && I < 1 && sel && sheet(sel) && !hidden(sel) && !U.tab ? sel : "";
 /* THE STACK OF PAPER (paperItems): the screen is its own layer, the glass on top, one step above the top sheet; underneath is the ground */
 var PI = paperItems(), pN = PI.length + (PI.length && PI[PI.length - 1].k != null ? 1 : 0);
 var x3 = S3 ? fit3(t, v, PI, pN) : null, zStep = x3 ? x3.zStep : 0, ZS = {}, ZQ = {};
@@ -1036,6 +1038,7 @@ var st = it.st, n0 = posts(st.q.id).length;
 [2, 1, 0].forEach(function (n) { var dd = n * 14; sh += '<div class="bd-of-post' + (n ? "" : " is-top") + (U.tab === "posts" && U.blog === st.q.id ? " is-sel" : "") + away + '" data-do="posts" data-v="' + st.q.id + '" role="button" aria-label="' + esc(nameOf(st.q)) + ' posts" style="' + pos({ l: dd, r: v.w + dd, t: -dd, b: v.h - dd }, t) + '">' + (n ? "" : "<span>" + esc(nameOf(st.q)) + " · " + n0 + (n0 === 1 ? " post" : " posts") + "</span>") + "</div>"; });
 sh += '<i class="bd-of-gc" data-g="pq" data-b="' + st.q.id + '" style="left:' + t.ox.toFixed(1) + "px;top:" + t.oy.toFixed(1) + 'px"></i>';
 }
+if (foc) sh = sh.replace(/class="bd-of-post/g, 'class="bd-of-post is-dim').replace(/ data-do="(posts|page)" data-v="[^"]*"/g, "");
 if (S3 && j === items.length - 1) sh += GC(scr, "b");
 /* LOWER PAPER IS DRAWN FIRST, SO WHAT LIES HIGHER COVERS IT (the posts of a blog lie over the pages underneath) */
 if (!z && S3) h += sh; else low = (S3 ? ZL(z) + sh + ZE : sh) + low;
@@ -1052,7 +1055,8 @@ if (hidden(k.id)) return;
 var org = { l: t.ox + g.rect.l * t.s, t: t.oy + g.rect.t * t.s };
 var lk = sheetLook(k);
 h += ZL(ZS[i] || 0);
-h += '<div class="bd-of-ms' + (k.id === sel && skOn() ? " is-sel" : !skOn() && (k.pages || []).indexOf(U.p) > -1 && !U.tab ? " is-in" : "") + (on ? "" : away) + '" data-do="sheet" data-v="' + k.id + '" style="' + pos(g.rect, t) + edgeCSS(lk.edge) + '">';
+var dim = foc && k.id !== foc;
+h += '<div class="bd-of-ms' + (dim ? " is-dim" : "") + (k.id === sel && skOn() ? " is-sel" : !skOn() && (k.pages || []).indexOf(U.p) > -1 && !U.tab ? " is-in" : "") + (on ? "" : away) + '"' + (dim ? "" : ' data-do="sheet" data-v="' + k.id + '"') + ' style="' + pos(g.rect, t) + edgeCSS(lk.edge) + '">';
 g.slots.forEach(function (sl) {
 var sb = sl.slot, pb = sl.box, sf = fillCSS(lk.color, lk.see, lk.deco) + "--of-pc:" + hexOr(lk.color) + ";";
 [{ l: sb.l, r: sb.r, t: sb.t, b: pb.t }, { l: sb.l, r: sb.r, t: pb.b, b: sb.b }, { l: sb.l, r: pb.l, t: pb.t, b: pb.b }, { l: pb.r, r: sb.r, t: pb.t, b: pb.b }].forEach(function (r) {
@@ -1060,7 +1064,7 @@ if (r.r - r.l > 0.5 && r.b - r.t > 0.5) h += '<div class="bd-of-mg" style="' + p
 });
 var q = sl.q, pl = pageLook(q, k);
 var look = edgeCSS(pl.edge) + fillCSS(pl.color, pl.see, pl.deco) + "--of-pc:" + hexOr(pl.color) + ";" + (ownLook(q) ? "" : "box-shadow:inset 0 0 0 999px " + (dark(pl.color) ? "rgba(255,255,255,.08)" : "rgba(60,60,67,.07)") + ";");
-h += '<div class="bd-of-mp' + (U.p === q.id ? " is-sel" : "") + '" data-do="page" data-v="' + q.id + '" data-k="' + k.id + '" style="' + pos(pb, t, 0, org) + look + '">' + wire(q) + "<em>" + esc(nameOf(q)) + "</em></div>";
+h += '<div class="bd-of-mp' + (U.p === q.id ? " is-sel" : "") + '"' + (dim ? "" : ' data-do="page" data-v="' + q.id + '"') + ' data-k="' + k.id + '" style="' + pos(pb, t, 0, org) + look + '">' + (dim ? "" : wire(q)) + "<em>" + esc(nameOf(q)) + "</em></div>";
 });
 if (g.N > 1) {
 var j = (1 - g.star) * g.L;
@@ -1099,7 +1103,7 @@ if (S3) h = '<div class="bd-of-stage3" id="bd-of-st3" style="transform:' + turn3
 else h = (fk ? '<div class="bd-of-grid is-to" style="' + pos(matOf(geo(fk)), t) + '"></div><div class="is-away">' + gridHTML(t) + "</div>" : gridHTML(t)) + h;
 d.style.setProperty("--of-i", I.toFixed(3));
 d.style.setProperty("--of-z", "1");
-d.innerHTML = h + top;
+d.innerHTML = (foc ? '<div class="bd-of-out" data-do="desel"></div>' : "") + h + top;
 BASE = { span: S3 ? "ex" : W > 0 ? "iw" : "fi", t: t, all: I < 1, x3: x3, st: $("bd-of-st3"), fr: $("bd-of-scr"), lay: [], nm: [], wr: [] };
 if (S3) {
 d.querySelectorAll(".bd-of-layer").forEach(function (n) { n.bdZ = +n.getAttribute("data-z") || 0; BASE.lay.push(n); });
