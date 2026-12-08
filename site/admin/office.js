@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FF6D00";
+var OF_BUILD = "#AA00FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -175,11 +175,21 @@ function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, d
 function appCls() { return "bd-of-app is-" + mode() + (U.tl ? " is-tl" : "") + (U.sh ? " is-sh" : "") + (U.addp ? " is-addp" : ""); }
 /* ON A PHONE THE TREE LIES UNDER THE VIEW BAR AND THE ADD ROW ON THE NAME BAR (Walid, 8 Dec): while the window is phone-wide the tree's own node is moved into #bd-of-treebox (in the main part, before the map) and the Add row into the tools sheet, before its name bar; both go back when it is not */
 var PHONEQ = window.matchMedia("(max-width: 600px)");
+/* THE LINES FROM THE TREE BUTTON AND THE + DOWN TO WHAT THEY OPENED (phone, v170): where each button stands over #bd-of-treebox, and how far above it */
+function stems() {
+var box = $("bd-of-treebox"), a = $("bd-of-vtl"), b = $("bd-of-vadd");
+if (!box || !a || !b || !PHONEQ.matches) return;
+var r = box.getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+if (!r.width) return;
+box.style.setProperty("--of-sx1", Math.round(ra.left + ra.width / 2 - r.left) + "px");
+box.style.setProperty("--of-sx2", Math.round(rb.left + rb.width / 2 - r.left) + "px");
+box.style.setProperty("--of-sh", Math.max(0, Math.round(r.top - ra.bottom)) + "px");
+}
 function placeParts() {
 var side = $("bd-of-side"), box = $("bd-of-treebox"), grab = $("bd-of-grab");
 if (!side || !box || !grab) return;
 var add = $("bd-of-addp"), map = $("bd-of-map");
-if (PHONEQ.matches) { if (side.parentNode !== box) box.appendChild(side); if (add && add.parentNode !== grab.parentNode) grab.parentNode.insertBefore(add, grab); }
+if (PHONEQ.matches) { if (side.parentNode !== box) box.insertBefore(side, box.firstChild); if (add && add.parentNode !== box) box.appendChild(add); stems(); }
 else { if (side.parentNode === box) grab.parentNode.insertBefore(side, grab.nextSibling); if (add && map && add.parentNode !== map.parentNode) map.parentNode.insertBefore(add, map); }
 }
 if (PHONEQ.addEventListener) PHONEQ.addEventListener("change", function () { placeParts(); try { draw(); } catch (err) {} });
@@ -2672,7 +2682,7 @@ kun: function (v) { var k = selK(); if (!k) return; change(function () { if (v) 
 "site.backdrop": function (v) { change(function () { if (v) site().backdrop = v; else delete site().backdrop; }); if (mode() === "window") restage(); },
 mfollow: function () { var p = page(U.p); if (!p) return; change(function () { var b = p.box || {}; MARK4.forEach(function (x) { delete b[x]; }); }); },
 /* THE TABS OF THE TOOLS PANEL */
-addp: function () { if (looking()) return; U.addp = !U.addp; if (!U.addp && U.placing) U.placing = ""; $("bd-of-app").className = appCls(); heads(); drawBar(); },
+addp: function () { if (looking()) return; U.addp = !U.addp; if (!U.addp && U.placing) U.placing = ""; $("bd-of-app").className = appCls(); heads(); drawBar(); stems(); },
 ptab: function (v) { U.ptab = v; if (v !== "content") U.placing = ""; U.confirm = ""; drawBar(); },
 /* LOOK: GIVE ONE VALUE BACK TO THE SHEET / SITE; A PAGE WITH NO CARD VALUES LEFT IS PLAIN SHEET PAPER AGAIN */
 motion: function (v) { var a = v.split("="), key = a[0], off = a[1] === "none"; if (key === "sheetOut") return DO.move(off ? "cut" : "slide");
