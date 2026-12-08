@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 89,
+ "next": 90,
  "items": [
   {
    "n": 1,
@@ -2558,6 +2558,34 @@
    "vh": 1160,
    "office": "181",
    "at": "2026-12-08T22:00:34.888Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 89,
+   "text": "We had a rule where is a sheet had a page pinned then the other page’s max width or hight = pined page - window height or width",
+   "site": "samt",
+   "view": "isolate",
+   "device": "desktop",
+   "path": "Cover › [About]",
+   "area": "map",
+   "el": {
+    "tag": "DIV",
+    "text": "TEXTTEXTTEXTFOLDABOUT",
+    "do": "page",
+    "v": "nsye72w3",
+    "cls": "bd-of-mp is-sel",
+    "field": ""
+   },
+   "anchor": "#bd-of-map",
+   "px": 21.7,
+   "py": 57.2,
+   "where": "samt · isolate · desktop · Cover › [About] · map · TEXTTEXTTEXTFOLDABOUT",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "181",
+   "at": "2026-12-08T22:02:09.170Z",
    "status": "open",
    "reply": ""
   }
