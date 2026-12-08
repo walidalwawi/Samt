@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#AA00FF";
+var OF_BUILD = "#FFD600";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1321,7 +1321,7 @@ var r = B({ name: nameField("Sheet", "sheet.name", k.name || ""), style: styleFi
 var dev = phone() ? "phone" : "desktop";
 r.pad = padFields("kbox", k.box || {}, "", "Sheet");
 r.place = placeFields(k);
-if ((k.pages || []).length > 1) r.place += F("Screen rests on · " + dev, seg("star", E.layStar(k, phone()), (k.pages || []).map(function (id, i) { return [i, nameOf(page(id))]; })));
+/* v177 (Walid, 9 Dec: "rest on desktop and pinned, I think they both mean pinned"): the Screen rests on row is not drawn. Switch puts the other page on the screen, Pinned keeps one there; DO.star is kept */
 /* PINNED (Walid's note 57, 3 Dec; was "Always on screen" on each page): the sheet names its two pages; the tapped one always stays on screen, a second tap lets it go. One page on the whole site */
 if ((k.pages || []).length === 2) r.place += F("Pinned", seg("pin", E.sheetPin(k) || "", (k.pages || []).map(function (id) { return [id, nameOf(page(id))]; })));
 r.end = confirmBtn("dissolve", "Dissolve", "dissolve-yes");
