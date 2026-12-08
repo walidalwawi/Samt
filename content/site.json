@@ -876,7 +876,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -4652,7 +4652,7 @@
   },
   "56ud3gky": {
    "id": "56ud3gky",
-   "title": "Index",
+   "title": "ص مت",
    "h1": "",
    "num": "",
    "slug": "menu",
@@ -4724,7 +4724,9 @@
     "mrM": "0",
     "mbM": "0",
     "mlM": "0"
-   }
+   },
+   "header": true,
+   "titleAt": "bottom"
   },
   "co7ol2c0": {
    "id": "co7ol2c0",
