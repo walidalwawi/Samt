@@ -2270,8 +2270,9 @@
    "vh": 1160,
    "office": "175",
    "at": "2026-12-08T20:24:35.114Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v176): the mark before the open page is no longer underlined; the line sits under the link's words only.",
+   "doneAt": "2026-12-08T20:45:29.207620+00:00"
   },
   {
    "n": 79,
@@ -2298,8 +2299,9 @@
    "vh": 1160,
    "office": "175",
    "at": "2026-12-08T20:26:27.513Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v176): no link tag on the library. Corners, shadow, Filter and Titles are its own.",
+   "doneAt": "2026-12-08T20:45:29.207620+00:00"
   },
   {
    "n": 80,
@@ -2326,9 +2328,10 @@
    "vh": 1160,
    "office": "175",
    "at": "2026-12-08T20:27:48.559Z",
-   "status": "open",
-   "reply": "",
-   "edited": "2026-12-08T20:28:38.398Z"
+   "status": "done",
+   "reply": "Done (v176): Links is one swatch beside Text in Colours. Its row is gone from the Type card.",
+   "edited": "2026-12-08T20:28:38.398Z",
+   "doneAt": "2026-12-08T20:45:29.207620+00:00"
   },
   {
    "n": 81,
@@ -2355,8 +2358,9 @@
    "vh": 1160,
    "office": "175",
    "at": "2026-12-08T20:30:54.286Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v176): Text, Headings and Links have three states: as typed, upper, title.",
+   "doneAt": "2026-12-08T20:45:29.207620+00:00"
   },
   {
    "n": 82,
@@ -2383,8 +2387,9 @@
    "vh": 1160,
    "office": "175",
    "at": "2026-12-08T20:32:01.183Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v176): Underline, Gap and Hover sit side by side, each with its value under it. Tap Solid or Fade to change it.",
+   "doneAt": "2026-12-08T20:45:29.207620+00:00"
   },
   {
    "n": 83,
@@ -2411,8 +2416,9 @@
    "vh": 1160,
    "office": "175",
    "at": "2026-12-08T20:33:57.336Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v176): every switch that is on is white.",
+   "doneAt": "2026-12-08T20:45:29.207620+00:00"
   },
   {
    "n": 84,
@@ -2439,8 +2445,9 @@
    "vh": 1160,
    "office": "175",
    "at": "2026-12-08T20:34:30.099Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done (v176): the column is wider (388 at most, was 344) and its insides have 20px, was 16.",
+   "doneAt": "2026-12-08T20:45:29.207620+00:00"
   }
  ]
 }
