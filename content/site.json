@@ -680,6 +680,7 @@
     "patSize": 28,
     "patAlpha": 14,
     "out": "hide",
+    "lv": "",
     "arrive": "slide",
     "main": "co7ol2c0",
     "hover": "",
@@ -838,7 +839,7 @@
    "pb": "",
    "maxW": "",
    "ink": "",
-   "sheetBg": "#ebebeb"
+   "sheetBg": "#ff4015"
   },
   "stayV1": true,
   "postLayout": {
@@ -875,7 +876,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",
