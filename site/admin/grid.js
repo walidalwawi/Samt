@@ -2815,6 +2815,10 @@ if ((m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/
 if ((m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/))) return "https://player.vimeo.com/video/" + m[1];
 return url;
 }
+/* A PICTURE'S OWN SIZE, WRITTEN ON ITS TAG (8 DEC, DESIGN.md §5: NOTHING JUMPS WHEN SOMETHING ARRIVES LATE): WITH width AND height THE BROWSER HOLDS THE PICTURE'S SPACE BEFORE IT LOADS, SO THE PAGE NO LONGER MOVES AS PICTURES COME IN. THE CSS STILL SIZES IT (width: 100%, height: auto), THE NUMBERS ONLY GIVE THE SHAPE. ONLY ON THE PUBLISHED PAGE */
+function imgWH(p, ctx) {
+return ctx === "export" && p && p.w > 0 && p.h > 0 ? ' width="' + Math.round(p.w) + '" height="' + Math.round(p.h) + '"' : "";
+}
 function imgSrc(p, ctx) {
 if (ctx === "export") return p.assetId === "remote" ? p.remote : "/images/" + p.file;
 if (p.assetId && S.mem[p.assetId]) return S.mem[p.assetId].url;
@@ -2934,7 +2938,7 @@ var parts = [];
 if (p.showImage) {
 var cv = postCover(q);
 var cs = cv ? imgSrc(cv, ctx) : "";
-if (cs) parts.push('<span class="bd-post-img"><img src="' + esc(cs) + '" alt=""' + (ctx === "export" ? ' loading="lazy"' : ' draggable="false"') + "></span>");
+if (cs) parts.push('<span class="bd-post-img"><img src="' + esc(cs) + '" alt=""' + imgWH(cv, ctx) + (ctx === "export" ? ' loading="lazy"' : ' draggable="false"') + "></span>");
 }
 var txt = [];
 if (p.showTitle) txt.push('<span class="bd-post-t bd-ts-' + (feat ? E(e, "fTitleStyle") || "heading" : E(e, "titleStyle") || "body") + '">' + esc(q.h1 || q.title) + "</span>");
@@ -3038,7 +3042,7 @@ return '<details class="' + base + " bd-toggle bd-ts-" + (E(e, "style") || "body
 }
 if (e.type === "product") {
 var psrc = p.assetId ? imgSrc(p, ctx) : "";
-var pimg = psrc ? '<img src="' + esc(psrc) + '" alt="' + esc(p.alt || p.title) + '"' + (ctx === "export" ? ' loading="lazy"' : "") + ">" : (ctx === "export" ? "" : '<span class="bd-product-empty">Choose an image in the panel</span>');
+var pimg = psrc ? '<img src="' + esc(psrc) + '" alt="' + esc(p.alt || p.title) + '"' + imgWH(p, ctx) + (ctx === "export" ? ' loading="lazy"' : "") + ">" : (ctx === "export" ? "" : '<span class="bd-product-empty">Choose an image in the panel</span>');
 var ptxt = '<div class="bd-product-t bd-ts-' + (E(e, "style") || "body") + '">' + esc(p.title) + (p.price ? "<br>" + esc(p.price) : "") + (p.note ? '<br><span class="bd-product-n">' + esc(p.note) + "</span>" : "") + "</div>";
 var ptag = p.href ? "a" : "figure";
 return "<" + ptag + ' class="' + base + ' bd-product"' + (p.href ? ' href="' + esc(p.href) + '"' : "") + ">\n" + pimg + "\n" + ptxt + "\n</" + ptag + ">";
@@ -3111,7 +3115,7 @@ if (!p.assetId || !src) {
 if (ctx === "export") return "";
 return '<figure class="' + base + ' bd-figure is-empty">Choose an image in the panel</figure>';
 }
-return '<figure class="' + base + " bd-figure" + (p.fit === "cover" ? " is-cover" : "") + (p.zoom !== false && S.project.site.zoom ? " has-zoom" : "") + '">\n<img src="' + esc(src) + '" alt="' + esc(p.alt) + '"' + (ctx === "export" ? ' loading="lazy"' : "") + ">\n" + (p.caption ? "<figcaption>" + p.caption + "</figcaption>\n" : "") + "</figure>";
+return '<figure class="' + base + " bd-figure" + (p.fit === "cover" ? " is-cover" : "") + (p.zoom !== false && S.project.site.zoom ? " has-zoom" : "") + '">\n<img src="' + esc(src) + '" alt="' + esc(p.alt) + '"' + imgWH(p, ctx) + (ctx === "export" ? ' loading="lazy"' : "") + ">\n" + (p.caption ? "<figcaption>" + p.caption + "</figcaption>\n" : "") + "</figure>";
 }
 if (e.type === "gallery") {
 var items = p.items || [];
