@@ -6916,3 +6916,59 @@ padding: 0 10px;
 white-space: nowrap;
 }
 }
+/* NOTES 82 – 84 (Walid, 9 Dec) */
+/* THE LINKS' THREE SETTINGS SIDE BY SIDE: a name, its value under it */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlinks.is-3 {
+grid-template-columns: repeat(3, minmax(0, 1fr));
+align-items: start;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlcap {
+display: block;
+margin-bottom: 6px;
+font: 400 11px / 14px var(--of-mono);
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: var(--of-mute);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlk.is-3 .bd-of-rlsub {
+min-height: 22px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlk.is-3 .bd-of-rlsub:empty {
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rlk.is-3 .bd-of-rlsub b {
+font: 300 20px / 22px var(--of-sans, Inter, sans-serif);
+}
+/* A SWITCH THAT IS ON IS WHITE, EVERYWHERE */
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools.bd-of-tools .bd-of-tog.bd-of-tog.is-on .bd-of-tgi.bd-of-tgi {
+background: var(--of-ink);
+color: var(--of-st);
+}
+/* THE TOOLS COLUMN A LITTLE WIDER, WITH MORE ROOM INSIDE (iPad and desktop) */
+@media (min-width: 601px) {
+html body .bd-of-app.bd-of-app {
+grid-template-columns: clamp(324px, 30vw, 388px) minmax(0, 1fr);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools.bd-of-tools #bd-of-thead {
+padding: 12px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools.bd-of-tools #bd-of-list {
+padding: 0 12px 16px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools.bd-of-tools #bd-of-pinbox {
+padding: 20px 20px 16px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-card,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools.bd-of-tools > .bd-of-acts {
+padding: 20px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-sec > .bd-of-f,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-sec > h3 {
+padding-left: 20px;
+padding-right: 20px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-card > h3 {
+margin: 0 -20px 4px;
+padding: 8px 20px;
+}
+}

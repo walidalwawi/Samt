@@ -1907,6 +1907,9 @@ out += "\n" + msel + " {\n" + deco + lcase + (L.color ? "\ncolor: " + L.color + 
 var mh = msel.split(",\n").map(function (x) { return x + ":hover"; }).join(",\n");
 if (L.hover === "dim") out += "\n" + mh + " {\nopacity: 0.55;\n}";
 else if (L.hover === "line") out += "\n" + mh + " {\n" + (line === "none" ? "text-decoration-line: underline;\ntext-decoration-thickness: " + thick + "px;\ntext-underline-offset: " + gap + "px;" : "text-decoration-line: none;") + "\n}";
+/* THE OPEN PAGE'S MARK IS NOT UNDERLINED (Walid's note 78, 9 Dec): in a links block the line is drawn under the link's words (.bd-ly-t), never under the mark before them */
+out += "\n.bd-site .bd-sheetmenu a.bd-ly-a {\ntext-decoration: none;\n}\n.bd-site .bd-sheetmenu a.bd-ly-a .bd-ly-t {\n" + deco + "\n}";
+if (L.hover === "line") out += "\n.bd-site .bd-sheetmenu a.bd-ly-a:hover .bd-ly-t {\n" + (line === "none" ? "text-decoration-line: underline;\ntext-decoration-thickness: " + thick + "px;\ntext-underline-offset: " + gap + "px;" : "text-decoration-line: none;") + "\n}";
 return out;
 }
 function flowRules(page, phone) {
@@ -3680,13 +3683,13 @@ items.push({ it: it, q: q });
 });
 var linked = ids.indexOf(focus) > -1;
 var lis = items.map(function (o) {
-if (o.it.url) return '<li><a class="bd-ly-a" href="' + esc(o.it.url) + '"' + (o.it.ext ? ' target="_blank" rel="noopener"' : "") + '><span class="bd-ly-mk" aria-hidden="true">' + esc(p.marker || "") + "</span>" + esc(o.it.title) + "</a></li>";
+if (o.it.url) return '<li><a class="bd-ly-a" href="' + esc(o.it.url) + '"' + (o.it.ext ? ' target="_blank" rel="noopener"' : "") + '><span class="bd-ly-mk" aria-hidden="true">' + esc(p.marker || "") + "</span><span class=\"bd-ly-t\">" + esc(o.it.title) + "</span></a></li>";
 var cur = o.q && sheetCurrent(o.q.id, focus, linked, ids);
-return '<li><a class="bd-ly-a' + (cur ? " is-current" : "") + '" href="/' + esc(o.q ? o.q.slug : o.it.slug) + '"' + (o.q ? ' data-id="' + o.q.id + '"' : "") + '><span class="bd-ly-mk" aria-hidden="true">' + esc(p.marker || "") + "</span>" + esc(o.it.title) + "</a></li>";
+return '<li><a class="bd-ly-a' + (cur ? " is-current" : "") + '" href="/' + esc(o.q ? o.q.slug : o.it.slug) + '"' + (o.q ? ' data-id="' + o.q.id + '"' : "") + '><span class="bd-ly-mk" aria-hidden="true">' + esc(p.marker || "") + "</span><span class=\"bd-ly-t\">" + esc(o.it.title) + "</span></a></li>";
 }).join("\n");
 var st = "bd-ts-" + esc(p.style || "heading");
 var vars = "--sm-pad: " + (parseFloat(p.pad) || 0) + "px; --sm-padm: " + (parseFloat(p.padM) || 0) + "px; --sm-gap: " + (parseFloat(p.gap) || 0) + "px; --sm-gapm: " + (parseFloat(p.gapM) || 0) + "px;";
-return '<nav class="' + base + ' bd-sheetmenu is-al-' + (p.align === "left" ? "left" : "right") + '" style="' + vars + '" aria-label="Menu">\n<ul class="bd-ly-list ' + st + '">\n' + lis + '\n</ul>\n<div class="bd-ly-mark ' + st + '">' + esc(p.mark || s.name) + "</div>\n</nav>";
+return '<nav class="' + base + ' bd-sheetmenu is-al-' + (p.align === "left" ? "left" : "right") + '" style="' + vars + '" aria-label="Menu">\n<ul class="bd-ly-list ' + st + '">\n' + lis + '\n</ul>\n' + (p.mark ? '<div class="bd-ly-mark ' + st + '">' + esc(p.mark) + "</div>\n" : "") + "</nav>";
 }
 function layerDoc(page, ctx) {
 var s = S.project.site;
