@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 77,
+ "next": 78,
  "items": [
   {
    "n": 1,
@@ -2206,6 +2206,34 @@
    "vh": 1160,
    "office": "174",
    "at": "2026-12-08T20:13:56.575Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 77,
+   "text": "Isolate is before window",
+   "site": "samt",
+   "view": "isolate",
+   "device": "phone",
+   "path": "[Cover]",
+   "area": "map bar",
+   "el": {
+    "tag": "BUTTON",
+    "text": "Isolate",
+    "do": "st",
+    "v": "isolate",
+    "cls": "is-on",
+    "field": ""
+   },
+   "anchor": "#bd-of-head",
+   "px": 29.8,
+   "py": 31.9,
+   "where": "samt · isolate · phone · [Cover] · map bar · Isolate",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "174",
+   "at": "2026-12-08T20:14:56.084Z",
    "status": "open",
    "reply": ""
   }
