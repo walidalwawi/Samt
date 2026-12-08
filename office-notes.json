@@ -2474,8 +2474,9 @@
    "vh": 812,
    "office": "176",
    "at": "2026-12-08T20:53:09.265Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Yes, it read as a second pin. It is gone from the sheet settings, only Pinned is left (office 177).",
+   "doneAt": "2026-12-08T22:12:16.917Z"
   },
   {
    "n": 86,
@@ -2502,8 +2503,9 @@
    "vh": 1160,
    "office": "181",
    "at": "2026-12-08T21:56:19.851Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Posts is now a tag in the Journal row, like the books in Library (office 182).",
+   "doneAt": "2026-12-08T22:12:16.917Z"
   },
   {
    "n": 87,
@@ -2530,8 +2532,9 @@
    "vh": 1160,
    "office": "181",
    "at": "2026-12-08T21:58:56.319Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Removed. Rotate and Switch are only in the sheet settings now (office 182).",
+   "doneAt": "2026-12-08T22:12:16.917Z"
   },
   {
    "n": 88,
@@ -2558,8 +2561,9 @@
    "vh": 1160,
    "office": "181",
    "at": "2026-12-08T22:00:34.888Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Yes, still used: Columns is how many columns the page's blocks sit in, following the site or the page's own. Kept (office 182).",
+   "doneAt": "2026-12-08T22:12:16.917Z"
   },
   {
    "n": 89,
@@ -2586,8 +2590,9 @@
    "vh": 1160,
    "office": "181",
    "at": "2026-12-08T22:02:09.170Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Back in force. Side by side, the other page can no longer be wider than the window less the pin. Stacked on a phone the site already did it, the map now draws it too: About reads 100 x 81% (office 182).",
+   "doneAt": "2026-12-08T22:12:16.917Z"
   }
  ]
 }
