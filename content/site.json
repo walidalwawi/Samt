@@ -641,8 +641,7 @@
     "rim": {
      "sides": "b",
      "color": "#000000",
-     "at": "",
-     "shape": "stamp"
+     "at": ""
     },
     "shadowSize": 10,
     "shadowA": 15,
@@ -877,7 +876,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2,
+  "pubDot": 0,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -4470,6 +4469,10 @@
       "style": "body",
       "indent": false,
       "align": "left"
+     },
+     "own": {
+      "x": 0,
+      "w": 12
      }
     },
     {
