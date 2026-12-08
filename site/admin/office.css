@@ -6972,3 +6972,103 @@ margin: 0 -20px 4px;
 padding: 8px 20px;
 }
 }
+/* PHONE TABS, NO MAT (v178, Walid's phone screenshot, 9 Dec: "remove the ugly rounded black mat from behind the tabs, make the scroll full window width, make them prettier, the gap between the view line and the tabs is too big"): the tree and the Add row lie straight on the office, one line each, running from edge to edge of the window. A sheet is one outlined strip: its name, then its pages. Chosen = white */
+@media (max-width: 600px) {
+html body .bd-of-app .bd-of-main > .bd-of-head.bd-of-head {
+margin-bottom: 4px;
+padding-bottom: 2px;
+}
+html.is-th-draw body .bd-of-app .bd-of-main > .bd-of-treebox.bd-of-tools.bd-of-tools.bd-of-treebox {
+margin: 0 -8px 8px;
+}
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox > .bd-of-side.bd-of-side,
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox > .bd-of-addp.bd-of-addp {
+height: auto;
+padding: 0;
+border-radius: 0;
+background: none;
+box-shadow: none;
+-webkit-backdrop-filter: none;
+backdrop-filter: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-side > .bd-of-list.bd-of-tr {
+align-items: center;
+gap: 8px;
+padding: 0 8px;
+scrollbar-width: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-list::-webkit-scrollbar,
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-pal::-webkit-scrollbar {
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-trk {
+display: flex;
+flex-direction: row;
+align-items: center;
+gap: 0;
+border-radius: 8px;
+box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-trr {
+min-height: 36px;
+height: 36px;
+max-width: 200px;
+padding: 0 10px;
+gap: 8px;
+border-radius: 8px;
+background: none;
+color: #f4f2ec;
+font: 400 13px/18px Inter, system-ui, sans-serif;
+box-shadow: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-tr > .bd-of-trr {
+box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-trk > .bd-of-trr.is-sheet {
+color: #8b8b90;
+font: 400 10px/18px "JetBrains Mono", ui-monospace, monospace;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+}
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-trk > .bd-of-trr.is-sheet .bd-of-trd {
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-trr.is-on.is-on {
+background: #f4f2ec;
+color: #131316;
+box-shadow: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-trr.is-on .bd-of-trd {
+background: #131316;
+}
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-trr .bd-of-eyeb,
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-trr .bd-of-trpin {
+color: inherit;
+opacity: 0.5;
+}
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox > .bd-of-addp.bd-of-addp {
+margin-top: 0;
+}
+html.is-th-draw body .bd-of-app.is-tl .bd-of-treebox.bd-of-treebox > .bd-of-addp.bd-of-addp {
+margin-top: 8px;
+}
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox > .bd-of-addp .bd-of-pal {
+gap: 8px;
+padding: 0 8px;
+scrollbar-width: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox > .bd-of-addp .bd-of-addn {
+padding: 0 8px;
+color: #8b8b90;
+font: 400 10px/36px "JetBrains Mono", ui-monospace, monospace;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+}
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox > .bd-of-addp .bd-of-tile {
+height: 36px;
+padding: 0 12px;
+border-radius: 8px;
+background: none;
+box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+}
