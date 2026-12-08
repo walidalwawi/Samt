@@ -875,7 +875,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -1018,7 +1018,9 @@
     "gutterM": 20
    },
    "blog": true,
-   "box": {},
+   "box": {
+    "mb": ""
+   },
    "keepLay": {
     "mrM": "0",
     "ownLayout": true
