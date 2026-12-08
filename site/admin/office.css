@@ -6736,6 +6736,64 @@ min-height: 0;
 max-height: none;
 border-radius: 20px;
 }
+/* THE TREE RUNS SIDEWAYS (Walid, 8 Dec: "the tree should be horizontal not vertical"): the site, then each sheet as a column, its name on top and its pages in a row under it; cards and sets are single tabs. It scrolls sideways; a row is pulled up or down out of the line to move it */
+html body .bd-of-app .bd-of-treebox .bd-of-side > .bd-of-list.bd-of-tr {
+flex-direction: row;
+align-items: flex-start;
+gap: 8px;
+padding: 8px;
+overflow-x: auto;
+overflow-y: hidden;
+}
+html body .bd-of-app .bd-of-treebox .bd-of-tr > .bd-of-trr,
+html body .bd-of-app .bd-of-treebox .bd-of-tr > .bd-of-trk {
+flex: none;
+}
+html body .bd-of-app .bd-of-treebox .bd-of-trk {
+display: grid;
+grid-template-columns: repeat(var(--of-n, 1), max-content);
+gap: 4px;
+}
+html body .bd-of-app .bd-of-treebox .bd-of-trk > .bd-of-trr.is-sheet,
+html body .bd-of-app .bd-of-treebox .bd-of-trk.is-card > .bd-of-trr {
+grid-column: 1 / -1;
+}
+html body .bd-of-app .bd-of-treebox .bd-of-trr {
+min-height: 40px;
+margin-left: 0;
+touch-action: pan-x;
+}
+html body .bd-of-app .bd-of-treebox .bd-of-trr.is-page,
+html body .bd-of-app .bd-of-treebox .bd-of-trr.is-card {
+max-width: 240px;
+}
+html body .bd-of-app .bd-of-treebox .bd-of-trr::before,
+html body .bd-of-app .bd-of-treebox .bd-of-trr::after,
+html body .bd-of-app .bd-of-treebox .bd-of-trk::before {
+display: none;
+}
+html body .bd-of-app .bd-of-treebox .bd-of-trg {
+display: none;
+}
+html body .bd-of-app .bd-of-treebox .bd-of-tr > .bd-of-under.is-end {
+flex: none;
+width: 28px;
+height: 40px;
+}
+html body .bd-of-app .bd-of-treebox .bd-of-tr [data-stack].is-stk-t::before,
+html body .bd-of-app .bd-of-treebox .bd-of-tr [data-stack].is-stk-b::after {
+display: block;
+top: 0;
+bottom: 0;
+left: -5px;
+right: auto;
+width: 2px;
+height: auto;
+}
+html body .bd-of-app .bd-of-treebox .bd-of-tr [data-stack].is-stk-b::after {
+left: auto;
+right: -5px;
+}
 html body .bd-of-app .bd-of-treebox .bd-of-side > .bd-of-trh {
 display: none;
 }

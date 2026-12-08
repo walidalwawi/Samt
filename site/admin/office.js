@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#2962FF";
+var OF_BUILD = "#FF6D00";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -75,7 +75,8 @@ function stackAt(ev) {
 var el = document.elementFromPoint(ev.clientX, ev.clientY);
 if (!el) return null;
 var it = el.closest(".bd-of-list [data-stack]");
-if (it) { var r = it.getBoundingClientRect(), f = (ev.clientY - r.top) / (r.height || 1); return { key: it.getAttribute("data-stack"), after: f > 0.5, mid: it.classList.contains("is-card") && f > 0.3 && f < 0.7, n: it }; }
+if (it) { /* on a phone the tree runs sideways: before / after is left / right there */
+var r = it.getBoundingClientRect(), f = PHONEQ.matches ? (ev.clientX - r.left) / (r.width || 1) : (ev.clientY - r.top) / (r.height || 1); return { key: it.getAttribute("data-stack"), after: f > 0.5, mid: it.classList.contains("is-card") && f > 0.3 && f < 0.7, n: it }; }
 var end = el.closest("[data-under]");
 return end ? { end: true, n: end } : null;
 }
@@ -546,7 +547,7 @@ if (mp) mp.classList.toggle("is-homeedit", he);
 vbarSync(true);
 if (put($("bd-of-acts"), actsHTML()) && window.bdNtBtn) window.bdNtBtn();
 }
-function drawList() { var n = $("bd-of-list"); if (n) { var y = n.scrollTop; if (put(n, listHTML())) n.scrollTop = y; } }
+function drawList() { var n = $("bd-of-list"); if (n) { var y = n.scrollTop, x = n.scrollLeft; if (put(n, listHTML())) { n.scrollTop = y; n.scrollLeft = x; } } }
 /* A BLOCK TAPPED ON THE PAGE TAKES THE TOOLS FROM THE SITE (the site is chosen on load) */
 /* NEW TOOLS START AT THEIR TOP: when what the tools edit changes (another sheet, page, block, or the site) their scroll goes back to the start */
 var BARFOR = "";
@@ -611,9 +612,9 @@ if (it.p) { h += '<div class="bd-of-trk is-card" data-stack="p:' + it.p.id + '">
 if (isCardK(it.k) && it.k.set) { var sc = setCards(it.k.set); if (sc[0] !== it.k) return; h += '<div class="bd-of-trk is-card is-set" data-stack="k:' + it.k.id + '"><div class="bd-of-trr is-card' + (U.set === it.k.set ? " is-on" : "") + '" data-drag="sheet" data-id="' + it.k.id + '"><i class="bd-of-trd"></i><span>' + esc(setName(it.k.set)) + '</span><b class="bd-of-trc">' + sc.length + '</b><i class="bd-of-trg">' + MS("drag_handle") + "</i></div></div>"; return; }
 if (isCardK(it.k)) { h += '<div class="bd-of-trk is-card' + (hidden(it.k.id) ? " is-hid" : "") + '" data-stack="k:' + it.k.id + '">' + pageRow(page(it.k.pages[0]), null, true) + "</div>"; return; }
 var k = it.k, g = geo(k), x = g.ax === "x", sl = g.slots.slice().sort(function (a, b) { return x ? a.box.l - b.box.l : a.box.t - b.box.t; });
-h += '<div class="bd-of-trk' + (hidden(k.id) ? " is-hid" : "") + '" data-sheet="' + k.id + '" data-stack="k:' + k.id + '"><div class="bd-of-trr is-sheet' + (!U.pop && U.k === k.id && skOn() ? " is-on" : "") + '" data-drag="sheet" data-id="' + k.id + '"><i class="bd-of-trd"></i><span>' + esc(k.name || "Sheet") + "</span>" + eyeBtn(k.id) + '<i class="bd-of-trg" aria-hidden="true">' + MS("drag_handle") + "</i></div>";
-sl.forEach(function (s2, i) { h += pageRow(s2.q, k, i === sl.length - 1); });
-h += "</div>";
+var ph = ""; sl.forEach(function (s2, i) { ph += pageRow(s2.q, k, i === sl.length - 1); });
+h += '<div class="bd-of-trk' + (hidden(k.id) ? " is-hid" : "") + '" style="--of-n:' + Math.max(1, (ph.match(/class="bd-of-trr /g) || []).length) + '" data-sheet="' + k.id + '" data-stack="k:' + k.id + '"><div class="bd-of-trr is-sheet' + (!U.pop && U.k === k.id && skOn() ? " is-on" : "") + '" data-drag="sheet" data-id="' + k.id + '"><i class="bd-of-trd"></i><span>' + esc(k.name || "Sheet") + "</span>" + eyeBtn(k.id) + '<i class="bd-of-trg" aria-hidden="true">' + MS("drag_handle") + "</i></div>";
+h += ph + "</div>";
 });
 return h + '<div class="bd-of-under is-end" data-under="1"></div>';
 }
