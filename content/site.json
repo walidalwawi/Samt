@@ -2337,7 +2337,7 @@
    "featured": false,
    "box": {},
    "ownLayout": false,
-   "sheetBg": "#ffffff",
+   "sheetBg": "",
    "header": false,
    "colset": {
     "cols": 2,

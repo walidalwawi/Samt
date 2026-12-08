@@ -1896,13 +1896,14 @@ if (!L || typeof L !== "object") return "";
 var sel = ".bd-site .bd-text a,\n.bd-site .bd-quote a,\n.bd-site .bd-list a,\n.bd-site .bd-tog a,\n.bd-site .bd-notes a";
 var line = L.line || "line", thick = parseFloat(L.thick) || 1, gap = L.gap === "" || L.gap == null || isNaN(parseFloat(L.gap)) ? 3 : parseFloat(L.gap);
 var deco = line === "none" ? "text-decoration: none;" : "text-decoration-line: underline;\ntext-decoration-style: " + (line === "dotted" ? "dotted" : line === "dashed" ? "dashed" : "solid") + ";\ntext-decoration-thickness: " + thick + "px;\ntext-underline-offset: " + gap + "px;";
-var out = sel + " {\nborder-bottom: 0;\n" + deco + (L.color ? "\ncolor: " + L.color + ";" : "") + "\ntransition: opacity 0.15s;\n}";
+var lcase = /^(uppercase|lowercase|capitalize)$/.test(L.textCase || "") ? "\ntext-transform: " + L.textCase + ";" : "";
+var out = sel + " {\nborder-bottom: 0;\n" + deco + lcase + (L.color ? "\ncolor: " + L.color + ";" : "") + "\ntransition: opacity 0.15s;\n}";
 var hsel = sel.split(",\n").map(function (x) { return x + ":hover"; }).join(",\n");
 if (L.hover === "dim") out += "\n" + hsel + " {\nopacity: 0.55;\n}";
 else if (L.hover === "line") out += "\n" + hsel + " {\n" + (line === "none" ? "text-decoration-line: underline;\ntext-decoration-thickness: " + thick + "px;\ntext-underline-offset: " + gap + "px;" : "text-decoration-line: none;") + "\n}";
 /* THE MENU'S LINKS FOLLOW THE SITE'S LINKS TOO (Walid, 4 Dec: "the link settings in the site settings don't seem to apply to the links in it"): same line, colour and hover on a links block and a link block; their own border line is left alone, so a menu's mark for the current page stays */
 var msel = ".bd-site .bd-mlist a,\n.bd-site .bd-sheetmenu a,\n.bd-site a.bd-link";
-out += "\n" + msel + " {\n" + deco + (L.color ? "\ncolor: " + L.color + ";" : "") + "\ntransition: opacity 0.15s;\n}";
+out += "\n" + msel + " {\n" + deco + lcase + (L.color ? "\ncolor: " + L.color + ";" : "") + "\ntransition: opacity 0.15s;\n}";
 var mh = msel.split(",\n").map(function (x) { return x + ":hover"; }).join(",\n");
 if (L.hover === "dim") out += "\n" + mh + " {\nopacity: 0.55;\n}";
 else if (L.hover === "line") out += "\n" + mh + " {\n" + (line === "none" ? "text-decoration-line: underline;\ntext-decoration-thickness: " + thick + "px;\ntext-underline-offset: " + gap + "px;" : "text-decoration-line: none;") + "\n}";

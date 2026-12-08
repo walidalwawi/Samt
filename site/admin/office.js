@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#2962FF";
+var OF_BUILD = "#FF6D00";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -384,7 +384,7 @@ function sitePanelHTML(cur) {
 /* ONE PANEL, NO TABS (Walid's note 55, 3 Dec): the name, then every site tool one under the other; each group is one card under its heading (4 Dec) */
 var h = "", nm = B(siteBar("")).name;
 if (nm) h += '<div class="bd-of-pin"><div class="bd-of-name">' + nm + "</div></div><!--/pin-->";
-["type", "colours", "frame", "motion", "libraries"].forEach(function (t) { var r = B(siteBar(t)); SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + t + "-" + x[0] + '">' + card("<h3>" + (r.heads && r.heads[x[0]] || x[1]) + "</h3>" + r[x[0]]) + "</section>"; }); });
+["type", "colours", "frame", "motion"].forEach(function (t) { var r = B(siteBar(t)); SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + t + "-" + x[0] + '">' + card("<h3>" + (r.heads && r.heads[x[0]] || x[1]) + "</h3>" + r[x[0]]) + "</section>"; }); });
 return h;
 }
 /* THE SITE BUTTON: FULL WIDTH AT THE TOP OF THE TOOLS; TAPPED, THE SITE'S TOOLS TAKE OVER THE TOOLS PANEL (tap it again to go back) */
@@ -400,9 +400,10 @@ if (sw) put(sw, true ? "" : (window.BD_SITES || []).filter(function (x) { return
 /* NO ISOLATE (Walid, 5 Dec: "remove the isolate view, flat is enough"): six stops. The ruler inside still runs 0 Explode · 100 Flat · 300 Window, so the stretch from Flat to Window is one stop long on the bar (fOfR / rOfF) and the map only passes through the old isolated drawing on its way */
 /* ISOLATE IS BACK (Walid, 7 Dec, with the paper artifact): seven stops again, one per hundred of the ruler up to Window. It sits between Flat and Window because the map zooms through it on the way, and because the eye must touch both Window and Cover */
 /* THE VIEWS IN THE ARTIFACT'S ORDER (Walid, 8 Dec: "fix the view modes to match the artifact"): Explode · Flat · Window (+ its eye) · Isolate · Cover (+ its pen). The map's own ruler is unchanged (0 explode · 100 flat · 200 isolate · 300 window): fOfR / rOfF carry it to and from the bar's order, so Flat glides into Window through the zoom and Isolate lies after it */
-var VST = ["explode", "flat", "win-edit", "win-view", "isolate", "cover-view", "cover-edit"];
-function fOfR(R) { return R <= 100 ? R / 100 : R >= 300 ? 2 : Math.abs(R - 200) < 1 ? 4 : 1 + (R - 100) / 200; }
-function rOfF(f) { return f <= 1 ? f * 100 : f <= 2 ? 100 + (f - 1) * 200 : f <= 3 ? 300 : f <= 4 ? 300 - (f - 3) * 100 : 200; }
+/* ISOLATE IS BEFORE WINDOW (Walid's note 77, 9 Dec): Explode · Flat · Isolate · Window (+ its eye) · Cover (+ its pen), one stop per hundred of the map's ruler. This undoes the 8 Dec order */
+var VST = ["explode", "flat", "isolate", "win-edit", "win-view", "cover-view", "cover-edit"];
+function fOfR(R) { return R / 100; }
+function rOfF(f) { return Math.min(300, f * 100); }
 var VSPAN = { "win-view": ["win-edit", "win-view"], "cover-edit": ["cover-view", "cover-edit"] };
 var VRED = [224, 49, 43], VBLUE = [45, 107, 228], VDRAG = null;
 /* THE VIEW FILL TAKES THE OFFICE'S OWN EDITING / LOOKING COLOURS (--of-red / --of-look), SO A THEME THAT CHANGES THEM CHANGES IT TOO */
@@ -417,8 +418,8 @@ function solidHTML() { return '<div class="bd-of-seg is-icons bd-of-solid"><butt
 function viewsHTML() {
 var vb = function (x) { return '<button data-do="st" data-v="' + x[0] + '" aria-label="' + x[1] + '"><span class="bd-of-vi">' + MS(x[2]) + '</span><span class="bd-of-vl">' + x[1] + "</span></button>"; };
 return '<div class="bd-of-vseg" id="bd-of-vseg"><i class="bd-of-vpill" id="bd-of-vpill"></i><button class="is-ico bd-of-vtl" id="bd-of-vtl" data-do="tl" aria-label="Timeline" title="Timeline">' + MS("account_tree") + '</button><button class="is-ico bd-of-vadd" id="bd-of-vadd" data-do="addp" aria-label="Add to the page" title="Add">' + MS("add") + "</button>" +
-[["explode", "Explode", "layers"], ["flat", "Flat", "grid_view"], ["win-edit", "Window", "web_asset"]].map(vb).join("") +
-'<button class="is-ico is-join" data-do="st" data-v="win-view" aria-label="Look at the window" title="Look">' + EYE_SVG + "</button>" + vb(["isolate", "Isolate", "center_focus_strong"]) +
+[["explode", "Explode", "layers"], ["flat", "Flat", "grid_view"], ["isolate", "Isolate", "center_focus_strong"], ["win-edit", "Window", "web_asset"]].map(vb).join("") +
+'<button class="is-ico is-join" data-do="st" data-v="win-view" aria-label="Look at the window" title="Look">' + EYE_SVG + "</button>" +
 '<button data-do="st" data-v="cover-view" aria-label="Cover">' + BOOK_SVG + '<span class="bd-of-vl">Cover</span></button>' +
 '<button class="is-ico is-join" data-do="st" data-v="cover-edit" aria-label="Choose the cover" title="Choose the cover">' + PEN_SVG + "</button>" +
 '</div><div class="bd-of-vrail" id="bd-of-vrail" aria-label="Slide between views"><div class="bd-of-vticks" id="bd-of-vticks"></div><i class="bd-of-vtri" id="bd-of-vtri"></i></div>';
@@ -511,7 +512,7 @@ x = Math.max(p[0], Math.min(p[p.length - 1], x));
 var f = vfrac(x);
 VDRAG.f = f;
 $("bd-of-vpill").classList.add("is-drag"); $("bd-of-vtri").classList.add("is-drag");
-if (f <= 4) {
+if (f <= 3) {
 if (U.homev) { U.homev = false; U.homeEdit = false; var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; }
 ANIM++; ANIMATING = false; VTO = null; setR(Math.round(rOfF(f)));
 }
@@ -1213,9 +1214,9 @@ function nameField(kind, set, v) { return '<div class="bd-of-f"><input type="tex
 /* A COLOUR ROW (Walid, 4 Dec): default (a swatch with the link icon: it follows the master) · none (a slashed swatch) · the site's own three colours (Page, Lines, Text) · any colour. first = [[act, value, on, "def" | "none", name], …] */
 function swatches(act, cur, first) {
 var sc = site().colors || {}, three = [], lo = String(cur).toLowerCase();
-[sc.page || "#ffffff", sc.rule || "#111111", sc.ink || "#111111"].forEach(function (x) { x = String(x).toLowerCase(); if (three.indexOf(x) < 0) three.push(x); });
+[sc.page || "#ffffff", sc.ink || "#111111"].forEach(function (x) { x = String(x).toLowerCase(); if (three.indexOf(x) < 0) three.push(x); });
 var own = /^#[0-9a-f]{6}$/i.test(String(cur)) && three.indexOf(lo) < 0;
-return '<div class="bd-of-sw">' + (first || []).map(function (o) { return '<button class="is-' + o[3] + (o[2] ? " is-on" : "") + '" data-do="' + o[0] + '" data-v="' + esc(o[1]) + '" aria-label="' + esc(o[4]) + '" title="' + esc(o[4]) + '">' + (o[3] === "def" ? MS("link") : "") + "</button>"; }).join("") + three.map(function (x) { return '<button data-do="' + act + '" data-v="' + x + '" style="background:' + x + '"' + (lo === x ? ' class="is-on"' : "") + ' aria-label="' + x + '"></button>'; }).join("") + '<input type="color" class="bd-of-pick' + (own ? " is-on" : "") + '" data-set="' + act + '" value="' + (/^#[0-9a-f]{6}$/i.test(String(cur)) ? cur : "#ffffff") + '" aria-label="Any colour"></div>';
+return '<div class="bd-of-sw">' + (first || []).map(function (o) { return '<button class="is-' + o[3] + (o[2] ? " is-on" : "") + '" data-do="' + o[0] + '" data-v="' + esc(o[1]) + '" aria-label="' + esc(o[4]) + '" title="' + esc(o[4]) + '">' + (o[3] === "def" ? MS("link") : "") + "</button>"; }).join("") + three.map(function (x) { return '<button data-do="' + act + '" data-v="' + x + '" style="background:' + x + '"' + (lo === x ? ' class="is-on"' : "") + ' aria-label="' + x + '"></button>'; }).join("") + (own ? '<button data-do="' + act + '" data-v="' + lo + '" style="background:' + lo + '" class="is-on is-own" aria-label="Chosen colour ' + lo + '"></button>' : "") + '<input type="color" class="bd-of-pick" data-set="' + act + '" value="' + (/^#[0-9a-f]{6}$/i.test(String(cur)) ? cur : "#ffffff") + '" aria-label="Any colour"></div>';
 }
 /* WHERE A VALUE COMES FROM (Walid's note 62, 3 Dec): A FIELD THAT FOLLOWS (the sheet, the site, all blocks of its kind) IS GREY AND CANNOT BE TOUCHED; ITS TAG IS A TOGGLE — TAPPED, THE FIELD IS THIS ONE'S OWN AND CAN BE SET; TAPPED AGAIN, IT FOLLOWS AGAIN. OWNED = opened here and not set yet */
 var OWNED = {};
@@ -1459,7 +1460,13 @@ var b = page(U.blog);
 if (!b) return B();
 /* POSTS ARE PAPER (Walid, 7 Dec: a post slid up over the one before with nothing behind it): every post has a ground, the site's Paper unless a colour is chosen here (site.postBox.sheetBg, all blogs) */
 var pbg = (site().postBox || {}).sheetBg || ""; if (pbg === "none") pbg = "";
-return B({ style: F("Paper", swatches("site.postBg", pbg, [["site.postBg", "", !pbg, "def", "Site paper"]])), content: F("Posts", rail(posts(b.id).map(function (q) { return '<button class="bd-of-chip is-quiet' + (U.p === q.id ? " is-on" : "") + '" data-do="page" data-v="' + q.id + '">' + esc(q.h1 || q.title) + "</button>"; }).join(""))) + F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="add-post"><span class="bd-of-plus" aria-hidden="true">+</span>post</button>') });
+/* WHAT EVERY POST SHOWS (Walid's note 74, 9 Dec): word count, read time and the back link each on or off (every post's Post info block of this blog), and the next post link at the end of a post: on or off (site.postArrows.on + this blog's postArrows), where it sits, arrows or a word, and the word itself (a symbol will do) */
+var ps = posts(b.id), infos = [], pa = Object.assign({}, E.POST_ARROWS_DEF || {}, site().postArrows || {}), paOn = !!pa.on && b.postArrows !== false;
+ps.forEach(function (q) { (q.els || []).forEach(function (e) { if (e.type === "postinfo") infos.push(e); }); });
+var itog = function (k, label) { var on = infos.length > 0 && infos.every(function (e) { return k === "date" ? !!e.props[k] : e.props[k] !== false; }); return '<button class="bd-of-tog' + (on ? " is-on" : "") + '" data-do="pinfo" data-v="' + k + "=" + (on ? 0 : 1) + '" aria-pressed="' + on + '"' + (infos.length ? "" : " disabled") + "><span>" + label + '</span><i class="bd-of-tgi" aria-hidden="true"></i></button>'; };
+var shows = '<div class="bd-of-f"><div class="bd-of-gs bd-of-c4 is-libm">' + itog("words", "Word count") + itog("time", "Read time") + itog("back", "Back link") + '<button class="bd-of-tog' + (paOn ? " is-on" : "") + '" data-do="parr" data-v="on=' + (paOn ? 0 : 1) + '" aria-pressed="' + paOn + '"><span>Next post</span><i class="bd-of-tgi" aria-hidden="true"></i></button></div></div>';
+if (paOn) shows += F("Next post", seg("parr", "look=" + (pa.look === "text" ? "text" : "arrows"), [["look=arrows", "Arrows"], ["look=text", "Word"]])) + F("Align", seg("parr", "align=" + (pa.align || "left"), [["align=left", "Left"], ["align=center", "Centre"], ["align=right", "Right"]])) + (pa.look === "text" ? F("Word", txt("parrows.nextLabel", pa.nextLabel == null ? "" : pa.nextLabel, "Next, or a symbol: →")) : "");
+return B({ style: F("Paper", swatches("site.postBg", pbg, [["site.postBg", "", !pbg, "def", "Site paper"]])), content: shows + F("Posts", rail(posts(b.id).map(function (q) { return '<button class="bd-of-chip is-quiet' + (U.p === q.id ? " is-on" : "") + '" data-do="page" data-v="' + q.id + '">' + esc(q.h1 || q.title) + "</button>"; }).join(""))) + F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="add-post"><span class="bd-of-plus" aria-hidden="true">+</span>post</button>') });
 }
 function booksBar() {
 var q = page(U.p), e = libEl(q);
@@ -1493,11 +1500,15 @@ var th = parseFloat(lk.thick) || 1, gp = parseFloat(lk.gap == null || lk.gap ===
 var arr = function (act, up, dn, name) { return '<span class="bd-of-rarr"><button data-do="' + act + '" data-v="' + up + '" aria-label="' + name + ' up">▲</button><button data-do="' + act + '" data-v="' + dn + '" aria-label="' + name + ' down">▼</button></span>'; };
 var links = '<div class="bd-of-rlinks"><div class="bd-of-rlk"><span class="bd-of-rlic is-' + line + '">' + MS("link") + '</span><div><button class="bd-of-rlname" data-do="lnk" data-v="line=' + LN[(LN.indexOf(line) + 1) % 4] + '">' + LNN[line] + '</button><div class="bd-of-rlsub"><b>' + th + '</b><span>px thick</span>' + arr("lnk", "thick=" + Math.min(3, th + 1), "thick=" + Math.max(1, th - 1), "Thickness") + '</div></div></div><div class="bd-of-rlk"><span class="bd-of-rlic is-hover is-h' + hv + '">' + MS("link") + '</span><div><button class="bd-of-rlname" data-do="lnk" data-v="hover=' + HV[(HV.indexOf(hv) + 1) % 3] + '">' + HVN[hv] + '</button><div class="bd-of-rlsub"><b>' + gp + '</b><span>px gap</span>' + arr("setv", "link.gap=" + (gp + 1), "link.gap=" + Math.max(0, gp - 1), "Gap") + "</div></div></div></div>";
 r.heads = { style: "" };
-r.style = typeRole("body", b, dev) + '<hr class="bd-of-rhr">' + typeRole("heading", hd, dev) + '<hr class="bd-of-rhr">' + links;
+/* LINKS HAVE THEIR NAME, CASE AND COLOUR (Walid's note 70, 9 Dec): the head reads Links with the letter case tags (as typed, capitals, lower case, each word capitalised: site.link.textCase), then the colour (the link swatch = as the text), then the line and the hover as before */
+var lcs = lk.textCase || "none", LCASES = [["none", "Aa", "As typed"], ["uppercase", "AA", "Capitals"], ["lowercase", "aa", "Lower case"], ["capitalize", "Ab", "Each Word"]];
+var lhead = '<div class="bd-of-rhead"><div class="bd-of-rl"><span class="bd-of-font is-label">Links</span><span class="bd-of-rsub">' + LNN[line] + " · " + HVN[hv] + '</span></div><div class="bd-of-rr"><div class="bd-of-rtags">' + LCASES.map(function (c2) { return '<button class="bd-of-rtag' + (lcs === c2[0] ? " is-on" : "") + '" data-do="lnk" data-v="textCase=' + c2[0] + '" aria-label="' + c2[2] + '" title="' + c2[2] + '">' + c2[1] + "</button>"; }).join("") + '</div><span class="bd-of-rsub">' + LCASES.filter(function (c2) { return c2[0] === lcs; })[0][2] + "</span></div></div>";
+var lcol = F("Colour", swatches("link.color", lk.color || "", [["link.color", "", !lk.color, "def", "As the text"]]));
+r.style = typeRole("body", b, dev) + '<hr class="bd-of-rhr">' + typeRole("heading", hd, dev) + '<hr class="bd-of-rhr">' + lhead + lcol + links;
 }
 if (tab === "colours") r.heads = { style: "Colours" };
 /* COLOURS (Walid on the replica, 4 Dec): four swatches two to a row, Base · Paper · Lines · Text (Paper = the colour of sheets, loose pages and stacks); a tap opens the colour wheel */
-if (tab === "colours") r.style = '<div class="bd-of-gs bd-of-c4">' + [["Base", "site.backdrop", s.backdrop || "#ffffff"], ["Paper", "color.page", c.page || "#ffffff"], ["Lines", "color.rule", c.rule || "#111111"], ["Text", "color.ink", c.ink || "#111111"]].map(function (x) { return F(x[0], '<input type="color" class="bd-of-pick is-big" data-set="' + x[1] + '" value="' + esc(/^#[0-9a-f]{6}$/i.test(x[2]) ? x[2] : "#ffffff") + '" aria-label="' + x[0] + ' colour">'); }).join("") + "</div>";
+if (tab === "colours") r.style = '<div class="bd-of-gs bd-of-c4">' + [["Base", "site.backdrop", s.backdrop || "#ffffff"], ["Paper", "color.page", c.page || "#ffffff"], ["Text", "color.ink", c.ink || "#111111"]].map(function (x) { return F(x[0], '<input type="color" class="bd-of-pick is-big" data-set="' + x[1] + '" value="' + esc(/^#[0-9a-f]{6}$/i.test(x[2]) ? x[2] : "#ffffff") + '" aria-label="' + x[0] + ' colour">'); }).join("") + "</div>";
 if (tab === "frame") {
 r.heads = { layout: "Frame", behave: "Pages" };
 /* FOUR SIDES, EACH ITS OWN (wired 7 Dec): site.mt / mr / mb / ml, and on a phone the phone's own (mtM …), which is what the sites read */
@@ -1525,7 +1536,7 @@ var allM = function (list, f) { return list.length && list.every(f) ? "none" : "
 var cdir = cards.length ? { top: "up", bottom: "down", left: "left", right: "right" }[(phone() ? cards[0].edgeM : cards[0].edge) || "bottom"] : "down";
 var one = function (name, cells) { return F(name, '<div class="bd-of-mpair">' + cells + "</div>"); };
 r.behave = one("Sheets", moCell("In", "sheetIn", allM(plain, function (k) { return k.arrive === "cut"; })) + moCell("Out", "sheetOut", L.trans === "cut" ? "none" : "slide"))
-+ (cards.length ? one("Cards", moCell("In", "looseIn", allM(cards, function (k) { return k.arrive === "cut"; })) + moCell("Out", "looseOut", allM(cards, function (k) { return k.lv === "cut"; }), cdir, "up,right,down,left")) : "")
++ (cards.length ? one("Cards", moCell("In", "looseIn", allM(cards, function (k) { return k.arrive === "cut"; })) + moCell("Out", "looseOut", allM(cards, function (k) { return k.lv === "cut"; }))) : "")
 + (blogsM.length ? one("Stacks", moCell("In", "stackIn", allM(blogsM, function (q) { return q.postIn === "cut"; }))) : "")
 + F("Speed", slider("site.dur", 200, 1400, parseInt(L.dur, 10) || 700, "Speed", "quick", "slow", 100));
 }
@@ -2714,6 +2725,8 @@ toward: function (v) { change(function () { K().forEach(function (k) { if (phone
 eye: function () { if (U.eye) return; U.eye = true; if (U.pen) { U.pen = false; U.el = ""; U.item = -1; var w0 = $("bd-of-isow"); if (w0) w0.innerHTML = ""; drawBar(); } keepUI(); heads(); vbarSync(true); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); },
 pen: function () { if (U.pen) return; U.pen = true; U.eye = false; keepUI(); heads(); vbarSync(true); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; var w = $("bd-of-isow"); if (w) w.innerHTML = ""; drawMap(); drawBar(); },
 vault: function (v) { U.back[v] = !U.back[v]; keepUI(); drawBar(); },
+pinfo: function (v) { var a = v.split("="), b = page(U.blog); if (!b) return; change(function () { posts(b.id).forEach(function (q) { (q.els || []).forEach(function (e) { if (e.type === "postinfo") e.props[a[0]] = a[1] === "1"; }); }); }); if (mode() === "window") restage(); },
+parr: function (v) { var a = v.split("="), b = page(U.blog); change(function () { var s = site(); s.postArrows = s.postArrows || {}; if (a[0] === "on") { if (a[1] === "1") { s.postArrows.on = true; if (b) delete b.postArrows; if (s.postArrows.look == null) s.postArrows.look = "text"; } else if (b) b.postArrows = false; else s.postArrows.on = false; } else s.postArrows[a[0]] = a[1]; }); if (mode() === "window") restage(); },
 "site.postBg": function (v) { change(function () { var s = site(); s.postBox = s.postBox || {}; if (v) s.postBox.sheetBg = v; else delete s.postBox.sheetBg; }); if (mode() === "window") restage(); },
 kun: function (v) { var k = selK(); if (!k) return; change(function () { if (v) k.under = v; else delete k.under; }); if (mode() === "window") restage(); },
 "site.backdrop": function (v) { change(function () { if (v) site().backdrop = v; else delete site().backdrop; }); if (mode() === "window") restage(); },
@@ -2957,6 +2970,8 @@ p[a[1]] = v;
 /* A LIVE ADDRESS NEVER CHANGES BY ITSELF: IT FOLLOWS THE NAME ONLY WHILE IT IS STILL THE ONE A NEW PAGE OR POST WAS GIVEN */
 if (a[1] === "title" && p.slug !== "" && /^(new-page|post|blog|page)(-\d+)?$/.test(p.slug || "")) p.slug = E.uniqueSlug(E.slugify(v) || "page", p.id);
 if (a[1] === "slug") p.slug = E.uniqueSlug(E.slugify(v) || E.slugify(p.title) || "page", p.id);
+} else if (a[0] === "parrows") {
+s.postArrows = s.postArrows || {}; s.postArrows[a[1]] = v;
 } else if (a[0] === "master") {
 /* A BLOCK MASTER SET FROM THE SITE (Walid on the replica, 4 Dec: the Libraries card): master.<kind>.<key> */
 s.blockStyles = s.blockStyles || {};
