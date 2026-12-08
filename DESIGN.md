@@ -93,7 +93,7 @@ Every number comes from the published standards, so nothing is a matter of taste
 - **While a finger is down, the thing is the finger**: it follows 1 : 1, with no transition, no easing and no delay. The motion starts only when the finger lifts. On release a quick flick counts as much as the distance travelled.
 - **Anything a finger can catch moves by a transition, never by `@keyframes`**: a transition can be caught and turned round half-way, a keyframe starts again from zero.
 - **A group comes in as one**: its parts 30–80 ms apart, and it never blocks a tap while it plays.
-- **Reduce Motion keeps what explains and stops what travels.** Fades and colour changes stay, at the small speed, so a change of state is still seen. Everything that moves stops: slides, glides, unfolds, group entrances, reels, anything that scales. A thing under the finger still follows the finger. One block at the end of the CSS does it; a motion started from JS checks it too.
+- **Reduce Motion keeps what explains and stops what travels.** Fades and colour changes stay, at their own speed and with no delay, so a change of state is still seen. Everything that moves stops: slides, glides, unfolds, group entrances, reels, anything that scales. A thing under the finger still follows the finger. One block at the end of the CSS does it; a motion started from JS checks it too.
 - **A new motion stays only after Walid has seen it on his device.**
 
 ## 7 · Speed

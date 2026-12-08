@@ -5809,12 +5809,15 @@ color: var(--of-ink);
 }
 }
 /* REDUCE MOTION: NOTHING GLIDES, FADES OR SLIDES FOR SOMEONE WHO ASKED FOR STILLNESS */
+/* REDUCE MOTION (8 DEC, DESIGN.md §6): IT KEEPS WHAT EXPLAINS AND STOPS WHAT TRAVELS. ONLY FADES AND COLOUR CHANGES STILL RUN (transition-property IS NARROWED TO THEM, SO A TRANSFORM, CLIP-PATH OR SIZE CHANGE LANDS AT ONCE), WITH NO DELAY. EVERY KEYFRAME MOTION ENDS AT ONCE. THE HOLD SWEEP STAYS: IT SHOWS TIME PASSING */
 @media (prefers-reduced-motion: reduce) {
 .bd-of-app *,
 .bd-of-app *::before,
 .bd-of-app *::after {
-transition-duration: 0.01ms !important;
+transition-property: opacity, color, background-color, border-color, outline-color, fill, stroke, box-shadow !important;
+transition-delay: 0s !important;
 animation-duration: 0.01ms !important;
+animation-delay: 0s !important;
 animation-iteration-count: 1 !important;
 scroll-behavior: auto !important;
 }

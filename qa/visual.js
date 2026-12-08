@@ -43,7 +43,9 @@ await W(1800);await p.evaluate(()=>document.fonts.ready);
 if(s.go){const ok=await s.go(p);if(!ok){unreached.push(dev+' · '+s.id);await ctx.close();continue;}await W(1000);}
 await p.evaluate(async()=>{const t=performance.now();while(performance.now()-t<3000){if(!document.getAnimations().some(a=>a.playState==='running'&&a.effect&&a.effect.getTiming().iterations!==Infinity))return;await new Promise(r=>setTimeout(r,100));}});
 if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.screenshot({path:path.join(SHOTS,(dev+'-'+s.id).replace(/[^a-z0-9-]+/gi,'_')+'.png')});}
-const m=await p.evaluate(MEASURE,{HIS:[],USER:[],ALLOW,C});const fl=await p.evaluate(FLOATS,C);const pr=await PROBE(p,ALLOWSEL,C);
+/* R7 · a site's name is Walid's own data (DESIGN.md §1): on the site switch it may end in a one-line … (8 Dec: "Walid Al Wawi" on Samt's iPad tools) */
+const USER=await p.evaluate(()=>(window.BD_SITES||[]).map(x=>x.name).filter(Boolean));
+const m=await p.evaluate(MEASURE,{HIS:[],USER,ALLOW,C});const fl=await p.evaluate(FLOATS,C);const pr=await PROBE(p,ALLOWSEL,C);
 m.res.concat(fl,pr).forEach(v=>all.push(Object.assign({dev,state:s.id},v)));
 if(errs.length)all.push({dev,state:s.id,rule:'ERR',ctx:'page',el:'console',nums:errs.join(' | ').slice(0,300),his:'',allow:''});
 await ctx.close();}}));
