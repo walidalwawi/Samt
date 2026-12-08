@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#00C853";
+var OF_BUILD = "#2962FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1673,6 +1673,9 @@ return r;
 var BLOOK = { text: ["size", "lh", "ink", "tracking"], quote: ["size", "ink", "align", "line", "bg"], list: ["size", "lh", "ink"], toggle: ["size", "lh", "marker"], image: ["radius", "tone", "opacity"], gallery: ["radius", "tone", "opacity"], embed: ["radius"], rule: ["ink", "weight"], posts: ["cardBg", "titleSize", "metaSize"], postinfo: ["size", "ink", "align", "upper"], library: ["radius", "shadow"] };
 var BLABEL = { size: "Size", lh: "Line height", ink: "Text colour", tracking: "Spacing", align: "Align", line: "Line on the left", bg: "Background", marker: "Marker", radius: "Corners", tone: "Tone", opacity: "Opacity %", weight: "Thickness", cardBg: "Card colour", titleSize: "Title size", metaSize: "Details size", upper: "Capitals", shadow: "Shadow" };
 function allOf(t) { var n = (NAMES[t] || t).toLowerCase(); return "All " + (/s$/.test(n) ? n : /[^aeiou]y$/.test(n) ? n.slice(0, -1) + "ies" : n + "s"); }
+function roleKey(e) { var r = e.type === "text" ? (E.textStyle ? E.textStyle(e.props) : e.props.style || "body") : e.type === "notes" ? "mono" : e.type === "list" ? e.props.style || "body" : "body"; return (site().styles || {})[r] ? r : "body"; }
+function roleStyle(e) { return (site().styles || {})[roleKey(e)] || {}; }
+function roleName(e) { var r = roleKey(e); return r === "body" ? "Text" : r === "heading" ? "Headings" : r.charAt(0).toUpperCase() + r.slice(1); }
 function blockLook(e) {
 var defs = E.BLOCK_STYLE && E.BLOCK_STYLE[e.type], keys = BLOOK[e.type];
 if (!defs || !keys) return "";
@@ -1682,8 +1685,11 @@ var f = defs.filter(function (x) { return x[0] === key; })[0];
 if (!f) return;
 var k = f[2] === "dp" && ph ? key + "M" : key;
 var mine = e.props[k], has = mine !== "" && mine != null, mv = ms[k] != null && ms[k] !== "" ? ms[k] : (k !== key ? (e.props[key] !== "" && e.props[key] != null ? e.props[key] : ms[key]) : f[3]);
+/* A TEXT'S SIZE AND LINE FOLLOW THE TYPE MASTER (8 Dec): the greyed number is the Text / Headings value of the site's Type card, never the old "all texts" size */
+var roled = E.ROLE_SIZED && E.ROLE_SIZED[e.type] && (key === "size" || key === "lh"), rs = roled ? roleStyle(e) : null;
+if (roled) { mv = k !== key && rs[k] !== "" && rs[k] != null ? rs[k] : k !== key && e.props[key] !== "" && e.props[key] != null ? e.props[key] : rs[key]; }
 if (has) anyOwn = true;
-var lab = (BLABEL[key] || f[1]), tag = srcTag(has, from, "bsfollow", k), inner = "";
+var lab = (BLABEL[key] || f[1]), tag = srcTag(has, roled ? roleName(e) : from, "bsfollow", k), inner = "";
 /* A NUMBER IS ALWAYS A GAUGE (the last plain number field is gone, 4 Dec) */
 if (f[2] === "dp" || f[2] === "px") inner = '<div class="bd-of-gs is-1">' + gnum(lab, "bs." + e.id + "." + k, has ? mine : "", mv == null || mv === "" ? "0" : String(mv), 60) + "</div>";
 else if (f[2] === "color") inner = swatches("bs." + e.id + "." + k, has ? mine : (mv || ""));
@@ -2753,7 +2759,7 @@ var e = elOf(U.el);
 if (!e) return;
 var keys = [];
 (E.BLOCK_STYLE[e.type] || []).forEach(function (f) { keys.push(f[0]); keys.push(f[0] + "M"); });
-change(function () { var s = site(); s.blockStyles = s.blockStyles || {}; var ms = s.blockStyles[e.type] = s.blockStyles[e.type] || {}; keys.forEach(function (k) { var v = e.props[k]; if (v !== "" && v != null && (BLOOK[e.type] || []).indexOf(k.replace(/M$/, "")) > -1) { ms[k] = v; delete e.props[k]; } }); });
+change(function () { var s = site(); s.blockStyles = s.blockStyles || {}; var ms = s.blockStyles[e.type] = s.blockStyles[e.type] || {}; var rs = roleStyle(e), roled = E.ROLE_SIZED && E.ROLE_SIZED[e.type]; keys.forEach(function (k) { var v = e.props[k]; if (v !== "" && v != null && (BLOOK[e.type] || []).indexOf(k.replace(/M$/, "")) > -1) { if (roled && /^(size|lh)M?$/.test(k)) rs[k] = v; else ms[k] = v; delete e.props[k]; } }); });
 say("Every " + (NAMES[e.type] || e.type).toLowerCase() + " on the site now starts from this look");
 },
 /* ADD: PICK A TILE; THE WINDOW OPENS WITH THE PEN ON AND BLUE LINES SHOW WHERE IT CAN GO */

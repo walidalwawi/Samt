@@ -152,6 +152,16 @@ if (v !== "" && v != null && !isNaN(parseFloat(v))) return parseFloat(v);
 }
 return null;
 }
+/* THE TYPE MASTER IS THE ONLY MASTER OF A TEXT'S SIZE AND LINE (8 Dec): a paragraph, list, note or link takes its size from its text style (site.styles: Text, Headings …) unless the block itself was given one. The old "all texts" size (site.blockStyles.text.size) pinned every paragraph and is no longer read */
+var ROLE_SIZED = { text: 1, notes: 1, list: 1, link: 1 };
+function NOWN(e, k, phone) {
+var list = phone ? [e.props[k + "M"], e.props[k]] : [e.props[k]];
+for (var i = 0; i < list.length; i++) {
+var v = list[i];
+if (v !== "" && v != null && !isNaN(parseFloat(v))) return parseFloat(v);
+}
+return null;
+}
 function ON(e, k) {
 var v = E(e, k);
 return v === true || v === "1" || v === 1;
@@ -186,6 +196,7 @@ bs[k] = dv;
 if (fresh) els.forEach(function (e) { if (e.props[k] !== undefined && String(e.props[k]) === String(bs[k])) e.props[k] = ""; });
 });
 });
+if (ROLE_SIZED[t]) ["size", "sizeM", "lh", "lhM"].forEach(function (k) { if (bs[k] !== undefined) bs[k] = ""; });
 });
 }
 
@@ -2450,7 +2461,7 @@ var sel = ".bd-e-" + e.id;
 var d = [];
 var px = function (css, k) { var v = N(e, k, phone); if (v != null) d.push(css + ": " + v + "px;"); };
 var font = function (target, kS, kL) {
-var a = N(e, kS, phone), b = N(e, kL, phone);
+var a = (ROLE_SIZED[e.type] ? NOWN : N)(e, kS, phone), b = (ROLE_SIZED[e.type] ? NOWN : N)(e, kL, phone);
 if (a != null || b != null) out.push(target + " {\n" + (a != null ? "font-size: " + a + "px;\n" : "") + (b != null ? "line-height: " + b + "px;\n" : "") + "}");
 };
 if (e.type === "quote") {
@@ -8787,6 +8798,7 @@ var val = function (k) { return el ? E(e, k) : site[k]; };
 var cells = BLOCK_STYLE[type].filter(function (f) {
 if (opt.only && opt.only.indexOf(f[0]) < 0) return false;
 if (opt.skip && opt.skip.indexOf(f[0]) > -1) return false;
+if (!el && ROLE_SIZED[type] && (f[0] === "size" || f[0] === "lh")) return false;
 var w = BS_WHEN[type + "." + f[0]];
 return !w || w(val, el ? e : null);
 }).map(function (f) {
