@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 79,
+ "next": 80,
  "items": [
   {
    "n": 1,
@@ -2270,6 +2270,34 @@
    "vh": 1160,
    "office": "175",
    "at": "2026-12-08T20:24:35.114Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 79,
+   "text": "Dont link library settings .. library settings are only in the library there is no master to link tgo",
+   "site": "samt",
+   "view": "window",
+   "device": "phone",
+   "path": "Reading › Library › [Library]",
+   "area": "tools",
+   "el": {
+    "tag": "DIV",
+    "text": "CORNERS",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-f is-follow",
+    "field": "CORNERS"
+   },
+   "anchor": "#bd-of-tools",
+   "px": 93,
+   "py": 30.8,
+   "where": "samt · window · phone · Reading › Library › [Library] · tools · CORNERS",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "175",
+   "at": "2026-12-08T20:26:27.513Z",
    "status": "open",
    "reply": ""
   }
