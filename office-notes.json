@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 72,
+ "next": 73,
  "items": [
   {
    "n": 1,
@@ -2059,6 +2059,34 @@
    "vh": 1160,
    "office": "174",
    "at": "2026-12-08T20:01:06.639Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 72,
+   "text": "Should be i the library settings not here",
+   "site": "samt",
+   "view": "window",
+   "device": "phone",
+   "path": "[Site]",
+   "area": "tools",
+   "el": {
+    "tag": "H3",
+    "text": "LIBRARIES",
+    "do": "",
+    "v": "",
+    "cls": "",
+    "field": ""
+   },
+   "anchor": "#bd-of-tools",
+   "px": 36.6,
+   "py": 64,
+   "where": "samt · window · phone · [Site] · tools · LIBRARIES",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "174",
+   "at": "2026-12-08T20:02:28.952Z",
    "status": "open",
    "reply": ""
   }
