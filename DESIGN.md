@@ -41,7 +41,7 @@ Every number comes from the published standards, so nothing is a matter of taste
 - **Never a bare number** for a height, corner, gap or text size in a component: use the token, so changing it changes everything.
 - **One set of controls.** A new control uses the shared control rules; it never gets its own height, corners or weight.
 - **Line heights are multiples of 4.**
-- **Contrast (WCAG 2.2 AA):** text 4.5 : 1, large text (24+) and the edges of controls and the focus ring 3 : 1.
+- **Contrast (WCAG 2.2 AA):** text 4.5 : 1 (placeholder text too), large text (24+) and the edges of controls and the focus ring 3 : 1.
 
 ## 3 · Colour
 
@@ -51,6 +51,7 @@ Every number comes from the published standards, so nothing is a matter of taste
   - **Red** means money owed, or an action that takes something away: Cancel, No show, Archive, Delete, Discard, Remove. A switch (on / off) is never red.
   - Status colours (green done, yellow waiting, lime VIP) mean only their status.
 - **Every colour comes from a token.** Pressed = the token mixed darker (`color-mix(in srgb, var(--token) 80%, #000)`), never a fixed hex.
+- **Selected text and the typing caret take the project's accent** (`::selection`, `caret-color`), never the browser's default blue.
 
 ## 4 · Controls
 
@@ -60,8 +61,10 @@ Every number comes from the published standards, so nothing is a matter of taste
 - **Icons are one mix in every project: a BD icon when the BD library has one, otherwise a Google Material Symbol** (Outlined, no fill). Both are drawn at the same size (1em of the control's icon size, 16px in a control) and the same hairline weight (BD stroke 1.25px, Material weight 200), centred, so the two sets read as one. The BD library (`bd-icons.js`, `<bd-icon name>`) is the same file in every repo; each project maps a Material name to its BD twin in one table (office: `BDI` in office.js). Never an emoji, never a word or a home-made drawing in an icon's place. Text marks › ✕ ★ ☆ are fine.
 - **Tabs are icons; the chosen tab shows its icon and its name** (unless the project's own `DESIGN-<project>.md` overrides it): every tab in a tool bar or tools panel, and every tab on a phone. The others are the icon alone and keep their name in `aria-label` + `title`. The chosen tab grows to fit its name; the others share what is left.
 - **Every button has a name** (its text, or `aria-label` + `title` for an icon).
+- **A control is drawn in every state it can be in before it ships**: resting, focused, pressed, on, switched off, busy, failed. A list is also drawn empty.
+- **A button keeps its width when its label changes** (Save → Saving, Copy → Copied): it is as wide as its longest label.
 - **Familiar tools are icons with no words**: undo, redo, notes, add.
-- **Every cancel and delete button is held to activate, in every project** (unless the project's own `DESIGN-<project>.md` overrides it): Cancel, Delete, Remove, Discard, Dissolve, Archive, Unlink, anything that takes something away. The button carries `data-hold="<what it does>"`. Held, a fill in the button's own text colour sweeps across it in 900 ms (the label repeated over it in the other colour); let go early and it rewinds in 200 ms and nothing happens; slide more than 24 px off and it cancels; done = one light buzz and the action runs once. A tap only says "Hold to …". Never one tap, never a browser dialog, never an in-place "Delete · Keep" pair. As in the Body — Dept. office (`sure` / `held` in bd-office.js).
+- **Every cancel and delete button is held to activate, in every project** (unless the project's own `DESIGN-<project>.md` overrides it): Cancel, Delete, Remove, Discard, Dissolve, Archive, Unlink, anything that takes something away. The button carries `data-hold="<what it does>"`. Held, a fill in the button's own text colour sweeps across it in 900 ms at one steady speed (`linear`: it shows time passing) (the label repeated over it in the other colour); let go early and it rewinds in 200 ms and nothing happens; slide more than 24 px off and it cancels; done = one light buzz and the action runs once. A tap only says "Hold to …". Never one tap, never a browser dialog, never an in-place "Delete · Keep" pair. As in the Body — Dept. office (`sure` / `held` in bd-office.js).
 - **Hover styles only for a real pointer** (`@media (hover: hover) and (pointer: fine)`).
 - **Everything you can focus shows a ring outside it.** `outline: none` only where a ring replaces it.
 
@@ -74,6 +77,8 @@ Every number comes from the published standards, so nothing is a matter of taste
 - **Gaps come from the spacing steps, never placed by eye.**
 - **Grid columns are `minmax(0, 1fr)`**, never a bare `1fr`.
 - **Placement follows the geometry**: think it through once so it does not need correcting.
+- **Nothing jumps when something arrives late.** Every picture and inline SVG carries its width and height (or its box has an `aspect-ratio`), so the space is held before it loads. A loading state is the size of what replaces it. While new data loads, the old stays on screen. Something that only exists after loading goes where it pushes nothing.
+- **A number that changes keeps its place**: every figure, price, clock, timer and count is `font-variant-numeric: tabular-nums`.
 
 ## 6 · Motion
 
@@ -82,7 +87,13 @@ Every number comes from the published standards, so nothing is a matter of taste
 - **The work first, then the motion**: a tap draws the final state at once and the motion plays after.
 - **Something that only changes place travels to its new place; things with the same purpose morph into each other; nothing disappears and reappears needlessly.** Clean, steady, fast, never fluffy.
 - **A redraw never restarts a motion**: update in place, never replace.
-- **Reduce Motion stops everything** (one block at the end of the CSS sets every transition and animation to ~0; a motion started from JS checks it too).
+- **The more often, the less motion.** What is done many times a minute (typing, a key, switching a tool, scrubbing a slider) does not animate at all. Motion is for what happens now and then: something opening, a page change, a result.
+- **Nothing appears from nothing.** Never from `scale(0)`: it comes in from 0.95 or more with opacity, or unfolds from the edge it belongs to. A menu or popup grows from the control that opened it (`transform-origin` there), never from its own middle.
+- **It leaves the way it came**: what slid up from the bottom goes back down; a swipe to dismiss runs along that same line.
+- **While a finger is down, the thing is the finger**: it follows 1 : 1, with no transition, no easing and no delay. The motion starts only when the finger lifts. On release a quick flick counts as much as the distance travelled.
+- **Anything a finger can catch moves by a transition, never by `@keyframes`**: a transition can be caught and turned round half-way, a keyframe starts again from zero.
+- **A group comes in as one**: its parts 30–80 ms apart, and it never blocks a tap while it plays.
+- **Reduce Motion keeps what explains and stops what travels.** Fades and colour changes stay, at the small speed, so a change of state is still seen. Everything that moves stops: slides, glides, unfolds, group entrances, reels, anything that scales. A thing under the finger still follows the finger. One block at the end of the CSS does it; a motion started from JS checks it too.
 - **A new motion stays only after Walid has seen it on his device.**
 
 ## 7 · Speed
@@ -90,22 +101,30 @@ Every number comes from the published standards, so nothing is a matter of taste
 - **A tap must never freeze the page.** No `:has()` on `html`, `body` or the app's root (it restyles everything): set a class instead.
 - **Read everything, then write everything** in any pass over many elements.
 - **Nothing is measured while something moves.**
+- **In a drag, write `transform` on the thing itself**, never a CSS variable on its parent (that restyles every child on every frame).
+- **`will-change` only while the thing moves**, taken off at rest.
+- **A blur that moves stays under 20px.**
+- **A drag surface names its direction (`touch-action`), captures the pointer, and clears its state on cancel**, so the page never scrolls in its place and nothing stays stuck after an interrupted drag.
 
 ## 8 · Fields and text
 
 - **Fields have a soft edge (shadow or hairline), never a heavy border; focus is a ring outside.**
 - **Formatting floats right above the text being typed**, never in a side panel.
 - **Only fonts that are loaded are named.** A font that is not loaded silently falls back.
+- **A web font's fallback is matched to its size** (`size-adjust` and the ascent / descent overrides, measured from the font file), so the swap changes the letters and moves nothing.
+- **Text set for long reading is 65–75 characters wide and its headings break evenly** (`text-wrap: balance`), unless Walid sets the width on that page himself.
 
 ## 9 · Surfaces
 
 - **No fake realism**: no stacked pages behind, no crease, no paper curl, no cards inside cards, no drawn browser windows, no purple-to-blue gradients. At most one soft shadow.
+- **No stock decoration**: no gradient text, no coloured glow round a box, no row of look-alike icon + heading + text cards standing in for a page, no 01 / 02 / 03 unless the order matters, no chart, ring or sparkline that shows no real figure. Blur and glass only where they are the material (tracing paper, a frosted panel, a Glass tag), never as trim.
 - **When Walid draws something, build that drawing, in his marks and colours, before anything cleverer.**
 
 ## 10 · Words
 
 - **Use Walid's words only** (each project lists its own: the office's timeline, cover, sheet, page, post; Body — Dept.'s page, never "tab").
 - **No instruction or help text.** A control explains itself or it is wrong.
+- **An error is not help text**: it says what went wrong and what to do next, in one line, beside the thing that failed.
 - **Sentence case** for buttons, labels and toasts. Small capitals only for labels where the project says so.
 - **Nothing invented**: no made-up numbers, quotes, logos or sample content shown as real. A fact not in the data is not shown.
 
