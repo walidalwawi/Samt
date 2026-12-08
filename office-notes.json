@@ -2303,7 +2303,7 @@
   },
   {
    "n": 80,
-   "text": "Link color should be next to text color in colors",
+   "text": "Link color should be next to text color in .. just one swatch i can adjust",
    "site": "samt",
    "view": "window",
    "device": "phone",
@@ -2327,7 +2327,8 @@
    "office": "175",
    "at": "2026-12-08T20:27:48.559Z",
    "status": "open",
-   "reply": ""
+   "reply": "",
+   "edited": "2026-12-08T20:28:38.398Z"
   }
  ]
 }
