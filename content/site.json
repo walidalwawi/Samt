@@ -876,14 +876,15 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
    "thick": "1",
    "color": "",
    "hover": "dim",
-   "gap": "2"
+   "gap": "2",
+   "textCase": "none"
   },
   "titleAt": "bottom",
   "stack": [
@@ -4672,7 +4673,7 @@
      "m": null,
      "props": {
       "menu": "main",
-      "marker": ">",
+      "marker": "●",
       "align": "left",
       "style": "mono",
       "gap": 40,
