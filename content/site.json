@@ -825,7 +825,6 @@
   "postBox": {
    "mt": "",
    "card": "none",
-   "sheetBg": "none",
    "shadow": "soft",
    "fit": false,
    "cardA": "",
@@ -838,7 +837,8 @@
    "mb": "",
    "pb": "",
    "maxW": "",
-   "ink": ""
+   "ink": "",
+   "sheetBg": "#ebebeb"
   },
   "stayV1": true,
   "postLayout": {
@@ -875,7 +875,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
