@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#AA00FF";
+var OF_BUILD = "#FFD600";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1826,9 +1826,11 @@ if (mode() !== "window" || ANIMATING || !f || !q || q.id !== p.id || f.bdFor ===
 if (!patch(f, q)) render(f, q, String(f.bdFor || "").split("|")[0] === q.id ? scrolls() : null);
 }, 500);
 }
+var WINCSS = null;
 function winDoc(p) {
 var doc;
 var css = siteCSS();
+WINCSS = css.replace(/<\/style/gi, "<\\/style");
 var js = siteJS();
 doc = E.exportLayered(p, p.title + " — " + site().name);
 var body = E.layerDoc(p, "view");
@@ -2024,6 +2026,35 @@ if (h !== t.bdH) { t.innerHTML = h; t.bdH = h; }
 }
 setInterval(function () { if (!ANIMATING) tagsDraw(); }, 250);
 /* WINDOW, EDITING (Walid, 3 Dec): THE CHOSEN SHEET OR PAGE KEEPS ITS RED BARS ON THE REAL PAGE, MEASURED FROM IT; A PAGE SMALLER THAN THE WINDOW KEEPS ITS MOVE GRIP */
+/* THE REAL PAGE FOLLOWS A DRAG: only the site's CSS changes while an edge is pulled, so it alone is made again (E.exportCSS) and written into the page's own <style>, once a frame. PATCHED.dom gets the same text, so the patch at the end finds the page as it was drawn */
+var LIVEQ = 0, LIVEWHY = "";
+window.bdOfLive = function () { return LIVEWHY; };
+function liveWin() {
+if (LIVEQ) return;
+LIVEQ = requestAnimationFrame(function () {
+LIVEQ = 0;
+var fr = $("bd-of-prev"), L = PATCHED, fd = null;
+if (!L || L.fr !== fr || mode() !== "window") { LIVEWHY = "no page drawn"; return; }
+try { fd = fr.contentDocument; } catch (err) {}
+if (!fd) { LIVEWHY = "no frame"; return; }
+var os = L.dom.head.querySelectorAll("style"), ls = fd.head.querySelectorAll("style"), i;
+var esc2 = function (c) { return c.replace(/<\/style/gi, "<\\/style"); };
+if (WINCSS == null) { LIVEWHY = "no page drawn"; return; }
+var cssAt = -1;
+for (i = 0; i < os.length; i++) if (os[i].textContent.indexOf(WINCSS) > -1) { cssAt = i; break; }
+if (cssAt < 0 || !ls[cssAt]) { LIVEWHY = "its style was not found"; return; }
+var css = esc2(E.exportCSS());
+if (css === WINCSS) { LIVEWHY = "same"; return; }
+var txt = os[cssAt].textContent, at = txt.indexOf(WINCSS);
+txt = txt.slice(0, at) + css + txt.slice(at + WINCSS.length);
+WINCSS = css;
+L.cssAt = cssAt;
+LIVEWHY = "drawn";
+os[L.cssAt].textContent = txt;
+ls[L.cssAt].textContent = txt;
+try { fr.contentWindow.dispatchEvent(new fr.contentWindow.Event("resize")); } catch (err) {}
+});
+}
 function winHandles() {
 var hd = $("bd-of-whand");
 if (!hd) return;
@@ -3145,7 +3176,8 @@ return { pg: el.closest(".bd-of-list [data-pg]"), row: el.closest(".bd-of-list [
 }
 /* A PAGE DROPPED ON A PAGE ROW OF A SHEET joins that sheet: above the row = before that page, below = after it, along the way the sheet's pages lie (Rotate turns that way) */
 function rowSide(ev, k, n) { var r = n.getBoundingClientRect(), first = ev.clientY < r.top + r.height / 2, x = (k.pages || []).length < 2 || E.sheetAx(k, phone()) === "x"; return x ? (first ? "l" : "r") : (first ? "t" : "b"); }
-document.addEventListener("pointermove", function (ev) {
+document.addEventListener("pointermove", dragMove);
+function dragMove(ev) {
 if (!DRAG) return;
 if (DRAG.type === "blk") { var fb = $("bd-of-ftb"); if (fb) fb.hidden = true; }
 if (DRAG.type === "blk" && DRAG.kind !== "bmove") { blkMove(ev, DRAG); ev.preventDefault(); return; }
@@ -3174,7 +3206,7 @@ lq.box = lq.box || {};
 ["l", "r", "t", "b"].forEach(function (s2) { lq.box["m" + s2 + LM] = pct(mm[s2], s2); });
 DRAG.m = mm;
 say(nameOf(lq) + " · " + Math.round(nl / mv.w * 100) + "% from the left, " + Math.round(nt / mv.h * 100) + "% from the top");
-if (mode() === "window") winHandles(); else drawMap();
+if (mode() === "window") { winHandles(); liveWin(); } else drawMap();
 ev.preventDefault();
 return;
 }
@@ -3182,7 +3214,10 @@ if (DRAG.type === "h") {
 var v = V(), side = DRAG.side, horiz = side === "l" || side === "r", dim = horiz ? v.w : v.h, names = { l: "left", r: "right", t: "top", b: "bottom" };
 var dpx = (horiz ? ev.clientX - DRAG.x : ev.clientY - DRAG.y) / DRAG.t.s, sign = side === "l" || side === "t" ? 1 : -1;
 /* A LOOSE PAGE SNAPS TO QUARTERS OF THE WINDOW (Walid, 2 Dec, Page grid RULE_01): never free sizes */
-var val = Math.max(0, snapTo(DRAG.start[side] + sign * dpx, dim, DRAG.kind === "loose" ? 0.25 : 0.05)), opp = { l: "r", r: "l", t: "b", b: "t" }[side];
+/* IN WINDOW THE EDGE FOLLOWS THE FINGER (Walid, 8 Dec: "the windows can resize smoothly and proper"): quarter-percent steps while it is dragged, the real page redrawn every frame (liveWin); it lands on the 5% grid when it is let go (DRAG.land) */
+var fine = mode() === "window" && !DRAG.land;
+DRAG.last = { clientX: ev.clientX, clientY: ev.clientY, preventDefault: function () {} };
+var val = Math.max(0, snapTo(DRAG.start[side] + sign * dpx, dim, DRAG.kind === "loose" ? (fine ? 0.0025 : 0.25) : fine ? 0.0025 : 0.05)), opp = { l: "r", r: "l", t: "b", b: "t" }[side];
 var g = DRAG.g, along = (horiz && g.ax === "x") || (!horiz && g.ax === "y"), two = g.N > 1, m = {};
 ["l", "r", "t", "b"].forEach(function (s) { m[s] = DRAG.kind === "loose" ? snapTo(DRAG.start[s], s === "l" || s === "r" ? v.w : v.h, 0.25) : DRAG.start[s]; });
 /* STRICT SIZES (Walid, 4 Dec: "a page can go past its content and a sheet can go past a page", never the other way): no drag may leave a page shorter than what it holds. A page longer than one window scrolls, so one window is all it must keep. A page that is already too short may only grow */
@@ -3209,7 +3244,7 @@ if (!M && DRAG.k && E.sheetAx(DRAG.k, true) !== E.sheetAx(DRAG.k, false) && (p.b
 say(nameOf(p) + " · " + names[side] + " margin " + Math.round(m[side] / dim * 100) + "%" + (held ? " · held by its content" : ""));
 }
 DRAG.m = m;
-if (mode() === "window") winHandles(); else drawMap();
+if (mode() === "window") { winHandles(); liveWin(); } else drawMap();
 ev.preventDefault();
 return;
 }
@@ -3236,7 +3271,7 @@ else if (tk && t.pg) {}
 else if (sa && sa.end) sa.n.classList.add("is-drop");
 else if (sa && sa.key !== stackKeyOf(DRAG.id)) sa.n.classList.add(sa.mid && isCardK(sheetOf(DRAG.id)) ? "is-drop" : sa.after ? "is-stk-b" : "is-stk-t");
 } else { var sb = stackAt(ev); if (sb && sb.end) sb.n.classList.add("is-drop"); else if (sb && sb.key !== "k:" + DRAG.id) sb.n.classList.add(sb.after ? "is-stk-b" : "is-stk-t"); }
-});
+}
 /* A SHEET DRAGGED SIDEWAYS BY MORE THAN HALF A TILE GOES TO THAT SIDE COLUMN */
 function bleedTo(ev, d) {
 var dx = ev.clientX - d.x, dy = ev.clientY - d.y;
@@ -3274,7 +3309,7 @@ U.say = U.say || "";
 if (mode() === "window") restage(); else draw();
 return;
 }
-if (d.type === "h") { if (!d.first) E.changed(); U.say = ""; if (mode() === "window") restage(); draw(); return; }
+if (d.type === "h") { if (!d.first && d.last && mode() === "window") { DRAG = d; d.land = true; try { dragMove(d.last); } catch (err) {} DRAG = null; } if (!d.first) E.changed(); U.say = ""; if (mode() === "window") restage(); draw(); return; }
 if (d.ghost) d.ghost.remove();
 EAT = true;
 setTimeout(function () { EAT = false; }, 0);
