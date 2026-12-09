@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FFD600";
+var OF_BUILD = "#D50000";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -73,6 +73,8 @@ var list = E.stackList().map(function (x) { return x.k ? "k:" + x.k.id : "p:" + 
 blogs.forEach(function (b) { var at = raw.indexOf(b), i, j = -1; if (at < 0) { list.push(b); return; } for (i = at - 1; i >= 0 && j < 0; i--) j = list.indexOf(raw[i]); list.splice(j + 1, 0, b); });
 return list;
 }
+/* v184: a stack has a row of its own only once it was given a place above some paper; one that lies at the bottom (where every stack starts) is the "n posts" tag in its blog page's row */
+function stackPlaced(bid) { var l = stackKeys(), i = l.indexOf("b:" + bid); return i > -1 && l.slice(i + 1).some(function (x) { return x.charAt(0) !== "b"; }); }
 function stackName(key) { if (key.charAt(0) === "b") return nameOf(page(key.slice(2))) + " posts"; var o = key.charAt(0) === "k" ? sheet(key.slice(2)) : page(key.slice(2)); return !o ? "" : isCardK(o) ? nameOf(page(o.pages[0])) : key.charAt(0) === "k" ? o.name || "Sheet" : nameOf(o); }
 function skey(id) { return String(id).slice(0, 2) === "b:" ? id : "k:" + id; }
 function stackKeyOf(pid) { var k = sheetOf(pid); return isCardK(k) ? "k:" + k.id : "p:" + pid; }
@@ -661,13 +663,13 @@ function listHTML() {
 var cur = curSite(), h = '<button class="bd-of-trr is-site' + (U.pop ? " is-on" : "") + '" data-do="switch" aria-pressed="' + !!U.pop + '" title="' + esc(cur.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(cur.name) + "</span></button>";
 var pageRow = function (q, k, last) {
 var on = U.p === q.id && !U.pop && (!k || !skOn()) && U.tab !== "posts", lb = libEl(q), nb = lb ? (lb.props.items || []).length : 0, npo = isBlog(q) ? posts(q.id).length : 0, r = "";
-r += '<div class="bd-of-trr ' + (k ? "is-page" : "is-card") + (on ? " is-on" : "") + (last ? " is-last" : "") + (hidden(q.id) ? " is-hid" : "") + '" data-drag="page" data-pg="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(nameOf(q)) + "</span>" + (k && E.sheetPin(k) === q.id ? '<i class="bd-of-trpin" title="Pinned: always on screen">' + MS("push_pin") + "</i>" : "") + (lb ? '<button class="bd-of-trc' + (U.tab === "books" && U.p === q.id ? " is-on" : "") + '" data-do="books" data-v="' + q.id + '">' + nb + (nb === 1 ? " book" : " books") + "</button>" : "") + eyeBtn(q.id) + (k ? "" : '<i class="bd-of-trg" aria-hidden="true">' + MS("drag_handle") + "</i>") + "</div>";
-/* v182 (note 86): the posts are a tag in the blog page's row, like a library's books; no row of their own */
+r += '<div class="bd-of-trr ' + (k ? "is-page" : "is-card") + (on ? " is-on" : "") + (last ? " is-last" : "") + (hidden(q.id) ? " is-hid" : "") + '" data-drag="page" data-pg="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(nameOf(q)) + "</span>" + (k && E.sheetPin(k) === q.id ? '<i class="bd-of-trpin" title="Pinned: always on screen">' + MS("push_pin") + "</i>" : "") + (lb ? '<button class="bd-of-trc' + (U.tab === "books" && U.p === q.id ? " is-on" : "") + '" data-do="books" data-v="' + q.id + '">' + nb + (nb === 1 ? " book" : " books") + "</button>" : "") + (npo && !stackPlaced(q.id) ? '<button class="bd-of-trc is-posts' + (U.tab === "posts" && U.blog === q.id ? " is-on" : "") + '" data-do="posts" data-v="' + q.id + '" data-drag="sheet" data-id="b:' + q.id + '" title="Drag to place the posts in the order">' + npo + (npo === 1 ? " post" : " posts") + "</button>" : "") + eyeBtn(q.id) + (k ? "" : '<i class="bd-of-trg" aria-hidden="true">' + MS("drag_handle") + "</i>") + "</div>";
+/* v182 (note 86), again in v184: the posts are a tag in the blog page's row, like a library's books; the tag is dragged to give the stack a place in the order */
 return r; };
 var items = {}; E.stackList().forEach(function (x) { items[x.k ? "k:" + x.k.id : "p:" + x.p.id] = x; });
 stackKeys().forEach(function (key) {
 /* A STACK (9 Dec): a blog's posts, a row of their own in the order, dragged like a sheet; the count opens the posts (note 86: a tag, not a list) */
-if (key.charAt(0) === "b") { var bq = page(key.slice(2)), nq = posts(bq.id).length; h += '<div class="bd-of-trk is-card is-stk" data-stack="' + key + '"><div class="bd-of-trr is-card' + (U.tab === "posts" && U.blog === bq.id ? " is-on" : "") + '" data-drag="sheet" data-id="' + key + '"><i class="bd-of-trd"></i><span>' + esc(nameOf(bq)) + '</span><button class="bd-of-trc is-posts' + (U.tab === "posts" && U.blog === bq.id ? " is-on" : "") + '" data-do="posts" data-v="' + bq.id + '">' + nq + (nq === 1 ? " post" : " posts") + '</button><i class="bd-of-trg" aria-hidden="true">' + MS("drag_handle") + "</i></div></div>"; return; }
+if (key.charAt(0) === "b") { var bq = page(key.slice(2)), nq = posts(bq.id).length; if (!stackPlaced(bq.id)) return; h += '<div class="bd-of-trk is-card is-stk" data-stack="' + key + '"><div class="bd-of-trr is-card' + (U.tab === "posts" && U.blog === bq.id ? " is-on" : "") + '" data-drag="sheet" data-id="' + key + '"><i class="bd-of-trd"></i><span>' + esc(stackName(key)) + '</span><button class="bd-of-trc is-posts' + (U.tab === "posts" && U.blog === bq.id ? " is-on" : "") + '" data-do="posts" data-v="' + bq.id + '">' + nq + (nq === 1 ? " post" : " posts") + '</button><i class="bd-of-trg" aria-hidden="true">' + MS("drag_handle") + "</i></div></div>"; return; }
 var it = items[key]; if (!it) return;
 if (it.p) { h += '<div class="bd-of-trk is-card" data-stack="p:' + it.p.id + '">' + pageRow(it.p, null, true) + "</div>"; return; }
 if (isCardK(it.k) && it.k.set) { var sc = setCards(it.k.set); if (sc[0] !== it.k) return; h += '<div class="bd-of-trk is-card is-set" data-stack="k:' + it.k.id + '"><div class="bd-of-trr is-card' + (U.set === it.k.set ? " is-on" : "") + '" data-drag="sheet" data-id="' + it.k.id + '"><i class="bd-of-trd"></i><span>' + esc(setName(it.k.set)) + '</span><b class="bd-of-trc">' + sc.length + '</b><i class="bd-of-trg">' + MS("drag_handle") + "</i></div></div>"; return; }
@@ -3270,7 +3272,7 @@ DRAG = { type: "h", kind: a[0], side: a[1], x: ev.clientX, y: ev.clientY, t: hEl
 ev.preventDefault();
 return;
 }
-if (dEl && !ev.target.closest("[data-do]")) DRAG = { type: dEl.getAttribute("data-drag"), id: dEl.getAttribute("data-pg") || dEl.getAttribute("data-id"), x: ev.clientX, y: ev.clientY, moved: false };
+if (dEl && (!ev.target.closest("[data-do]") || (dEl.hasAttribute("data-do") && ev.target.closest("[data-do]") === dEl))) DRAG = { type: dEl.getAttribute("data-drag"), id: dEl.getAttribute("data-pg") || dEl.getAttribute("data-id"), x: ev.clientX, y: ev.clientY, moved: false };
 });
 function target(ev) {
 var el = document.elementFromPoint(ev.clientX, ev.clientY);
@@ -3356,7 +3358,7 @@ if (!DRAG.moved) {
 DRAG.moved = true;
 DRAG.ghost = document.createElement("div");
 DRAG.ghost.className = "bd-of-ghost";
-DRAG.ghost.textContent = DRAG.type === "el" ? (function () { var q = page(DRAG.from), e = q && q.els.filter(function (x) { return x.id === DRAG.id; })[0]; return e ? WIRE_NAME[e.type] || e.type : "Block"; })() : DRAG.type === "page" ? nameOf(page(DRAG.id)) : (sheet(DRAG.id) || {}).name || "Sheet";
+DRAG.ghost.textContent = DRAG.type === "el" ? (function () { var q = page(DRAG.from), e = q && q.els.filter(function (x) { return x.id === DRAG.id; })[0]; return e ? WIRE_NAME[e.type] || e.type : "Block"; })() : DRAG.type === "page" ? nameOf(page(DRAG.id)) : String(DRAG.id).slice(0, 2) === "b:" ? stackName(DRAG.id) : (sheet(DRAG.id) || {}).name || "Sheet";
 document.body.appendChild(DRAG.ghost);
 }
 DRAG.ghost.style.left = ev.clientX + "px";
