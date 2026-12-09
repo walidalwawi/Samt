@@ -7168,3 +7168,55 @@ margin-left: -1px;
 background: #ff3b30;
 pointer-events: none;
 }
+
+/* THE PAPER ARTIFACT ON THE MAP (v185): the round move button, the card's shadow and its button, Out paper waiting outside */
+html body .bd-of-app .bd-of-grip.is-mv {
+width: 30px;
+height: 30px;
+margin: -15px 0 0 -15px;
+border-radius: var(--of-cir);
+font-size: 17px;
+z-index: 7;
+}
+html body .bd-of-app .bd-of-grip.is-mv.is-gh {
+background: var(--of-card);
+color: var(--of-red);
+border: 1px dashed var(--of-red);
+box-shadow: none;
+}
+html body .bd-of-app .bd-of-phm.is-solid {
+border-style: solid;
+opacity: 0.9;
+}
+html body .bd-of-app .bd-of-draw .bd-of-ms.is-opens {
+border: 1px dashed var(--of-red);
+opacity: 0.5;
+}
+html body .bd-of-app .bd-of-draw .bd-of-ms .bd-of-ghl {
+position: absolute;
+z-index: 3;
+left: 4px;
+bottom: 4px;
+font: 500 10px / 1 var(--of-mono);
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: var(--of-red);
+pointer-events: none;
+}
+/* THE TWO GRIDS ON THE SCREEN (paper artifact): six by six for paper, each cell halved for components */
+html body .bd-of-app .bd-of-scr:not(.is-plain) {
+background-image: linear-gradient(to right, rgba(var(--of-k), 0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--of-k), 0.16) 1px, transparent 1px), linear-gradient(to right, rgba(var(--of-k), 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--of-k), 0.06) 1px, transparent 1px);
+background-size: calc(100% / 6) 100%, 100% calc(100% / 6), calc(100% / 12) 100%, 100% calc(100% / 12);
+}
+html body .bd-of-app .bd-of-h.is-c {
+z-index: 4;
+width: 32px;
+height: 32px;
+margin: -16px 0 0 -16px;
+cursor: nwse-resize;
+}
+html body .bd-of-app .bd-of-h.is-c::after {
+width: 9px;
+height: 9px;
+margin: -4.5px 0 0 -4.5px;
+}
