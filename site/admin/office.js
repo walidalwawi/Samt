@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#D50000";
+var OF_BUILD = "#00C853";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -432,7 +432,7 @@ function sitePanelHTML(cur) {
 /* ONE PANEL, NO TABS (Walid's note 55, 3 Dec): the name, then every site tool one under the other; each group is one card under its heading (4 Dec) */
 var h = "", nm = B(siteBar("")).name;
 if (nm) h += '<div class="bd-of-pin"><div class="bd-of-name">' + nm + "</div></div><!--/pin-->";
-["type", "colours", "frame", "motion"].forEach(function (t) { var r = B(siteBar(t)); SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + t + "-" + x[0] + '">' + card("<h3>" + (r.heads && r.heads[x[0]] || x[1]) + "</h3>" + r[x[0]]) + "</section>"; }); });
+["type", "colours", "frame", "motion", "code"].forEach(function (t) { var r = B(siteBar(t)); SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + t + "-" + x[0] + '">' + card("<h3>" + (r.heads && r.heads[x[0]] || x[1]) + "</h3>" + r[x[0]]) + "</section>"; }); });
 return h;
 }
 /* THE SITE BUTTON: FULL WIDTH AT THE TOP OF THE TOOLS; TAPPED, THE SITE'S TOOLS TAKE OVER THE TOOLS PANEL (tap it again to go back) */
@@ -1592,6 +1592,11 @@ r.layout = F("Padding", gsLock([["Top", "mt"], ["Right", "mr"], ["Bottom", "mb"]
 var tst = !s.header ? "Off" : s.titleAt === "bottom" ? "Bottom" : "Top";
 r.behave = '<div class="bd-of-f is-tog"><span class="bd-of-tog' + (s.header ? " is-on" : "") + '"><span>Title</span></span><button class="bd-of-rtag bd-of-cyc' + (s.header ? " is-on" : "") + '" data-do="flag.header" data-v="' + (s.header ? "" : "on") + '" aria-pressed="' + !!s.header + '" aria-label="Title: ' + (s.header ? "on" : "off") + '">' + (s.header ? "On" : "Off") + '</button><button class="bd-of-rtag bd-of-cyc is-next' + (s.header ? " is-on" : "") + '" data-do="flag.titleAt" data-v="' + (s.titleAt === "bottom" ? "top" : "bottom") + '"' + (s.header ? "" : " disabled") + ' aria-label="Title sits at the ' + (s.titleAt === "bottom" ? "bottom" : "top") + '. Tap to change">' + (s.titleAt === "bottom" ? "Bottom" : "Top") + "</button></div>" + F("Image zoom", seg("flag.zoom", s.zoom ? "on" : "", [["", "Off"], ["on", "On"]]));
 }
+/* v185: THE SITE'S OWN CSS IS A CARD OF THE SITE'S TOOLS (site.css, written into assets/bd.css after the engine's rules): what was hand-written lives in the office */
+if (tab === "code") {
+r.heads = { details: "Code" };
+r.details += F("CSS", '<textarea class="bd-of-in is-wide is-code" data-set="site.css" rows="10" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="/* CSS for the whole site */">' + esc(s.css || "") + "</textarea>");
+}
 if (tab === "motion") {
 r.heads = { behave: "Motion" };
 var edges = K().map(function (k) { return phone() ? k.edgeM || k.edge : k.edge; });
@@ -1683,8 +1688,10 @@ h += F("&nbsp;", chip("mitem-add", "link", PLUS + "link"));
 return h;
 }
 /* THE TAPPED BLOCK, SORTED LIKE EVERYTHING ELSE: { layout, behave, content, details } */
+var CROPS = [["auto", "As is"], ["1", "1 : 1"], ["4/3", "4 : 3"], ["3/2", "3 : 2"], ["16/9", "16 : 9"], ["3/4", "3 : 4"]];
 function blockTools(e, p) {
 var t = e.type, pp = e.props, r = { layout: "", behave: "", content: "", details: "" };
+if (t === "text") r.behave += F("Indent", onoff("indent", pp.indent, false));
 if (t === "text" || t === "quote") {
 if (U.linking) {
 var pages = P().order.map(page).filter(function (q) { return q && q.kind !== "pin" && !isFrame(q); });
@@ -1705,6 +1712,10 @@ var gn = function (lab, key) { return F(lab + " · " + dv, num("el." + e.id + ".
 r.layout += F("Layout", seg("prop", "layout=" + gl, [["layout=grid", "Grid"], ["layout=columns", "Columns"], ["layout=justify", "Rows"], ["layout=free", "Free"], ["layout=slides", "Slides"]]));
 if (gl === "grid" || gl === "columns") r.layout += gn("Across", "cols") + gn("Gap", "gutter");
 if (gl === "justify") r.layout += gn("Row height", "rowH") + gn("Gap", "gutter");
+/* v185: the old editor's Crop, Captions and Counter */
+if (gl === "grid") r.layout += F("Crop", seg("prop", "ratio=" + (pp.ratio || "auto"), CROPS.map(function (x) { return ["ratio=" + x[0], x[1]]; })));
+r.behave += F("Captions", onoff("captions", pp.captions, true));
+if (gl === "slides") r.behave += F("Counter", onoff("counter", pp.counter, false));
 r.content += F("Pictures", chip("pick", e.id, "Add images")) + F("&nbsp;", '<span class="bd-of-strip">' + (pp.items || []).map(function (it) { return '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(it, "edit")) + '" alt=""><button data-do="item-del-id" data-v="' + e.id + "|" + it.id + '" data-hold="remove this image" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>");
 } else if (t === "embed") {
 r.content += F("Video link", txt("el." + e.id + ".url", pp.url || "", "Vimeo or YouTube", true));
@@ -1741,6 +1752,10 @@ r.layout += F("Cards", seg("prop", "layout=" + (pp.layout || "grid"), [["layout=
 if (pp.layout !== "list") r.layout += F("Across · " + (phone() ? "phone" : "desktop"), num("el." + e.id + "." + (phone() ? "colsM" : "cols"), phone() ? pp.colsM : pp.cols, phone() ? String(pp.cols || "") : ""));
 /* IMAGE GAP (note 68): the step between a card's picture and its title */
 r.layout += F("Image gap", num("el." + e.id + ".imgGap", pp.imgGap, "12"));
+/* v185: the old editor's Gap down, Crop and Blend */
+r.layout += F("Row gap · " + (phone() ? "phone" : "desktop"), num("el." + e.id + "." + (phone() ? "rowGapM" : "rowGap"), phone() ? pp.rowGapM : pp.rowGap, phone() ? String(pp.rowGap == null ? "" : pp.rowGap) : "40"));
+r.layout += F("Crop", seg("prop", "ratio=" + (pp.ratio || "auto"), CROPS.map(function (x) { return ["ratio=" + x[0], x[1]]; })));
+r.behave += F("Picture", seg("prop", "imgBlend=" + (pp.imgBlend || "normal"), [["imgBlend=normal", "As is"], ["imgBlend=ink", "Lines only"], ["imgBlend=multiply", "Multiply"], ["imgBlend=darken", "Darken"]]));
 r.behave += F("Featured on top", seg("prop", "featured=" + (pp.featured || "none"), [["featured=none", "None"], ["featured=first", "First"], ["featured=marked", "★ post"]]));
 r.behave += F("Order", seg("prop", "sort=" + (pp.sort || "order"), [["sort=order", "As listed"], ["sort=newest", "Newest first"]]));
 r.content += F("Each card shows", chips([["showImage", "Image"], ["showTitle", "Title"], ["showDate", "Date"], ["showMeta", "Words"], ["showExcerpt", "Short text"]].map(function (x) { return '<button class="bd-of-chip ' + (pp[x[0]] ? "is-on" : "is-quiet") + '" data-do="propflip" data-v="' + x[0] + '">' + x[1] + "</button>"; }).join("")));
@@ -2191,7 +2206,7 @@ if (out !== hd.bdH) { hd.innerHTML = out; hd.bdH = out; }
 }
 setInterval(function () { if (!DRAG && !ANIMATING) winHandles(); }, 300);
 /* THE TEXT BAR: TEXT · HEADING · B · I · U · S · LINK, FLOATING ABOVE THE TEXT BLOCK BEING EDITED (below it when there is no room above) */
-var FTB = [["formatBlock", "p", "Text", "Text"], ["formatBlock", "h2", "Heading", "Heading"], null, ["bold", "", "<b>B</b>", "Bold"], ["italic", "", "<em>I</em>", "Italic"], ["underline", "", '<span class="is-u">U</span>', "Underline"], ["strikeThrough", "", '<span class="is-s">S</span>', "Strike through"], null, ["link", "", "Link", "Link"]];
+var FTB = [["formatBlock", "p", "Text", "Text"], ["formatBlock", "h2", "Heading", "Heading"], ["formatBlock", "blockquote", "\u201C", "Quote"], ["insertUnorderedList", "", "\u2022", "Bullets"], null, ["bold", "", "<b>B</b>", "Bold"], ["italic", "", "<em>I</em>", "Italic"], ["underline", "", '<span class="is-u">U</span>', "Underline"], ["strikeThrough", "", '<span class="is-s">S</span>', "Strike through"], ["superscript", "", "x\u00B2", "Footnote mark"], null, ["link", "", "Link", "Link"]];
 function ftbDraw() {
 var b = $("bd-of-ftb");
 if (!b) return;
@@ -2210,7 +2225,7 @@ var blk = "";
 try { blk = String(fd.queryCommandValue("formatBlock") || "").toLowerCase(); } catch (err) {}
 b.querySelectorAll("button").forEach(function (x, i) {
 var c = x.getAttribute("data-cmd"), a = x.getAttribute("data-arg"), on = false;
-try { on = c === "formatBlock" ? (a === "p" ? !/^h\d/.test(blk) : /^h\d/.test(blk)) : c ? fd.queryCommandState(c) : false; } catch (err) {}
+try { on = c === "formatBlock" ? (a === "p" ? !/^(h\d|blockquote)/.test(blk) : a === "blockquote" ? blk === "blockquote" : /^h\d/.test(blk)) : c ? fd.queryCommandState(c) : false; } catch (err) {}
 x.classList.toggle("is-on", !!on);
 });
 var w = $("bd-of-win"), s = fr.getBoundingClientRect().width / (fr.offsetWidth || 1), r = n.getBoundingClientRect(), W = w.clientWidth, H = w.clientHeight;
@@ -3061,7 +3076,7 @@ s.blockStyles = s.blockStyles || {};
 } else if (a[0] === "el") {
 var e = elOf(a[1]);
 /* NUMBERS: A BLANK PHONE VALUE FOLLOWS THE DESKTOP; A BLANK DESKTOP VALUE IS NOT WRITTEN */
-if (e && /^(cols|colsM|gutter|gutterM|rowH|rowHM)$/.test(a[2])) { var ni = parseInt(v, 10); if (v === "") { if (/M$/.test(a[2])) e.props[a[2]] = ""; } else if (!isNaN(ni)) e.props[a[2]] = /^cols/.test(a[2]) ? Math.max(1, ni) : Math.max(0, ni); }
+if (e && /^(cols|colsM|gutter|gutterM|rowH|rowHM|rowGap|rowGapM)$/.test(a[2])) { var ni = parseInt(v, 10); if (v === "") { if (/M$/.test(a[2])) e.props[a[2]] = ""; } else if (!isNaN(ni)) e.props[a[2]] = /^cols/.test(a[2]) ? Math.max(1, ni) : Math.max(0, ni); }
 else if (e) e.props[a[2]] = v;
 }
 else if (a[0] === "bs") { var be = elOf(a[1]); if (be) { var bv = String(v).trim(); if (bv === "") delete be.props[a[2]]; else be.props[a[2]] = /^#|[a-z]/i.test(bv) ? bv : parseFloat(bv); } }
