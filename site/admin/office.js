@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#D50000";
+var OF_BUILD = "#00C853";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -93,6 +93,8 @@ function stackMove(key, at) {
 var was = stackKeys(), list = was.filter(function (x) { return x !== key; });
 var i = at.end ? list.length : list.indexOf(at.key) + (at.after ? 1 : 0);
 if (!at.end && list.indexOf(at.key) < 0) return false;
+/* v191 (Walid's recording, Biography dropped at the bottom and two rows "Art posts" / "Commentary posts" appeared above it): paper dropped at the bottom lands above the stacks that have no place of their own, so they stay tags; only a drag of a stack itself gives it a place */
+if (key.charAt(0) !== "b") { var tb = list.length; while (tb > 0 && list[tb - 1].charAt(0) === "b") tb--; if (i > tb) i = tb; }
 list.splice(i, 0, key);
 var isPin = function (x) { var k = x.charAt(0) === "k" && sheet(x.slice(2)); return !!(k && k.pin); }, last = -1;
 list.forEach(function (x, n) { if (isPin(x)) last = n; });
