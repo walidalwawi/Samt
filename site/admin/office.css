@@ -7274,6 +7274,7 @@ cursor: pointer;
 }
 html body .bd-of-app .bd-of-trr.is-base .bd-of-pick::-webkit-color-swatch-wrapper {
 padding: 0;
+opacity: 1;
 }
 html body .bd-of-app .bd-of-trr.is-base .bd-of-pick::-webkit-color-swatch {
 border: 0;

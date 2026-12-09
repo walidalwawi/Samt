@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FFD600";
+var OF_BUILD = "#D50000";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1217,10 +1217,17 @@ var out = [], hasP = function (q) { return q && isBlog(q) && posts(q.id).length;
 var ks = K();
 /* 9 Dec: a posts stack lies where the order has it (stackKeys), no longer always right under its blog's sheet */
 var items = {}; E.stackList().forEach(function (x) { items[x.k ? "k:" + x.k.id : "p:" + x.p.id] = x; });
+/* 9 Dec (Walid: "the posts should be under the blog sheet page"): a stack that was given no place of its own is drawn right under the paper that holds its blog page; one he placed stays where he put it */
+var loose = [];
 stackKeys().forEach(function (key) {
-if (key.charAt(0) === "b") { var bq = page(key.slice(2)); if (hasP(bq)) out.push({ st: { q: bq } }); return; }
+if (key.charAt(0) === "b") { var bq = page(key.slice(2)); if (!hasP(bq)) return; if (stackPlaced(bq.id)) out.push({ st: { q: bq } }); else loose.push(bq); return; }
 var it = items[key]; if (!it) return;
 if (it.k) out.push({ k: ks.indexOf(it.k) }); else out.push({ pg: it.p });
+});
+loose.forEach(function (bq) {
+var k = sheetOf(bq.id), at = -1, i;
+for (i = 0; i < out.length && at < 0; i++) if ((k && out[i].k === ks.indexOf(k)) || (out[i].pg && out[i].pg.id === bq.id)) at = i;
+if (at < 0) out.push({ st: { q: bq } }); else out.splice(at + 1, 0, { st: { q: bq } });
 });
 return out;
 }
@@ -3205,7 +3212,7 @@ if (/^(look\.|sheet\.name|page\.title|page\.h1|site\.name)/.test(key)) { drawLis
 document.addEventListener("change", function (ev) {
 var t = ev.target;
 /* A LOOK FIELD THAT WAS TYPED IN (corners, shadow, line) IS DRAWN AGAIN WHEN THE FINGER LEAVES IT: A PAGE MAY HAVE BECOME A CARD */
-if (t.hasAttribute("data-set") && /^look\.|^color\.|^bs\.|^pbox\.|^kbox\.|^kmar\.|^site\.backdrop|^site\.postBg|^kun|^site\.dur/.test(t.getAttribute("data-set"))) { afterTap(drawBar); return; }
+if (t.hasAttribute("data-set") && /^look\.|^color\.|^bs\.|^pbox\.|^kbox\.|^kmar\.|^site\.backdrop|^site\.postBg|^kun|^site\.dur/.test(t.getAttribute("data-set"))) { afterTap(function () { drawBar(); if (/^site\.backdrop/.test(t.getAttribute("data-set"))) drawList(); }); return; }
 /* A CHOICE FROM A LIST IS WRITTEN AT ONCE */
 if (t.tagName === "SELECT" && t.hasAttribute("data-set")) { E.snap(); setPath(t.getAttribute("data-set"), t.value); E.changed(); if (mode() === "window") restage(); else draw(); return; }
 if (t.id === "bd-of-lpg") { if (t.value) $("bd-of-lurl").value = t.value; return; }
