@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#AA00FF";
+var OF_BUILD = "#FFD600";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1598,7 +1598,8 @@ var s = site(), a = s.postArrows || {}, go = s.postGo || {}, dev = phone() ? "ph
 var h = F("Arrows on posts", seg("arrows", a.on ? (a.look === "arrows" ? "arrows" : "text") : "", [["", "Off"], ["arrows", "Arrows"], ["text", "Words"]]));
 h += F("Blog title shows", seg("bloghead", s.blogHead || "both", HEADS));
 h += F("Post title shows", seg("posthead", s.postHead || "both", HEADS));
-h += F("A post opens · the sheet goes · " + dev, seg("postgo", (phone() ? go.sideM || go.side : go.side) || "", [["", "Its own way"]].concat(SIDES)));
+/* v189: a blog that is a card always leaves by its own side, so the row is drawn only when a blog lies on a sheet */
+if (P().order.map(page).some(function (q) { var k = q && isBlog(q) && sheetOf(q.id); return !!k && !isCardK(k); })) h += F("A post opens · the sheet goes · " + dev, seg("postgo", (phone() ? go.sideM || go.side : go.side) || "", [["", "Its own way"]].concat(SIDES)));
 return B({ behave: h, content: F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="add-post"><span class="bd-of-plus" aria-hidden="true">+</span>post</button>') });
 }
 function siteBar(tab) {

@@ -4115,7 +4115,8 @@ function postEdges(k) {
 var g = (S.project && S.project.site.postGo) || {};
 var d = POST_SIDES.indexOf(g.side) > -1 ? g.side : "";
 var m = POST_SIDES.indexOf(g.sideM) > -1 ? g.sideM : "";
-if ((!d && !m) || !sheetBlogs(k).length) return null;
+/* A CARD LEAVES BACK WHERE IT CAME FROM (Walid, 9 Dec: "it should leave back where it came from"): the site-wide "a post opens, the sheet goes" side is for sheets; a blog that is a card keeps its own edge */
+if ((!d && !m) || !sheetBlogs(k).length || (k.card && (k.pages || []).length === 1)) return null;
 return { d: d || k.edge || "left", m: m || d || k.edgeM || "top" };
 }
 function sheetEdges(phone) {
