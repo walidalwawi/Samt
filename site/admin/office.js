@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#00C853";
+var OF_BUILD = "#2962FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1446,10 +1446,12 @@ return r;
 /* THE PAPER RULES (Walid's paper artifact, 7 Dec), on what the engine already does:
 ROTATE turns the sheet a quarter round the page on the screen: its hidden page hangs to the right → below → to the left → above (a one-page sheet: the side it leaves by). SWITCH makes the two pages change places on the sheet; the screen stays where it is, so the other page comes onto it (a pinned page stays on the screen and the sheet shifts instead). A SHEET LEAVES THE WAY ITS HIDDEN PAGE HANGS: both write k.edge (phone: k.edgeM) = hangOf(). IN | OUT is what lies on the screen when the site opens: k.rest "open" / "still" = in, "hidden" = out */
 /* A CARD'S TOOLS: the page's own (name, padding, columns, title, delete) with the paper's look, margins, place and In | Out from its sheet */
+/* A CARD'S BACKDROP: not on a blog card, whose posts lie under it (grid.js paints no Base there) */
+function kunField(k) { return (k.pages || []).some(function (id) { return (E.S.project.pages[id] || {}).blog; }) ? "" : F("Backdrop", swatches("kun", k.under || "", [["kun", "", !k.under, "def", "Site base"]])); }
 function cardBar(k) {
 var p = page(k.pages[0]), r = pageBar(p);
 /* BACKDROP: what lies behind the card while it is in; the link swatch = the site's Base */
-r.style = styleFields(sheetLook(k)) + F("Backdrop", swatches("kun", k.under || "", [["kun", "", !k.under, "def", "Site base"]]));
+r.style = styleFields(sheetLook(k)) + kunField(k);
 r.place = placeFields(k);
 r.layout = pageCols(p) + padFields("kmar", k.box || {}, "", "Card", "m");
 /* IN A SET: the set owns In | Out; the look follows the set until the card breaks out */
@@ -1457,7 +1459,7 @@ if (k.set) {
 var lead = setCards(k.set)[0] === k;
 r.place = F(esc(setName(k.set)), prow(chip("set", k.set, MS("layers") + "Open") + (lead ? "" : chip("own", null, MS(k.own ? "link_off" : "link") + (k.own ? "Own" : "Linked"), k.own ? "is-on" : "is-quiet")) + chip("set-leave", null, "Leave")) + '<span class="bd-of-hint">' + (lead ? "The set follows this card's look" : k.own ? "Its look is its own" : "Its look follows the set") + "</span>") + comesIn(k);
 if (!lead && !k.own) r.style = "";
-else if (!lead) r.style = F("Look", prow(chip("own", null, MS("link") + "Take the set's look"))) + styleFields(sheetLook(k), null, sheetLook(setCards(k.set)[0])) + F("Backdrop", swatches("kun", k.under || "", [["kun", "", !k.under, "def", "Site base"]]));
+else if (!lead) r.style = F("Look", prow(chip("own", null, MS("link") + "Take the set's look"))) + styleFields(sheetLook(k), null, sheetLook(setCards(k.set)[0])) + kunField(k);
 }
 return r;
 }
