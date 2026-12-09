@@ -36,7 +36,7 @@
   "pager": false,
   "sections": [],
   "externals": [],
-  "css": "/* TEXT */\n.bd-text a {\nborder-bottom: 1px solid currentColor;\n}\n.bd-e-lb31qsc3 {\nmargin-bottom: 0;\n}\n.bd-e-yg3i5pdn .bd-ly-mark {\nfont-size: 18px;\n}\n.bd-post-page {\nbox-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);\n}\n.bd-post-paper {\nbox-shadow: inset 0 0 0 1px var(--tp-line, rgba(0, 0, 0, 0.08))!Important;\n}\n.bd-text.is-mono, .bd-ptitle.is-mono, .bd-ts-mono, .bd-notes, .bd-list.is-mono ul {\nfont-size: 12px;\nline-height: 15px;\nmargin-top: 20px;\n}\n.bd-pager {\nmargin-top: 120px;\n}\n\n/* MOBILE */\n@media (max-width: 760px) {\n.bd-e-lb31qsc3 {\nmax-width: 100%!Important;\nwidth: 100%important;\nbackground-color: transparent;\n}\n}\n",
+  "css": ".bd-e-lb31qsc3 {\nmargin-bottom: 0;\n}\n.bd-e-yg3i5pdn .bd-ly-mark {\nfont-size: 18px;\n}\n.bd-text.is-mono, .bd-ptitle.is-mono, .bd-ts-mono, .bd-notes, .bd-list.is-mono ul {\nfont-size: 12px;\nline-height: 15px;\nmargin-top: 20px;\n}\n.bd-pager {\nmargin-top: 120px;\n}\n\n/* MOBILE */\n@media (max-width: 760px) {\n.bd-e-lb31qsc3 {\nmax-width: 100%!Important;\nwidth: 100%important;\nbackground-color: transparent;\n}\n}\n",
   "head": "",
   "showNum": false,
   "zoom": true,
@@ -577,8 +577,8 @@
    "menuDur": 460,
    "tilt": 0,
    "lift": true,
-   "reveal": "focus",
-   "focusBlur": 5,
+   "reveal": "none",
+   "focusBlur": 0,
    "trans": "slide"
   },
   "motion": {
@@ -606,7 +606,7 @@
     "coverPages": [],
     "color": "#ebebeb",
     "alpha": 76,
-    "blur": 10,
+    "blur": 11.2,
     "shadow": "soft",
     "grain": 22,
     "nudge": 0,
@@ -703,12 +703,10 @@
     "peekM": 52,
     "axis": "x",
     "covers": "all",
-    "coverPages": [
-     "56ud3gky"
-    ],
+    "coverPages": [],
     "color": "#ebebeb",
     "alpha": 81,
-    "blur": 8,
+    "blur": 9.4,
     "shadow": "none",
     "grain": 22,
     "nudge": 0,
@@ -824,21 +822,6 @@
   "pinV1": true,
   "indepV1": true,
   "postBox": {
-   "mt": "",
-   "card": "none",
-   "shadow": "soft",
-   "fit": false,
-   "cardA": "",
-   "pt": "",
-   "pr": "",
-   "pl": "",
-   "mr": "",
-   "ml": "",
-   "plM": "30",
-   "mb": "",
-   "pb": "",
-   "maxW": "",
-   "ink": "",
    "sheetBg": "#ffffff"
   },
   "stayV1": true,
@@ -1472,7 +1455,11 @@
     "gutter": 40,
     "gutterM": 24
    },
-   "box": {},
+   "box": {
+    "card": "none",
+    "shadow": "soft",
+    "plM": "30"
+   },
    "header": false
   },
   "ipk7ns57": {
@@ -1923,7 +1910,9 @@
    "excerpt": "",
    "featured": false,
    "box": {
-    "shadow": "none"
+    "shadow": "soft",
+    "card": "none",
+    "plM": "30"
    },
    "ownLayout": false,
    "sheetBg": "",
@@ -2336,7 +2325,11 @@
    "date": "",
    "excerpt": "",
    "featured": false,
-   "box": {},
+   "box": {
+    "card": "none",
+    "shadow": "soft",
+    "plM": "30"
+   },
    "ownLayout": false,
    "sheetBg": "",
    "header": false,
@@ -2614,7 +2607,11 @@
    "date": "",
    "excerpt": "",
    "featured": false,
-   "box": {},
+   "box": {
+    "card": "none",
+    "shadow": "soft",
+    "plM": "30"
+   },
    "ownLayout": false,
    "header": false
   },
@@ -2990,7 +2987,11 @@
     "gutter": 40,
     "gutterM": 24
    },
-   "box": {},
+   "box": {
+    "card": "none",
+    "shadow": "soft",
+    "plM": "30"
+   },
    "header": false
   },
   "b2lr3tkr": {
