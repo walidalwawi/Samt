@@ -36,7 +36,7 @@
   "pager": false,
   "sections": [],
   "externals": [],
-  "css": ".bd-e-lb31qsc3 {\nmargin-bottom: 0;\n}\n.bd-e-yg3i5pdn .bd-ly-mark {\nfont-size: 18px;\n}\n.bd-text.is-mono, .bd-ptitle.is-mono, .bd-ts-mono, .bd-notes, .bd-list.is-mono ul {\nfont-size: 12px;\nline-height: 15px;\nmargin-top: 20px;\n}\n.bd-pager {\nmargin-top: 120px;\n}\n\n/* MOBILE */\n@media (max-width: 760px) {\n.bd-e-lb31qsc3 {\nmax-width: 100%!Important;\nwidth: 100%important;\nbackground-color: transparent;\n}\n}\n",
+  "css": "",
   "head": "",
   "showNum": false,
   "zoom": true,
@@ -576,7 +576,7 @@
    "dur": 400,
    "menuDur": 460,
    "tilt": 0,
-   "lift": true,
+   "lift": false,
    "reveal": "none",
    "focusBlur": 0,
    "trans": "slide"
@@ -608,7 +608,7 @@
     "alpha": 76,
     "blur": 11.2,
     "shadow": "soft",
-    "grain": 22,
+    "grain": 0,
     "nudge": 0,
     "dur": "",
     "box": {
@@ -708,7 +708,7 @@
     "alpha": 81,
     "blur": 9.4,
     "shadow": "none",
-    "grain": 22,
+    "grain": 0,
     "nudge": 0,
     "dur": "",
     "box": {
