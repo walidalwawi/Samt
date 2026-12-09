@@ -7220,3 +7220,102 @@ width: 9px;
 height: 9px;
 margin: -4.5px 0 0 -4.5px;
 }
+/* THE ARTIFACT'S ROWS (paper artifact): a cross and Dissolve on a tree row, the Base row, the opening played on the map, the Cover chip */
+html body .bd-of-app .bd-of-trx,
+html body .bd-of-app .bd-of-trw {
+position: relative;
+flex: none;
+height: 24px;
+margin: 0;
+padding: 0;
+border: 0;
+background: none;
+color: #6d6d73;
+cursor: pointer;
+}
+html body .bd-of-app .bd-of-trx {
+width: 24px;
+font-size: 15px;
+line-height: 1;
+}
+html body .bd-of-app .bd-of-trx .material-symbols-outlined {
+font-size: inherit;
+}
+html body .bd-of-app .bd-of-trw {
+padding: 0 4px;
+font: 400 9px/24px "JetBrains Mono", ui-monospace, monospace;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+white-space: nowrap;
+}
+html body .bd-of-app .bd-of-trx::after,
+html body .bd-of-app .bd-of-trw::after {
+content: "";
+position: absolute;
+inset: -6px -2px;
+}
+html body .bd-of-app .bd-of-trr.is-base {
+cursor: default;
+background: none;
+box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+color: #a9a9ae;
+}
+html body .bd-of-app .bd-of-trr.is-base .bd-of-pick {
+flex: none;
+width: 24px;
+height: 24px;
+margin: 0;
+padding: 0;
+border: 1px solid rgba(255, 255, 255, 0.28);
+border-radius: 50%;
+background: none;
+overflow: hidden;
+cursor: pointer;
+}
+html body .bd-of-app .bd-of-trr.is-base .bd-of-pick::-webkit-color-swatch-wrapper {
+padding: 0;
+}
+html body .bd-of-app .bd-of-trr.is-base .bd-of-pick::-webkit-color-swatch {
+border: 0;
+border-radius: 50%;
+}
+html body .bd-of-app .bd-of-draw .bd-of-ms.is-aside > .bd-of-mp:not(.is-pinp),
+html body .bd-of-app .bd-of-draw .bd-of-ms.is-aside > .bd-of-mg {
+opacity: 0.25;
+}
+html body .bd-of-app .bd-of-covb {
+position: absolute;
+z-index: 6;
+left: 50%;
+top: 10px;
+transform: translateX(-50%);
+display: inline-flex;
+align-items: center;
+gap: 6px;
+height: 36px;
+padding: 0 14px;
+border: 0;
+border-radius: 18px;
+background: #131316;
+color: #f4f2ec;
+font: 400 13px/36px Inter, system-ui, sans-serif;
+white-space: nowrap;
+cursor: pointer;
+}
+html body .bd-of-app .bd-of-covb .material-symbols-outlined {
+font-size: 16px;
+}
+@media (max-width: 600px) {
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-trr:not(.is-on) > .bd-of-trx,
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-trr:not(.is-on) > .bd-of-trw {
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-trr .bd-of-trx,
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-trr .bd-of-trw {
+color: inherit;
+opacity: 0.6;
+}
+html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-trr.is-base {
+box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+}
