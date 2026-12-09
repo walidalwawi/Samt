@@ -5623,8 +5623,7 @@ var s = S.project.site;
 var pages = S.project.order.map(function (id) { return S.project.pages[id]; });
 var out = [baseCSS(s, "export")];
 out.push("/* SCROLLBARS */\n" + scrollCSS() + "\n");
-/* UPDATE DOT (Walid, 28 Nov): A SMALL DOT IN THE TOP RIGHT CORNER OF EVERY PAGE; EACH PUBLISH TURNS IT BLACK → WHITE → GREY (site.pubDot), SO A GLANCE SHOWS WHETHER THE NEWEST VERSION LOADED */
-out.push("/* UPDATE DOT */\nhtml::after {\ncontent: \"\";\nposition: fixed;\ntop: 8px;\nright: 8px;\nz-index: 2147483000;\nwidth: 8px;\nheight: 8px;\nborder-radius: 50%;\nbackground: " + ["#000000", "#ffffff", "#8c8c8c"][(S.project.site.pubDot | 0) % 3] + ";\nbox-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);\npointer-events: none;\n}\n");
+/* NO UPDATE DOT ON THE PUBLISHED PAGES (Walid, 9 Dec: the office's Refresh carries the build dot); site.pubDot is still counted, nothing reads it */
 if (layersOn()) out.push("/* NOT FOUND */\n.bd-nf {\nposition: fixed;\nleft: 16px;\nbottom: 16px;\nz-index: 40;\nmargin: 0;\npointer-events: none;\n}\n");
 out.push("/* MASTER */\n" + masterRules(s, false) + "\n");
 out.push("/* COLUMNS */\n" + colRules(false) + "\n");

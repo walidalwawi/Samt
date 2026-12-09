@@ -1387,21 +1387,6 @@ width: 3px;
 background: var(--bd-ink);
 }
 
-/* UPDATE DOT */
-html::after {
-content: "";
-position: fixed;
-top: 8px;
-right: 8px;
-z-index: 2147483000;
-width: 8px;
-height: 8px;
-border-radius: 50%;
-background: #8c8c8c;
-box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.55);
-pointer-events: none;
-}
-
 /* NOT FOUND */
 .bd-nf {
 position: fixed;
