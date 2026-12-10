@@ -2979,8 +2979,9 @@
    "vh": 1160,
    "office": "202",
    "at": "2026-12-10T16:40:34.437Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done in v203: Own look is one mat that opens downwards; Columns is inside it; Title Off | On sits right under the page name. Red now marks only the master's value inside each picker, never a frame round the setting.",
+   "doneAt": "2026-12-10T17:18:58.000Z"
   },
   {
    "n": 103,
@@ -3007,8 +3008,9 @@
    "vh": 1160,
    "office": "202",
    "at": "2026-12-10T16:40:48.393Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done in v203: the name bar is the same height on every panel; the site's name sat 8px higher because its one crumb was shorter.",
+   "doneAt": "2026-12-10T17:18:58.000Z"
   }
  ]
 }
