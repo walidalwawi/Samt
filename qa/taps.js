@@ -57,7 +57,8 @@ const f1=await foot();if(!f1.acts||f1.acts[1]>f1.vh+1)fail('T3','the foot is cut
 await tap('device phone',()=>clk('[data-do=device][data-v=phone]'));await tap('device desk',()=>clk('[data-do=device][data-v=desk]'));
 await tap('solid',()=>clk('[data-do=solid]'));await tap('solid off',()=>clk('[data-do=solid]'));
 await tap('tools down',()=>clk('#bd-of-garrow'));if(await up())fail('T6','the arrow did not close the tools');
-await tap('page',()=>clk('.bd-of-mp'));if(await up())fail('T6','a tap on a page on the map slid the tools up');await clk('#bd-of-garrow');await p.waitForTimeout(450);const f2=await foot();await tap('page again',()=>clk('.bd-of-mp'));const f3=await foot();
+/* v193: the site row opens Window (the site's tools live there); the map's pages are tapped in Flat */
+await st('flat');await p.waitForTimeout(800);await tap('page',()=>clk('.bd-of-mp'));if(await up())fail('T6','a tap on a page on the map slid the tools up');await clk('#bd-of-garrow');await p.waitForTimeout(450);const f2=await foot();await tap('page again',()=>clk('.bd-of-mp'));const f3=await foot();
 if(f2.acts&&f3.acts&&f2.acts[0]!==f3.acts[0])fail('T3','the foot moved between a sheet and its page ('+f2.acts[0]+' → '+f3.acts[0]+')');
 if(f3.acts&&f1.acts&&f3.acts[1]!==f1.acts[1])fail('T3','the foot moved between the site and a page ('+f1.acts[1]+' → '+f3.acts[1]+')');
 await b.close();srv.close();console.log('TOTAL · '+bad.length+' faults');process.exit(bad.length?1:0);})().catch(e=>{console.error('TAPS CRASHED',e);process.exit(2);});

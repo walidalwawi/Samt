@@ -7320,3 +7320,37 @@ html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-trr.is-base 
 box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 }
+/* THE VIEW DECIDES THE TOOLS (Walid, 10 Dec, v193): Explode is the blueprint, the eye is looking: neither has a tools panel. Explode keeps the tree and the foot (Undo after a cross, Publish); the eye keeps the foot alone (Publish, Undo, the site switch). On a phone the tools sheet and its name bar are gone there: only the foot stays, at the bottom of the window */
+html.is-th-draw body .bd-of-app.is-nt.is-nt .bd-of-tools > .bd-of-split,
+html.is-th-draw body .bd-of-app.is-nt.is-nt .bd-of-tools > .bd-of-panel,
+html.is-th-draw body .bd-of-app.is-nt.is-nt .bd-of-tools > .bd-of-pinbox,
+html.is-th-draw body .bd-of-app.is-nt.is-nt .bd-of-tools > .bd-of-grab,
+html.is-th-draw body .bd-of-app.is-nt.is-nt .bd-of-tools > .bd-of-addp,
+html.is-th-draw body .bd-of-app.is-nt.is-nt .bd-of-tools > .bd-of-swap:empty {
+display: none;
+}
+html.is-th-draw body .bd-of-app.is-nt.is-nt #bd-of-tools > .bd-of-side {
+flex: 1 1 auto;
+max-height: none;
+}
+html.is-th-draw body .bd-of-app.is-nt.is-nt .bd-of-tools > .bd-of-acts {
+margin-top: auto;
+border-radius: 20px;
+}
+html.is-th-draw body .bd-of-app.is-nt.is-nt .bd-of-tools > .bd-of-acts::before {
+display: none;
+}
+html.is-th-draw body .bd-of-app.is-nt.is-look.is-look .bd-of-tools > .bd-of-side,
+html.is-th-draw body .bd-of-app.is-nt.is-look.is-look .bd-of-treebox,
+html.is-th-draw body .bd-of-app.is-nt.is-look.is-look .bd-of-vseg .bd-of-vtl {
+display: none;
+}
+@media (max-width: 600px) {
+html.is-th-draw body .bd-of-app.is-nt.is-nt > .bd-of-tools {
+height: auto;
+padding-top: 0;
+background: none;
+box-shadow: none;
+transform: none;
+}
+}
