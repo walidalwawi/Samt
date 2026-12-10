@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 90,
+ "next": 91,
  "items": [
   {
    "n": 1,
@@ -2593,6 +2593,34 @@
    "status": "done",
    "reply": "Back in force. Side by side, the other page can no longer be wider than the window less the pin. Stacked on a phone the site already did it, the map now draws it too: About reads 100 x 81% (office 182).",
    "doneAt": "2026-12-08T22:12:16.917Z"
+  },
+  {
+   "n": 90,
+   "text": "Swatch and strip thinner they are too large in height .. remove color and tracing label just have on label saying paper.. remove sheet text from both strip and swatch have a link symbol instead and then have one refresh circle at the end of the line where paper label is .. if tapped it resets the color and transparency to master .. do this instead of all the link symbols next to all styling all over the office .and instead of graying out things simply highlight any master setting with a red border so i know its master..",
+   "site": "walidalwawi",
+   "view": "window",
+   "device": "desktop",
+   "path": "Cover › [Index]",
+   "area": "tools",
+   "el": {
+    "tag": "DIV",
+    "text": "Tracing Sheet 25",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-ctt",
+    "field": "Colour"
+   },
+   "anchor": "#bd-of-tools",
+   "px": 87.5,
+   "py": 56.5,
+   "where": "walidalwawi · window · desktop · Cover › [Index] · tools · Tracing Sheet 25",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "197",
+   "at": "2026-12-10T11:56:21.454Z",
+   "status": "open",
+   "reply": ""
   }
  ]
 }
