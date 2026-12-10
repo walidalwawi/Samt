@@ -7475,3 +7475,164 @@ display: none;
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-grab > .bd-of-back {
 margin-right: 8px;
 }
+/* COLOUR AND TRACING (Walid's drawing, 10 Dec): a round swatch and a clear-to-colour bar with markers; no end labels, no big number, no link icon */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f.bd-of-ctrow {
+display: grid;
+grid-template-columns: 64px 1fr;
+gap: 20px;
+align-items: start;
+padding-top: 14px;
+padding-bottom: 16px;
+background: none;
+filter: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-ctrow label {
+display: block;
+margin: 0 0 30px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-cdisc {
+position: relative;
+width: 64px;
+height: 64px;
+border-radius: 50%;
+box-shadow: inset 0 0 0 1px rgba(244, 242, 236, 0.18);
+display: grid;
+place-items: center;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-cdisc > input.bd-of-pick {
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+opacity: 0;
+margin: 0;
+padding: 0;
+border: 0;
+cursor: pointer;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-cdisc > b {
+position: relative;
+pointer-events: none;
+font: 500 11px/1 var(--of-sans, inherit);
+color: #fff;
+mix-blend-mode: difference;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-cdisc > .bd-of-cback {
+position: absolute;
+left: -6px;
+top: -6px;
+width: 28px;
+height: 28px;
+border-radius: 50%;
+border: 2px solid var(--of-st);
+padding: 0;
+display: grid;
+place-items: center;
+color: #fff;
+cursor: pointer;
+z-index: 1;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-cdisc > .bd-of-cback .material-symbols-outlined,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-cdisc > .bd-of-cback > * {
+font-size: 15px;
+mix-blend-mode: difference;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tbar {
+position: relative;
+height: 64px;
+border-radius: 3px;
+background: linear-gradient(90deg, #fff, var(--of-c));
+box-shadow: inset 0 0 0 1px rgba(244, 242, 236, 0.18);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tbar > input.bd-of-rng {
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+margin: 0;
+opacity: 0;
+cursor: ew-resize;
+touch-action: none;
+z-index: 1;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tmk {
+position: absolute;
+top: -22px;
+left: var(--of-at);
+transform: translateX(-50%);
+display: block;
+padding: 0;
+border: 0;
+background: none;
+font: 500 11px/1 var(--of-sans, inherit);
+font-style: normal;
+pointer-events: none;
+z-index: 2;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tmk > span {
+display: block;
+white-space: nowrap;
+padding: 4px 7px;
+border-radius: 4px;
+background: #e0332d;
+color: #fff;
+font-variant-numeric: tabular-nums;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tmk em {
+font-style: normal;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tmk > .bd-of-tln {
+position: absolute;
+left: 50%;
+top: 19px;
+width: 2px;
+height: 67px;
+margin-left: -1px;
+background: #e0332d;
+pointer-events: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tmk.is-v > .bd-of-tln::after {
+content: "";
+position: absolute;
+left: -6px;
+bottom: 0;
+border: 7px solid transparent;
+border-top: 0;
+border-bottom: 11px solid #e0332d;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tmk.is-m {
+pointer-events: auto;
+cursor: pointer;
+z-index: 3;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tmk.is-m > span {
+background: #6f6f76;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tmk.is-m > .bd-of-tln {
+background: #6f6f76;
+}
+/* the set's / sheet's marker goes under the bar when it would sit on the value's tag */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tmk.is-m.is-low {
+top: auto;
+bottom: -22px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tmk.is-m.is-low > .bd-of-tln {
+top: auto;
+bottom: 19px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f.bd-of-ctrow:has(.is-low) {
+padding-bottom: 34px;
+}
+/* a tag never leaves the bar's ends: it slides along its own line as the marker nears an end */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tmk.is-v {
+transform: translateX(calc(var(--of-at) * -1));
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tmk.is-v > .bd-of-tln {
+left: var(--of-at);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tmk.is-m {
+transform: translateX(calc(var(--of-mt) * -1));
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tmk.is-m > .bd-of-tln {
+left: var(--of-mt);
+}

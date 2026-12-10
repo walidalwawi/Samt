@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FFD600";
+var OF_BUILD = "#D50000";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1349,8 +1349,20 @@ return '<div class="bd-of-meter" style="--of-at:' + Math.round((at - lo) / (hi -
 }
 
 /* master (Walid, 6 Dec; applied 9 Dec): a set's card that broke out shows the set's value inside each control, so he can pick it again: a square swatch = the set's colour, a red line on the tracing ruler = the set's tracing */
+/* COLOUR AND TRACING, AS WALID DREW THEM (10 Dec: "no transparent solid labels and no big number and no link symbols"): the colour is one round swatch (a tap opens the wheel); following its master it is the master's colour and says whose; with its own colour a small round of the master's colour sits on its corner, a tap gives it back. Tracing is a bar that runs from clear to the colour, a red marker at the value (labelled with the master's name and value while it follows); with its own value the master's stays as a grey marker, a tap gives it back. Moving either is what makes it its own */
+function ctRow(look, mst) {
+var col = /^#[0-9a-f]{6}$/i.test(String(look.color)) ? look.color : ((site().colors || {}).page || "#ffffff");
+var th = Math.max(0, Math.min(100, Math.round(+look.thick || 0)));
+var oc = mst && mst.ownC, ot = mst && mst.ownT, mn = mst ? mst.name : "";
+var mcol = mst && /^#[0-9a-f]{6}$/i.test(String(mst.color)) ? mst.color : col, mth = mst ? Math.max(0, Math.min(100, Math.round(+mst.thick || 0))) : 0;
+var disc = '<div class="bd-of-cdisc' + (mst && !oc ? " is-fol" : "") + '" style="background:' + col + '"><input type="color" class="bd-of-pick" data-set="look.color" value="' + col + '" aria-label="Colour">' + (mst && !oc ? '<b>' + esc(mn) + "</b>" : "") + (oc ? '<button class="bd-of-cback" data-do="' + mst.backC[0] + '" data-v="' + esc(mst.backC[1]) + '" style="background:' + mcol + '" aria-label="Take ' + esc(mn) + '’s colour" title="Take ' + esc(mn) + '’s colour">' + MS("refresh") + "</button>" : "") + "</div>";
+var bar = '<div class="bd-of-tbar" style="--of-c:' + col + ";--of-at:" + th + '%">' + (ot ? '<button class="bd-of-tmk is-m' + (Math.abs(th - mth) < 24 ? " is-low" : "") + '" data-do="' + mst.backT[0] + '" data-v="' + esc(mst.backT[1]) + '" style="left:' + mth + "%;--of-mt:" + mth + '%" aria-label="Take ' + esc(mn) + '’s tracing" title="Take ' + esc(mn) + '’s tracing"><span>' + esc(mn) + " " + mth + '</span><i class="bd-of-tln"></i></button>' : "") + '<i class="bd-of-tmk is-v"><span>' + (mst && !ot ? esc(mn) + " " : "") + '<em>' + th + '</em></span><i class="bd-of-tln"></i></i>' + '<input type="range" class="bd-of-rng" data-set="look.thick" min="0" max="100" step="1" value="' + th + '" aria-label="Tracing"></div>';
+return '<div class="bd-of-f bd-of-ctrow"><div class="bd-of-ctc"><label><span>Colour</span></label>' + disc + '</div><div class="bd-of-ctt"><label><span>Tracing</span></label>' + bar + "</div></div>";
+}
 function styleFields(look, src, master) {
 var h = "", t = function (k) { return src ? src(k) : ""; };
+var mst = src && src.master ? src.master() : master ? { name: "Set", color: master.color, thick: master.thick, ownC: String(master.color).toLowerCase() !== String(look.color).toLowerCase(), ownT: Math.round(+master.thick || 0) !== Math.round(+look.thick || 0), backC: ["look.color", master.color], backT: ["ctake", "thick|" + master.thick] } : null;
+if (src || master) { h += ctRow(look, mst); h += FT("Decoration", t("deco"), seg("look.deco", look.deco, DECOS)); h += edgeFields(look, t("edge")); return h; }
 /* v179 (Walid, 9 Dec): Colour, then Tracing, on one line */
 var trc = FT("Tracing", t("thick"), slider("look.thick", 0, 100, look.thick, "Tracing", "see-through", "solid", 5));
 if (master) trc = trc.replace('<b class="bd-of-mv">', '<i class="bd-of-mmk" title="The set: ' + master.thick + '" style="left:' + Math.max(0, Math.min(100, +master.thick || 0)) + '%"></i><b class="bd-of-mv">');
@@ -1371,7 +1383,7 @@ if (key === "color") return set("card") && b.card !== "none";
 if (key === "edge") return !!(b.rim && b.rim.shape) || set("radius") || (set("shadow") && b.shadow !== "none") || set("shadowSize") || set("shadowA");
 return false;
 }
-function pageSrc(p) { var from = sheetOf(p.id) ? "Sheet" : "Site"; return function (k) { return srcTag(pageOwn(p, k), from, "follow", k); }; }
+function pageSrc(p) { var k = sheetOf(p.id), from = k ? "Sheet" : "Site"; var f = function (x) { return srcTag(pageOwn(p, x), from, "follow", x); }; f.master = function () { var m = k ? sheetLook(k) : { color: (site().colors || {}).page || "#ffffff", thick: 100 }; var lk = pageLook(p, k), oc = pageOwn(p, "color"); return { name: from, color: m.color, thick: m.thick, ownC: oc, ownT: !!lk.card && Math.round(+lk.thick || 0) !== Math.round(+m.thick || 0), backC: ["follow", "color"], backT: oc ? ["ctake", "thick|" + m.thick] : ["follow", "thick"] }; }; return f; }
 /* EDGE: FOUR CHOICES (Shape · Line · Corners · Shadow); THE CHOSEN ONE SHOWS ITS FEW FIELDS UNDER IT. A CHOICE THAT HOLDS A VALUE CARRIES A SMALL DOT */
 var ETABS = [["shape", "Shape"], ["line", "Line"], ["corners", "Corners"], ["shadow", "Shadow"]];
 function edgeFields(l, tag) {
@@ -2872,6 +2884,7 @@ if (v !== "blog" && p.blog === false && cur !== "blog") delete p.blog;
 if (mode() === "window") restage();
 },
 "look.color": function (v) { change(function () { setLook("color", v); }); },
+ctake: function (v) { var a = v.split("|"); change(function () { setLook(a[0], parseFloat(a[1]) || 0); }); },
 "look.deco": function (v) { change(function () { setLook("deco", v); }); },
 "look.edge": function (v) { change(function () { setLook("edge", v); }); },
 "look.side": function (v) { change(function () { setLook("side", v); }); },
@@ -3231,7 +3244,9 @@ var t = ev.target;
 if (!E) return;
 if (!t.hasAttribute("data-set") || t.tagName === "SELECT") return;
 var key = t.getAttribute("data-set");
-if (t.type === "range") { var mt = t.closest(".bd-of-meter") || t; mt.style.setProperty("--of-at", Math.round((t.value - t.min) / (t.max - t.min) * 100) + "%"); var mv = mt.querySelector(".bd-of-mv"); if (mv) mv.textContent = t.value; }
+if (t.type === "range" && t.closest(".bd-of-tbar")) { var tb = t.closest(".bd-of-tbar"); tb.style.setProperty("--of-at", t.value + "%"); var te = tb.querySelector(".bd-of-tmk.is-v em"); if (te) te.textContent = t.value; }
+else if (t.type === "range") { var mt = t.closest(".bd-of-meter") || t; mt.style.setProperty("--of-at", Math.round((t.value - t.min) / (t.max - t.min) * 100) + "%"); var mv = mt.querySelector(".bd-of-mv"); if (mv) mv.textContent = t.value; }
+if (t.type === "color" && t.closest(".bd-of-ctrow")) { var cr = t.closest(".bd-of-ctrow"), cd = cr.querySelector(".bd-of-cdisc"), cb = cr.querySelector(".bd-of-tbar"); if (cd) cd.style.background = t.value; if (cb) cb.style.setProperty("--of-c", t.value); }
 if (t.classList.contains("bd-of-boxn")) { var tg = t.closest(".bd-of-g"); if (tg) tg.style.setProperty("--of-at", gat(t.value === "" ? t.placeholder : t.value, +tg.getAttribute("data-gmax")) + "%"); }
 typed(key, function () { setPath(key, t.value); if (t.classList.contains("bd-of-boxn")) lockSet(t, t.value); });
 if (/^(look\.|sheet\.name|page\.title|page\.h1|site\.name)/.test(key)) { drawList(); if (mode() !== "window") drawMap(); if (/name|title|h1/.test(key)) drawSite(); }
