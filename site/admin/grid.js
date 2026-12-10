@@ -4176,7 +4176,8 @@ var took = {};
 [["t", "top"], ["r", "right"], ["b", "bottom"], ["l", "left"]].forEach(function (x) {
 if (!pa[x[1]] || !psd[x[0]]) return;
 /* A CARD (A ONE-PAGE SHEET MADE FROM A LOOSE PAGE): A MARGIN IT HAS IS MEASURED FROM THE WINDOW'S EDGE, NEVER ADDED TO A PINNED STRIP */
-if (k.card && boxLen(boxVal(k.box || {}, "m" + x[0], phone), x[0]) != null) { took[x[1]] = pa[x[1]]; return; }
+/* …BUT NEVER UNDER IT (Walid, 10 Dec: "Commentary is not respecting the pinned index page, its content is falling behind it"): a card whose margin on that side is smaller than the pin starts where the pin ends */
+if (k.card && boxLen(boxVal(k.box || {}, "m" + x[0], phone), x[0]) != null) { pm[x[0]] = "max(" + pinEdgeLen(x[1], pa[x[1]]) + ", " + pm[x[0]] + ")"; took[x[1]] = pa[x[1]]; return; }
 pm[x[0]] = "calc(" + pinEdgeLen(x[1], pa[x[1]]) + " + " + pm[x[0]] + ")";
 took[x[1]] = pa[x[1]];
 under[x[1]] = pinEdgeLen(x[1], pa[x[1]]);

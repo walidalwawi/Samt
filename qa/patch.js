@@ -44,6 +44,8 @@ await W(500);await clk('[data-do=st][data-v="win-edit"]');await W(2600);
 const pg=await p.evaluate(()=>document.getElementById('bd-of-gname').textContent||'page');
 if(!await p.evaluate(()=>{const f=document.getElementById('bd-of-prev');try{return !!f.contentDocument.getElementById('bd-ly');}catch(e){return false;}}))continue;
 
+/* v194: a page's look and padding are folded ("Own look"); open the fold first */
+await clk('[data-do=lookfold]');await W(400);
 await step(pg,'tracing',async()=>{await clk('button.bd-of-src[data-v="0|follow|thick"]');await W(200);return set('.bd-of-rng','80');});
 await step(pg,'padding',()=>set('.bd-of-boxn.is-t','40'));
 await step(pg,'title at the top',()=>clk('[data-do=pflag][data-v^="header="]:not(.is-on)'));

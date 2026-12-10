@@ -7340,11 +7340,6 @@ border-radius: 20px;
 html.is-th-draw body .bd-of-app.is-nt.is-nt .bd-of-tools > .bd-of-acts::before {
 display: none;
 }
-html.is-th-draw body .bd-of-app.is-nt.is-look.is-look .bd-of-tools > .bd-of-side,
-html.is-th-draw body .bd-of-app.is-nt.is-look.is-look .bd-of-treebox,
-html.is-th-draw body .bd-of-app.is-nt.is-look.is-look .bd-of-vseg .bd-of-vtl {
-display: none;
-}
 @media (max-width: 600px) {
 html.is-th-draw body .bd-of-app.is-nt.is-nt > .bd-of-tools {
 height: auto;
@@ -7440,4 +7435,43 @@ background: #f4f2ec;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-fold.is-open > .bd-of-foldb {
 margin-bottom: 4px;
+}
+/* A CHOSEN BLOCK UNDER ITS PAGE'S NAME (Walid, 10 Dec): the name bar is a back arrow + the page's name; the arrow goes back to the page's tools */
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools #bd-of-pinbox .bd-of-name.is-back.is-back {
+display: flex;
+flex-direction: row;
+flex-wrap: nowrap;
+align-items: center;
+gap: 8px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-name.is-back > .bd-of-f {
+flex: 1 1 auto;
+min-width: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-name.is-back > .bd-of-back,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-grab > .bd-of-back {
+flex: 0 0 auto;
+width: 34px;
+height: 34px;
+display: grid;
+place-items: center;
+padding: 0;
+border: 1px solid rgba(244, 242, 236, 0.28);
+border-radius: 999px;
+background: transparent;
+color: var(--of-ink);
+cursor: pointer;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-name.is-back > .bd-of-back:active,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-grab > .bd-of-back:active {
+background: rgba(244, 242, 236, 0.12);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-sec.bd-of-blk > .bd-of-namerow {
+padding: 14px 20px 6px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-grab > .bd-of-back[hidden] {
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-grab > .bd-of-back {
+margin-right: 8px;
 }
