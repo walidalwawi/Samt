@@ -2749,7 +2749,7 @@
   },
   {
    "n": 95,
-   "text": "Resolve is hold to dissolve button",
+   "text": "Resolve is hold to dissolve button and so is every page x delete button",
    "site": "walidalwawi",
    "view": "window",
    "device": "desktop",
@@ -2773,7 +2773,8 @@
    "office": "198",
    "at": "2026-12-10T15:35:37.534Z",
    "status": "open",
-   "reply": ""
+   "reply": "",
+   "edited": "2026-12-10T15:36:59.610Z"
   }
  ]
 }
