@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 97,
+ "next": 98,
  "items": [
   {
    "n": 1,
@@ -2801,6 +2801,34 @@
    "vh": 1160,
    "office": "198",
    "at": "2026-12-10T15:37:11.647Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 97,
+   "text": "Fix symbol and text alignment in rotate and switch",
+   "site": "walidalwawi",
+   "view": "flat",
+   "device": "desktop",
+   "path": "Cover › [Index]",
+   "area": "tools",
+   "el": {
+    "tag": "BUTTON",
+    "text": "rotate_rightROTATE",
+    "do": "turn",
+    "v": "",
+    "cls": "bd-of-chip is-quiet",
+    "field": "PLACE · DESKTOP"
+   },
+   "anchor": "#bd-of-tools",
+   "px": 47.6,
+   "py": 57,
+   "where": "walidalwawi · flat · desktop · Cover › [Index] · tools · rotate_rightROTATE",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "198",
+   "at": "2026-12-10T15:37:29.649Z",
    "status": "open",
    "reply": ""
   }
