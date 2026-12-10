@@ -1,7 +1,7 @@
 /* TAPS · /office on a phone (3 Dec) · node qa/taps.js
 The visual gate looks at screens that have come to rest. This one looks at the moment after a tap, where the glitches Walid recorded were:
 T1 the view bar's fill lands exactly on the chosen button after every view change;
-T2 a tap that is not a view (site, timeline, device, solid, the sheet handle) never rebuilds the view bar;
+T2 a tap that is not a view (site, timeline, device, the sheet handle) never rebuilds the view bar;
 T3 the tools sheet's foot (Live · Undo · Publish) keeps its place whatever the tools show, and nothing lies over it;
 T6 the tools never slide up by themselves: a tap on a page, a sheet or the site only changes the name in the tools bar; its arrow opens and closes them;
 T4 the timeline's names are fitted the first time it is shown;
@@ -55,7 +55,7 @@ await tap('timeline off',()=>clk('#bd-of-vtl'));if(await p.evaluate(()=>!!docume
 await tap('tools up',()=>clk('#bd-of-garrow'));if(!await up())fail('T6','the arrow did not open the tools');
 const f1=await foot();if(!f1.acts||f1.acts[1]>f1.vh+1)fail('T3','the foot is cut by the window (site tools)');if(f1.swap&&f1.swap[1]>f1.acts[0]+1)fail('T3','Switch site lies over the foot');if(f1.panel[1]>(f1.swap||f1.acts)[0]+1)fail('T3','the tools run under the foot');
 await tap('device phone',()=>clk('[data-do=device][data-v=phone]'));await tap('device desk',()=>clk('[data-do=device][data-v=desk]'));
-await tap('solid',()=>clk('[data-do=solid]'));await tap('solid off',()=>clk('[data-do=solid]'));
+
 await tap('tools down',()=>clk('#bd-of-garrow'));if(await up())fail('T6','the arrow did not close the tools');
 /* v193: the site row opens Window (the site's tools live there); the map's pages are tapped in Flat */
 await st('flat');await p.waitForTimeout(800);await tap('page',()=>clk('.bd-of-mp'));if(await up())fail('T6','a tap on a page on the map slid the tools up');await clk('#bd-of-garrow');await p.waitForTimeout(450);const f2=await foot();await tap('page again',()=>clk('.bd-of-mp'));const f3=await foot();

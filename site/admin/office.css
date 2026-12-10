@@ -7848,3 +7848,99 @@ html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-f.is-master {
 padding: 12px;
 margin: 8px -12px;
 }
+
+/* BREADCRUMBS (Walid's note 94, 10 Dec): one small line on top of every tools panel, site › sheet › page › component; each a tap back to that level, the last is where the tools are. Desktop / iPad: in the name bar, over the name. Phone: the first row of the panel (the grab bar carries the name) */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-crumbs {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 2px 6px;
+margin: -8px 0 2px;
+font: 400 11px/16px var(--of-mono, ui-monospace, monospace);
+letter-spacing: 0.04em;
+text-transform: uppercase;
+color: rgba(244, 242, 236, 0.5);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-crumbs > button {
+all: unset;
+cursor: pointer;
+color: rgba(244, 242, 236, 0.55);
+max-width: 12em;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+min-height: var(--of-ctl);
+line-height: var(--of-ctl);
+padding: 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-crumbs > button:focus-visible {
+outline: 1px solid #f4f2ec;
+outline-offset: 2px;
+}
+@media (hover: hover) {
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-crumbs > button:hover {
+color: #f4f2ec;
+}
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-crumbs > i {
+font-style: normal;
+color: rgba(244, 242, 236, 0.3);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-crumbs > b {
+font-weight: 400;
+color: #f4f2ec;
+max-width: 14em;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+padding: 4px 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools #bd-of-bar > .bd-of-crumbs {
+display: none;
+}
+@media (max-width: 600px) {
+html.is-th-draw body .bd-of-app .bd-of-tools #bd-of-pinbox > .bd-of-crumbs {
+display: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools #bd-of-bar > .bd-of-crumbs {
+display: flex;
+margin: 0;
+padding: 4px 20px 0;
+}
+}
+
+/* THE PLACE CARD HAS NO LINES (Walid's notes 96 / 97, 10 Dec: "remove all these random borders", "fix symbol and text alignment in rotate and switch"): its chips and choice tracks are filled, not outlined; no hairline between its fields; an icon sits on the middle of its word */
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-card.is-place .bd-of-chip,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-card.is-place .bd-of-seg {
+border: 0;
+box-shadow: none;
+background: #2b2b30;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-card.is-place .bd-of-seg > button {
+border: 0;
+box-shadow: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-card.is-place .bd-of-seg > button.is-on {
+background: var(--of-ink);
+color: var(--of-st);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-card.is-place .bd-of-chip:active {
+background: #3a3a40;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-card.is-place > .bd-of-f,
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-card.is-place > .bd-of-f + .bd-of-f {
+border: 0;
+box-shadow: none;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-prow > .bd-of-chip {
+display: inline-flex;
+align-items: center;
+line-height: 1;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-prow > .bd-of-chip > .bd-of-ic {
+display: block;
+flex: 0 0 auto;
+line-height: 1;
+margin: 0;
+vertical-align: 0;
+}

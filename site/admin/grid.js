@@ -4779,9 +4779,11 @@ var on = content.querySelector(".bd-ly-art.is-shown");
 if (!a || on === a) return;
 var how = reduce ? "cut" : a.getAttribute("data-in") || "rise";
 content.querySelectorAll(".bd-ly-art.is-leave").forEach(function (x) { x.classList.remove("is-leave"); x.style.top = ""; });
+/* THE POST BEING LEFT STAYS WHERE IT WAS READ (Walid's note 93, 10 Dec: "starts from top every time I tap for next post even though I'm at the bottom"): its scroll is read BEFORE it stops being shown; taking is-shown off first collapsed the scroller to 0, so the old post jumped to its top under the new one */
 if (on) {
+var was = content.scrollTop;
+if (how !== "cut") { on.style.top = -was + "px"; on.classList.add("is-leave"); }
 on.classList.remove("is-shown", "is-enter");
-if (how !== "cut") { on.style.top = -content.scrollTop + "px"; on.classList.add("is-leave"); }
 }
 a.classList.remove("is-in-rise", "is-in-fade", "is-in-cut");
 a.classList.add("is-shown", "is-in-" + how);
