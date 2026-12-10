@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 98,
+ "next": 99,
  "items": [
   {
    "n": 1,
@@ -2829,6 +2829,34 @@
    "vh": 1160,
    "office": "198",
    "at": "2026-12-10T15:37:29.649Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 98,
+   "text": "If i tab posts show all posts list is in the tree under commentary and same all blog",
+   "site": "walidalwawi",
+   "view": "window",
+   "device": "desktop",
+   "path": "Work › [Commentary]",
+   "area": "pages",
+   "el": {
+    "tag": "BUTTON",
+    "text": "6 POSTS",
+    "do": "posts",
+    "v": "blgcom01",
+    "cls": "bd-of-trc is-posts is-on",
+    "field": ""
+   },
+   "anchor": "#bd-of-side",
+   "px": 68.3,
+   "py": 60.5,
+   "where": "walidalwawi · window · desktop · Work › [Commentary] · pages · 6 POSTS",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "198",
+   "at": "2026-12-10T15:38:23.083Z",
    "status": "open",
    "reply": ""
   }
