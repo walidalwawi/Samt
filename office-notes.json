@@ -2720,7 +2720,7 @@
   },
   {
    "n": 94,
-   "text": "Show the title of page to post with back button",
+   "text": "Show the title of page to post with back button.. infact add small breadcrups on top for every single tool panel, that goes site, sheet, page, component",
    "site": "walidalwawi",
    "view": "window",
    "device": "desktop",
@@ -2744,7 +2744,8 @@
    "office": "198",
    "at": "2026-12-10T15:33:22.596Z",
    "status": "open",
-   "reply": ""
+   "reply": "",
+   "edited": "2026-12-10T15:34:29.146Z"
   }
  ]
 }
