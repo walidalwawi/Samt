@@ -2540,6 +2540,8 @@ if (e.type === "product") {
 if (!phone) d.push("text-align: " + (E(e, "align") || "left") + ";");
 font(sel + " .bd-product-t", "size", "lh");
 }
+/* A LIST'S OWN PADDING (office v201): pt / pr / pb / pl, the phone's ptM … falling back to the desktop's */
+if (e.type === "list") { px("padding-top", "pt"); px("padding-right", "pr"); px("padding-bottom", "pb"); px("padding-left", "pl"); }
 if (e.type === "pager" || e.type === "postinfo") font(sel, "size", "lh");
 if (e.type === "postinfo") {
 px("padding-top", "padT");

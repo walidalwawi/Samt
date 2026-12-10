@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#AA00FF";
+var OF_BUILD = "#FFD600";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1818,6 +1818,8 @@ r.content += F("Pictures", chip("pick", e.id, "Add images")) + F("&nbsp;", '<spa
 r.content += F("Video link", txt("el." + e.id + ".url", pp.url || "", "Vimeo or YouTube", true));
 } else if (t === "list") {
 var rows = pp.rows || [];
+/* A LIST HAS PADDING (Walid, 10 Dec: "add padding settings for lists"): four strips like a page's, 0 … 120 px, no master; the phone follows the desktop until it is given its own */
+r.layout += padFields("el." + e.id, pp, "", "", "p");
 r.behave += F("Fold", seg("fold", "0", [["0", "Off"], ["1", "On"]]));
 r.content += F("Row", count(U.item, rows.length, "rows")) + F("&nbsp;", updown("item-move", U.item, rows.length)) + F("&nbsp;", chips(chip("item-add", null, PLUS + "row") + (U.item > -1 ? chip("item-del", null, "Remove row", "is-quiet is-red") : "")));
 } else if (t === "toggle") {
@@ -3216,7 +3218,8 @@ s.blockStyles = s.blockStyles || {};
 } else if (a[0] === "el") {
 var e = elOf(a[1]);
 /* NUMBERS: A BLANK PHONE VALUE FOLLOWS THE DESKTOP; A BLANK DESKTOP VALUE IS NOT WRITTEN */
-if (e && /^(cols|colsM|gutter|gutterM|rowH|rowHM|rowGap|rowGapM)$/.test(a[2])) { var ni = parseInt(v, 10); if (v === "") { if (/M$/.test(a[2])) e.props[a[2]] = ""; } else if (!isNaN(ni)) e.props[a[2]] = /^cols/.test(a[2]) ? Math.max(1, ni) : Math.max(0, ni); }
+if (e && /^p[trbl]M?$/.test(a[2])) { var pn = parseInt(v, 10); e.props[a[2]] = v === "" || isNaN(pn) ? "" : Math.max(0, pn); }
+else if (e && /^(cols|colsM|gutter|gutterM|rowH|rowHM|rowGap|rowGapM)$/.test(a[2])) { var ni = parseInt(v, 10); if (v === "") { if (/M$/.test(a[2])) e.props[a[2]] = ""; } else if (!isNaN(ni)) e.props[a[2]] = /^cols/.test(a[2]) ? Math.max(1, ni) : Math.max(0, ni); }
 else if (e) e.props[a[2]] = v;
 }
 else if (a[0] === "bs") { var be = elOf(a[1]); if (be) { var bv = String(v).trim(); if (bv === "") delete be.props[a[2]]; else be.props[a[2]] = /^#|[a-z]/i.test(bv) ? bv : parseFloat(bv); } }
