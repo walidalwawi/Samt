@@ -7944,3 +7944,54 @@ line-height: 1;
 margin: 0;
 vertical-align: 0;
 }
+
+/* NO HAIRLINES IN THE TOOLS (Walid, 10 Dec: "remove these thin borders in the tool bar everywhere"): no line between fields, cards, the fold, the panel's top, the type stats, the foot, and no outline round a choice track; the fields keep their spacing. The tree's own lines and the red master frame stay */
+html.is-th-draw body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools .bd-of-panel.bd-of-panel,
+html.is-th-draw body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-f.bd-of-f,
+html.is-th-draw body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-card.bd-of-card,
+html.is-th-draw body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-seg.bd-of-seg,
+html.is-th-draw body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-rstats.bd-of-rstats,
+html.is-th-draw body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-end.bd-of-end,
+html.is-th-draw body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools .bd-of-end.bd-of-end {
+border-color: transparent;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools hr.bd-of-rhr {
+border-top-color: transparent;
+}
+/* A SHEET'S TRACING NUMBER SITS ON TOP (Walid, 10 Dec): with no master above it, the sheet's own arrow and number are drawn over the strip, pointing down */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f.bd-of-ctrow:has(.is-nom) {
+padding-bottom: 8px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-f.bd-of-ctrow:has(.is-nom) > label {
+margin-bottom: 38px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tbar.is-nom .bd-of-tmk.is-v > span {
+top: auto;
+bottom: calc(100% + 13px);
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tbar.is-nom .bd-of-tmk.is-v::after {
+top: auto;
+bottom: calc(100% + 2px);
+border-top: 11px solid var(--of-ink);
+border-bottom: 0;
+}
+/* THE NAME BAR IS ONE HEIGHT (Walid, 10 Dec: "a fixed height so there is no jumping between site, sheet and page"): breadcrumbs on one line, the bar always 94px, so the panel under it never moves */
+@media (min-width: 601px) {
+html.is-th-draw body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-pinbox {
+height: 94px;
+min-height: 94px;
+max-height: 94px;
+box-sizing: border-box;
+overflow: hidden;
+flex: 0 0 94px;
+}
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-crumbs {
+flex-wrap: nowrap;
+overflow: hidden;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-crumbs > button,
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-crumbs > b {
+flex: 0 1 auto;
+min-width: 2em;
+}

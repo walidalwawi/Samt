@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FF6D00";
+var OF_BUILD = "#AA00FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -682,7 +682,7 @@ function listHTML() {
 /* ONE ROW EACH: the site; a sheet (its grip moves it in the order) with its pages under it on a tree line, in the order they lie; a blog's Posts hang from the blog page; a library says how many books it holds; a card is a row of its own. The eye hides one on the map */
 var cur = curSite(), h = '<button class="bd-of-trr is-site' + (U.pop ? " is-on" : "") + '" data-do="switch" aria-pressed="' + !!U.pop + '" title="' + esc(cur.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(cur.name) + "</span></button>";
 /* THE POSTS OPEN IN THE TREE (Walid's note 98, 10 Dec: "if I tap posts show all posts in the tree under Commentary, same all blogs"): while a blog's posts are open, or one of its posts is chosen, every post is a row under the blog's row; a tap chooses it */
-var postRows = function (bid, oc) { var cq = page(U.p); if (!(U.tab === "posts" && U.blog === bid) && !(cq && cq.parent === bid)) return ""; var L = posts(bid); return L.map(function (q, i) { return '<button class="bd-of-trr is-posts is-post' + (oc ? " is-ofcard" : "") + (U.p === q.id && U.tab !== "posts" ? " is-on" : "") + (i === L.length - 1 ? " is-last" : "") + '" data-do="page" data-v="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(q.h1 || q.title || "Untitled") + "</span></button>"; }).join(""); };
+var postRows = function (bid, oc) { var cq = page(U.p); if (!(U.tab === "posts" && U.blog === bid) && !(cq && cq.parent === bid)) return ""; var L = posts(bid); return L.map(function (q, i) { return '<button class="bd-of-trr is-posts is-post' + (oc ? " is-ofcard" : "") + (U.p === q.id && U.tab !== "posts" && !U.pop ? " is-on" : "") + (i === L.length - 1 ? " is-last" : "") + '" data-do="page" data-v="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(q.h1 || q.title || "Untitled") + "</span></button>"; }).join(""); };
 var pageRow = function (q, k, last) {
 var on = U.p === q.id && !U.pop && (!k || !skOn()) && U.tab !== "posts", lb = libEl(q), nb = lb ? (lb.props.items || []).length : 0, npo = isBlog(q) ? posts(q.id).length : 0, r = "";
 r += '<div class="bd-of-trr ' + (k ? "is-page" : "is-card") + (on ? " is-on" : "") + (last ? " is-last" : "") + (hidden(q.id) ? " is-hid" : "") + '" data-drag="page" data-pg="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(nameOf(q)) + "</span>" + (k && E.sheetPin(k) === q.id ? '<i class="bd-of-trpin" title="Pinned: always on screen">' + MS("push_pin") + "</i>" : "") + (lb ? '<button class="bd-of-trc' + (U.tab === "books" && U.p === q.id ? " is-on" : "") + '" data-do="books" data-v="' + q.id + '">' + nb + (nb === 1 ? " book" : " books") + "</button>" : "") + (npo && !stackPlaced(q.id) ? '<button class="bd-of-trc is-posts' + (U.tab === "posts" && U.blog === q.id ? " is-on" : "") + '" data-do="posts" data-v="' + q.id + '" data-drag="sheet" data-id="b:' + q.id + '" title="Drag to place the posts in the order">' + npo + (npo === 1 ? " post" : " posts") + "</button>" : "") + eyeBtn(q.id) + (E.sheetPin(sheetOf(q.id) || {}) === q.id ? "" : TRX("p:" + q.id, nameOf(q))) + (k ? "" : '<i class="bd-of-trg" aria-hidden="true">' + MS("drag_handle") + "</i>") + "</div>";
@@ -1361,7 +1361,7 @@ var oc = !!(mst && mst.ownC), ot = !!(mst && mst.ownT), mn = mst ? mst.name : ""
 var mth = mst ? Math.max(0, Math.min(100, Math.round(+mst.thick || 0))) : 0;
 var back = mst && (oc || ot) ? '<button class="bd-of-src is-back" data-do="' + mst.back[0] + '" data-v="' + esc(mst.back[1]) + '" aria-label="Back to ' + esc(mn) + '" title="Back to ' + esc(mn) + '">' + MS("refresh") + "</button>" : "";
 var disc = '<div class="bd-of-cdisc' + (mst && !oc ? " is-fol" : "") + '" style="background:' + col + '"><input type="color" class="bd-of-pick" data-set="look.color" value="' + col + '" aria-label="Paper colour">' + (mst ? '<b>' + MS("link") + "</b>" : "") + "</div>";
-var bar = '<div class="bd-of-tbar' + (mst && !ot ? " is-fol" : "") + '" style="--of-c:' + col + ";--of-at:" + th + '%">' + tmkM(mst ? mth : null, mn) + '<i class="bd-of-tmk is-v"><i class="bd-of-tln"></i><span><em>' + th + '</em></span></i>' + '<input type="range" class="bd-of-rng" data-set="look.thick" min="0" max="100" step="1" value="' + th + '" aria-label="Tracing"></div>';
+var bar = '<div class="bd-of-tbar' + (mst && !ot ? " is-fol" : "") + (mst ? "" : " is-nom") + '" style="--of-c:' + col + ";--of-at:" + th + '%">' + tmkM(mst ? mth : null, mn) + '<i class="bd-of-tmk is-v"><i class="bd-of-tln"></i><span><em>' + th + '</em></span></i>' + '<input type="range" class="bd-of-rng" data-set="look.thick" min="0" max="100" step="1" value="' + th + '" aria-label="Tracing"></div>';
 return '<div class="bd-of-f bd-of-ctrow"><label class="has-src"><span>Paper</span>' + back + "</label>" + disc + bar + "</div>";
 }
 /* THE MASTER'S MARKER ON A STRIP: a red tag on top (link mark + its value) and a line through the strip; it never moves */
@@ -1408,9 +1408,9 @@ function confirmBtn(key, label, yes) { return '<div class="bd-of-chips"><button 
 /* BREADCRUMBS ON EVERY PANEL (Walid's note 94, 10 Dec: "small breadcrumbs on top for every single tool panel, site, sheet, page, component … no back button next to page name"): one small line on top of the tools, each level a tap back to its tools, the last one is where the tools are */
 function levelsHTML() {
 if (toolView() === "none") return "";
-var p = !U.pop ? page(U.p) : null, par = p && p.parent ? page(p.parent) : null, k = !U.pop ? (U.set && !U.p ? null : (par ? sheetOf(par.id) : p ? sheetOf(p.id) : selK())) : null, L = [];
+var onK = !U.pop && U.sk && !U.el && selK() && !isCardK(selK()), p = !U.pop && !onK ? page(U.p) : null, par = p && p.parent ? page(p.parent) : null, k = !U.pop ? (U.set && !U.p ? null : onK ? selK() : (par ? sheetOf(par.id) : p ? sheetOf(p.id) : selK())) : null, L = [];
 var e = !U.pop && U.el && p ? elOf(U.el) : null, posts = !U.pop && U.tab === "posts" && p, books = !U.pop && U.tab === "books" && p;
-L.push(["site", curSite().name || "Site"]);
+L.push(["site", "Site"]);
 if (!U.pop && U.set) L.push(["set:" + U.set, setName(U.set)]);
 if (k && !isCardK(k)) L.push(["sheet:" + k.id, k.name || "Sheet"]);
 if (par) L.push(["page:" + par.id, nameOf(par)]);
