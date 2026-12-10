@@ -2715,8 +2715,9 @@
    "vh": 1160,
    "office": "198",
    "at": "2026-12-10T15:32:11.745Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "v199: the post you leave stays where you were reading while the next one rises; the next post opens at its top. On the site from your next publish.",
+   "doneAt": "2026-12-10T15:59:33.000Z"
   },
   {
    "n": 94,
@@ -2743,9 +2744,10 @@
    "vh": 1160,
    "office": "198",
    "at": "2026-12-10T15:33:22.596Z",
-   "status": "open",
-   "reply": "",
-   "edited": "2026-12-10T15:34:45.923Z"
+   "status": "done",
+   "reply": "v199: small breadcrumbs on top of every panel (site › sheet › page › post / posts › component), each a tap back. The back button beside the name is gone.",
+   "edited": "2026-12-10T15:34:45.923Z",
+   "doneAt": "2026-12-10T15:59:33.000Z"
   },
   {
    "n": 95,
@@ -2772,9 +2774,10 @@
    "vh": 1160,
    "office": "198",
    "at": "2026-12-10T15:35:37.534Z",
-   "status": "open",
-   "reply": "",
-   "edited": "2026-12-10T15:36:59.610Z"
+   "status": "done",
+   "reply": "v199: Dissolve and every cross in the tree are held to confirm.",
+   "edited": "2026-12-10T15:36:59.610Z",
+   "doneAt": "2026-12-10T15:59:33.000Z"
   },
   {
    "n": 96,
@@ -2801,8 +2804,9 @@
    "vh": 1160,
    "office": "198",
    "at": "2026-12-10T15:37:11.647Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "v199: the Place card has no outlines or lines: filled chips and tracks.",
+   "doneAt": "2026-12-10T15:59:33.000Z"
   },
   {
    "n": 97,
@@ -2829,8 +2833,9 @@
    "vh": 1160,
    "office": "198",
    "at": "2026-12-10T15:37:29.649Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "v199: the icon sits on the middle of Rotate and Switch.",
+   "doneAt": "2026-12-10T15:59:33.000Z"
   },
   {
    "n": 98,
@@ -2857,8 +2862,9 @@
    "vh": 1160,
    "office": "198",
    "at": "2026-12-10T15:38:23.083Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "v199: tap N posts and the posts are listed under their blog in the tree; tap one to choose it.",
+   "doneAt": "2026-12-10T15:59:33.000Z"
   },
   {
    "n": 99,
@@ -2885,8 +2891,9 @@
    "vh": 1160,
    "office": "198",
    "at": "2026-12-10T15:39:16.373Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "v199: the Posts row is gone from the posts tools; the posts are in the tree.",
+   "doneAt": "2026-12-10T15:59:33.000Z"
   },
   {
    "n": 100,
@@ -2913,9 +2920,10 @@
    "vh": 1160,
    "office": "198",
    "at": "2026-12-10T15:39:55.499Z",
-   "status": "open",
-   "reply": "",
-   "edited": "2026-12-10T15:52:05.080Z"
+   "status": "done",
+   "reply": "v199: the transparency (Solid paper) button is gone.",
+   "edited": "2026-12-10T15:52:05.080Z",
+   "doneAt": "2026-12-10T15:59:33.000Z"
   },
   {
    "n": 101,
@@ -2942,8 +2950,9 @@
    "vh": 1160,
    "office": "198",
    "at": "2026-12-10T15:40:13.137Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "v199: the notes bar, its count and Save are dark with light text.",
+   "doneAt": "2026-12-10T15:59:33.000Z"
   }
  ]
 }
