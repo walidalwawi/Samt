@@ -7354,3 +7354,90 @@ box-shadow: none;
 transform: none;
 }
 }
+/* COMPONENTS UNDER THE NAME · THE LOOK FOLDED (Walid, 10 Dec, v194): the + and its separate panel are gone; in Window a page, post or card shows its components as tiles in the panel, right under its name. Its own look is one folded card, closed until he opens it */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-addin .bd-of-pal {
+display: grid;
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: 6px;
+width: 100%;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-addin .bd-of-tile {
+display: flex;
+flex-direction: column;
+align-items: stretch;
+gap: 0;
+min-width: 0;
+height: auto;
+padding: 6px 6px 8px;
+border: 0;
+border-radius: 8px;
+background: rgba(255, 255, 255, 0.07);
+box-shadow: none;
+color: #f4f2ec;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-addin .bd-of-tile b {
+overflow: hidden;
+color: #a9a9ae;
+font: 400 9px/12px "JetBrains Mono", ui-monospace, monospace;
+letter-spacing: 0.12em;
+text-overflow: ellipsis;
+text-transform: uppercase;
+white-space: nowrap;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-addin .bd-of-tpic {
+height: 30px;
+margin-bottom: 6px;
+border-radius: 5px;
+background: rgba(255, 255, 255, 0.06);
+--of-ink: #f4f2ec;
+--of-mute: #8b8b90;
+--of-k: 244, 242, 236;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-addin .bd-of-tile.is-on {
+background: #f4f2ec;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-addin .bd-of-tile.is-on b {
+color: #131316;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-addin .bd-of-tile.is-on .bd-of-tpic {
+background: rgba(19, 19, 22, 0.1);
+--of-ink: #131316;
+--of-mute: #55555a;
+--of-k: 19, 19, 22;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-addin .bd-of-addk {
+display: flex;
+gap: 8px;
+margin-bottom: 8px;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-addin .bd-of-addk > .bd-of-chip {
+flex: 1 1 0;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-foldb {
+display: flex;
+align-items: center;
+gap: 8px;
+width: 100%;
+min-height: 44px;
+padding: 0;
+border: 0;
+background: none;
+color: #f4f2ec;
+font: 400 11px/14px "JetBrains Mono", ui-monospace, monospace;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+cursor: pointer;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-foldb > span:first-child {
+flex: 1 1 auto;
+text-align: left;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-fdot {
+width: 6px;
+height: 6px;
+border-radius: 50%;
+background: #f4f2ec;
+}
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-fold.is-open > .bd-of-foldb {
+margin-bottom: 4px;
+}

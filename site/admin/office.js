@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FF6D00";
+var OF_BUILD = "#AA00FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -239,11 +239,11 @@ var PHONEQ = window.matchMedia("(max-width: 600px)");
 /* THE LINES FROM THE TREE BUTTON AND THE + DOWN TO WHAT THEY OPENED (phone, v170): where each button stands over #bd-of-treebox, and how far above it */
 function stems() {
 var box = $("bd-of-treebox"), a = $("bd-of-vtl"), b = $("bd-of-vadd");
-if (!box || !a || !b || !PHONEQ.matches) return;
-var r = box.getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+if (!box || !a || !PHONEQ.matches) return;
+var r = box.getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b ? b.getBoundingClientRect() : null;
 if (!r.width) return;
 box.style.setProperty("--of-sx1", Math.round(ra.left + ra.width / 2 - r.left) + "px");
-box.style.setProperty("--of-sx2", Math.round(rb.left + rb.width / 2 - r.left) + "px");
+if (rb) box.style.setProperty("--of-sx2", Math.round(rb.left + rb.width / 2 - r.left) + "px");
 box.style.setProperty("--of-sh", Math.max(0, Math.round(r.top - ra.bottom)) + "px");
 }
 function placeParts() {
@@ -479,7 +479,7 @@ function solidHTML() { return '<div class="bd-of-seg is-icons bd-of-solid"><butt
 /* THE HEAD IS TWO PARTS, EACH REDRAWN ONLY WHEN IT CHANGES: the view bar (never rebuilt by a tap on the site, the timeline, the device or Refresh, so its fill never restarts), and the controls beside it */
 function viewsHTML() {
 var vb = function (x) { return '<button data-do="st" data-v="' + x[0] + '" aria-label="' + x[1] + '"><span class="bd-of-vi">' + MS(x[2]) + '</span><span class="bd-of-vl">' + x[1] + "</span></button>"; };
-return '<div class="bd-of-vseg" id="bd-of-vseg"><i class="bd-of-vpill" id="bd-of-vpill"></i><button class="is-ico bd-of-vtl" id="bd-of-vtl" data-do="tl" aria-label="Timeline" title="Timeline">' + MS("account_tree") + '</button><button class="is-ico bd-of-vadd" id="bd-of-vadd" data-do="addp" aria-label="Add to the page" title="Add">' + MS("add") + "</button>" +
+return '<div class="bd-of-vseg" id="bd-of-vseg"><i class="bd-of-vpill" id="bd-of-vpill"></i><button class="is-ico bd-of-vtl" id="bd-of-vtl" data-do="tl" aria-label="Timeline" title="Timeline">' + MS("account_tree") + '</button>' +
 [["explode", "Explode", "layers"], ["flat", "Flat", "grid_view"], ["win-edit", "Window", "web_asset"]].map(vb).join("") +
 '<button class="is-ico is-join" data-do="st" data-v="win-view" aria-label="Look at the site" title="Look">' + EYE_SVG + "</button>" +
 '</div><div class="bd-of-vrail" id="bd-of-vrail" aria-label="Slide between views"><div class="bd-of-vticks" id="bd-of-vticks"></div><i class="bd-of-vtri" id="bd-of-vtri"></i></div>';
@@ -1310,7 +1310,7 @@ var PLUS = '<span class="bd-of-plus" aria-hidden="true">+</span>';
 NAME · STYLE (the paper: thickness, colour, decoration, edge) · LAYOUT (padding, columns, margins) · BEHAVIOUR (what it does: type, switches, motion) · CONTENT (what is on it: add, the tapped block) · DETAILS (words about it: description, address, date…) · AT THE BOTTOM WHAT DELETES.
 A SECTION WITH NOTHING IN IT FOR THE SELECTION IS LEFT OUT. */
 var SECS = [["style", "Style"], ["layout", "Layout"], ["behave", "Behaviour"], ["content", "Content"], ["details", "Details"]];
-function B(o) { return Object.assign({ name: "", style: "", layout: "", behave: "", content: "", details: "", end: "", add: "", pad: "", blog: "", place: "", marg: "", tabs: false, blk: null }, o || {}); }
+function B(o) { return Object.assign({ name: "", style: "", layout: "", behave: "", content: "", details: "", end: "", add: "", pad: "", blog: "", place: "", marg: "", addable: false, fold: false, own: false, tabs: false, blk: null }, o || {}); }
 /* AN OFF / ON PAIR IS ONE TOGGLE (Walid, 4 Dec: "labels like this eat space … the toggle text is what it does, with an on / off indicator"): its name is the button, a tap sends the other value */
 var TOGRE = /^<div class="bd-of-seg"><button data-do="([^"]+)" data-v="([^"]*)"( class="is-on")?>Off<\/button><button data-do="\1" data-v="([^"]*)"( class="is-on")?>On<\/button><\/div>$/;
 function tog(label, inner) { var m = TOGRE.exec(inner || ""); if (!m) return ""; var on = !!m[5]; return '<button class="bd-of-tog' + (on ? " is-on" : "") + '" data-do="' + m[1] + '" data-v="' + (on ? m[2] : m[4]) + '" aria-pressed="' + on + '"><span>' + label + '</span><i class="bd-of-tgi" aria-hidden="true"></i></button>'; }
@@ -1402,6 +1402,11 @@ return '<div class="bd-of-seg bd-of-lv" role="tablist" aria-label="What the tool
 /* THE TOOLS OF EACH LEVEL (Walid's notes 55–61, 3 Dec): THE SITE AND A SHEET ARE ONE LIST. A PAGE OR POST HAS TWO TABS BESIDE ITS NAME — STYLE (its look, its space, its title, description, address, and delete) AND CONTENT (everything that can be added; a block chosen on the page shows its tools under them). No headings inside a list: it is one set of tools */
 var PTABS = [["look", "Style", "palette"], ["content", "Content", "widgets"]];
 function card(x) { return x ? '<div class="bd-of-card">' + x + "</div>" : ""; }
+/* COMPONENTS UNDER THE NAME (Walid, 10 Dec: "no more plus and tools bar separated"): in Window, a page, post or card shows the components it can take first, right under its name; a sheet or the site has none */
+function addBox(q) { if (!q.addable || toolView() !== "window") return ""; var p = page(U.p); return p ? '<div class="bd-of-card bd-of-addin">' + addHTML(p) + "</div>" : ""; }
+/* THE LOOK IS FOLDED (Walid, 10 Dec): a page or card follows the master look; its own look opens only when he unfolds it. A dot marks one that already has its own values */
+function lookOpen() { return U.lookFor === [U.p, U.k, U.set].join("|"); }
+function lookFold(q) { var b = q.style + q.pad; if (!b) return ""; if (!q.fold) return card(b); var on = lookOpen(); return '<div class="bd-of-card bd-of-fold' + (on ? " is-open" : "") + '"><button class="bd-of-foldb" data-do="lookfold" aria-expanded="' + on + '"><span>Own look</span>' + (q.own ? '<i class="bd-of-fdot" title="It has a look of its own" aria-label="It has a look of its own"></i>' : "") + MS(on ? "expand_less" : "expand_more") + "</button>" + (on ? b : "") + "</div>"; }
 function vhint(t, go, gl) { return '<div class="bd-of-pin"><div class="bd-of-name"><span class="bd-of-hint">' + esc(t) + "</span></div></div><!--/pin-->" + (go ? '<section class="bd-of-sec is-tab">' + card(F("&nbsp;", chips(chip("st", go, gl)))) + "</section>" : ""); }
 function barHTML() {
 var tv = toolView();
@@ -1414,7 +1419,7 @@ else { r.place = ""; r.marg = ""; if (U.set && !U.p || U.sk && selK() && !isCard
 /* RELATED TOOLS SHARE ONE CARD (Walid, 4 Dec: "grouped smartly, relevant to each other"): the look with its padding · where it sits and how it behaves · a blog's own settings · what it holds · its details */
 /* THE NAME IS PINNED (Walid, 4 Dec: one window-high panel; the tools between the name and Live scroll): it sits in .bd-of-pin, sticky at the top of the scroller, flush with the first card so the two still read as one */
 var withName = function (nm, body) { return '<div class="bd-of-pin">' + nm + "</div><!--/pin-->" + body; };
-var list = function (x) { return x ? '<section class="bd-of-sec is-tab">' + x + "</section>" : ""; }, groups = function (q) { return list(card(q.place + q.marg) + card(q.style + q.pad) + card(q.layout + q.behave) + card(q.blog) + card(q.content) + card(q.details)); }, end = function (x) { return x ? '<div class="bd-of-end">' + x + "</div>" : ""; };
+var list = function (x) { return x ? '<section class="bd-of-sec is-tab">' + x + "</section>" : ""; }, groups = function (q) { return list(addBox(q) + card(q.place + q.marg) + lookFold(q) + card(q.layout + q.behave) + card(q.blog) + card(q.content) + card(q.details)); }, end = function (x) { return x ? '<div class="bd-of-end">' + x + "</div>" : ""; };
 if (r.tabs) {
 var paged = !(skOn() && selK()), b = r.blk;
 /* A CHOSEN BLOCK COMES FIRST (Walid, 4 Dec: "I can't get into the settings of the links item"): the menu page has no Content tab, so its block's tools were never reached */
@@ -1510,6 +1515,7 @@ r.layout = pageCols(p);
 if (hasM) r.marg += F("Margins", chips(chip("pm0", null, "Clear margins")));
 if (!k) r.marg += looseSpace(p);
 r.add = addHTML(p);
+r.addable = true; r.fold = true; r.own = ["thick", "color", "edge", "deco"].some(function (x) { return pageOwn(p, x); }) || padOwn(p.box || {});
 /* NO TYPE SWITCH (Walid on the replica, 4 Dec): a page becomes a blog or a library by adding the Blog or Library block from Content */
 r.behave += headField(p);
 /* "Its posts come in" is gone (4 Dec): Motion · Stacks on the site sets it */
@@ -1575,6 +1581,7 @@ var sib = posts(p.parent), i = sib.indexOf(p);
 var r = B({ name: nameField("Post", "page.title", p.title || ""), tabs: true });
 r.style = styleFields(pageLook(p, null), pageSrc(p));
 r.pad = padFields("pbox", p.box || {}, srcTag(padOwn(p.box || {}), "All posts", "padfollow", "pbox"), "Post");
+r.addable = true; r.fold = true; r.own = ["thick", "color", "edge", "deco"].some(function (x) { return pageOwn(p, x); }) || padOwn(p.box || {});
 r.layout = pageCols(p) + looseSpace(p);
 r.add = addHTML(p);
 r.behave = headField(p);
@@ -2969,6 +2976,7 @@ change(function () { var s = site(); s.blockStyles = s.blockStyles || {}; var ms
 say("Every " + (NAMES[e.type] || e.type).toLowerCase() + " on the site now starts from this look");
 },
 /* ADD: PICK A TILE; THE WINDOW OPENS WITH THE PEN ON AND BLUE LINES SHOW WHERE IT CAN GO */
+lookfold: function () { var k = [U.p, U.k, U.set].join("|"); U.lookFor = U.lookFor === k ? "" : k; drawBar(); },
 "add-pick": function (v) {
 U.placing = U.placing === v || !v ? "" : v;
 U.el = "";
