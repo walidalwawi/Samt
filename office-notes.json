@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 91,
+ "next": 92,
  "items": [
   {
    "n": 1,
@@ -2619,6 +2619,34 @@
    "vh": 1160,
    "office": "197",
    "at": "2026-12-10T11:56:21.454Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 91,
+   "text": "Remove the large pill and the text under each style just have clear square cropped style decoration for each style",
+   "site": "walidalwawi",
+   "view": "window",
+   "device": "desktop",
+   "path": "Cover › [Index]",
+   "area": "tools",
+   "el": {
+    "tag": "LABEL",
+    "text": "DECORATION",
+    "do": "",
+    "v": "",
+    "cls": "has-src",
+    "field": "DECORATION"
+   },
+   "anchor": "#bd-of-tools",
+   "px": 51.6,
+   "py": 71.3,
+   "where": "walidalwawi · window · desktop · Cover › [Index] · tools · DECORATION",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "197",
+   "at": "2026-12-10T11:59:20.571Z",
    "status": "open",
    "reply": ""
   }
