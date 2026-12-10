@@ -3,7 +3,7 @@
 /* THE CONFIG · token names and where the office's parts are. The map and the timeline drawings are drawings, not controls: they are skipped. */
 const NONE='#bd-of-none';
 const C={
-/* the tools are a sticker (4 Dec): 3 px corners on its controls, 20 px on its black panels, beside the two corner tokens *//* the readout look (4 Dec): tags 7, boxes 6, tiles 10, pills 999 */corners:[2,3,4,6,7,10,20,999],/* readout type: small capitals 10 / 11, names 15 – 26, numbers 24 / 28, the tiny arrows 7 */sizes:[7,10,11,15,16,18,20,24,26,28],/* readout controls: arrows 13, tags 28, discs 30 / 34 / 36, pills 40, rows 44 */heights:[13,22,28,30,34,36,40,44],tok:{ctl:'--of-ctl',s1:'--of-s1',s2:'--of-s2',s3:'--of-s3',rad:'--of-cr',r:'--of-sr',gap:'--of-gap',f:['--of-fs-s','--of-fs','--of-fs-in'],bw:'--of-bw'},
+/* the tools are a sticker (4 Dec): 3 px corners on its controls, 20 px on its black panels, beside the two corner tokens *//* the readout look (4 Dec): tags 7, boxes 6, tiles 10, pills 999 *//* the three pickers (10 Dec): pill track 16, its options 13, mat 12 */corners:[2,3,4,6,7,10,12,13,16,20,999],/* readout type: small capitals 10 / 11, names 15 – 26, numbers 24 / 28, the tiny arrows 7 */sizes:[7,10,11,15,16,18,20,24,26,28],/* readout controls: arrows 13, tags 28, discs 30 / 34 / 36, pills 40, rows 44 */heights:[13,22,28,30,34,36,40,44],tok:{ctl:'--of-ctl',s1:'--of-s1',s2:'--of-s2',s3:'--of-s3',rad:'--of-cr',r:'--of-sr',gap:'--of-gap',f:['--of-fs-s','--of-fs','--of-fs-in'],bw:'--of-bw'},
 weights:[300,400,500,600],
 phone:600,
 root:'.bd-of-app',
