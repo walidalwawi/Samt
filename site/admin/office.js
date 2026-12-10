@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#D50000";
+var OF_BUILD = "#00C853";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1351,12 +1351,15 @@ return '<div class="bd-of-meter" style="--of-at:' + Math.round((at - lo) / (hi -
 /* master (Walid, 6 Dec; applied 9 Dec): a set's card that broke out shows the set's value inside each control, so he can pick it again: a square swatch = the set's colour, a red line on the tracing ruler = the set's tracing */
 /* COLOUR AND TRACING, AS WALID DREW THEM (10 Dec: "no transparent solid labels and no big number and no link symbols"): the colour is one round swatch (a tap opens the wheel); following its master it is the master's colour and says whose; with its own colour a small round of the master's colour sits on its corner, a tap gives it back. Tracing is a bar that runs from clear to the colour, a red marker at the value (labelled with the master's name and value while it follows); with its own value the master's stays as a grey marker, a tap gives it back. Moving either is what makes it its own */
 function ctRow(look, mst) {
-var col = /^#[0-9a-f]{6}$/i.test(String(look.color)) ? look.color : ((site().colors || {}).page || "#ffffff");
+/* v197 (Walid, 10 Dec): the bar runs see-through → solid over a checker; the master's marker (top tag + line) never moves, only the page's arrow under the bar moves; the small swatch is always the master's colour */
+var paper = (site().colors || {}).page || "#ffffff", hx = function (c) { return /^#[0-9a-f]{6}$/i.test(String(c)); };
+var col = hx(look.color) ? look.color : paper;
 var th = Math.max(0, Math.min(100, Math.round(+look.thick || 0)));
-var oc = mst && mst.ownC, ot = mst && mst.ownT, mn = mst ? mst.name : "";
-var mcol = mst && /^#[0-9a-f]{6}$/i.test(String(mst.color)) ? mst.color : col, mth = mst ? Math.max(0, Math.min(100, Math.round(+mst.thick || 0))) : 0;
-var disc = '<div class="bd-of-cdisc' + (mst && !oc ? " is-fol" : "") + '" style="background:' + col + '"><input type="color" class="bd-of-pick" data-set="look.color" value="' + col + '" aria-label="Colour">' + (mst && !oc ? '<b>' + esc(mn) + "</b>" : "") + (oc ? '<button class="bd-of-cback" data-do="' + mst.backC[0] + '" data-v="' + esc(mst.backC[1]) + '" style="background:' + mcol + '" aria-label="Take ' + esc(mn) + '’s colour" title="Take ' + esc(mn) + '’s colour">' + MS("refresh") + "</button>" : "") + "</div>";
-var bar = '<div class="bd-of-tbar" style="--of-c:' + col + ";--of-at:" + th + '%">' + (ot ? '<button class="bd-of-tmk is-m' + (Math.abs(th - mth) < 24 ? " is-low" : "") + '" data-do="' + mst.backT[0] + '" data-v="' + esc(mst.backT[1]) + '" style="left:' + mth + "%;--of-mt:" + mth + '%" aria-label="Take ' + esc(mn) + '’s tracing" title="Take ' + esc(mn) + '’s tracing"><span>' + esc(mn) + " " + mth + '</span><i class="bd-of-tln"></i></button>' : "") + '<i class="bd-of-tmk is-v"><span>' + (mst && !ot ? esc(mn) + " " : "") + '<em>' + th + '</em></span><i class="bd-of-tln"></i></i>' + '<input type="range" class="bd-of-rng" data-set="look.thick" min="0" max="100" step="1" value="' + th + '" aria-label="Tracing"></div>';
+var oc = !!(mst && mst.ownC), ot = !!(mst && mst.ownT), mn = mst ? mst.name : "";
+var mcol = mst && hx(mst.color) ? mst.color : paper, mth = mst ? Math.max(0, Math.min(100, Math.round(+mst.thick || 0))) : 0;
+var disc = '<div class="bd-of-cdisc' + (mst && !oc ? " is-fol" : "") + '" style="background:' + col + '"><input type="color" class="bd-of-pick" data-set="look.color" value="' + col + '" aria-label="Colour">' + (mst ? '<b>' + esc(mn) + "</b>" : "") + (mst ? '<button class="bd-of-cback"' + (oc ? "" : " hidden") + ' data-do="' + mst.backC[0] + '" data-v="' + esc(mst.backC[1]) + '" data-mc="' + mcol + '" style="background:' + mcol + '" aria-label="Take ' + esc(mn) + '’s colour" title="Take ' + esc(mn) + '’s colour">' + MS("refresh") + "</button>" : "") + "</div>";
+var mk = mst ? (ot ? '<button class="bd-of-tmk is-m" data-do="' + mst.backT[0] + '" data-v="' + esc(mst.backT[1]) + '"' : '<i class="bd-of-tmk is-m is-fol"') + ' style="--of-mt:' + mth + '%" aria-label="Take ' + esc(mn) + '’s tracing" title="' + esc(mn) + " " + mth + '"><span>' + esc(mn) + " " + mth + '</span><i class="bd-of-tln"></i>' + (ot ? "</button>" : "</i>") : "";
+var bar = '<div class="bd-of-tbar' + (mst && !ot ? " is-fol" : "") + '" style="--of-c:' + col + ";--of-at:" + th + '%">' + mk + '<i class="bd-of-tmk is-v"><i class="bd-of-tln"></i><span><em>' + th + '</em></span></i>' + '<input type="range" class="bd-of-rng" data-set="look.thick" min="0" max="100" step="1" value="' + th + '" aria-label="Tracing"></div>';
 return '<div class="bd-of-f bd-of-ctrow"><div class="bd-of-ctc"><label><span>Colour</span></label>' + disc + '</div><div class="bd-of-ctt"><label><span>Tracing</span></label>' + bar + "</div></div>";
 }
 function styleFields(look, src, master) {
@@ -3244,9 +3247,9 @@ var t = ev.target;
 if (!E) return;
 if (!t.hasAttribute("data-set") || t.tagName === "SELECT") return;
 var key = t.getAttribute("data-set");
-if (t.type === "range" && t.closest(".bd-of-tbar")) { var tb = t.closest(".bd-of-tbar"); tb.style.setProperty("--of-at", t.value + "%"); var te = tb.querySelector(".bd-of-tmk.is-v em"); if (te) te.textContent = t.value; }
+if (t.type === "range" && t.closest(".bd-of-tbar")) { var tb = t.closest(".bd-of-tbar"); tb.style.setProperty("--of-at", t.value + "%"); tb.classList.remove("is-fol"); var te = tb.querySelector(".bd-of-tmk.is-v em"); if (te) te.textContent = t.value; }
 else if (t.type === "range") { var mt = t.closest(".bd-of-meter") || t; mt.style.setProperty("--of-at", Math.round((t.value - t.min) / (t.max - t.min) * 100) + "%"); var mv = mt.querySelector(".bd-of-mv"); if (mv) mv.textContent = t.value; }
-if (t.type === "color" && t.closest(".bd-of-ctrow")) { var cr = t.closest(".bd-of-ctrow"), cd = cr.querySelector(".bd-of-cdisc"), cb = cr.querySelector(".bd-of-tbar"); if (cd) cd.style.background = t.value; if (cb) cb.style.setProperty("--of-c", t.value); }
+if (t.type === "color" && t.closest(".bd-of-ctrow")) { var cr = t.closest(".bd-of-ctrow"), cd = cr.querySelector(".bd-of-cdisc"), cb = cr.querySelector(".bd-of-tbar"); if (cd) { cd.style.background = t.value; cd.classList.remove("is-fol"); var bk = cd.querySelector(".bd-of-cback"); if (bk) { bk.hidden = false; bk.style.background = bk.getAttribute("data-mc"); } } if (cb) cb.style.setProperty("--of-c", t.value); }
 if (t.classList.contains("bd-of-boxn")) { var tg = t.closest(".bd-of-g"); if (tg) tg.style.setProperty("--of-at", gat(t.value === "" ? t.placeholder : t.value, +tg.getAttribute("data-gmax")) + "%"); }
 typed(key, function () { setPath(key, t.value); if (t.classList.contains("bd-of-boxn")) lockSet(t, t.value); });
 if (/^(look\.|sheet\.name|page\.title|page\.h1|site\.name)/.test(key)) { drawList(); if (mode() !== "window") drawMap(); if (/name|title|h1/.test(key)) drawSite(); }
