@@ -8069,3 +8069,19 @@ min-width: 2em;
 /* ONE NAME BAR (note 103): the crumb row is one height whether it holds one crumb or five, so the name sits at the same place on every panel */
 #bd-of-tools #bd-of-pinbox .bd-of-crumbs { height: 32px; min-height: 32px; align-items: center; }
 :is(#bd-of-tools, #bd-of-side) .bd-of-f > label .bd-of-glock { width: 22px; height: 22px; min-height: 22px; padding: 0; }
+/* STRIPS, 10 Dec (Walid on the artifact: "snap … no free sliding … any master slider: label bottom, line, then triangle, all moving together … in a non-master slider don't show the number above the triangle unless it is separate from the red master mark") */
+:is(#bd-of-tools, #bd-of-side) .bd-of-amt.is-fol > input.bd-of-anum, :is(#bd-of-tools, #bd-of-side) .bd-of-amt.is-same > input.bd-of-anum { visibility: hidden; }
+:is(#bd-of-tools, #bd-of-side) .bd-of-amt.is-same .bd-of-aar { border-top-color: #e0332d; }
+:is(#bd-of-tools, #bd-of-side) .bd-of-amt.is-same .bd-of-aln { display: none; }
+:is(#bd-of-tools, #bd-of-side) .bd-of-amt.is-mst { padding-bottom: 30px; }
+:is(#bd-of-tools, #bd-of-side) .bd-of-amt.is-mst .bd-of-aln { background: #e0332d; }
+:is(#bd-of-tools, #bd-of-side) .bd-of-amt.is-mst .bd-of-aar { border-top-color: #e0332d; }
+:is(#bd-of-tools, #bd-of-side) .bd-of-amt.is-mst > input.bd-of-anum { top: 54px; width: 6ch; height: 18px; padding: 0 6px; border-radius: 9px; background: #e0332d; color: #fff; font: 500 11px/18px "JetBrains Mono", ui-monospace, monospace; box-sizing: content-box; width: 4ch; }
+:is(#bd-of-tools, #bd-of-side) .bd-of-amt.is-mst > input.bd-of-anum:focus { text-decoration: none; box-shadow: 0 0 0 2px #f4f2ec; }
+/* TALLER, NARROWER TRIANGLES (Walid on the artifact, 10 Dec: "a bit too short and wide") */
+:is(#bd-of-tools, #bd-of-side) .bd-of-cr > button.is-on::after { top: -11px; margin-left: -5px; border-width: 10px 5px 0; }
+:is(#bd-of-tools, #bd-of-side) .bd-of-aar { top: 12px; left: -4px; border-width: 10px 4px 0; }
+/* NO REFRESH CIRCLES (Walid on the artifact, 10 Dec: "remove these from everywhere, not needed"): the master's own mark gives its value back: its swatch, its option, its red tag under a strip */
+:is(#bd-of-tools, #bd-of-side) .bd-of-src.is-back { display: none; }
+:is(#bd-of-tools, #bd-of-side) .bd-of-amm > b { pointer-events: auto; cursor: pointer; }
+:is(#bd-of-tools, #bd-of-side) .bd-of-amt.is-fol .bd-of-amm > b { cursor: default; }

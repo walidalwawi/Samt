@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#00C853";
+var OF_BUILD = "#2962FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -442,7 +442,8 @@ sayDraw();
 }
 /* THE HEAD OF THE TIMELINE (Walid, 2 Dec, option H): the site, then + page and + sheet, on one row across the three columns; the red line hangs from the site */
 function theadHTML() { return '<button class="bd-of-trn" data-do="add-sheet">' + PLUS + 'Sheet</button><button class="bd-of-trn" data-do="add-page">' + PLUS + "Page</button>"; }
-function sitePanelHTML(cur) {
+function sitePanelHTML(cur) { MST++; try { return sitePanelHTML0(cur); } finally { MST--; } }
+function sitePanelHTML0(cur) {
 /* ONE PANEL, NO TABS (Walid's note 55, 3 Dec): the name, then every site tool one under the other; each group is one card under its heading (4 Dec) */
 var h = "", nm = B(siteBar("")).name;
 if (nm) h += '<div class="bd-of-pin"><div class="bd-of-name">' + nm + "</div></div><!--/pin-->";
@@ -1328,6 +1329,7 @@ function drawSeg(act, cur, opts) { return '<div class="bd-of-seg is-drawn">' + o
 function txt(set, v, ph, wide) { return '<input type="text" class="bd-of-in' + (wide ? " is-wide" : "") + '" data-set="' + set + '" value="' + esc(v) + '" placeholder="' + esc(ph || "") + '">'; }
 function num(set, v, ph, hi, lo) { return amt(set, v, lo || 0, hi || 120, { ph: parseFloat(ph) || lo || 0, label: set }); }
 /* THE THREE PICKERS (Walid approved the artifact "Office pickers, unified", 10 Dec: "apply to office exactly identical the same"). COLOUR = one row of round swatches (colRow) · AMOUNT = one strip (amt) · OPTION = one pill track (seg). Red marks only the master's value inside each picker: the ring round its swatch, the tag under the strip, the outline round its option */
+var MST = 0;
 function fmtN(x) { return String(Math.round(x * 100) / 100); }
 /* AN AMOUNT: a 28 px strip; its value is a triangle and a number on top (red while it is the master's), the master's value a red tag under it that never moves; the number can be typed */
 function amt(set, v, lo, hi, o) {
@@ -1335,8 +1337,8 @@ o = o || {};
 var blank = v == null || v === "", n = parseFloat(blank ? o.ph : v); if (isNaN(n)) n = lo; n = Math.max(lo, Math.min(hi, n));
 var pc = function (x) { return Math.round((x - lo) / (hi - lo) * 1000) / 10 + "%"; };
 var m = o.m == null || o.m === "" || isNaN(parseFloat(o.m)) ? null : Math.max(lo, Math.min(hi, parseFloat(o.m)));
-var fol = o.fol != null ? !!o.fol : m != null && blank;
-return '<div class="bd-of-amt' + (o.clear ? " is-clear" : "") + (fol ? " is-fol" : "") + '" style="--of-at:' + pc(n) + (o.clear ? ";--of-c:" + o.clear : "") + '"><i class="bd-of-atr"></i>' + (m != null ? '<i class="bd-of-amm" style="--of-mt:' + pc(m) + '"><i></i><b>' + fmtN(m) + "</b></i>" : "") + '<i class="bd-of-amv"><i class="bd-of-aln"></i><i class="bd-of-aar"></i></i><input type="text" inputmode="decimal" class="bd-of-anum" data-set="' + set + '" value="' + esc(blank ? "" : v) + '" placeholder="' + esc(fmtN(n)) + '" aria-label="' + esc(o.label || "") + '"><input type="range" class="bd-of-rng" data-set="' + set + '" min="' + lo + '" max="' + hi + '" step="' + (o.step || 1) + '" value="' + n + '" aria-label="' + esc(o.label || "") + '"></div>';
+var fol = o.fol != null ? !!o.fol : m != null && blank, mst = m == null && (o.mst != null ? !!o.mst : MST > 0), step = o.step || (hi - lo >= 50 ? 5 : 1);
+return '<div class="bd-of-amt' + (o.clear ? " is-clear" : "") + (fol ? " is-fol" : "") + (!fol && m != null && n === m ? " is-same" : "") + (mst ? " is-mst" : "") + '" style="--of-at:' + pc(n) + (o.clear ? ";--of-c:" + o.clear : "") + '"><i class="bd-of-atr"></i>' + (m != null ? '<i class="bd-of-amm" style="--of-mt:' + pc(m) + '"><i></i><b role="button" tabindex="0" data-do="amback" data-v="' + set + '" aria-label="Back to the master\'s ' + fmtN(m) + '" title="Back to the master">' + fmtN(m) + "</b></i>" : "") + '<i class="bd-of-amv"><i class="bd-of-aln"></i><i class="bd-of-aar"></i></i><input type="text" inputmode="decimal" class="bd-of-anum" data-set="' + set + '" value="' + esc(blank ? "" : v) + '" placeholder="' + esc(fmtN(n)) + '" aria-label="' + esc(o.label || "") + '"><input type="range" class="bd-of-rng" data-set="' + set + '" min="' + lo + '" max="' + hi + '" step="' + step + '" value="' + n + '" aria-label="' + esc(o.label || "") + '"></div>';
 }
 /* AN AMOUNT WITH ITS OWN SMALL NAME (two to a row in .bd-of-amts) */
 function amtF(name, set, v, ph, lo, hi, o) { o = Object.assign({ ph: ph, label: name }, o || {}); return '<div class="bd-of-amf"><span class="bd-of-al">' + esc(name) + "</span>" + amt(set, v, lo, hi, o) + "</div>"; }
@@ -1500,7 +1502,8 @@ if (p) return p.parent ? postBar(p) : pageBar(p);
 if (k) return sheetBar(k);
 return B();
 }
-function sheetBar(k) {
+function sheetBar(k) { MST++; try { return sheetBar0(k); } finally { MST--; } }
+function sheetBar0(k) {
 var r = B({ name: nameField("Sheet", "sheet.name", k.name || ""), style: styleFields(sheetLook(k)), tabs: true });
 var dev = phone() ? "phone" : "desktop";
 r.pad = padFields("kbox", k.box || {}, "", "Sheet");
@@ -1532,7 +1535,8 @@ else if (!lead) r.style = F("Look", prow(chip("own", null, MS("link") + "Take th
 }
 return r;
 }
-function setBar(id) {
+function setBar(id) { MST++; try { return setBar0(id); } finally { MST--; } }
+function setBar0(id) {
 var c = setCards(id), lead = c[0], r = B({ name: nameField("Set", "setname", setName(id)), style: styleFields(sheetLook(lead)), tabs: true });
 r.place = F("Starts", seg("setrest", lead.rest === "hidden" ? "out" : "in", [["in", "In"], ["out", "Out"]])) + F("Cards · " + c.length, prow(c.map(function (k) { var q = page(k.pages[0]); return chip("setcard", q.id, esc(nameOf(q)) + (k.own ? " ·" : ""), "is-quiet"); }).join("")));
 r.end = chips(chip("set-off", null, "Dissolve set"));
@@ -1767,7 +1771,8 @@ var cs = st.textCase === "uppercase" || st.textCase === "capitalize" ? st.textCa
 var stat = function (icon, name, set, v, ph0, stp) { var n = parseFloat(v === "" || v == null ? ph0 : v) || 0, up = Math.round((n + stp) * 100) / 100, dn = Math.max(0, Math.round((n - stp) * 100) / 100); return '<div class="bd-of-rstat"><div class="bd-of-rnum">' + MS(icon) + '<input type="text" inputmode="decimal" class="bd-of-in bd-of-rin" data-set="' + set + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(parseFloat(ph0) || 0) + '" aria-label="' + name + '"><span class="bd-of-rarr"><button data-do="setv" data-v="' + set + "=" + up + '" aria-label="' + name + ' up">▲</button><button data-do="setv" data-v="' + set + "=" + dn + '" aria-label="' + name + ' down">▼</button></span></div><span class="bd-of-rcap">' + name + "</span></div>"; };
 var head = '<div class="bd-of-rhead"><div class="bd-of-rl">' + fbtn.replace(/<i aria-hidden="true">[^<]*<\/i>/, "") + '<span class="bd-of-rsub">' + (role === "body" ? "Text" : "Headings") + '</span></div><div class="bd-of-rr"><div class="bd-of-rtags">' + CASES.map(function (c2) { return '<button class="bd-of-rtag' + (cs === c2[0] ? " is-on" : "") + '" data-do="tcase" data-v="' + role + "|" + c2[0] + '" aria-label="' + c2[2] + '" title="' + c2[2] + '">' + c2[1] + "</button>"; }).join("") + '</div><span class="bd-of-rsub">' + CASES.filter(function (c2) { return c2[0] === cs; })[0][2] + "</span></div></div>";
 var dS = ph ? String(st.size || "") : "", dL = ph ? String(st.lh || "") : "";
-h = '<div class="bd-of-rhead is-plain"><div class="bd-of-rl">' + fbtn.replace(/<i aria-hidden="true">[^<]*<\/i>/, "") + '<span class="bd-of-rsub">' + (role === "body" ? "Text" : "Headings") + "</span></div></div>" + h + F("Letters", seg("tcase", role + "|" + cs, CASES.map(function (c2) { return [role + "|" + c2[0], c2[1]]; }))) + '<div class="bd-of-amts">' + amtF("Size", ph ? "style." + role + ".sizeM" : "style." + role + ".size", ph ? st.sizeM : st.size, ph ? dS : 16, 6, 96) + amtF("Line height", ph ? "style." + role + ".lhM" : "style." + role + ".lh", ph ? st.lhM : st.lh, ph ? dL : 20, 0, 120) + amtF("Spacing", "style." + role + ".tracking", st.tracking == null ? "" : st.tracking, 0, -2, 10, { step: 0.5 }) + "</div>";
+h = '<div class="bd-of-rhead is-plain"><div class="bd-of-rl">' + fbtn.replace(/<i aria-hidden="true">[^<]*<\/i>/, "") + '<span class="bd-of-rsub">' + (role === "body" ? "Text" : "Headings") + "</span></div></div>" + h + F("Letters", seg("tcase", role + "|" + cs, CASES.map(function (c2) { return [role + "|" + c2[0], c2[1]]; }))) /* FONT SIZES KEEP THEIR OLD READOUT (Walid, 10 Dec: "font sizes should maintain the old selector"): icon · number · two arrows, not a strip */
++ '<div class="bd-of-rstats">' + stat("format_size", "Size", ph ? "style." + role + ".sizeM" : "style." + role + ".size", ph ? st.sizeM : st.size, ph ? String(st.size || "") : "0", 1) + stat("format_line_spacing", "Line height", ph ? "style." + role + ".lhM" : "style." + role + ".lh", ph ? st.lhM : st.lh, ph ? String(st.lh || "") : "0", 1) + stat("format_letter_spacing", "Spacing", "style." + role + ".tracking", st.tracking || "", "0", 0.5) + "</div>";
 var hOld = head + h + '<div class="bd-of-rstats">' + stat("format_size", "Size", ph ? "style." + role + ".sizeM" : "style." + role + ".size", ph ? st.sizeM : st.size, ph ? String(st.size || "") : "0", 1) + stat("format_line_spacing", "Line height", ph ? "style." + role + ".lhM" : "style." + role + ".lh", ph ? st.lhM : st.lh, ph ? String(st.lh || "") : "0", 1) + stat("format_letter_spacing", "Spacing", "style." + role + ".tracking", st.tracking || "", "0", 0.5) + "</div>";
 return h;
 }
@@ -2940,6 +2945,8 @@ if (v !== "blog" && p.blog === false && cur !== "blog") delete p.blog;
 if (mode() === "window") restage();
 },
 "look.color": function (v) { change(function () { setLook("color", v); }); },
+/* THE MASTER'S RED TAG TAKES ITS VALUE BACK (Walid, 10 Dec: the refresh circles are "not needed"): it does what the field's own refresh did, else it blanks the value so it follows again */
+amback: function (v, el) { var f = el && el.closest(".bd-of-f"), r = f && f.querySelector(".bd-of-src.is-back"); if (r && r !== el) { r.click(); return; } change(function () { setPath(v, ""); }); if (mode() === "window") restage(); drawBar(); },
 cset: function (v) { var i = String(v).lastIndexOf("|"), path = String(v).slice(0, i), c = String(v).slice(i + 1); if (DO[path] && path !== "cset") return DO[path](c); change(function () { setPath(path, c); }); if (mode() === "window") restage(); },
 colspans: function (v) { var a = String(v).split("|"); E.snap(); setPath("col." + a[0] + ".spans", a[1]); E.changed(); if (mode() === "window") restage(); else draw(); },
 ctake: function (v) { var a = v.split("|"); change(function () { setLook(a[0], parseFloat(a[1]) || 0); }); },
@@ -3235,7 +3242,7 @@ if (b.disabled) return;
 if (b.classList.contains("bd-of-mp") && b.getAttribute("data-k") !== U.k) return DO.sheet(b.getAttribute("data-k"));
 var f = DO[b.getAttribute("data-do")];
 if (!f && /^bs\./.test(b.getAttribute("data-do"))) { var bp = b.getAttribute("data-do"); f = function (v) { change(function () { setPath(bp, v); }); }; }
-if (f) f(b.getAttribute("data-v"), b.getAttribute("data-do") === "lookfold" ? b : undefined);
+if (f) f(b.getAttribute("data-v"), /^(lookfold|amback)$/.test(b.getAttribute("data-do")) ? b : undefined);
 /* Walid: a sheet goes to Flat, a page (or its posts / books) to Isolate; Explode stays */
 if (f && b.closest(".bd-of-ptag") && /^(sheet|page|posts|books|under)$/.test(b.getAttribute("data-do")) && stNow() !== "explode") { var want = "flat"; if (stNow() !== want) { stGo(want); heads(); } }
 });
@@ -3308,7 +3315,7 @@ if (!t.hasAttribute("data-set") || t.tagName === "SELECT") return;
 var key = t.getAttribute("data-set");
 /* AN AMOUNT: the strip and its number are one value; a locked padding moves all four */
 var am = t.closest(".bd-of-amt"), amLk = am && t.closest(".bd-of-pads.is-lock"), amAll = [];
-if (am) { var amSync = function (a, v) { var r2 = a.querySelector("input.bd-of-rng"), n2 = a.querySelector(".bd-of-anum"); if (!r2 || !n2) return; var x = parseFloat(v === "" ? n2.placeholder : v); if (isNaN(x)) return; x = Math.max(+r2.min, Math.min(+r2.max, x)); if (r2 !== t) r2.value = x; if (n2 !== t) n2.value = v; a.style.setProperty("--of-at", Math.round((x - r2.min) / (r2.max - r2.min) * 1000) / 10 + "%"); a.classList.toggle("is-fol", v === "" && !!a.querySelector(".bd-of-amm")); }; amSync(am, t.value); if (amLk) amLk.querySelectorAll(".bd-of-amt").forEach(function (a) { if (a !== am) { amSync(a, t.value); amAll.push(a.querySelector("input.bd-of-rng").getAttribute("data-set")); } }); }
+if (am) { var amSync = function (a, v) { var r2 = a.querySelector("input.bd-of-rng"), n2 = a.querySelector(".bd-of-anum"); if (!r2 || !n2) return; var x = parseFloat(v === "" ? n2.placeholder : v); if (isNaN(x)) return; x = Math.max(+r2.min, Math.min(+r2.max, x)); if (r2 !== t) r2.value = x; if (n2 !== t) n2.value = v; a.style.setProperty("--of-at", Math.round((x - r2.min) / (r2.max - r2.min) * 1000) / 10 + "%"); var mm = a.querySelector(".bd-of-amm > b"), fo = v === "" && !!mm; a.classList.toggle("is-fol", fo); a.classList.toggle("is-same", !fo && !!mm && x === parseFloat(mm.textContent)); }; amSync(am, t.value); if (amLk) amLk.querySelectorAll(".bd-of-amt").forEach(function (a) { if (a !== am) { amSync(a, t.value); amAll.push(a.querySelector("input.bd-of-rng").getAttribute("data-set")); } }); }
 if (t.type === "color" && /^look\.color$/.test(key)) document.querySelectorAll("#bd-of-tools .bd-of-amt.is-clear").forEach(function (a) { a.style.setProperty("--of-c", t.value); });
 if (t.type === "color" && t.parentNode && /bd-of-cs1|bd-of-cw/.test(t.parentNode.className)) { if (/bd-of-cs1/.test(t.parentNode.className)) t.parentNode.style.background = t.value; }
 typed(key, function () { setPath(key, t.value); amAll.forEach(function (k2) { setPath(k2, t.value); }); });

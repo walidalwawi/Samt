@@ -47,10 +47,10 @@ if(!await p.evaluate(()=>{const f=document.getElementById('bd-of-prev');try{retu
 /* v194: a page's look and padding are folded ("Own look"); open the fold first */
 await clk('[data-do=lookfold]');await W(400);
 /* v198: no follow tags; a strip that is moved becomes the page's own */
-await step(pg,'tracing',()=>set('.bd-of-ctrow .bd-of-rng','80'));
+await step(pg,'tracing',()=>set('.bd-of-pk .bd-of-rng','80'));
 await step(pg,'padding',()=>set('.bd-of-pads .bd-of-rng','40'));
 await step(pg,'title at the top',()=>clk('[data-do=pflag][data-v^="header="]:not(.is-on)'));
-await step(pg,'paper follows again',()=>clk('.bd-of-ctrow button.bd-of-src.is-back'));
+await step(pg,'paper follows again',()=>clk('.bd-of-pk .bd-of-amm > b[data-do=amback]'));
 await step(pg,'undo',()=>clk('[data-do=undo]'),true);
 await clk('[data-do=st][data-v="flat"]');await W(700);
 }
