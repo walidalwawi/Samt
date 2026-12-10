@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FFD600";
+var OF_BUILD = "#D50000";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -682,7 +682,7 @@ function listHTML() {
 /* ONE ROW EACH: the site; a sheet (its grip moves it in the order) with its pages under it on a tree line, in the order they lie; a blog's Posts hang from the blog page; a library says how many books it holds; a card is a row of its own. The eye hides one on the map */
 var cur = curSite(), h = '<button class="bd-of-trr is-site' + (U.pop ? " is-on" : "") + '" data-do="switch" aria-pressed="' + !!U.pop + '" title="' + esc(cur.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(cur.name) + "</span></button>";
 /* THE POSTS OPEN IN THE TREE (Walid's note 98, 10 Dec: "if I tap posts show all posts in the tree under Commentary, same all blogs"): while a blog's posts are open, or one of its posts is chosen, every post is a row under the blog's row; a tap chooses it */
-var postRows = function (bid, oc) { var cq = page(U.p); if (!(U.tab === "posts" && U.blog === bid) && !(cq && cq.parent === bid)) return ""; var L = posts(bid); return L.map(function (q, i) { return '<button class="bd-of-trr is-posts is-post' + (oc ? " is-ofcard" : "") + (U.p === q.id && U.tab !== "posts" && !U.pop ? " is-on" : "") + (i === L.length - 1 ? " is-last" : "") + '" data-do="page" data-v="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(q.h1 || q.title || "Untitled") + "</span></button>"; }).join(""); };
+var postRows = function (bid, oc) { var cq = page(U.p); if (!(U.tab === "posts" && U.blog === bid) && !(cq && cq.parent === bid)) return ""; var L = posts(bid); return L.map(function (q, i) { return '<button class="bd-of-trr is-posts is-post' + (oc ? " is-ofcard" : "") + (U.p === q.id && U.tab !== "posts" && !U.pop ? " is-on" : "") + '" data-do="page" data-v="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(q.h1 || q.title || "Untitled") + "</span></button>"; }).join("") + '<button class="bd-of-trr is-posts is-post is-addpost is-last' + (oc ? " is-ofcard" : "") + '" data-do="add-post" data-v="' + bid + '"><i class="bd-of-trd"></i><span>+ Post</span></button>'; };
 var pageRow = function (q, k, last) {
 var on = U.p === q.id && !U.pop && (!k || !skOn()) && U.tab !== "posts", lb = libEl(q), nb = lb ? (lb.props.items || []).length : 0, npo = isBlog(q) ? posts(q.id).length : 0, r = "";
 r += '<div class="bd-of-trr ' + (k ? "is-page" : "is-card") + (on ? " is-on" : "") + (last ? " is-last" : "") + (hidden(q.id) ? " is-hid" : "") + '" data-drag="page" data-pg="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(nameOf(q)) + "</span>" + (k && E.sheetPin(k) === q.id ? '<i class="bd-of-trpin" title="Pinned: always on screen">' + MS("push_pin") + "</i>" : "") + (lb ? '<button class="bd-of-trc' + (U.tab === "books" && U.p === q.id ? " is-on" : "") + '" data-do="books" data-v="' + q.id + '">' + nb + (nb === 1 ? " book" : " books") + "</button>" : "") + (npo && !stackPlaced(q.id) ? '<button class="bd-of-trc is-posts' + (U.tab === "posts" && U.blog === q.id ? " is-on" : "") + '" data-do="posts" data-v="' + q.id + '" data-drag="sheet" data-id="b:' + q.id + '" title="Drag to place the posts in the order">' + npo + (npo === 1 ? " post" : " posts") + "</button>" : "") + eyeBtn(q.id) + (E.sheetPin(sheetOf(q.id) || {}) === q.id ? "" : TRX("p:" + q.id, nameOf(q))) + (k ? "" : '<i class="bd-of-trg" aria-hidden="true">' + MS("drag_handle") + "</i>") + "</div>";
@@ -2818,8 +2818,8 @@ var at = K().map(function (x) { return x.id; }).indexOf(U.k);
 say(at > 0 ? "New sheet, " + (at + 1) + " from the top" : "New sheet on top");
 draw();
 },
-"add-post": function () {
-var b = U.blog || (page(U.p) && (page(U.p).parent || U.p));
+"add-post": function (v) {
+var b = (v && page(v) ? v : "") || U.blog || (page(U.p) && (page(U.p).parent || U.p));
 if (!b || !page(b)) return;
 E.addPost(b);
 U.tab = "posts";

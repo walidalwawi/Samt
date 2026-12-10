@@ -7995,3 +7995,6 @@ html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-crumbs > b {
 flex: 0 1 auto;
 min-width: 2em;
 }
+/* + POST IN THE TREE (Walid, 10 Dec: "under blog posts lists in the tree add a plus tab for adding a post") */
+#bd-of-tools .bd-of-trr.is-addpost span { color: var(--of-mute); }
+#bd-of-tools .bd-of-trr.is-addpost:hover span { color: var(--of-ink); }
