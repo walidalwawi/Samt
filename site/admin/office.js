@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#00C853";
+var OF_BUILD = "#2962FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1336,12 +1336,11 @@ return '<div class="bd-of-sw">' + (first || []).map(function (o) { return '<butt
 var OWNED = {};
 function ownKey(act, key) { return U.p + "|" + (U.el || "") + "|" + act + "|" + key; }
 function srcTag(own, from, act, key) {
-/* ONE ICON FOR EVERY MASTER (Walid on the replica, 4 Dec): a filled link = follows its master (Sheet, Site, All libraries, All stacks …); an open, broken link = its own. The master's name is in the label */
-if (!act) return '<span class="bd-of-src" title="Follows ' + esc(from) + '" aria-label="Follows ' + esc(from) + '">' + MS("link") + "</span>";
-var on = own || !!OWNED[ownKey(act, key)];
-return '<button class="bd-of-src' + (on ? " is-own" : "") + '" data-do="src" data-v="' + (own ? 2 : on ? 1 : 0) + "|" + act + "|" + esc(key) + '" aria-pressed="' + !on + '" aria-label="' + (on ? "Its own · tap to follow " + esc(from) : "Follows " + esc(from) + " · tap to set its own") + '" title="' + (on ? "Its own · tap to follow " + esc(from) : "Follows " + esc(from) + " · tap to set its own") + '">' + MS(on ? "link_off" : "link") + "</button>";
+/* v198 (Walid's note 90, 10 Dec): no link symbols. A setting that follows its master is framed red (FT reads the hidden mark); one that is its own carries a refresh circle at the end of its label line that gives it back to the master */
+if (!act || !own) return '<i class="bd-of-src is-mst" hidden></i>';
+return '<button class="bd-of-src is-back" data-do="src" data-v="2|' + act + "|" + esc(key) + '" aria-label="Back to ' + esc(from) + '" title="Back to ' + esc(from) + '">' + MS("refresh") + "</button>";
 }
-function FT(label, tag, inner, cls) { var off = /^<button class="bd-of-src"/.test(tag || ""), tg = tog(label, inner); if (tg) return '<div class="bd-of-f is-tog has-tag' + (cls ? " " + cls : "") + (off ? " is-follow" : "") + '">' + tg + (tag || "") + "</div>"; return '<div class="bd-of-f' + (cls ? " " + cls : "") + (off ? " is-follow" : "") + '"><label class="has-src"><span>' + label + "</span>" + (tag || "") + "</label>" + inner + "</div>"; }
+function FT(label, tag, inner, cls) { var off = /is-mst/.test(tag || "") ? " is-master" : "", tg = tog(label, inner); if (tg) return '<div class="bd-of-f is-tog has-tag' + (cls ? " " + cls : "") + off + '">' + tg + (tag || "") + "</div>"; return '<div class="bd-of-f' + (cls ? " " + cls : "") + off + '"><label class="has-src"><span>' + label + "</span>" + (tag || "") + "</label>" + inner + "</div>"; }
 /* A SETTING BETWEEN TWO ENDS IS A WIDE BAR (4 Dec; was a line and a knob): it fills up to its value, the number sits inside it, the two ends are named under it */
 function slider(set, lo, hi, v, label, a, b, step) {
 var at = Math.max(lo, Math.min(hi, isNaN(+v) || v === "" || v == null ? lo : +v));
@@ -1351,30 +1350,30 @@ return '<div class="bd-of-meter" style="--of-at:' + Math.round((at - lo) / (hi -
 /* master (Walid, 6 Dec; applied 9 Dec): a set's card that broke out shows the set's value inside each control, so he can pick it again: a square swatch = the set's colour, a red line on the tracing ruler = the set's tracing */
 /* COLOUR AND TRACING, AS WALID DREW THEM (10 Dec: "no transparent solid labels and no big number and no link symbols"): the colour is one round swatch (a tap opens the wheel); following its master it is the master's colour and says whose; with its own colour a small round of the master's colour sits on its corner, a tap gives it back. Tracing is a bar that runs from clear to the colour, a red marker at the value (labelled with the master's name and value while it follows); with its own value the master's stays as a grey marker, a tap gives it back. Moving either is what makes it its own */
 function ctRow(look, mst) {
-/* v197 (Walid, 10 Dec): the bar runs see-through → solid over a checker; the master's marker (top tag + line) never moves, only the page's arrow under the bar moves; the small swatch is always the master's colour */
+/* v198 (Walid's note 90, 10 Dec): ONE LABEL, PAPER. A thin round swatch and a thin see-through → solid strip; what follows the master is framed red and carries a link mark (no names); the master's marker is red, on top, fixed; only the page's arrow under the strip moves; one refresh circle at the end of the Paper line gives colour and tracing back */
 var paper = (site().colors || {}).page || "#ffffff", hx = function (c) { return /^#[0-9a-f]{6}$/i.test(String(c)); };
 var col = hx(look.color) ? look.color : paper;
 var th = Math.max(0, Math.min(100, Math.round(+look.thick || 0)));
 var oc = !!(mst && mst.ownC), ot = !!(mst && mst.ownT), mn = mst ? mst.name : "";
-var mcol = mst && hx(mst.color) ? mst.color : paper, mth = mst ? Math.max(0, Math.min(100, Math.round(+mst.thick || 0))) : 0;
-var disc = '<div class="bd-of-cdisc' + (mst && !oc ? " is-fol" : "") + '" style="background:' + col + '"><input type="color" class="bd-of-pick" data-set="look.color" value="' + col + '" aria-label="Colour">' + (mst ? '<b>' + esc(mn) + "</b>" : "") + (mst ? '<button class="bd-of-cback"' + (oc ? "" : " hidden") + ' data-do="' + mst.backC[0] + '" data-v="' + esc(mst.backC[1]) + '" data-mc="' + mcol + '" style="background:' + mcol + '" aria-label="Take ' + esc(mn) + '’s colour" title="Take ' + esc(mn) + '’s colour">' + MS("refresh") + "</button>" : "") + "</div>";
-var mk = mst ? (ot ? '<button class="bd-of-tmk is-m" data-do="' + mst.backT[0] + '" data-v="' + esc(mst.backT[1]) + '"' : '<i class="bd-of-tmk is-m is-fol"') + ' style="--of-mt:' + mth + '%" aria-label="Take ' + esc(mn) + '’s tracing" title="' + esc(mn) + " " + mth + '"><span>' + esc(mn) + " " + mth + '</span><i class="bd-of-tln"></i>' + (ot ? "</button>" : "</i>") : "";
-var bar = '<div class="bd-of-tbar' + (mst && !ot ? " is-fol" : "") + '" style="--of-c:' + col + ";--of-at:" + th + '%">' + mk + '<i class="bd-of-tmk is-v"><i class="bd-of-tln"></i><span><em>' + th + '</em></span></i>' + '<input type="range" class="bd-of-rng" data-set="look.thick" min="0" max="100" step="1" value="' + th + '" aria-label="Tracing"></div>';
-return '<div class="bd-of-f bd-of-ctrow"><div class="bd-of-ctc"><label><span>Colour</span></label>' + disc + '</div><div class="bd-of-ctt"><label><span>Tracing</span></label>' + bar + "</div></div>";
+var mth = mst ? Math.max(0, Math.min(100, Math.round(+mst.thick || 0))) : 0;
+var back = mst && (oc || ot) ? '<button class="bd-of-src is-back" data-do="' + mst.back[0] + '" data-v="' + esc(mst.back[1]) + '" aria-label="Back to ' + esc(mn) + '" title="Back to ' + esc(mn) + '">' + MS("refresh") + "</button>" : "";
+var disc = '<div class="bd-of-cdisc' + (mst && !oc ? " is-fol" : "") + '" style="background:' + col + '"><input type="color" class="bd-of-pick" data-set="look.color" value="' + col + '" aria-label="Paper colour">' + (mst ? '<b>' + MS("link") + "</b>" : "") + "</div>";
+var bar = '<div class="bd-of-tbar' + (mst && !ot ? " is-fol" : "") + '" style="--of-c:' + col + ";--of-at:" + th + '%">' + tmkM(mst ? mth : null, mn) + '<i class="bd-of-tmk is-v"><i class="bd-of-tln"></i><span><em>' + th + '</em></span></i>' + '<input type="range" class="bd-of-rng" data-set="look.thick" min="0" max="100" step="1" value="' + th + '" aria-label="Tracing"></div>';
+return '<div class="bd-of-f bd-of-ctrow"><label class="has-src"><span>Paper</span>' + back + "</label>" + disc + bar + "</div>";
+}
+/* THE MASTER'S MARKER ON A STRIP: a red tag on top (link mark + its value) and a line through the strip; it never moves */
+function tmkM(v, name, pct) { if (v == null) return ""; return '<i class="bd-of-tmk is-m" style="--of-mt:' + (pct == null ? v : pct) + '%" title="' + esc(name || "") + " " + v + '"><span>' + MS("link") + "<em>" + v + '</em></span><i class="bd-of-tln"></i></i>'; }
+/* DECORATION (note 91): square swatches of each pattern, no pill, no names under them */
+function decoPick(cur, paper) {
+var c = "rgba(0,0,0,.28)", ln = "repeating-linear-gradient(0deg,transparent 0 6px," + c + " 6px 7px)";
+var bg = { "": "", lined: ln, grid: ln + ",repeating-linear-gradient(90deg,transparent 0 6px," + c + " 6px 7px)", dots: "radial-gradient(" + c + " 1px,transparent 1.5px) 0 0/7px 7px", ruled: "linear-gradient(90deg,transparent 8px,#d9573b 8px 9px,transparent 9px)," + ln };
+return '<div class="bd-of-decos">' + DECOS.map(function (o) { return '<button data-do="look.deco" data-v="' + esc(o[0]) + '" class="' + (String(cur || "") === o[0] ? "is-on" : "") + (o[0] ? "" : " is-none") + '" style="background:' + (bg[o[0]] ? bg[o[0]] + "," : "") + (paper || "#fff") + '" aria-label="' + esc(o[1]) + '" title="' + esc(o[1]) + '"></button>'; }).join("") + "</div>";
 }
 function styleFields(look, src, master) {
-var h = "", t = function (k) { return src ? src(k) : ""; };
-var mst = src && src.master ? src.master() : master ? { name: "Set", color: master.color, thick: master.thick, ownC: String(master.color).toLowerCase() !== String(look.color).toLowerCase(), ownT: Math.round(+master.thick || 0) !== Math.round(+look.thick || 0), backC: ["look.color", master.color], backT: ["ctake", "thick|" + master.thick] } : null;
-if (src || master) { h += ctRow(look, mst); h += FT("Decoration", t("deco"), seg("look.deco", look.deco, DECOS)); h += edgeFields(look, t("edge")); return h; }
-/* v179 (Walid, 9 Dec): Colour, then Tracing, on one line */
-var trc = FT("Tracing", t("thick"), slider("look.thick", 0, 100, look.thick, "Tracing", "see-through", "solid", 5));
-if (master) trc = trc.replace('<b class="bd-of-mv">', '<i class="bd-of-mmk" title="The set: ' + master.thick + '" style="left:' + Math.max(0, Math.min(100, +master.thick || 0)) + '%"></i><b class="bd-of-mv">');
-var msw = master && /^#[0-9a-f]{6}$/i.test(String(master.color)) ? '<button class="bd-of-msw' + (String(master.color).toLowerCase() === String(look.color).toLowerCase() ? " is-on" : "") + '" data-do="look.color" data-v="' + master.color + '" style="background:' + master.color + '" aria-label="The set\u2019s colour" title="The set\u2019s colour"></button>' : "";
-/* ONE SWATCH (4 Dec): the site's Paper is the master; a tap opens the wheel for this one's own colour */
-h += '<div class="bd-of-ct">' + FT("Colour", t("color"), msw + '<input type="color" class="bd-of-pick is-big" data-set="look.color" value="' + (/^#[0-9a-f]{6}$/i.test(String(look.color)) ? look.color : ((site().colors || {}).page || "#ffffff")) + '" aria-label="Colour">') + trc + "</div>";
-h += FT("Decoration", t("deco"), seg("look.deco", look.deco, DECOS));
-h += edgeFields(look, t("edge"));
-return h;
+var t = function (k) { return src ? src(k) : ""; };
+var mst = src && src.master ? src.master() : master ? { name: "Set", color: master.color, thick: master.thick, ownC: String(master.color).toLowerCase() !== String(look.color).toLowerCase(), ownT: Math.round(+master.thick || 0) !== Math.round(+look.thick || 0), back: ["ptake", master.color + "|" + master.thick] } : null;
+var paper = /^#[0-9a-f]{6}$/i.test(String(look.color)) ? look.color : ((site().colors || {}).page || "#ffffff");
+return ctRow(look, mst) + FT("Decoration", t("deco"), decoPick(look.deco, paper)) + edgeFields(look, t("edge"));
 }
 /* A PAGE'S OWN LOOK, KEY BY KEY */
 function pageOwn(p, key) {
@@ -1386,7 +1385,7 @@ if (key === "color") return set("card") && b.card !== "none";
 if (key === "edge") return !!(b.rim && b.rim.shape) || set("radius") || (set("shadow") && b.shadow !== "none") || set("shadowSize") || set("shadowA");
 return false;
 }
-function pageSrc(p) { var k = sheetOf(p.id), from = k ? "Sheet" : "Site"; var f = function (x) { return srcTag(pageOwn(p, x), from, "follow", x); }; f.master = function () { var m = k ? sheetLook(k) : { color: (site().colors || {}).page || "#ffffff", thick: 100 }; var lk = pageLook(p, k), oc = pageOwn(p, "color"); return { name: from, color: m.color, thick: m.thick, ownC: oc, ownT: !!lk.card && Math.round(+lk.thick || 0) !== Math.round(+m.thick || 0), backC: ["follow", "color"], backT: oc ? ["ctake", "thick|" + m.thick] : ["follow", "thick"] }; }; return f; }
+function pageSrc(p) { var k = sheetOf(p.id), from = k ? "Sheet" : "Site"; var f = function (x) { return srcTag(pageOwn(p, x), from, "follow", x); }; f.master = function () { var m = k ? sheetLook(k) : { color: (site().colors || {}).page || "#ffffff", thick: 100 }; var lk = pageLook(p, k), oc = pageOwn(p, "color"); return { name: from, color: m.color, thick: m.thick, ownC: oc, ownT: !!lk.card && Math.round(+lk.thick || 0) !== Math.round(+m.thick || 0), back: ["follow", "paper"] }; }; return f; }
 /* EDGE: FOUR CHOICES (Shape · Line · Corners · Shadow); THE CHOSEN ONE SHOWS ITS FEW FIELDS UNDER IT. A CHOICE THAT HOLDS A VALUE CARRIES A SMALL DOT */
 var ETABS = [["shape", "Shape"], ["line", "Line"], ["corners", "Corners"], ["shadow", "Shadow"]];
 function edgeFields(l, tag) {
@@ -1572,14 +1571,17 @@ function gnum(name, set, v, ph, max) { return gcell(name, '<input type="text" in
 function gsLock(cells) { var on = !!U.plock; return '<div class="bd-of-gs' + (on ? " is-lock" : "") + '">' + cells.slice(0, 2).join("") + '<button class="bd-of-glock' + (on ? " is-on" : "") + '" data-do="plock" aria-pressed="' + on + '" aria-label="Move them all together" title="Move them all together">' + MS(on ? "lock" : "lock_open") + "</button>" + cells.slice(2).join("") + "</div>"; }
 function lockSet(n, v) { var gs = n.closest(".bd-of-gs.is-lock"); if (!gs) return; gs.querySelectorAll(".bd-of-boxn").forEach(function (o) { if (o === n) return; o.value = v; o.classList.add("is-own"); var g = o.closest(".bd-of-g"); if (g) g.style.setProperty("--of-at", gat(v === "" ? o.placeholder : v, +g.getAttribute("data-gmax")) + "%"); setPath(o.getAttribute("data-set"), v); }); }
 function padFields(root, b, tag, inner, pre) {
-var ph = phone(), M = ph ? "M" : "", P = pre || "p";
+/* v198 (Walid's note 92, 10 Dec): PADDING WORKS LIKE TRACING — each side a strip 0 … 120 px: the master's value a red tag on top (fixed), this one's value the arrow under the strip with its number; following = framed red; the lock moves all four; the refresh circle on the label line gives them back */
+var ph = phone(), M = ph ? "M" : "", P = pre || "p", mst = !!tag, on = !!U.plock;
 var n = function (x) {
-var key = P + x[0] + M, dv = b[P + x[0]];
-var pv = ph && dv != null && dv !== "" ? dv : "0";
-return gcell(x[1], '<input type="text" inputmode="decimal" class="bd-of-in bd-of-boxn is-' + x[0] + ((b[key] != null && b[key] !== "") ? " is-own" : "") + '" data-set="' + root + "." + key + '" value="' + esc(b[key] == null ? "" : b[key]) + '" placeholder="' + esc(pv) + '" aria-label="' + x[1] + (P === "m" ? " margin" : " padding") + '">', b[key] == null || b[key] === "" ? pv : b[key], 120);
+var key = P + x[0] + M, dv = b[P + x[0]], own = b[key] != null && b[key] !== "";
+var pv = ph && dv != null && dv !== "" ? dv : "0", v = own ? b[key] : pv, num = Math.max(0, Math.min(GMAX, Math.round(parseFloat(v) || 0))), mv = Math.max(0, Math.min(GMAX, Math.round(parseFloat(pv) || 0)));
+return '<div class="bd-of-pst"><span class="bd-of-pl">' + x[1] + '</span><div class="bd-of-tbar is-pad' + (mst && !own ? " is-fol" : "") + '" style="--of-at:' + gat(num) + '%">' + (mst ? tmkM(mv, "", gat(mv)) : "") + '<i class="bd-of-tmk is-v"><i class="bd-of-tln"></i><span><em>' + num + '</em></span></i><input type="range" class="bd-of-rng" data-set="' + root + "." + key + '" min="0" max="' + GMAX + '" step="1" value="' + num + '" aria-label="' + x[1] + (P === "m" ? " margin" : " padding") + '"></div></div>';
 };
-var h = gsLock([["t", "Top"], ["r", "Right"], ["b", "Bottom"], ["l", "Left"]].map(n));
-return FT(P === "m" ? "Margins" : "Padding", tag || "", h);
+var lock = '<button class="bd-of-glock' + (on ? " is-on" : "") + '" data-do="plock" aria-pressed="' + on + '" aria-label="Move them all together" title="Move them all together">' + MS(on ? "lock" : "lock_open") + "</button>";
+var h = '<div class="bd-of-pads' + (on ? " is-lock" : "") + '">' + [["t", "Top"], ["r", "Right"], ["b", "Bottom"], ["l", "Left"]].map(n).join("") + "</div>";
+var back = /is-back/.test(tag || "") ? tag : "", off = "";
+return '<div class="bd-of-f bd-of-padf' + off + '"><label class="has-src"><span>' + (P === "m" ? "Margins" : "Padding") + "</span>" + lock + back + "</label>" + h + "</div>";
 }
 /* A LOOSE PAGE (on no sheet) LIES ON THE SITE'S BACKDROP: ITS MARGINS MAKE IT ANY SIZE, THE BACKDROP COLOUR SHOWS AROUND IT */
 var MARK4 = ["mt", "mr", "mb", "ml", "mtM", "mrM", "mbM", "mlM"];
@@ -1592,7 +1594,7 @@ function padOwn(b) { return PADK.some(function (x) { return b[x] != null && b[x]
 /* ADDRESS (details) AND TITLE AT THE TOP (behaviour): THE SAME FOR EVERY PAGE AND POST */
 function addrField(p) { return p.slug !== "" ? F("Address", '<div class="bd-of-addr"><span>/</span>' + txt("page.slug", p.slug || "", "address") + "</div>") : ""; }
 /* A PAGE'S TITLE FOLLOWS THE SITE'S (Walid, 4 Dec: "inherited from the master, but a page can break out and take its own"): the same Off / On and Top / Bottom buttons, with the master tag; grey while it follows */
-function headField(p) { var st = site(), own = p.header === true || p.header === false, on = own ? p.header : !!st.header, at = (own ? p.titleAt : st.titleAt) === "bottom" ? "bottom" : "top"; return '<div class="bd-of-f is-tog has-tag' + (own || OWNED[ownKey("hfollow", "header")] ? "" : " is-follow") + '"><span class="bd-of-tog' + (on ? " is-on" : "") + '"><span>Title</span></span><button class="bd-of-rtag bd-of-cyc' + (on ? " is-on" : "") + '" data-do="ptitle" data-v="' + (on ? 0 : 1) + '" aria-pressed="' + on + '">' + (on ? "On" : "Off") + '</button><button class="bd-of-rtag bd-of-cyc is-next' + (on ? " is-on" : "") + '" data-do="pset" data-v="titleAt=' + (at === "bottom" ? "top" : "bottom") + '"' + (on ? "" : " disabled") + ">" + (at === "bottom" ? "Bottom" : "Top") + "</button>" + srcTag(own, "the site", "hfollow", "header") + "</div>"; }
+function headField(p) { var st = site(), own = p.header === true || p.header === false, on = own ? p.header : !!st.header, at = (own ? p.titleAt : st.titleAt) === "bottom" ? "bottom" : "top"; return '<div class="bd-of-f is-tog has-tag' + (own ? "" : " is-master") + '"><span class="bd-of-tog' + (on ? " is-on" : "") + '"><span>Title</span></span><button class="bd-of-rtag bd-of-cyc' + (on ? " is-on" : "") + '" data-do="ptitle" data-v="' + (on ? 0 : 1) + '" aria-pressed="' + on + '">' + (on ? "On" : "Off") + '</button><button class="bd-of-rtag bd-of-cyc is-next' + (on ? " is-on" : "") + '" data-do="pset" data-v="titleAt=' + (at === "bottom" ? "top" : "bottom") + '"' + (on ? "" : " disabled") + ">" + (at === "bottom" ? "Bottom" : "Top") + "</button>" + srcTag(own, "the site", "hfollow", "header") + "</div>"; }
 function postBar(p) {
 var sib = posts(p.parent), i = sib.indexOf(p);
 var r = B({ name: nameField("Post", "page.title", p.title || ""), tabs: true });
@@ -2977,13 +2979,14 @@ if (!p) return;
 change(function () {
 var b = p.box = p.box || {};
 if (key === "deco") delete p.pattern;
-if (key === "thick") { delete b.cardA; delete b.blur; }
-if (key === "color") delete b.card;
+if (key === "thick" || key === "paper") { delete b.cardA; delete b.blur; }
+if (key === "color" || key === "paper") delete b.card;
 if (key === "edge") ["rim", "radius", "shadow", "shadowSize", "shadowA"].forEach(function (x) { delete b[x]; });
 if (sheetOf(p.id) && !pageOwn(p, "thick") && !pageOwn(p, "color") && !pageOwn(p, "edge")) { delete b.card; delete p.mode; if (E.pageMode(p) !== "sheet") p.mode = "sheet"; }
 });
 say(nameOf(p) + " follows " + (sheetOf(p.id) ? "its sheet" : "the site") + " again");
 },
+ptake: function (v) { var a = String(v).split("|"); change(function () { setLook("color", a[0]); setLook("thick", parseFloat(a[1]) || 0); }); },
 padfollow: function () { var p = page(U.p); if (!p) return; change(function () { var b = p.box || {}; PADK.forEach(function (x) { delete b[x]; }); }); say("Space inside follows the site again"); },
 bsfollow: function (k) { var e = elOf(U.el); if (!e) return; change(function () { delete e.props[k]; }); say("Follows " + allOf(e.type).toLowerCase() + " again"); },
 bsset: function (v) { var e = elOf(U.el); if (!e) return; var k = v.split("=")[0]; change(function () { e.props[k] = v.slice(k.length + 1); }); },
@@ -3247,11 +3250,11 @@ var t = ev.target;
 if (!E) return;
 if (!t.hasAttribute("data-set") || t.tagName === "SELECT") return;
 var key = t.getAttribute("data-set");
-if (t.type === "range" && t.closest(".bd-of-tbar")) { var tb = t.closest(".bd-of-tbar"); tb.style.setProperty("--of-at", t.value + "%"); tb.classList.remove("is-fol"); var te = tb.querySelector(".bd-of-tmk.is-v em"); if (te) te.textContent = t.value; }
+if (t.type === "range" && t.closest(".bd-of-tbar")) { var tbs = [t.closest(".bd-of-tbar")], lk = t.closest(".bd-of-pads.is-lock"); if (lk) lk.querySelectorAll("input.bd-of-rng").forEach(function (o) { if (o !== t) { o.value = t.value; tbs.push(o.closest(".bd-of-tbar")); } }); tbs.forEach(function (tb) { tb.style.setProperty("--of-at", Math.round((t.value - t.min) / (t.max - t.min) * 100) + "%"); tb.classList.remove("is-fol"); var te = tb.querySelector(".bd-of-tmk.is-v em"); if (te) te.textContent = t.value; }); }
 else if (t.type === "range") { var mt = t.closest(".bd-of-meter") || t; mt.style.setProperty("--of-at", Math.round((t.value - t.min) / (t.max - t.min) * 100) + "%"); var mv = mt.querySelector(".bd-of-mv"); if (mv) mv.textContent = t.value; }
-if (t.type === "color" && t.closest(".bd-of-ctrow")) { var cr = t.closest(".bd-of-ctrow"), cd = cr.querySelector(".bd-of-cdisc"), cb = cr.querySelector(".bd-of-tbar"); if (cd) { cd.style.background = t.value; cd.classList.remove("is-fol"); var bk = cd.querySelector(".bd-of-cback"); if (bk) { bk.hidden = false; bk.style.background = bk.getAttribute("data-mc"); } } if (cb) cb.style.setProperty("--of-c", t.value); }
+if (t.type === "color" && t.closest(".bd-of-ctrow")) { var cr = t.closest(".bd-of-ctrow"), cd = cr.querySelector(".bd-of-cdisc"), cb = cr.querySelector(".bd-of-tbar"); if (cd) { cd.style.background = t.value; cd.classList.remove("is-fol"); } if (cb) cb.style.setProperty("--of-c", t.value); }
 if (t.classList.contains("bd-of-boxn")) { var tg = t.closest(".bd-of-g"); if (tg) tg.style.setProperty("--of-at", gat(t.value === "" ? t.placeholder : t.value, +tg.getAttribute("data-gmax")) + "%"); }
-typed(key, function () { setPath(key, t.value); if (t.classList.contains("bd-of-boxn")) lockSet(t, t.value); });
+typed(key, function () { setPath(key, t.value); if (t.classList.contains("bd-of-boxn")) lockSet(t, t.value); var lk2 = t.type === "range" && t.closest(".bd-of-pads.is-lock"); if (lk2) lk2.querySelectorAll("input.bd-of-rng").forEach(function (o) { if (o !== t) setPath(o.getAttribute("data-set"), t.value); }); });
 if (/^(look\.|sheet\.name|page\.title|page\.h1|site\.name)/.test(key)) { drawList(); if (mode() !== "window") drawMap(); if (/name|title|h1/.test(key)) drawSite(); }
 });
 document.addEventListener("change", function (ev) {
