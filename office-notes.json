@@ -2619,9 +2619,10 @@
    "vh": 1160,
    "office": "197",
    "at": "2026-12-10T11:56:21.454Z",
-   "status": "open",
-   "reply": "",
-   "edited": "2026-12-10T12:00:38.757Z"
+   "status": "done",
+   "reply": "v198: one Paper label with one refresh circle at the end of its line (colour and tracing back together); swatch and strip are thinner; link mark instead of 'Sheet'; master settings are framed red everywhere and every link symbol and grey wash is gone, a setting of its own gets the refresh circle.",
+   "edited": "2026-12-10T12:00:38.757Z",
+   "doneAt": "2026-12-10T12:40:00Z"
   },
   {
    "n": 91,
@@ -2648,9 +2649,10 @@
    "vh": 1160,
    "office": "197",
    "at": "2026-12-10T11:59:20.571Z",
-   "status": "open",
-   "reply": "",
-   "edited": "2026-12-10T12:00:24.731Z"
+   "status": "done",
+   "reply": "v198: Decoration is five square pattern swatches, no pill, no names.",
+   "edited": "2026-12-10T12:00:24.731Z",
+   "doneAt": "2026-12-10T12:40:00Z"
   },
   {
    "n": 92,
@@ -2677,8 +2679,9 @@
    "vh": 1160,
    "office": "197",
    "at": "2026-12-10T12:01:27.383Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "v198: Padding is four strips like Tracing: the master's red tag on top, the page's arrow and number under it, framed red while following; lock and refresh on the Padding line.",
+   "doneAt": "2026-12-10T12:40:00Z"
   }
  ]
 }
