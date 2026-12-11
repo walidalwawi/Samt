@@ -2089,10 +2089,15 @@ all(".bd-cart").forEach(function (n) { n.innerHTML = receiptHTML(); });
 function show() {
 draw();
 if (!HREF) return;
+/* A CARD THAT IS ALREADY IN STAYS; OTHERWISE THE PAGE ASKED FOR IS THE CART'S. INSIDE THE OFFICE'S PREVIEW THE WINDOW NEVER LEAVES FOR ANOTHER ADDRESS (it took the preview to the office's own site, v208) */
+var k = box && box.closest ? box.closest(".bd-ly-k") : null;
 var trim = function (x) { return String(x).replace(/\.html$/, "").replace(/\/+$/, ""); };
-if (trim(location.pathname) === trim(HREF)) return;
-if (window.bdLayerOpen && window.bdLayerOpen(HREF)) return;
-location.href = HREF;
+if (k && k.classList.contains("is-r-hidden")) { if (k.classList.contains("is-st-open")) return; }
+else if (trim(location.pathname) === trim(HREF)) return;
+var a = document.createElement("a");
+a.href = HREF;
+if (window.bdLayerOpen) { window.bdLayerOpen(a.href); return; }
+if (!window.BD_PREVIEW) location.href = HREF;
 }
 /* WHAT IS LEFT: A SIZE WITH NONE CANNOT BE CHOSEN; A PRODUCT WITH NONE AT ALL SAYS SO */
 function stock() {

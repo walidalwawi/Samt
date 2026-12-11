@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#00B8D4";
+var OF_BUILD = "#FFD600";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -3377,6 +3377,17 @@ if (t.type === "color" && t.parentNode && /bd-of-cs1|bd-of-cw/.test(t.parentNode
 typed(key, function () { setPath(key, t.value); amAll.forEach(function (k2) { setPath(k2, t.value); }); });
 if (/^(look\.|sheet\.name|page\.title|page\.h1|site\.name)/.test(key)) { drawList(); if (mode() !== "window") drawMap(); if (/name|title|h1/.test(key)) drawSite(); }
 });
+/* THE PREVIEW NEVER LEAVES (v208, Walid: "make sure we can never go back to samt.co when in Awra"): a link or a script on the page that takes the preview frame to a real address would show the office's own site (the office of every site runs on one host); the page is drawn again instead */
+document.addEventListener("load", function (ev) {
+var t = ev.target, u = "";
+if (!t || t.id !== "bd-of-prev" || !E) return;
+try { u = t.contentWindow.location.href; } catch (err) { u = "gone"; }
+if (u === "about:srcdoc" || u === "about:blank") return;
+t.bdFor = "";
+PATCHED = null;
+var q = page(U.homev ? homeId() : U.p);
+if (q && mode() === "window") render(t, q);
+}, true);
 document.addEventListener("change", function (ev) {
 var t = ev.target;
 /* A LOOK FIELD THAT WAS TYPED IN (corners, shadow, line) IS DRAWN AGAIN WHEN THE FINGER LEAVES IT: A PAGE MAY HAVE BECOME A CARD */
