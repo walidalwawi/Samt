@@ -1,4 +1,4 @@
-/* PUBLISHED mxjf3ke0 */
+/* PUBLISHED mxjf5z1v */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=Inter:ital,wght@0,400;1,400&display=swap");
 
@@ -1718,9 +1718,9 @@ grid-template-columns: repeat(12, minmax(0, 1fr));
 --prow: 50px;
 --ppad: 0px;
 --pminh: 80px;
---pimg-gap: 20px;
+--pimg-gap: 25px;
 --pmgap: 10px;
---pratio: 1;
+--pratio: true;
 }
 
 /* PAGE: HANDALA AND THE FREEZE POINT */
@@ -3166,7 +3166,7 @@ line-height: 0px;
 --pcols: 1;
 --pgap: var(--bd-gap);
 grid-template-columns: repeat(4, minmax(0, 1fr));
---prow: 24px;
+--prow: 25px;
 --ppad: 0px;
 }
 /* PAGE: HANDALA AND THE FREEZE POINT */
