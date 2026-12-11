@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#AA00FF";
+var OF_BUILD = "#00B8D4";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -35,7 +35,7 @@ var DRAFT = { c: -1, t: 0, v: false };
 function draft() { rev(); var now = Date.now(); if (DRAFT.c !== CHG || DRAFT.pub !== E.S.published || now - DRAFT.t > 4000) DRAFT = { c: CHG, pub: E.S.published, t: now, v: !!E.hasDraft() }; return DRAFT.v; }
 
 /* WORDS */
-var NAMES = { text: "Text", image: "Image", gallery: "Images", embed: "Video", quote: "Quote", list: "List", library: "Library", posts: "Post cards", postinfo: "Post details", pager: "Arrows", sheetmenu: "Menu", indexlink: "Back to menu", menubtn: "Menu button", html: "Code", rule: "Line", link: "Link", toggle: "List" };
+var NAMES = { text: "Text", image: "Image", gallery: "Images", embed: "Video", quote: "Quote", list: "List", library: "Library", posts: "Post cards", postinfo: "Post details", pager: "Arrows", sheetmenu: "Menu", indexlink: "Back to menu", menubtn: "Menu button", html: "Code", rule: "Line", link: "Link", toggle: "List", prod: "Product", cartbtn: "Cart button", cart: "Cart" };
 var DECOS = [["", "None"], ["lined", "Lines"], ["grid", "Math"], ["dots", "Dots"], ["ruled", "Ruled"]];
 var COLORS = ["#ffffff", "#f6f3ec", "#ecebe8", "#f6d9dc", "#f6e9a8", "#dbe6f3", "#16140f"];
 var FONT_GROUPS = [["Sans", ["Inter", "Instrument Sans", "Hanken Grotesk", "IBM Plex Sans", "DM Sans", "Space Grotesk", "Work Sans", "Helvetica Neue", "Arial"]], ["Serif", ["EB Garamond", "Cormorant Garamond", "Libre Caslon Text", "Newsreader", "Instrument Serif", "Fraunces", "Playfair Display"]], ["Mono", ["IBM Plex Mono", "Courier Prime", "Space Mono", "DM Mono", "JetBrains Mono"]], ["Arabic", ["Noto Naskh Arabic", "IBM Plex Sans Arabic"]]];
@@ -971,7 +971,7 @@ WIRE_T = setTimeout(function () { if (!DRAG && !ANIMATING && !VDRAG && mode() !=
 Array.prototype.slice.call(w.querySelectorAll("iframe")).forEach(function (f) { if (!want[f.getAttribute("data-p")]) f.remove(); });
 }
 /* THE WIREFRAME OF ONE PAGE, IN ITS BOX ON THE MAP (px of the page × the map's scale) */
-var WIRE_NAME = { text: "Text", quote: "Quote", image: "Image", gallery: "Images", video: "Video", list: "List", toggle: "Fold", rule: "Line", posts: "Post cards", postinfo: "Post details", pager: "Arrows", library: "Library", link: "Link", indexlink: "Page link", sheetmenu: "Page links", html: "Code", menubtn: "Menu" };
+var WIRE_NAME = { text: "Text", quote: "Quote", image: "Image", gallery: "Images", video: "Video", list: "List", toggle: "Fold", rule: "Line", posts: "Post cards", postinfo: "Post details", pager: "Arrows", library: "Library", link: "Link", indexlink: "Page link", sheetmenu: "Page links", html: "Code", menubtn: "Menu", prod: "Product", cartbtn: "Cart button", cart: "Cart" };
 function wireHTML(q, t) {
 var m = wireOf(q.id);
 if (!m) return "";
@@ -1829,6 +1829,16 @@ return h;
 }
 /* THE TAPPED BLOCK, SORTED LIKE EVERYTHING ELSE: { layout, behave, content, details } */
 var CROPS = [["auto", "As is"], ["1", "1 : 1"], ["4/3", "4 : 3"], ["3/2", "3 : 2"], ["16/9", "16 : 9"], ["3/4", "3 : 4"]];
+/* WHAT THE LIVE SHOP SAYS IS LEFT (asked once per visit; the site's own /api/catalog) */
+var SHOP_LIVE = null;
+function shopLive(pid) {
+if (!SHOP_LIVE) {
+SHOP_LIVE = {};
+var cs = curSite(), base = window.BD_HOST && E.REPO && E.REPO.repo === window.BD_HOST ? "" : cs.domain ? "https://" + cs.domain : "";
+fetch(base + "/api/catalog").then(function (r) { return r.json(); }).then(function (c) { (c.products || []).forEach(function (x) { SHOP_LIVE[x.sku] = x; }); if (U.el) drawBar(); }).catch(function () {});
+}
+return SHOP_LIVE[pid] || null;
+}
 function blockTools(e, p) {
 var t = e.type, pp = e.props, r = { layout: "", behave: "", content: "", details: "" };
 if (t === "text") r.behave += F("Indent", onoff("indent", pp.indent, false));
@@ -1857,6 +1867,34 @@ if (gl === "grid") r.layout += F("Crop", seg("prop", "ratio=" + (pp.ratio || "au
 r.behave += F("Captions", onoff("captions", pp.captions, true));
 if (gl === "slides") r.behave += F("Counter", onoff("counter", pp.counter, false));
 r.content += F("Pictures", chip("pick", e.id, "Add images")) + F("&nbsp;", '<span class="bd-of-strip">' + (pp.items || []).map(function (it) { return '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(it, "edit")) + '" alt=""><button data-do="item-del-id" data-v="' + e.id + "|" + it.id + '" data-hold="remove this image" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>");
+} else if (t === "prod") {
+/* A PRODUCT (v207): the block shows one product of site.shop.products; with products already made, a new block asks which one or a new one */
+var shp = E.shopOf(), sp = pp.pid ? E.shopProd(pp.pid) : null;
+if (!sp) {
+r.content += F("Product", chips(shp.products.map(function (x) { return chip("prod-use", e.id + "|" + x.id, esc(x.title || "Product")); }).join("") + chip("prod-new", e.id, PLUS + "new product", "is-main")));
+} else {
+var pdv = phone() ? "phone" : "desktop", pM = phone() ? "M" : "", pk = "shop." + sp.id + ".", pszs = E.shopSizes(sp), live = shopLive(sp.id);
+r.layout += F("Across · " + pdv, num("el." + e.id + ".cols" + pM, pp["cols" + pM], pM ? String(pp.cols == null ? "" : pp.cols) : "")) + F("Gap · " + pdv, num("el." + e.id + ".gutter" + pM, pp["gutter" + pM], pM ? String(pp.gutter == null ? "" : pp.gutter) : ""));
+r.layout += F("Crop", seg("prop", "ratio=" + (pp.ratio || "auto"), [["ratio=auto", "As is"], ["ratio=1/1", "1 : 1"], ["ratio=5/4", "5 : 4"], ["ratio=4/3", "4 : 3"], ["ratio=3/4", "3 : 4"]]));
+r.content += F("Name", txt(pk + "title", sp.title || "", "Product name", true));
+r.content += F("Price · " + esc(shp.currency), txt(pk + "price", sp.price == null ? "" : sp.price, "0"));
+r.content += F("Words", '<textarea class="bd-of-in is-wide" data-set="' + pk + 'text" rows="5" placeholder="What it is, what it is made of">' + esc(sp.text || "") + "</textarea>");
+r.content += F("Sizes", txt(pk + "sizes", sp.sizes || "", "S, M, L, XL · blank = one size", true));
+(pszs.length ? pszs : ["-"]).forEach(function (z) {
+var lv = live && live.left && live.left[z] != null && String((live.stockAt || {})[z] || "") === String((sp.stockAt || {})[z] || "0") ? live.left[z] : null;
+r.content += F("In stock" + (z === "-" ? "" : " · " + esc(z)), txt("shopstock." + sp.id + "." + z, (sp.stock || {})[z] == null ? "" : (sp.stock || {})[z], "not counted") + (lv != null ? '<span class="bd-of-left">' + lv + " left now</span>" : ""));
+});
+r.content += F("Pictures", chip("pick", "shop:" + sp.id, "Add images")) + F("&nbsp;", '<span class="bd-of-strip">' + (sp.items || []).map(function (it) { return '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(it, "edit")) + '" alt=""><button data-do="prod-img-del" data-v="' + sp.id + "|" + it.id + '" data-hold="remove this image" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>");
+r.details += F("This block", chips(chip("prod-swap", e.id, "Show another product")));
+}
+} else if (t === "cartbtn") {
+r.content += F("Word", txt("el." + e.id + ".label", pp.label || "", "Cart"));
+r.layout += F("Place", seg("prop", "fix=" + (pp.fix || ""), [["fix=", "In the page"], ["fix=tl", "Top left"], ["fix=tr", "Top right"]]));
+if (E.shopCartSlug() == null) r.content += '<div class="bd-of-hint">It opens the page that holds the Cart. Add a Cart to a page or a card first.</div>';
+} else if (t === "cart") {
+var shc = E.shopOf();
+r.content += F("Name on the receipt", txt("el." + e.id + ".title", pp.title || "", site().name || "", true));
+r.content += F("Currency", txt("shopset.currency", shc.currency, "AED")) + F("Ships free to", txt("shopset.home", shc.home, "AE")) + F("Anywhere else adds", txt("shopset.abroad", shc.abroad, "0"));
 } else if (t === "embed") {
 r.content += F("Video link", txt("el." + e.id + ".url", pp.url || "", "Vimeo or YouTube", true));
 } else if (t === "list") {
@@ -1949,7 +1987,7 @@ if (anyOwn && e.type !== "library") h += F("&nbsp;", chips(chip("bs-all", e.id, 
 return h;
 }
 /* ADD (Walid, 1 Dec): A PALETTE OF PICTURES. PICK ONE, THEN TAP A BLUE LINE ON THE PAGE WHERE IT GOES */
-var ADD_GROUPS = [["Write", [["text", "Text", "Paragraphs, typed on the page"], ["heading", "Heading", "A big line of words"], ["quote", "Quote", "Set apart"], ["list", "List", "Rows; can fold out"]]], ["Pictures", [["image", "Image", "One picture, a caption"], ["gallery", "Images", "A grid, columns or slides"]]], ["Media", [["embed", "Video", "A Vimeo or YouTube link"]]], ["Shape", [["rule", "Line", "A rule across"]]], ["Collections", [["posts", "Blog", "Turns the page into a blog: its posts as cards"], ["library", "Library", "Turns the page into a library: its books"]]], ["Advanced", [["html", "Code", "HTML, an embed, <style>, <script>"]]]];
+var ADD_GROUPS = [["Write", [["text", "Text", "Paragraphs, typed on the page"], ["heading", "Heading", "A big line of words"], ["quote", "Quote", "Set apart"], ["list", "List", "Rows; can fold out"]]], ["Pictures", [["image", "Image", "One picture, a caption"], ["gallery", "Images", "A grid, columns or slides"]]], ["Media", [["embed", "Video", "A Vimeo or YouTube link"]]], ["Shape", [["rule", "Line", "A rule across"]]], ["Collections", [["posts", "Blog", "Turns the page into a blog: its posts as cards"], ["library", "Library", "Turns the page into a library: its books"]]], ["Shop", [["prod", "Product", "Pictures, words, price, sizes, stock"], ["cartbtn", "Cart button", "The word Cart and how many are in it"], ["cart", "Cart", "The receipt; lay it on a card that slides in"]]], ["Advanced", [["html", "Code", "HTML, an embed, <style>, <script>"]]]];
 function tilePic(k) {
 var L = function (t, r) { return '<i class="is-l" style="top:' + t + "px;right:" + (r || 8) + 'px"></i>'; };
 if (k === "text") return L(9) + L(16) + L(23, 18) + L(30, 30);
@@ -1962,6 +2000,9 @@ if (k === "embed") return '<i class="is-b is-dk" style="inset:6px 8px"></i><span
 if (k === "rule") return '<i class="is-l is-h" style="top:20px;height:1.5px"></i>';
 if (k === "html") return '<span class="is-code">&lt;/&gt;</span>';
 if (k === "posts") return [0, 1].map(function (i) { return '<i class="is-b" style="left:8px;right:8px;top:' + (6 + i * 15) + 'px;height:11px"></i>'; }).join("");
+if (k === "prod") return [0, 1, 2].map(function (i) { return '<i class="is-b" style="top:6px;height:16px;left:' + (8 + i * 29) + '%;width:25%"></i>'; }).join("") + L(27, 40) + L(33, 60);
+if (k === "cartbtn") return '<i class="is-l is-h" style="top:19px;left:8px;right:40px"></i><i class="is-b" style="right:22px;top:16px;width:8px;height:8px;border-radius:50%"></i>';
+if (k === "cart") return '<i class="is-b" style="left:8px;top:5px;bottom:5px;width:38%"></i>' + [10, 16, 22, 28].map(function (y) { return '<i class="is-l" style="top:' + y + 'px;left:14px;right:62%"></i>'; }).join("");
 if (k === "library") return [0, 1, 2, 3].map(function (i) { return '<i class="is-b" style="top:8px;bottom:8px;left:' + (8 + i * 22) + '%;width:16%"></i>'; }).join("");
 return "";
 }
@@ -2500,6 +2541,8 @@ try { fx.scrollIntoView({ block: "center" }); fr.contentWindow.focus(); fx.focus
 async function addImages(elId, files) {
 var p = page(U.p);
 var e = p && p.els.filter(function (x) { return x.id === elId; })[0];
+/* A PRODUCT'S PICTURES ARE KEPT ON THE PRODUCT (site.shop), NOT ON THE BLOCK: THE SAME LIST AS A GALLERY'S */
+if (/^shop:/.test(String(elId))) { var shpI = E.shopProd(String(elId).slice(5)); if (shpI) { shpI.items = shpI.items || []; e = { id: "", type: "prod", props: shpI }; } }
 if (!e || !files.length) return;
 U.busy = "Uploading…";
 status();
@@ -3089,6 +3132,8 @@ U.ptab = "content";
 E.snap();
 if (v === "posts") p.blog = true;
 var el = addEl(p, v, at);
+/* THE FIRST PRODUCT BLOCK MAKES THE FIRST PRODUCT; AFTER THAT THE TOOLS ASK: ONE ALREADY MADE, OR A NEW ONE */
+if (v === "prod" && !E.shopOf().products.length) el.props.pid = E.shopNew().id;
 E.changed();
 U.el = el.id;
 U.focusNew = el.id;
@@ -3099,7 +3144,12 @@ restage();
 "el-del-yes": function () { var p = page(U.p); var id = U.el; U.confirm = ""; U.el = ""; E.snap(); p.els = p.els.filter(function (x) { return x.id !== id; }); E.changed(); restage(); },
 "el-done": function () { U.el = ""; U.confirm = ""; drawBar(); mark(); try { $("bd-of-prev").contentDocument.activeElement.blur(); } catch (err) {} },
 "item-del-id": function (v) { var a = v.split("|"), e = elOf(a[0]); if (!e) return; E.snap(); e.props.items = e.props.items.filter(function (it) { return it.id !== a[1]; }); E.changed(); restage(); },
-pick: function (v) { var f = $("bd-of-file"), e = elOf(v); f.multiple = !!e && (e.type === "gallery" || e.type === "library"); f.bdEl = v; f.bdNew = ""; f.bdCover = ""; U.replaceItem = ""; f.click(); },
+/* THE SHOP (v207) */
+"prod-new": function (v) { var e = elOf(v); if (!e) return; E.snap(); e.props.pid = E.shopNew().id; E.changed(); restage(); },
+"prod-use": function (v) { var a = v.split("|"), e = elOf(a[0]); if (!e || !E.shopProd(a[1])) return; E.snap(); e.props.pid = a[1]; E.changed(); restage(); },
+"prod-swap": function (v) { var e = elOf(v); if (!e) return; E.snap(); e.props.pid = ""; E.changed(); restage(); },
+"prod-img-del": function (v) { var a = v.split("|"), sp = E.shopProd(a[0]); if (!sp) return; E.snap(); sp.items = (sp.items || []).filter(function (it) { return it.id !== a[1]; }); E.changed(); restage(); },
+pick: function (v) { var f = $("bd-of-file"), e = elOf(v); f.multiple = /^shop:/.test(v) || !!e && (e.type === "gallery" || e.type === "library"); f.bdEl = v; f.bdNew = ""; f.bdCover = ""; U.replaceItem = ""; f.click(); },
 /* A PAGE SWITCH THAT IS ON WHEN BLANK: OFF WRITES false, ON DELETES THE KEY */
 pflag: function (v) { var p = page(U.p); if (!p) return; var k = v.split("=")[0], on = v.split("=")[1] === "1"; change(function () { if (on) delete p[k]; else p[k] = false; }); if (mode() === "window") restage(); },
 pset: function (v) { var p = page(U.p); if (!p) return; var k = v.split("=")[0], x = v.slice(k.length + 1); change(function () { if (x) p[k] = x; else delete p[k]; }); if (mode() === "window") restage(); },
@@ -3273,6 +3323,9 @@ else if (e && /^(cols|colsM|gutter|gutterM|rowH|rowHM|rowGap|rowGapM)$/.test(a[2
 else if (e) e.props[a[2]] = v;
 }
 else if (a[0] === "bs") { var be = elOf(a[1]); if (be) { var bv = String(v).trim(); if (bv === "") delete be.props[a[2]]; else be.props[a[2]] = /^#|[a-z]/i.test(bv) ? bv : parseFloat(bv); } }
+else if (a[0] === "shop") { var shp1 = E.shopProd(a[1]); if (shp1) shp1[a[2]] = a[2] === "price" ? String(v).replace(/[^0-9.]/g, "") : v; }
+else if (a[0] === "shopstock") { var shp2 = E.shopProd(a[1]), sz2 = a.slice(2).join("."); if (shp2) { shp2.stock = shp2.stock || {}; shp2.stockAt = shp2.stockAt || {}; var sn = String(v).replace(/[^0-9]/g, ""); if (sn === "") delete shp2.stock[sz2]; else shp2.stock[sz2] = parseInt(sn, 10); shp2.stockAt[sz2] = Date.now().toString(36); } }
+else if (a[0] === "shopset") { var shs = E.shopOf(); shs[a[1]] = a[1] === "abroad" ? (parseFloat(v) || 0) : String(v).trim().toUpperCase(); }
 else if (a[0] === "item") { var ie = elOf(U.el), it = ie && itemsOf(ie)[U.item]; if (it) it[a[1]] = a[1] === "topics" ? v.split(",").map(function (x) { return x.trim(); }).filter(Boolean) : v; }
 else if (a[0] === "mitem") {
 var mm = site().menus[menuIdx()];

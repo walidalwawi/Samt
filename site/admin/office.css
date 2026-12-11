@@ -8081,3 +8081,13 @@ color: #a9a9b0;
 html body .bd-of-app .bd-of-trr.is-site.is-other .bd-of-trd {
 background: #6d6d73;
 }
+
+/* THE SHOP'S TOOLS (v207): what the live shop says is left, beside a stock field */
+html body .bd-of-app .bd-of-left {
+display: block;
+margin-top: 6px;
+color: #a9a9b0;
+font-size: 11px;
+letter-spacing: 0.04em;
+text-transform: uppercase;
+}
