@@ -7,10 +7,10 @@
   "pad": 60,
   "top": 30,
   "cols": 12,
-  "colsM": 6,
+  "colsM": 4,
   "row": 8,
-  "gap": 20,
-  "gapM": "",
+  "gap": 16,
+  "gapM": 12,
   "indent": 0,
   "indentM": "",
   "labelW": 100,
@@ -26,11 +26,11 @@
   "fs": 23.5,
   "lh": 29.6,
   "ms": 16.5,
-  "ml": 50,
+  "ml": 48,
   "fsM": 18,
   "lhM": 23,
   "msM": 13,
-  "mlM": 25,
+  "mlM": 20,
   "header": false,
   "menu": false,
   "pager": false,
@@ -43,10 +43,10 @@
   "styles": {
    "body": {
     "font": "sans",
-    "size": 12,
-    "lh": 20,
-    "sizeM": 11,
-    "lhM": 18,
+    "size": 15,
+    "lh": 22,
+    "sizeM": 14,
+    "lhM": 20,
     "weight": 400,
     "italic": false,
     "textCase": "none",
@@ -55,10 +55,10 @@
    },
    "heading": {
     "font": "sans",
-    "size": 15,
-    "lh": 22,
-    "sizeM": 25,
-    "lhM": 21,
+    "size": 24,
+    "lh": 28,
+    "sizeM": 20,
+    "lhM": 24,
     "weight": "400",
     "italic": false,
     "textCase": "none",
@@ -67,10 +67,10 @@
    },
    "small": {
     "font": "mono",
-    "size": 13,
+    "size": 12,
     "lh": 18,
-    "sizeM": "",
-    "lhM": "",
+    "sizeM": 12,
+    "lhM": 18,
     "weight": "400",
     "italic": false,
     "textCase": "none",
@@ -79,10 +79,10 @@
    },
    "caption": {
     "font": "mono",
-    "size": 13,
+    "size": 12,
     "lh": 18,
-    "sizeM": "",
-    "lhM": "",
+    "sizeM": 12,
+    "lhM": 18,
     "weight": 400,
     "italic": false,
     "textCase": "none",
@@ -92,9 +92,9 @@
    "mono": {
     "font": "mono",
     "size": 12,
-    "lh": 15,
-    "sizeM": 11,
-    "lhM": 16,
+    "lh": 18,
+    "sizeM": 12,
+    "lhM": 18,
     "weight": 400,
     "italic": false,
     "textCase": "uppercase",
@@ -134,8 +134,8 @@
    "menu": "main"
   },
   "master": {
-   "space": 40,
-   "spaceM": 24,
+   "space": 48,
+   "spaceM": 32,
    "headX": 2,
    "headXM": 1,
    "headSpace": 0,
@@ -145,7 +145,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -153,7 +153,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -161,7 +161,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -169,7 +169,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -177,7 +177,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -185,7 +185,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -193,7 +193,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -201,7 +201,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -209,7 +209,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -217,7 +217,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -225,7 +225,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -233,7 +233,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -241,7 +241,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": 0,
      "spaceM": ""
     },
@@ -249,7 +249,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -257,7 +257,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": 120,
      "spaceM": 80
     },
@@ -265,7 +265,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -273,7 +273,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -281,7 +281,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -289,7 +289,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -297,7 +297,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -305,7 +305,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -313,7 +313,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -321,7 +321,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     },
@@ -329,7 +329,7 @@
      "x": 0,
      "w": 12,
      "xm": 0,
-     "wm": 6,
+     "wm": 4,
      "space": "",
      "spaceM": ""
     }
@@ -346,12 +346,12 @@
    "gutter": 40,
    "gutterM": 24
   },
-  "mt": 50,
-  "mr": 50,
-  "mb": 50,
-  "mtM": 25,
-  "mrM": 25,
-  "mbM": 25,
+  "mt": 48,
+  "mr": 48,
+  "mb": 48,
+  "mtM": 24,
+  "mrM": 20,
+  "mbM": 24,
   "blockStyles": {
    "quote": {
     "style": "small",
@@ -4556,7 +4556,7 @@
      },
      "own": {
       "xm": 0,
-      "wm": 6
+      "wm": 4
      }
     },
     {
@@ -4724,7 +4724,7 @@
       "x": 0,
       "w": 12,
       "xm": 0,
-      "wm": 6
+      "wm": 4
      }
     }
    ],
