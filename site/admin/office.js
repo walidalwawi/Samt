@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#00C853";
+var OF_BUILD = "#F50057";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -229,7 +229,7 @@ function say(m) { U.say = m || ""; clearTimeout(U.sayT); if (U.say && !DRAG) U.s
 function note(m, warn) { U.note = String(m || ""); U.noteWarn = warn !== false; clearTimeout(U.noteT); sayDraw(); U.noteT = setTimeout(function () { U.note = ""; sayDraw(); }, 7000); }
 /* OFFICE LOOK: Drawing is the only look (Walid, 3 Dec: Clean and Instrument retired). html.is-th-draw is always on. */
 function themeOn() { document.documentElement.classList.add("is-th-draw"); document.documentElement.style.setProperty("--of-build", OF_BUILD); if (document.body) vcols(); }
-function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye, pen: U.pen, theme: "draw", hid: U.hid || {}, solid: U.solid || 0, split: U.split || 0 })); } catch (err) {} }
+function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye, pen: U.pen, wire: wireOn(), theme: "draw", hid: U.hid || {}, solid: U.solid || 0, split: U.split || 0 })); } catch (err) {} }
 
 /* THE RULER: 0 EXPLODE · 100 FLAT · 200 ISOLATE · 300 WINDOW */
 /* THE APP'S CLASS: THE VIEW, AND (PHONE) THE TIMELINE SHOWN AS ITS OWN VIEW */
@@ -361,7 +361,7 @@ return a.join(" › ");
 function boot() {
 var key = "";
 try { key = localStorage.getItem(KEY) || ""; } catch (err) {}
-try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); if (u.device) U.device = u.device; if (u.back) U.back = u.back; U.eye = !!u.eye; U.pen = !u.eye; U.theme = "draw"; U.hid = u.hid || {}; U.solid = 0; /* note 100: no Solid paper button */ U.split = +u.split || 0; } catch (err) {}
+try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); if (u.device) U.device = u.device; if (u.back) U.back = u.back; U.eye = !!u.eye; U.pen = !u.eye; U.wire = u.wire !== false; U.theme = "draw"; U.hid = u.hid || {}; U.solid = 0; /* note 100: no Solid paper button */ U.split = +u.split || 0; } catch (err) {}
 themeOn();
 if (!key) return gate("");
 $("bd-of-app").innerHTML = '<p class="bd-of-wait">Opening your site…</p>';
@@ -465,10 +465,13 @@ if (sw) put(sw, true ? "" : (window.BD_SITES || []).filter(function (x) { return
 /* THE VIEWS IN THE ARTIFACT'S ORDER (Walid, 8 Dec: "fix the view modes to match the artifact"): Explode · Flat · Window (+ its eye) · Isolate · Cover (+ its pen). The map's own ruler is unchanged (0 explode · 100 flat · 200 isolate · 300 window): fOfR / rOfF carry it to and from the bar's order, so Flat glides into Window through the zoom and Isolate lies after it */
 /* ISOLATE IS BEFORE WINDOW (Walid's note 77, 9 Dec): Explode · Flat · Isolate · Window (+ its eye) · Cover (+ its pen), one stop per hundred of the map's ruler. This undoes the 8 Dec order */
 /* FOUR STOPS (Walid, 10 Dec: "the view decides the tools", and yes to removing Isolate and Cover): Explode · Flat · Window · its eye. The map's ruler still runs 0 explode · 100 flat · 300 window; the stretch Flat → Window is one stop on the bar and the map zooms through the old isolated drawing on its way */
-var VST = ["explode", "flat", "win-edit", "win-view"];
+/* WINDOW IS WIREFRAMES, THE PEN RENDERS (Walid, 11 Dec: "window should show only wire frames and before eye we can have another symbol if tapped will view render the items while maintaining editability"): five stops, Explode · Flat · Window (every block a labelled frame at its true size, moved and sized, nothing typed) · its pen (the blocks as they are, edited in place) · its eye. U.wire false = the pen */
+var VST = ["explode", "flat", "win-edit", "win-rend", "win-view"];
+function wireOn() { return U.wire !== false; }
+function winSt() { return wireOn() ? "win-edit" : "win-rend"; }
 function fOfR(R) { return R <= 100 ? R / 100 : 1 + Math.min(1, (R - 100) / 200); }
 function rOfF(f) { return f <= 1 ? f * 100 : Math.min(300, 100 + (f - 1) * 200); }
-var VSPAN = { "win-view": ["win-edit", "win-view"] };
+var VSPAN = { "win-rend": ["win-edit", "win-rend"], "win-view": ["win-edit", "win-rend", "win-view"] };
 var VRED = [224, 49, 43], VBLUE = [45, 107, 228], VDRAG = null;
 /* THE VIEW FILL TAKES THE OFFICE'S OWN EDITING / LOOKING COLOURS (--of-red / --of-look), SO A THEME THAT CHANGES THEM CHANGES IT TOO */
 function vcols() { var d = document.createElement("i"), out = function (v, fb) { d.style.color = "var(" + v + ")"; document.body.appendChild(d); var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(d).color); d.remove(); return m ? [+m[1], +m[2], +m[3]] : fb; }; VRED = out("--of-red", VRED); VBLUE = out("--of-look", VBLUE); }
@@ -483,6 +486,7 @@ function viewsHTML() {
 var vb = function (x) { return '<button data-do="st" data-v="' + x[0] + '" aria-label="' + x[1] + '"><span class="bd-of-vi">' + MS(x[2]) + '</span><span class="bd-of-vl">' + x[1] + "</span></button>"; };
 return '<div class="bd-of-vseg" id="bd-of-vseg"><i class="bd-of-vpill" id="bd-of-vpill"></i><button class="is-ico bd-of-vtl" id="bd-of-vtl" data-do="tl" aria-label="Timeline" title="Timeline">' + MS("account_tree") + '</button>' +
 [["explode", "Explode", "layers"], ["flat", "Flat", "grid_view"], ["win-edit", "Window", "web_asset"]].map(vb).join("") +
+'<button class="is-ico is-join" data-do="st" data-v="win-rend" aria-label="Edit on the page as it looks" title="Edit as it looks">' + PEN_SVG + "</button>" +
 '<button class="is-ico is-join" data-do="st" data-v="win-view" aria-label="Look at the site" title="Look">' + EYE_SVG + "</button>" +
 '</div><div class="bd-of-vrail" id="bd-of-vrail" aria-label="Slide between views"><div class="bd-of-vticks" id="bd-of-vticks"></div><i class="bd-of-vtri" id="bd-of-vtri"></i></div>';
 }
@@ -493,7 +497,7 @@ return (U.homev && U.homeEdit ? '<div class="bd-of-seg bd-of-vsave"><button clas
 /* WHICH OF THE SEVEN THE OFFICE IS ON NOW */
 function stNow() {
 if (U.homev) return U.homeEdit ? "cover-edit" : "cover-view";
-if (U.r >= 300) return U.eye ? "win-view" : "win-edit";
+if (U.r >= 300) return U.eye ? "win-view" : winSt();
 return U.r < 50 ? "explode" : U.r < 200 ? "flat" : "win-edit";
 }
 /* LOOKING (the eye, the cover as the visitor sees it): nothing is added there, so the + is off and its panel is put away (Walid, 8 Dec: "why am I able to tap plus when I'm in looking mode") */
@@ -531,7 +535,7 @@ function vfrac(x) { var p = vxs(), i = 0; if (p.length < 2) return 0; while (i <
 function vbarSync(force) {
 if (VDRAG && VDRAG.moved) return;
 var R = ANIMATING && VTO != null ? VTO : U.r, s = stNow();
-var f = U.homev ? VST.indexOf(s) : R >= 300 ? VST.indexOf(U.eye ? "win-view" : "win-edit") : fOfR(R);
+var f = U.homev ? VST.indexOf(s) : R >= 300 ? VST.indexOf(U.eye ? "win-view" : winSt()) : fOfR(R);
 /* WHILE THE MAP GLIDES THE FILL IS ALREADY ON ITS WAY (sent once); it is only placed again when the bar itself was redrawn or its buttons changed width */
 if (!ANIMATING || force) vdraw(f);
 var va = $("bd-of-vadd"), lk = looking() || toolView() !== "window"; if (va) { va.disabled = lk; va.classList.toggle("is-off", lk); if (lk) va.classList.remove("is-tlon"); }
@@ -544,7 +548,7 @@ var hd = $("bd-of-head"); if (hd) { hd.classList.toggle("is-fi", flatIso()); hd.
 function stGo(s, live) {
 var cur = stNow();
 /* HALF WAY BETWEEN TWO VIEWS (after a drag) IS NOT "THERE": glide to the stop even when it rounds to the current view */
-var R0 = { explode: 0, flat: 100, "win-edit": 300 }[s];
+var R0 = { explode: 0, flat: 100, "win-edit": 300, "win-rend": 300 }[s];
 if (s === cur && (R0 === undefined || U.r === R0)) return;
 if (s === "cover-view" || s === "cover-edit") {
 if (!U.homev) DO.homev();
@@ -554,11 +558,16 @@ return;
 }
 if (U.homev) { U.homev = false; U.homeEdit = false; heads(); var fr0 = $("bd-of-prev"); if (fr0) fr0.bdFor = ""; }
 /* WINDOW IS THE PAGE: the tools leave the site for the page it opens on */
-if (s === "win-view" || s === "win-edit") U.pop = false;
+if (s === "win-view" || s === "win-edit" || s === "win-rend") U.pop = false;
 /* THE EYE OPENS ON THE COVER (the page the site opens on), then follows what is tapped */
 if (s === "win-view") { var hp = homeId(); if (hp && page(hp) && hp !== U.p) pick(hp); if (U.r < 300) { if (live) setR(300); else animTo(300); } DO.eye(); return; }
-if (s === "win-edit" && U.eye) DO.pen();
-var r = { explode: 0, flat: 100, "win-edit": 300 }[s];
+if (s === "win-edit" || s === "win-rend") {
+var wz = s === "win-edit", was = wireOn();
+U.wire = wz; keepUI();
+if (U.eye) DO.pen();
+else if (was !== wz && U.r >= 300) { if (wz) { try { var ae = $("bd-of-prev").contentDocument.activeElement; if (ae && ae.blur) ae.blur(); } catch (err) {} } hook(); drawBar(); mark(); vbarSync(true); }
+}
+var r = { explode: 0, flat: 100, "win-edit": 300, "win-rend": 300 }[s];
 U.tab = U.tab === "site" ? "site" : "";
 if (live) setR(r); else animTo(r);
 }
@@ -1886,7 +1895,7 @@ if (!sp) {
 r.content += F("Product", chips(shp.products.map(function (x) { return chip("prod-use", e.id + "|" + x.id, esc(x.title || "Product")); }).join("") + chip("prod-new", e.id, PLUS + "new product", "is-main")));
 } else {
 var pdv = phone() ? "phone" : "desktop", pM = phone() ? "M" : "", pk = "shop." + sp.id + ".", pszs = E.shopSizes(sp), live = shopLive(sp.id);
-r.layout += F("Across · " + pdv, num("el." + e.id + ".cols" + pM, pp["cols" + pM], pM ? String(pp.cols == null ? "" : pp.cols) : "")) + F("Gap · " + pdv, num("el." + e.id + ".gutter" + pM, pp["gutter" + pM], pM ? String(pp.gutter == null ? "" : pp.gutter) : ""));
+r.layout += F("Across · " + pdv, num("el." + e.id + ".cols" + pM, pp["cols" + pM], pM ? String(pp.cols == null ? "" : pp.cols) : "", 6, 1)) + F("Gap · " + pdv, num("el." + e.id + ".gutter" + pM, pp["gutter" + pM], pM ? String(pp.gutter == null ? "" : pp.gutter) : ""));
 r.layout += F("Crop", seg("prop", "ratio=" + (pp.ratio || "auto"), [["ratio=auto", "As is"], ["ratio=1/1", "1 : 1"], ["ratio=5/4", "5 : 4"], ["ratio=4/3", "4 : 3"], ["ratio=3/4", "3 : 4"]]));
 r.content += F("Name", txt(pk + "title", sp.title || "", "Product name", true));
 r.content += F("Price · " + esc(shp.currency), txt(pk + "price", sp.price == null ? "" : sp.price, "0"));
@@ -2146,7 +2155,7 @@ var js = siteJS();
 doc = E.exportLayered(p, p.title + " — " + site().name);
 var body = E.layerDoc(p, "view");
 var back = "<script>try{var k=parent.__bdOfKeep;if(k){document.querySelectorAll(\".bd-ly-content, .bd-ly-pane\").forEach(function(x,i){if(k[i])x.scrollTop=k[i];});}}catch(e){}<\/script>";
-doc = doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + "\nhtml::after{display:none}\nhtml.bd-of-still *,html.bd-of-still *::before,html.bd-of-still *::after{transition:none !important;animation:none !important}\n.bd-of-can{cursor:pointer}\nhtml.bd-of-still .bd-flow{background-image:repeating-linear-gradient(to right,rgba(107,92,255,.45) 0,rgba(107,92,255,.45) 1px,rgba(107,92,255,.07) 1px,rgba(107,92,255,.07) calc(var(--bd-colw) - 1px),rgba(107,92,255,.45) calc(var(--bd-colw) - 1px),rgba(107,92,255,.45) var(--bd-colw),transparent var(--bd-colw),transparent calc(var(--bd-colw) + var(--bd-gap)))}\n[contenteditable]{cursor:text;-webkit-user-select:text;user-select:text;outline:none}\n</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n" + back + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
+doc = doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + "\nhtml::after{display:none}\nhtml.bd-of-still *,html.bd-of-still *::before,html.bd-of-still *::after{transition:none !important;animation:none !important}\n.bd-of-can{cursor:pointer}\nhtml.bd-of-still .bd-flow{background-image:repeating-linear-gradient(to right,rgba(107,92,255,.45) 0,rgba(107,92,255,.45) 1px,rgba(107,92,255,.07) 1px,rgba(107,92,255,.07) calc(var(--bd-colw) - 1px),rgba(107,92,255,.45) calc(var(--bd-colw) - 1px),rgba(107,92,255,.45) var(--bd-colw),transparent var(--bd-colw),transparent calc(var(--bd-colw) + var(--bd-gap)))}\nhtml.bd-of-wire .bd-flow > .bd-el{outline:1px solid rgba(107,92,255,.9);outline-offset:-1px;background:rgba(107,92,255,.1) !important;border-color:transparent !important;box-shadow:none !important;color:transparent !important;text-shadow:none !important;min-height:18px}\nhtml.bd-of-wire .bd-flow > .bd-el > *{visibility:hidden !important}\nhtml.bd-of-wire .bd-flow > .bd-el::before{content:attr(data-ofn);position:absolute;visibility:visible;margin:calc(5px * var(--of-ws,1)) 0 0 calc(22px * var(--of-ws,1));padding:0;font:500 calc(10px * var(--of-ws,1))/1 -apple-system,BlinkMacSystemFont,\"Helvetica Neue\",Arial,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap;color:rgb(107,92,255);background:none;border:0;width:auto;height:auto;pointer-events:none}\n[contenteditable]{cursor:text;-webkit-user-select:text;user-select:text;outline:none}\n</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n" + back + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
 return doc;
 }
 /* A CHANGE MADE IN WINDOW PATCHES THE PAGE THAT IS UP (Walid, 3 Dec: "this is unusable"): the page used to be loaded again from nothing after every change (every picture, the fonts, the site's script). Now the new drawing is compared with the last one; when only its styles, attributes or words differ, just those are written into the page that is already there. Anything else (a block added, moved or removed, an undo, another page or device) still loads the page again */
@@ -2412,7 +2421,7 @@ var b = $("bd-of-ftb");
 if (!b) return;
 var e = elOf(U.el), fr = $("bd-of-prev"), fd = null;
 var off = function () { if (!b.hidden) b.hidden = true; };
-if (mode() !== "window" || !U.pen || U.homev || !e || (e.type !== "text" && e.type !== "quote") || U.linking || (DRAG && DRAG.type === "blk")) return off();
+if (mode() !== "window" || !U.pen || wireOn() || U.homev || !e || (e.type !== "text" && e.type !== "quote") || U.linking || (DRAG && DRAG.type === "blk")) return off();
 try { fd = fr.contentDocument; } catch (err) {}
 var n = fd && fd.querySelector(".bd-e-" + e.id);
 if (!n) return off();
@@ -2439,9 +2448,21 @@ b.style.top = Math.max(6, top).toFixed(1) + "px";
 setInterval(function () { if (!ANIMATING) ftbDraw(); }, 200);
 /* A CELL'S TEXT (a list cell, a fold-out item): CLEANED LIKE A TEXT BLOCK, WITHOUT THE PARAGRAPH AROUND IT */
 function cellHTML(h) { var c = E.cleanHTML ? E.cleanHTML(h) : h; var m = /^<p>([\s\S]*)<\/p>$/.exec(c); return m && m[1].indexOf("<p>") < 0 ? m[1] : c; }
+/* THE FRAME FOLLOWS THE STOP: a page that was drawn for another stop (wireframes, the pen, the eye) is hooked again, so its frames and its typing match the bar */
+function wireKey() { return U.homev ? "h" : !U.pen ? "e" : wireOn() ? "w" : "r"; }
+function wireSync() {
+if (ANIMATING || mode() !== "window") return;
+var fr = $("bd-of-prev"), fd = null;
+try { fd = fr && fr.contentDocument; } catch (err) {}
+if (!fd || !fd.getElementById("bd-ly") || !page(U.p) || fr.bdHooked !== U.p || fd.bdWire === wireKey()) return;
+hook(); mark();
+}
+setInterval(wireSync, 300);
 function editable(n, e, item, write) {
 if (!U.pen || U.homev) return;
-if (n.bdEd) return;
+/* A WIREFRAME IS NOT TYPED IN: a tap picks the block */
+if (wireOn()) { n.removeAttribute("contenteditable"); n.classList.add("bd-of-can"); return; }
+if (n.bdEd) { n.setAttribute("contenteditable", "true"); return; }
 n.bdEd = true;
 n.setAttribute("contenteditable", "true");
 n.addEventListener("focus", function () { if (U.el !== e.id || U.item !== item()) { U.el = e.id; U.item = item(); U.confirm = ""; U.linking = false; drawBar(); mark(); } });
@@ -2456,12 +2477,17 @@ fr.bdHooked = p.id;
 /* THE PAGE MEASURES ITS PINNED STRIP AS IT LOADS; MEASURED BEFORE ITS FONT HAS COME, THE STRIP STAYED A FEW PX SHORT. ONCE THE FONTS ARE IN, IT MEASURES AGAIN */
 try { fd.fonts.ready.then(function () { try { fd.defaultView.dispatchEvent(new Event("resize")); } catch (err) {} }); } catch (err) {}
 fd.documentElement.classList.toggle("bd-of-still", !!U.pen && !U.homev);
+fd.documentElement.classList.toggle("bd-of-wire", !!U.pen && !U.homev && wireOn());
+fd.bdWire = wireKey();
+/* THE FRAME IS DRAWN SMALLER THAN IT IS: a label is written larger by as much, so it reads the same on every device */
+try { fd.documentElement.style.setProperty("--of-ws", String(Math.max(1, Math.min(4, (fr.offsetWidth || 1) / (fr.getBoundingClientRect().width || 1))).toFixed(3))); } catch (err) {}
 var mine = {};
 p.els.forEach(function (e) {
 var n = fd.querySelector(".bd-e-" + e.id);
 if (!n) return;
 mine[e.id] = n;
 n.setAttribute("data-of", e.id);
+n.setAttribute("data-ofn", WIRE_NAME[e.type] || e.type);
 var none = function () { return -1; };
 if (e.type === "text" || e.type === "quote") editable(n, e, none, function (h) { e.props.html = E.cleanHTML ? E.cleanHTML(h) : h; });
 else if (e.type === "list") {
@@ -2484,7 +2510,7 @@ if (U.el === e.id) n.open = true;
 } else n.classList.add("bd-of-can");
 });
 /* EVERY OTHER PAGE SHOWING IN THE WINDOW: ITS BLOCKS ARE MARKED TOO, SO THEY GET A FRAME AND A TAP ON ONE OPENS THAT PAGE ON THAT BLOCK */
-P().order.forEach(function (oid) { var q = page(oid); if (!q || q.id === p.id) return; (q.els || []).forEach(function (e) { var n = fd.querySelector(".bd-e-" + e.id); if (n) { n.setAttribute("data-ofp", q.id + ":" + e.id); n.classList.add("bd-of-can"); } }); });
+P().order.forEach(function (oid) { var q = page(oid); if (!q || q.id === p.id) return; (q.els || []).forEach(function (e) { var n = fd.querySelector(".bd-e-" + e.id); if (n) { n.setAttribute("data-ofp", q.id + ":" + e.id); n.setAttribute("data-ofn", WIRE_NAME[e.type] || e.type); n.classList.add("bd-of-can"); } }); });
 /* ONE CLICK LISTENER PER FRAME: WITH REAL PAGES ON THE SAME FRAME CARRIES ON TO OTHER PAGES AND IS HOOKED AGAIN FOR EACH */
 if (!fd.bdClick) fd.defaultView.addEventListener("click", function (ev) {
 var t = ev.target, blk = t.closest ? t.closest("[data-of]") : null, a = t.closest ? t.closest("a[href]") : null;
@@ -2767,7 +2793,7 @@ var DO = {
 /* REFRESH: what is not saved yet is saved first, then the page loads again (the newest office, the dot in its new colour) */
 reload: function () { try { if (E && E.saveNow) E.saveNow(); } catch (err) {} location.reload(); },
 key: function () { var v = ($("bd-of-key").value || "").trim(); if (!v) return; try { localStorage.setItem(KEY, v); } catch (err) {} location.reload(); },
-"switch": function () { U.set = ""; if (mode() !== "window" || U.eye) { U.pop = true; U.el = ""; if (U.eye) DO.pen(); stGo("win-edit"); U.pop = true; heads(); return draw(); } U.pop = !U.pop; draw(); },
+"switch": function () { U.set = ""; if (mode() !== "window" || U.eye) { U.pop = true; U.el = ""; if (U.eye) DO.pen(); stGo(winSt()); U.pop = true; heads(); return draw(); } U.pop = !U.pop; draw(); },
 /* A SET'S ROW: its tools are the set's own (name, In | Out, its cards, the look all its cards follow) */
 set: function (v) { var c = setCards(v); if (!c.length) return; U.set = v; U.pop = false; U.p = ""; U.el = ""; U.tab = ""; U.confirm = ""; U.k = c[0].id; U.sk = true; say(""); draw(); },
 setcard: function (v) { pick(v); draw(); },
@@ -2792,7 +2818,7 @@ wel: function (v) { var a = v.split("|"); if (a[0] !== U.p || skOn()) pick(a[0])
 "sites": function () { U.sites = !U.sites; drawList(); },
 "site-go": function (v) { if (E.REPO && E.REPO.repo === v) { U.pop = false; return draw(); } try { E.saveNow && E.saveNow(); localStorage.setItem(SITE, v); } catch (err) {} location.reload(); },
 homev: function () { U.homev = !U.homev; U.homeEdit = false; U.confirm = ""; keepUI(); heads(); if (mode() === "window") { var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); } else animTo(300); },
-st: function (v) { var cur = stNow(); if (v === cur && v === "cover-edit") v = "cover-view"; else if (v === cur && v === "win-view") v = "win-edit"; stGo(v); heads(); /* v193: Explode no longer opens the site's tools (it has no tools); Window with the site chosen does */ },
+st: function (v) { var cur = stNow(); if (v === cur && v === "cover-edit") v = "cover-view"; else if (v === cur && v === "win-view") v = winSt(); stGo(v); heads(); /* v193: Explode no longer opens the site's tools (it has no tools); Window with the site chosen does */ },
 "home-edit": function () { U.homeEdit = true; heads(); },
 "home-no": function () { U.homeEdit = false; heads(); var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); },
 pin: function (v) {
@@ -2897,7 +2923,7 @@ if (host && placeSide(np.id, host, sd)) { if (phone()) host.mainM = stay; else {
 else { paperAll(); orderTop(sheetOf(np.id)); E.changed(); pick(np.id); say("New card, on top"); }
 draw();
 /* A NEW PAGE OPENS IN WINDOW, PEN ON: it is empty, so the first thing to do is write on it */
-if (stNow() !== "win-edit") { stGo("win-edit"); heads(); }
+if (stNow() !== winSt()) { stGo(winSt()); heads(); }
 },
 "add-sheet": function () {
 var last = P().order[P().order.length - 1];
@@ -3128,7 +3154,7 @@ f.classList.toggle("is-open", on); el.setAttribute("aria-expanded", on); var fi 
 "add-pick": function (v) {
 U.placing = U.placing === v || !v ? "" : v;
 U.el = "";
-if (U.placing && (mode() !== "window" || !U.pen || U.homev)) { U.homev = false; U.pen = true; U.eye = false; keepUI(); stGo("win-edit"); heads(); }
+if (U.placing && (mode() !== "window" || !U.pen || U.homev)) { U.homev = false; U.pen = true; U.eye = false; keepUI(); stGo(winSt()); heads(); }
 drawBar();
 if (U.placing) say("Tap a blue line on the page");
 },
@@ -3508,6 +3534,7 @@ if (d.kind === "bw") {
 var dc = Math.round(dx / d.step), x = d.x0, w = d.w0;
 if (d.side === "r") w = Math.max(1, Math.min(d.n - d.x0, d.w0 + dc));
 else { x = Math.max(0, Math.min(d.x0 + d.w0 - 1, d.x0 + dc)); w = d.w0 - (x - d.x0); }
+if (d.lk === x + ":" + w) return; d.lk = x + ":" + w;
 e.own[ph ? "xm" : "x"] = x;
 e.own[ph ? "wm" : "w"] = w;
 say((WIRE_NAME[e.type] || "Block") + " · " + w + " of " + d.n + " columns" + (x ? ", " + x + " in" : ""));
@@ -3516,6 +3543,7 @@ else { d.r.x = d.r0.x + (x - d.x0) * d.step; d.r.w = d.r0.w + (w - d.w0) * d.ste
 } else if (d.kind === "bh") {
 /* THE COMPONENT GRID IS 12 BY 12 (paper artifact): a block's height lands on twelfths of the window */
 var tw = V().h / 12, hh = Math.max(1, Math.round((d.h0 + dy) / tw)) * tw; hh = Math.round(hh * 10) / 10;
+if (d.lk === "h" + hh) return; d.lk = "h" + hh;
 e.own[ph ? "hm" : "h"] = hh;
 say((WIRE_NAME[e.type] || "Block") + " · " + Math.round(hh / tw) + " of 12 rows high");
 if (d.node) { d.node.style.height = hh + "px"; if (e.type === "embed") d.node.style.aspectRatio = "auto"; var im = d.node.querySelector("img"); if (im) { d.node.style.display = "flex"; d.node.style.flexDirection = "column"; im.style.flex = "1"; im.style.minHeight = "0"; im.style.height = "100%"; im.style.objectFit = e.props && e.props.fit === "cover" ? "cover" : "contain"; } }
@@ -3525,14 +3553,14 @@ if (d.win) winHandles(); else drawMap();
 }
 /* WHERE A BLOCK DRAGGED IN WINDOW WOULD GO: the block under the finger (before / after it), else its column, else its page */
 /* WHERE A DRAGGED BLOCK LANDS ON THE GRID (v210, Walid: "drag content between grid columns and rows"): the finger's column is the block's column (tg.x); let go over the middle of another block, in columns that block leaves free, it shares that block's row (tg.row "l" / "r"), made narrower when it would not fit; over its top or bottom quarter it takes a row of its own above or below */
-function gridDrop(tg, node, x, y, id, fd) {
+function gridDrop(tg, node, x, y, id, fd, dxf) {
 var a = elAny(id), ra = elAny(tg.ref), fl = node.parentNode;
 if (!a || !ra || !fl || !/(^|\s)bd-flow(\s|$)/.test(fl.className || "")) return tg;
 var ph = phone(), n = gridCols(), fb = fl.getBoundingClientRect(), gap = parseFloat(fd.defaultView.getComputedStyle(fl).getPropertyValue("--bd-gap")) || 0, step = (fb.width + gap) / n;
 var me = E.effPlace(a.e, ph), it = E.effPlace(ra.e, ph), col = Math.max(0, Math.min(n - 1, Math.floor((x - fb.left) / step)));
 tg.flow = fb; tg.step = step; tg.gap = gap; tg.n = n;
 tg.w = me.w;
-tg.x = Math.max(0, Math.min(n - me.w, col - Math.floor((me.w - 1) / 2)));
+tg.x = Math.max(0, Math.min(n - me.w, dxf != null ? me.x + Math.round(dxf / step) : col - Math.floor((me.w - 1) / 2)));
 var r = tg.rect, mid = y > r.top + r.height * 0.25 && y < r.bottom - r.height * 0.25;
 if (!mid || (ra.e.own && ra.e.own.pos === "fix")) return tg;
 var freeL = it.x, freeR = n - (it.x + it.w);
@@ -3541,23 +3569,25 @@ else if (col < it.x && freeL > 0) { tg.row = "l"; tg.w = Math.min(me.w, freeL); 
 return tg;
 }
 /* LET GO OVER ITSELF: THE BLOCK KEEPS ITS ROW AND MOVES TO THE FINGER'S COLUMN */
-function gridSelf(node, x, id, fd) {
+function gridSelf(node, x, id, fd, dxf) {
 var a = elAny(id), fl = node.parentNode;
 if (!a || !fl || !/(^|\s)bd-flow(\s|$)/.test(fl.className || "")) return null;
 var n = gridCols(), fb = fl.getBoundingClientRect(), gap = parseFloat(fd.defaultView.getComputedStyle(fl).getPropertyValue("--bd-gap")) || 0, step = (fb.width + gap) / n, me = E.effPlace(a.e, phone());
 var col = Math.max(0, Math.min(n - 1, Math.floor((x - fb.left) / step)));
-return { p: a.p.id, self: true, row: "s", rect: node.getBoundingClientRect(), flow: fb, step: step, gap: gap, n: n, w: me.w, x: Math.max(0, Math.min(n - me.w, col - Math.floor((me.w - 1) / 2))) };
+/* SIDEWAYS IS BY AS MANY COLUMNS AS THE FINGER WENT (v211, Walid: "why can't I move the component horizontally between columns"): the block steps a column for every column of travel, from where it stood; it was set under the finger's column, so a short pull did nothing */
+var sx = dxf != null ? me.x + Math.round(dxf / step) : col - Math.floor((me.w - 1) / 2);
+return { p: a.p.id, self: true, row: "s", rect: node.getBoundingClientRect(), flow: fb, step: step, gap: gap, n: n, w: me.w, x: Math.max(0, Math.min(n - me.w, sx)) };
 }
-function frameTarget(ev, id) {
+function frameTarget(ev, id, d) {
 var fr = $("bd-of-prev"), fd = null;
 try { fd = fr.contentDocument; } catch (err) {}
 if (!fd) return null;
 var b = fr.getBoundingClientRect(), s = b.width / (fr.offsetWidth || 1);
-var x = (ev.clientX - b.left) / s, y = (ev.clientY - b.top) / s, n = fd.elementFromPoint(x, y);
+var x = (ev.clientX - b.left) / s, y = (ev.clientY - b.top) / s, n = fd.elementFromPoint(x, y), dxf = d && d.x != null ? (ev.clientX - d.x) / s : null;
 for (var c = n; c && c !== fd.body; c = c.parentNode) {
 var m = /(?:^|\s)bd-e-(\w+)/.exec(c.className && c.className.baseVal == null ? c.className : "");
-if (m && m[1] !== id) { var a = elAny(m[1]); if (a) { var r = c.getBoundingClientRect(); return gridDrop({ p: a.p.id, ref: m[1], after: y > r.top + r.height / 2, rect: r }, c, x, y, id, fd); } }
-if (m && m[1] === id) return gridSelf(c, x, id, fd);
+if (m && m[1] !== id) { var a = elAny(m[1]); if (a) { var r = c.getBoundingClientRect(); return gridDrop({ p: a.p.id, ref: m[1], after: y > r.top + r.height / 2, rect: r }, c, x, y, id, fd, dxf); } }
+if (m && m[1] === id) return gridSelf(c, x, id, fd, dxf);
 }
 /* OVER THE EMPTY COLUMNS OF A ROW (v210): THE BLOCK WHOSE ROW THE FINGER IS IN COUNTS AS THE ONE UNDER IT; BETWEEN ROWS, THE NEAREST BLOCK */
 var gfl = n && n.closest ? (/(^|\s)bd-flow(\s|$)/.test(n.className && n.className.baseVal == null ? n.className : "") ? n : n.closest(".bd-flow") || (n.querySelector ? n.querySelector(".bd-flow") : null)) : null;
@@ -3569,9 +3599,9 @@ if (!km || fd.defaultView.getComputedStyle(k).position === "fixed") return;
 var kr = k.getBoundingClientRect(), dd = y < kr.top ? kr.top - y : y > kr.bottom ? y - kr.bottom : 0;
 if (dd < bd) { bd = dd; best = { n: k, id: km[1], r: kr }; }
 });
-if (best && best.id === id && bd === 0) return gridSelf(best.n, x, id, fd);
-if (best && best.id !== id) { var ba = elAny(best.id); if (ba) return gridDrop({ p: ba.p.id, ref: best.id, after: y > best.r.top + best.r.height / 2, rect: best.r }, best.n, x, y, id, fd); }
-if (best && best.id === id) return gridSelf(best.n, x, id, fd);
+if (best && best.id === id && bd === 0) return gridSelf(best.n, x, id, fd, dxf);
+if (best && best.id !== id) { var ba = elAny(best.id); if (ba) return gridDrop({ p: ba.p.id, ref: best.id, after: y > best.r.top + best.r.height / 2, rect: best.r }, best.n, x, y, id, fd, dxf); }
+if (best && best.id === id) return gridSelf(best.n, x, id, fd, dxf);
 }
 var col = n && n.closest(".bd-col[data-col]"), host = n && (n.closest(".bd-ly-pane[data-page]") || n.closest(".bd-ly-art[data-id]"));
 var pid = host ? host.getAttribute("data-page") || host.getAttribute("data-id") : "";
@@ -3621,7 +3651,16 @@ return { pg: el.closest(".bd-of-list [data-pg]"), row: el.closest(".bd-of-list [
 }
 /* A PAGE DROPPED ON A PAGE ROW OF A SHEET joins that sheet: above the row = before that page, below = after it, along the way the sheet's pages lie (Rotate turns that way) */
 function rowSide(ev, k, n) { var r = n.getBoundingClientRect(), first = ev.clientY < r.top + r.height / 2, x = (k.pages || []).length < 2 || E.sheetAx(k, phone()) === "x"; return x ? (first ? "l" : "r") : (first ? "t" : "b"); }
-document.addEventListener("pointermove", dragMove);
+/* A BLOCK'S DRAG IS WORKED OUT ONCE A FRAME (v211, Walid: "how damn laggy and unusable the dragging and resizing is"): an iPad sends many moves a frame and each one measured the page again; now only the last one before the screen is drawn counts, and a size is written only when it lands on another column or row */
+var DRAGEV = null, DRAGRAF = 0;
+function dragFlush() { DRAGRAF = 0; var e2 = DRAGEV; DRAGEV = null; if (e2 && DRAG && DRAG.type === "blk") dragMove(e2); }
+document.addEventListener("pointermove", function (ev) {
+if (!DRAG) return;
+if (DRAG.type !== "blk") return dragMove(ev);
+ev.preventDefault();
+DRAGEV = ev;
+if (!DRAGRAF) DRAGRAF = requestAnimationFrame(dragFlush);
+});
 function dragMove(ev) {
 if (!DRAG) return;
 if (DRAG.type === "blk") { var fb = $("bd-of-ftb"); if (fb) fb.hidden = true; }
@@ -3634,11 +3673,13 @@ DRAG.ghost.style.top = ev.clientY + "px";
 document.querySelectorAll(".is-drop, .is-drop-a, .is-drop-b2").forEach(function (n) { n.classList.remove("is-drop", "is-drop-a", "is-drop-b2"); });
 var dl = $("bd-of-dropl");
 if (DRAG.win) {
-var ft = frameTarget(ev, DRAG.id), fr = $("bd-of-prev"), sc = fr.getBoundingClientRect().width / (fr.offsetWidth || 1);
+var ft = frameTarget(ev, DRAG.id, DRAG), fr = $("bd-of-prev"), sc = fr.getBoundingClientRect().width / (fr.offsetWidth || 1);
 if (!dl) { dl = document.createElement("div"); dl.id = "bd-of-dropl"; dl.className = "bd-of-dropl"; $("bd-of-win").appendChild(dl); }
 if (ft && ft.flow && ft.x != null) { var gr = ft.rect, gl = ft.flow.left + ft.x * ft.step, gw = ft.w * ft.step - ft.gap; dl.style.cssText = ft.row ? "left:" + (gl * sc).toFixed(1) + "px;top:" + (gr.top * sc).toFixed(1) + "px;width:" + (gw * sc).toFixed(1) + "px;height:" + (gr.height * sc).toFixed(1) + "px;opacity:.35" : "left:" + (gl * sc).toFixed(1) + "px;top:" + ((ft.after ? gr.bottom : gr.top) * sc - 1.5).toFixed(1) + "px;width:" + (gw * sc).toFixed(1) + "px;height:3px"; }
 else if (ft) { var rr = ft.rect, yy = ft.ref ? (ft.after ? rr.bottom : rr.top) : rr.top; dl.style.cssText = ft.ref ? "left:" + (rr.left * sc).toFixed(1) + "px;top:" + (yy * sc - 1.5).toFixed(1) + "px;width:" + (rr.width * sc).toFixed(1) + "px;height:3px" : "left:" + (rr.left * sc).toFixed(1) + "px;top:" + (rr.top * sc).toFixed(1) + "px;width:" + (rr.width * sc).toFixed(1) + "px;height:" + (rr.height * sc).toFixed(1) + "px;opacity:.35"; }
 else dl.style.cssText = "display:none";
+/* OVER ITS OWN ROW THE BLOCK ITSELF STEPS WITH THE FINGER */
+if (DRAG.node) { if (ft && ft.self) { if (DRAG.lx !== ft.x) { DRAG.lx = ft.x; DRAG.live = true; DRAG.node.style.setProperty("--x", ft.x); winHandles(); } } else if (DRAG.live) { DRAG.live = false; DRAG.lx = null; DRAG.node.style.removeProperty("--x"); winHandles(); } }
 } else { var wt0 = wireTarget(ev, DRAG.id); if (wt0) wt0.n.classList.add(wt0.ref ? (wt0.after ? "is-drop-a" : "is-drop-b2") : "is-drop"); }
 ev.preventDefault();
 return;
@@ -3785,6 +3826,7 @@ return true;
 }
 function endDrag(ev) {
 if (!DRAG) return;
+if (DRAGEV) { if (DRAGRAF) cancelAnimationFrame(DRAGRAF); dragFlush(); }
 var d = DRAG;
 DRAG = null;
 if (d.type === "h" && d.slide != null) { var sk9 = d.k, sv9 = d.slide; setTimeout(function () { change(function () { E.layWrite(kIndex(sk9), phone(), { star: sv9 }); var hs = hangOf(sk9); if (phone()) sk9.edgeM = hs; else sk9.edge = hs; }); say(nameOf(page(sk9.pages[E.layStar(sk9, phone())])) + " is on the screen"); }, 0); }
@@ -3796,7 +3838,8 @@ EAT = true;
 setTimeout(function () { EAT = false; }, 0);
 if (d.kind === "bmove") {
 if (!d.moved) return;
-var tg = d.win ? frameTarget(ev, d.id) : wireTarget(ev, d.id);
+if (d.node && d.live) { d.node.style.removeProperty("--x"); d.live = false; }
+var tg = d.win ? frameTarget(ev, d.id, d) : wireTarget(ev, d.id);
 if (tg && tg.self) { var sa = elAny(d.id); if (sa) { E.snap(); sa.e.own = sa.e.own || {}; sa.e.own[phone() ? "xm" : "x"] = tg.x; E.changed(); say((WIRE_NAME[sa.e.type] || "Block") + " · " + tg.w + " of " + tg.n + " columns" + (tg.x ? ", " + tg.x + " in" : "")); } }
 else if (tg && moveBlock(d.id, d.pid, tg)) { if (tg.p !== U.p) pick(tg.p); U.el = d.id; var ma = elAny(d.id); say((ma ? WIRE_NAME[ma.e.type] || "Block" : "Block") + " moved" + (tg.p !== d.pid ? " to " + nameOf(page(tg.p)) : "")); }
 } else if (!d.first) E.changed();
