@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FF6D00";
+var OF_BUILD = "#AA00FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -605,7 +605,7 @@ document.addEventListener("pointercancel", vend);
 function actsHTML() {
 /* ASKING TO DISCARD: ONLY THE QUESTION'S TWO ANSWERS SHOW, SO PUBLISH (ALSO RED) NEVER SITS BESIDE IT */
 var st = '<span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + "</span>";
-return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button>' + /* THE SWITCH GOES ROUND THE SITES: ONE BUTTON, THE NEXT SITE IN BD_SITES (three sites since Awra) */ (function (L, c) { var i = L.map(function (x) { return x.repo; }).indexOf(c); return L.length > 1 ? [L[(i + 1) % L.length]] : []; })(window.BD_SITES || [], curSite().repo).map(function (x) { return '<button class="bd-of-chip is-quiet bd-of-swbtn" data-do="site-go" data-v="' + esc(x.repo) + '" aria-label="Switch to ' + esc(x.name) + '">' + MS("swap_horiz") + "<span>" + esc(x.name) + "</span></button>"; }).join("") + '<button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard-yes" data-hold="discard changes"' + (draft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (draft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
+return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button><button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard-yes" data-hold="discard changes"' + (draft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (draft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
 }
 /* A VIEW BUTTON THAT CHANGES WIDTH (its name shown when chosen, an icon font arriving) is measured again */
 var VRO = window.ResizeObserver ? new ResizeObserver(function () { if (VDRAG && VDRAG.moved) return; vforget(); vbarSync(true); }) : null;
@@ -681,7 +681,9 @@ function TRX(v, nm) { return '<button class="bd-of-trx" data-do="row-del" data-v
 function TRW(v) { return '<button class="bd-of-trw" data-do="row-dis" data-v="' + v + '" data-hold="dissolve">Dissolve</button>'; }
 function listHTML() {
 /* ONE ROW EACH: the site; a sheet (its grip moves it in the order) with its pages under it on a tree line, in the order they lie; a blog's Posts hang from the blog page; a library says how many books it holds; a card is a row of its own. The eye hides one on the map */
-var cur = curSite(), h = '<button class="bd-of-trr is-site' + (U.pop ? " is-on" : "") + '" data-do="switch" aria-pressed="' + !!U.pop + '" title="' + esc(cur.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(cur.name) + "</span></button>";
+var cur = curSite(), others = (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; }), h = '<div class="bd-of-trr is-site' + (U.pop ? " is-on" : "") + '" data-do="switch" role="button" tabindex="0" aria-pressed="' + !!U.pop + '" title="' + esc(cur.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(cur.name) + "</span>" + (others.length ? '<button class="bd-of-eyeb bd-of-sitearr' + (U.sites ? " is-open" : "") + '" data-do="sites" aria-expanded="' + !!U.sites + '" aria-label="Other sites" title="Other sites"><bd-icon class="bd-of-ic is-bd" name="chevron-down" aria-hidden="true"></bd-icon></button>' : "") + "</div>";
+/* THE SITE SWITCH LIVES IN THE SITE TAB (Walid, 11 Dec): the arrow at its end lists the other sites under it; a tap on one opens it. Nothing at the foot */
+if (U.sites) h += others.map(function (x) { return '<button class="bd-of-trr is-site is-other" data-do="site-go" data-v="' + esc(x.repo) + '" title="' + esc(x.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(x.name) + "</span></button>"; }).join("");
 /* THE POSTS OPEN IN THE TREE (Walid's note 98, 10 Dec: "if I tap posts show all posts in the tree under Commentary, same all blogs"): while a blog's posts are open, or one of its posts is chosen, every post is a row under the blog's row; a tap chooses it */
 var postRows = function (bid, oc) { var cq = page(U.p); if (!(U.tab === "posts" && U.blog === bid) && !(cq && cq.parent === bid)) return ""; var L = posts(bid); return L.map(function (q, i) { return '<button class="bd-of-trr is-posts is-post' + (oc ? " is-ofcard" : "") + (U.p === q.id && U.tab !== "posts" && !U.pop ? " is-on" : "") + '" data-do="page" data-v="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(q.h1 || q.title || "Untitled") + "</span></button>"; }).join("") + '<button class="bd-of-trr is-posts is-post is-addpost is-last' + (oc ? " is-ofcard" : "") + '" data-do="add-post" data-v="' + bid + '"><i class="bd-of-trd"></i><span>+ Post</span></button>'; };
 var pageRow = function (q, k, last) {
@@ -2727,6 +2729,7 @@ if (a[0] === "books") return DO.books(id);
 U.el = ""; U.tab = ""; U.pop = false; U.set = ""; pick(id); say(""); draw(); },
 "blk-back": function () { U.el = ""; U.item = -1; U.confirm = ""; U.linking = false; drawBar(); mark(); },
 wel: function (v) { var a = v.split("|"); if (a[0] !== U.p || skOn()) pick(a[0]); U.pop = false; U.tab = ""; U.el = a[1]; U.item = -1; U.confirm = ""; U.linking = false; draw(); },
+"sites": function () { U.sites = !U.sites; drawList(); },
 "site-go": function (v) { if (E.REPO && E.REPO.repo === v) { U.pop = false; return draw(); } try { E.saveNow && E.saveNow(); localStorage.setItem(SITE, v); } catch (err) {} location.reload(); },
 homev: function () { U.homev = !U.homev; U.homeEdit = false; U.confirm = ""; keepUI(); heads(); if (mode() === "window") { var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); } else animTo(300); },
 st: function (v) { var cur = stNow(); if (v === cur && v === "cover-edit") v = "cover-view"; else if (v === cur && v === "win-view") v = "win-edit"; stGo(v); heads(); /* v193: Explode no longer opens the site's tools (it has no tools); Window with the site chosen does */ },

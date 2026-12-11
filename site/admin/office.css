@@ -5723,22 +5723,6 @@ color: var(--of-st);
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-meter + .bd-of-ends {
 margin-top: 8px;
 }
-html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts .bd-of-btns > .bd-of-swbtn {
-display: inline-flex;
-align-items: center;
-justify-content: center;
-gap: 6px;
-flex: 1 1 0;
-min-width: 0;
-padding: 0 10px;
-}
-html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools > .bd-of-acts .bd-of-btns > .bd-of-swbtn > span:last-child {
-min-width: 0;
-line-height: 16px;
-overflow: hidden;
-white-space: nowrap;
-text-overflow: ellipsis;
-}
 /* DARK (Walid, 4 Dec: "dark mode the office, and in light mode make the tool bar blue not black"). The office follows the device: light by day, dark when the device is dark. Only tokens change. --of-k is the ink as three numbers and --of-w the paper, for every wash and hairline written as rgba(). The tools sticker is blue on the light office and black on the dark one */
 /* THE OFFICE IS ALWAYS DARK (Walid, 7 Dec): these tokens no longer wait for prefers-color-scheme */
 @media all {
@@ -6169,14 +6153,6 @@ border-bottom-color: var(--of-line);
 pointer-events: auto;
 }
 /* THE SITE SWITCH ON A PHONE: the icon alone, beside redo */
-html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools.bd-of-tools > .bd-of-acts > .bd-of-btns > .bd-of-swbtn {
-flex: 0 0 40px;
-width: 40px;
-padding: 0;
-}
-html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools.bd-of-tools > .bd-of-acts > .bd-of-btns > .bd-of-swbtn > span:last-child {
-display: none;
-}
 /* NO GROUND BEHIND THE TOOLS (Walid, 4 Dec: "why would we have cut-outs in the panel edges if it is not see-through through them"): the raised tools are only their cards; the office shows through every dent and round every corner */
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools {
 background: none;
@@ -8085,3 +8061,23 @@ min-width: 2em;
 :is(#bd-of-tools, #bd-of-side) .bd-of-src.is-back { display: none; }
 :is(#bd-of-tools, #bd-of-side) .bd-of-amm > b { pointer-events: auto; cursor: pointer; }
 :is(#bd-of-tools, #bd-of-side) .bd-of-amt.is-fol .bd-of-amm > b { cursor: default; }
+
+/* THE SITES UNDER THE SITE TAB (v206, Walid, 11 Dec: "make the website switcher into the site tab on top, an arrow at the end, the sites listed under it; remove the switcher from the bottom") */
+html body .bd-of-app .bd-of-trr.is-site {
+cursor: pointer;
+}
+html body .bd-of-app .bd-of-tr .bd-of-sitearr {
+margin-left: auto;
+color: #f4f2ec;
+transition: transform 0.2s ease;
+}
+html body .bd-of-app .bd-of-tr .bd-of-sitearr.is-open {
+transform: rotate(180deg);
+}
+html body .bd-of-app .bd-of-trr.is-site.is-other {
+margin-left: 26px;
+color: #a9a9b0;
+}
+html body .bd-of-app .bd-of-trr.is-site.is-other .bd-of-trd {
+background: #6d6d73;
+}
