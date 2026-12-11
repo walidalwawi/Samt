@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#D50000";
+var OF_BUILD = "#00C853";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1003,12 +1003,24 @@ if (!e) return false;
 var ref = tg.ref ? dst.els.filter(function (x) { return x.id === tg.ref; })[0] : null;
 if (ref === e) return false;
 E.snap();
-src.els.splice(src.els.indexOf(e), 1);
+var li = src.els.indexOf(e), fol = src.els[li + 1];
+if (tg.x != null && fol && fol.own && fol.own.beside && !(e.own && e.own.beside)) delete fol.own.beside;
+src.els.splice(li, 1);
 var n = E.nCols(dst), col = ref ? E.colOf(ref, dst) : tg.col || 1;
 var at;
 if (ref) at = dst.els.indexOf(ref) + (tg.after ? 1 : 0);
 else { at = dst.els.length; while (at > 0 && dst.els[at - 1].type === "pager") at--; if (n > 1) { var last = -1; dst.els.forEach(function (x, i) { if (x.type !== "pager" && E.colOf(x, dst) === col) last = i; }); if (last > -1) at = last + 1; } }
 if (n > 1) e.col = Math.min(col, n); else delete e.col;
+/* THE BLOCK THAT SHARED ITS ROW WITH THE ONE LEAVING LEADS THAT ROW NOW */
+if (tg.x != null) {
+var ph = phone();
+e.own = e.own || {};
+if (tg.row === "l") { at = dst.els.indexOf(ref); var was = !!(ref.own && ref.own.beside); ref.own = ref.own || {}; ref.own.beside = true; if (was) e.own.beside = true; else delete e.own.beside; }
+else if (tg.row === "r") { at = dst.els.indexOf(ref) + 1; e.own.beside = true; }
+else delete e.own.beside;
+e.own[ph ? "xm" : "x"] = tg.x;
+e.own[ph ? "wm" : "w"] = tg.w;
+}
 dst.els.splice(at, 0, e);
 E.changed();
 return true;
@@ -1889,10 +1901,8 @@ r.details += F("This block", chips(chip("prod-swap", e.id, "Show another product
 }
 } else if (t === "closebtn") {
 r.content += F("Word", txt("el." + e.id + ".label", pp.label || "", "Close"));
-r.layout += F("Side", seg("prop", "align=" + (pp.align || "left"), [["align=left", "Left"], ["align=right", "Right"]]));
 } else if (t === "cartbtn") {
 r.content += F("Word", txt("el." + e.id + ".label", pp.label || "", "Cart"));
-r.layout += F("Place", seg("prop", "fix=" + (pp.fix || ""), [["fix=", "In the page"], ["fix=tl", "Top left"], ["fix=tr", "Top right"]]));
 if (E.shopCartSlug() == null) r.content += '<div class="bd-of-hint">It opens the page that holds the Cart. Add a Cart to a page or a card first.</div>';
 } else if (t === "cart") {
 var shc = E.shopOf();
@@ -1950,6 +1960,10 @@ if (t === "image" && p.parent && (pp.assetId || pp.file)) {
 var card = !(p.cover && (p.cover.assetId || p.cover.file)) && E.postCover && E.postCover(p) === pp;
 r.behave += F("Post card", card ? '<span class="bd-of-tag is-ink">★ Card image</span>' : chip("thumb", e.id, "☆ Use on the card"));
 }
+/* EVERY BLOCK HAS A POSITION (v210, Walid: "allow a component to be fixed or pinned or relative in a page"): own.pos / own.corner, read by the engine's flowRules */
+var eo = e.own || {};
+r.layout += F("Position", seg("own", "pos=" + (eo.pos || ""), [["pos=", "Relative"], ["pos=pin", "Pinned"], ["pos=fix", "Fixed"]]));
+if (eo.pos === "fix") r.layout += F("Corner", seg("own", "corner=" + (eo.corner || "tl"), [["corner=tl", "Top left"], ["corner=tr", "Top right"], ["corner=bl", "Bottom left"], ["corner=br", "Bottom right"]]));
 return r;
 }
 /* WINDOW: THE PAGE'S OWN PANEL WITH ITS ADD TOOLS UNDER CONTENT; A TAPPED BLOCK GETS A PANEL OF ITS OWN (its name, layout, behaviour, content, details, Remove at the bottom) */
@@ -2132,7 +2146,7 @@ var js = siteJS();
 doc = E.exportLayered(p, p.title + " — " + site().name);
 var body = E.layerDoc(p, "view");
 var back = "<script>try{var k=parent.__bdOfKeep;if(k){document.querySelectorAll(\".bd-ly-content, .bd-ly-pane\").forEach(function(x,i){if(k[i])x.scrollTop=k[i];});}}catch(e){}<\/script>";
-doc = doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + "\nhtml::after{display:none}\nhtml.bd-of-still *,html.bd-of-still *::before,html.bd-of-still *::after{transition:none !important;animation:none !important}\n.bd-of-can{cursor:pointer}\n[contenteditable]{cursor:text;-webkit-user-select:text;user-select:text;outline:none}\n</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n" + back + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
+doc = doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + "\nhtml::after{display:none}\nhtml.bd-of-still *,html.bd-of-still *::before,html.bd-of-still *::after{transition:none !important;animation:none !important}\n.bd-of-can{cursor:pointer}\nhtml.bd-of-still .bd-flow{background-image:repeating-linear-gradient(to right,rgba(107,92,255,.45) 0,rgba(107,92,255,.45) 1px,rgba(107,92,255,.07) 1px,rgba(107,92,255,.07) calc(var(--bd-colw) - 1px),rgba(107,92,255,.45) calc(var(--bd-colw) - 1px),rgba(107,92,255,.45) var(--bd-colw),transparent var(--bd-colw),transparent calc(var(--bd-colw) + var(--bd-gap)))}\n[contenteditable]{cursor:text;-webkit-user-select:text;user-select:text;outline:none}\n</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n" + back + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
 return doc;
 }
 /* A CHANGE MADE IN WINDOW PATCHES THE PAGE THAT IS UP (Walid, 3 Dec: "this is unusable"): the page used to be loaded again from nothing after every change (every picture, the fonts, the site's script). Now the new drawing is compared with the last one; when only its styles, attributes or words differ, just those are written into the page that is already there. Anything else (a block added, moved or removed, an undo, another page or device) still loads the page again */
@@ -3179,6 +3193,7 @@ E.changed();
 restage();
 },
 /* ONE PROP OF THE TAPPED BLOCK: "key=value" (1 / 0 = on / off); propflip turns a switch over ("key!" = on when blank) */
+own: function (v) { var e = elOf(U.el); if (!e) return; var k = v.slice(0, v.indexOf("=")), x = v.slice(v.indexOf("=") + 1); E.snap(); e.own = e.own || {}; if (x === "") delete e.own[k]; else e.own[k] = x; if (k === "pos" && x !== "fix") delete e.own.corner; if (k === "pos" && x === "fix") delete e.own.beside; E.changed(); restage(); },
 prop: function (v) { var e = elOf(U.el); if (!e) return; var k = v.slice(0, v.indexOf("=")), x = v.slice(v.indexOf("=") + 1); E.snap(); e.props[k] = x === "1" ? true : x === "0" ? false : x; E.changed(); restage(); },
 propflip: function (v) { var e = elOf(U.el); if (!e) return; var dflt = /!$/.test(v), k = v.replace(/!$/, ""), on = e.props[k] == null ? dflt : !!e.props[k]; E.snap(); e.props[k] = !on; E.changed(); restage(); },
 /* THE ROWS OF A LIST, THE ITEMS OF A FOLD-OUT LIST, THE BOOKS OF A LIBRARY */
@@ -3450,7 +3465,9 @@ var X = function (v) { return (t.ox + v * t.s).toFixed(1); }, Y = function (v) {
 var cy = (r.t + r.b) / 2, cx = (r.l + r.r) / 2, h = '<div class="bd-of-bbox" style="left:' + X(r.l) + "px;top:" + Y(r.t) + "px;width:" + ((r.r - r.l) * t.s).toFixed(1) + "px;height:" + ((r.b - r.t) * t.s).toFixed(1) + 'px"></div>';
 if (f) { h += '<div class="bd-of-h is-v is-blk" data-h="bw:l" style="left:' + X(r.l) + "px;top:" + Y(cy) + 'px"></div><div class="bd-of-h is-v is-blk" data-h="bw:r" style="left:' + X(r.r) + "px;top:" + Y(cy) + 'px"></div>'; }
 if (BLK_H[e.type]) h += '<div class="bd-of-h is-h is-blk" data-h="bh:b" style="left:' + X(cx) + "px;top:" + Y(r.b) + 'px"></div>';
-h += '<div class="bd-of-grip is-blk" data-h="bmove:m" role="button" aria-label="Move the block" style="left:' + X(r.l) + "px;top:" + Y(r.b) + 'px">' + MS("drag_indicator") + "</div>";
+/* A SMALL BLOCK (a button, v210): THE MOVE GRIP STANDS CLEAR UNDER IT, SO THE WIDTH BARS AND THE BLOCK ITSELF CAN STILL BE SEEN AND TAKEN */
+var tiny = (r.r - r.l) * t.s < 72;
+h += '<div class="bd-of-grip is-blk" data-h="bmove:m" role="button" aria-label="Move the block" style="left:' + (tiny ? (t.ox + cx * t.s).toFixed(1) : X(r.l)) + "px;top:" + (tiny ? (t.oy + r.b * t.s + 22).toFixed(1) : Y(r.b)) + 'px">' + MS("drag_indicator") + "</div>";
 return h;
 }
 function blkStart(ev, kind, side, win) {
@@ -3507,6 +3524,30 @@ else d.r.h = hh;
 if (d.win) winHandles(); else drawMap();
 }
 /* WHERE A BLOCK DRAGGED IN WINDOW WOULD GO: the block under the finger (before / after it), else its column, else its page */
+/* WHERE A DRAGGED BLOCK LANDS ON THE GRID (v210, Walid: "drag content between grid columns and rows"): the finger's column is the block's column (tg.x); let go over the middle of another block, in columns that block leaves free, it shares that block's row (tg.row "l" / "r"), made narrower when it would not fit; over its top or bottom quarter it takes a row of its own above or below */
+function gridDrop(tg, node, x, y, id, fd) {
+var a = elAny(id), ra = elAny(tg.ref), fl = node.parentNode;
+if (!a || !ra || !fl || !/(^|\s)bd-flow(\s|$)/.test(fl.className || "")) return tg;
+var ph = phone(), n = gridCols(), fb = fl.getBoundingClientRect(), gap = parseFloat(fd.defaultView.getComputedStyle(fl).getPropertyValue("--bd-gap")) || 0, step = (fb.width + gap) / n;
+var me = E.effPlace(a.e, ph), it = E.effPlace(ra.e, ph), col = Math.max(0, Math.min(n - 1, Math.floor((x - fb.left) / step)));
+tg.flow = fb; tg.step = step; tg.gap = gap; tg.n = n;
+tg.w = me.w;
+tg.x = Math.max(0, Math.min(n - me.w, col - Math.floor((me.w - 1) / 2)));
+var r = tg.rect, mid = y > r.top + r.height * 0.25 && y < r.bottom - r.height * 0.25;
+if (!mid || (ra.e.own && ra.e.own.pos === "fix")) return tg;
+var freeL = it.x, freeR = n - (it.x + it.w);
+if (col >= it.x + it.w && freeR > 0) { tg.row = "r"; tg.w = Math.min(me.w, freeR); tg.x = Math.max(it.x + it.w, Math.min(n - tg.w, col)); }
+else if (col < it.x && freeL > 0) { tg.row = "l"; tg.w = Math.min(me.w, freeL); tg.x = Math.max(0, Math.min(it.x - tg.w, col)); }
+return tg;
+}
+/* LET GO OVER ITSELF: THE BLOCK KEEPS ITS ROW AND MOVES TO THE FINGER'S COLUMN */
+function gridSelf(node, x, id, fd) {
+var a = elAny(id), fl = node.parentNode;
+if (!a || !fl || !/(^|\s)bd-flow(\s|$)/.test(fl.className || "")) return null;
+var n = gridCols(), fb = fl.getBoundingClientRect(), gap = parseFloat(fd.defaultView.getComputedStyle(fl).getPropertyValue("--bd-gap")) || 0, step = (fb.width + gap) / n, me = E.effPlace(a.e, phone());
+var col = Math.max(0, Math.min(n - 1, Math.floor((x - fb.left) / step)));
+return { p: a.p.id, self: true, row: "s", rect: node.getBoundingClientRect(), flow: fb, step: step, gap: gap, n: n, w: me.w, x: Math.max(0, Math.min(n - me.w, col - Math.floor((me.w - 1) / 2))) };
+}
 function frameTarget(ev, id) {
 var fr = $("bd-of-prev"), fd = null;
 try { fd = fr.contentDocument; } catch (err) {}
@@ -3515,8 +3556,22 @@ var b = fr.getBoundingClientRect(), s = b.width / (fr.offsetWidth || 1);
 var x = (ev.clientX - b.left) / s, y = (ev.clientY - b.top) / s, n = fd.elementFromPoint(x, y);
 for (var c = n; c && c !== fd.body; c = c.parentNode) {
 var m = /(?:^|\s)bd-e-(\w+)/.exec(c.className && c.className.baseVal == null ? c.className : "");
-if (m && m[1] !== id) { var a = elAny(m[1]); if (a) { var r = c.getBoundingClientRect(); return { p: a.p.id, ref: m[1], after: y > r.top + r.height / 2, rect: r }; } }
-if (m && m[1] === id) return null;
+if (m && m[1] !== id) { var a = elAny(m[1]); if (a) { var r = c.getBoundingClientRect(); return gridDrop({ p: a.p.id, ref: m[1], after: y > r.top + r.height / 2, rect: r }, c, x, y, id, fd); } }
+if (m && m[1] === id) return gridSelf(c, x, id, fd);
+}
+/* OVER THE EMPTY COLUMNS OF A ROW (v210): THE BLOCK WHOSE ROW THE FINGER IS IN COUNTS AS THE ONE UNDER IT; BETWEEN ROWS, THE NEAREST BLOCK */
+var gfl = n && n.closest ? (/(^|\s)bd-flow(\s|$)/.test(n.className && n.className.baseVal == null ? n.className : "") ? n : n.closest(".bd-flow") || (n.querySelector ? n.querySelector(".bd-flow") : null)) : null;
+if (gfl) {
+var best = null, bd = 1e9;
+Array.prototype.forEach.call(gfl.children, function (k) {
+var km = /(?:^|\s)bd-e-(\w+)/.exec(k.className && k.className.baseVal == null ? k.className : "");
+if (!km || fd.defaultView.getComputedStyle(k).position === "fixed") return;
+var kr = k.getBoundingClientRect(), dd = y < kr.top ? kr.top - y : y > kr.bottom ? y - kr.bottom : 0;
+if (dd < bd) { bd = dd; best = { n: k, id: km[1], r: kr }; }
+});
+if (best && best.id === id && bd === 0) return gridSelf(best.n, x, id, fd);
+if (best && best.id !== id) { var ba = elAny(best.id); if (ba) return gridDrop({ p: ba.p.id, ref: best.id, after: y > best.r.top + best.r.height / 2, rect: best.r }, best.n, x, y, id, fd); }
+if (best && best.id === id) return gridSelf(best.n, x, id, fd);
 }
 var col = n && n.closest(".bd-col[data-col]"), host = n && (n.closest(".bd-ly-pane[data-page]") || n.closest(".bd-ly-art[data-id]"));
 var pid = host ? host.getAttribute("data-page") || host.getAttribute("data-id") : "";
@@ -3581,7 +3636,8 @@ var dl = $("bd-of-dropl");
 if (DRAG.win) {
 var ft = frameTarget(ev, DRAG.id), fr = $("bd-of-prev"), sc = fr.getBoundingClientRect().width / (fr.offsetWidth || 1);
 if (!dl) { dl = document.createElement("div"); dl.id = "bd-of-dropl"; dl.className = "bd-of-dropl"; $("bd-of-win").appendChild(dl); }
-if (ft) { var rr = ft.rect, yy = ft.ref ? (ft.after ? rr.bottom : rr.top) : rr.top; dl.style.cssText = ft.ref ? "left:" + (rr.left * sc).toFixed(1) + "px;top:" + (yy * sc - 1.5).toFixed(1) + "px;width:" + (rr.width * sc).toFixed(1) + "px;height:3px" : "left:" + (rr.left * sc).toFixed(1) + "px;top:" + (rr.top * sc).toFixed(1) + "px;width:" + (rr.width * sc).toFixed(1) + "px;height:" + (rr.height * sc).toFixed(1) + "px;opacity:.35"; }
+if (ft && ft.flow && ft.x != null) { var gr = ft.rect, gl = ft.flow.left + ft.x * ft.step, gw = ft.w * ft.step - ft.gap; dl.style.cssText = ft.row ? "left:" + (gl * sc).toFixed(1) + "px;top:" + (gr.top * sc).toFixed(1) + "px;width:" + (gw * sc).toFixed(1) + "px;height:" + (gr.height * sc).toFixed(1) + "px;opacity:.35" : "left:" + (gl * sc).toFixed(1) + "px;top:" + ((ft.after ? gr.bottom : gr.top) * sc - 1.5).toFixed(1) + "px;width:" + (gw * sc).toFixed(1) + "px;height:3px"; }
+else if (ft) { var rr = ft.rect, yy = ft.ref ? (ft.after ? rr.bottom : rr.top) : rr.top; dl.style.cssText = ft.ref ? "left:" + (rr.left * sc).toFixed(1) + "px;top:" + (yy * sc - 1.5).toFixed(1) + "px;width:" + (rr.width * sc).toFixed(1) + "px;height:3px" : "left:" + (rr.left * sc).toFixed(1) + "px;top:" + (rr.top * sc).toFixed(1) + "px;width:" + (rr.width * sc).toFixed(1) + "px;height:" + (rr.height * sc).toFixed(1) + "px;opacity:.35"; }
 else dl.style.cssText = "display:none";
 } else { var wt0 = wireTarget(ev, DRAG.id); if (wt0) wt0.n.classList.add(wt0.ref ? (wt0.after ? "is-drop-a" : "is-drop-b2") : "is-drop"); }
 ev.preventDefault();
@@ -3741,7 +3797,8 @@ setTimeout(function () { EAT = false; }, 0);
 if (d.kind === "bmove") {
 if (!d.moved) return;
 var tg = d.win ? frameTarget(ev, d.id) : wireTarget(ev, d.id);
-if (tg && moveBlock(d.id, d.pid, tg)) { if (tg.p !== U.p) pick(tg.p); U.el = d.id; var ma = elAny(d.id); say((ma ? WIRE_NAME[ma.e.type] || "Block" : "Block") + " moved" + (tg.p !== d.pid ? " to " + nameOf(page(tg.p)) : "")); }
+if (tg && tg.self) { var sa = elAny(d.id); if (sa) { E.snap(); sa.e.own = sa.e.own || {}; sa.e.own[phone() ? "xm" : "x"] = tg.x; E.changed(); say((WIRE_NAME[sa.e.type] || "Block") + " · " + tg.w + " of " + tg.n + " columns" + (tg.x ? ", " + tg.x + " in" : "")); } }
+else if (tg && moveBlock(d.id, d.pid, tg)) { if (tg.p !== U.p) pick(tg.p); U.el = d.id; var ma = elAny(d.id); say((ma ? WIRE_NAME[ma.e.type] || "Block" : "Block") + " moved" + (tg.p !== d.pid ? " to " + nameOf(page(tg.p)) : "")); }
 } else if (!d.first) E.changed();
 U.say = U.say || "";
 if (mode() === "window") restage(); else draw();

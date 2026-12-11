@@ -847,10 +847,10 @@ toggle: { w: 12, h: 6, props: { title: "More", items: ["First", "Second"], open:
 product: { w: 6, h: 30, props: { assetId: "", file: "", alt: "", title: "Product name", price: "", note: "", href: "", style: "body", align: "left", size: "", lh: "" } },
 /* THE SHOP (office v207): a product block shows one product of site.shop.products (props.pid); the cart button is a link to the page that holds the cart */
 prod: { w: 12, h: 30, props: { pid: "", cols: 3, colsM: 1, gutter: 16, gutterM: "", ratio: "5/4", style: "body" } },
-cartbtn: { w: 12, h: 3, props: { label: "Cart", style: "body", fix: "" } },
+cartbtn: { w: 12, h: 3, props: { label: "Cart", style: "body" } },
 cart: { w: 12, h: 30, props: {} },
 /* A CLOSE BUTTON (office v209, Walid: "tapping the button slides away said page to where it slid from"): a link the paper engine reads as "back" */
-closebtn: { w: 12, h: 3, props: { label: "Close", style: "body", align: "left" } }
+closebtn: { w: 12, h: 3, props: { label: "Close", style: "body" } }
 };
 var out = clone(map[type]);
 if (out && BLOCK_STYLE[type]) BLOCK_STYLE[type].forEach(function (f) { bsKeys(f).forEach(function (k) { out.props[k] = ""; }); });
@@ -1806,9 +1806,6 @@ text-decoration: underline;
 text-underline-offset: 4px;
 white-space: nowrap;
 }
-.bd-site .bd-closebtn.is-al-right {
-justify-self: end;
-}
 
 /* PRODUCT */
 .bd-product {
@@ -1942,9 +1939,48 @@ out += "\n.bd-site .bd-sheetmenu a.bd-ly-a {\ntext-decoration: none;\n}\n.bd-sit
 if (L.hover === "line") out += "\n.bd-site .bd-sheetmenu a.bd-ly-a:hover .bd-ly-t {\n" + (line === "none" ? "text-decoration-line: underline;\ntext-decoration-thickness: " + thick + "px;\ntext-underline-offset: " + gap + "px;" : "text-decoration-line: none;") + "\n}";
 return out;
 }
+/* THE ROWS OF A FLOW THAT HOLDS BLOCKS SIDE BY SIDE: ONE GROUP PER PAGE COLUMN, ONLY FOR A COLUMN WHERE SOME BLOCK HAS own.beside. A BLOCK FIXED TO THE WINDOW TAKES NO ROW */
+function flowRows(page, phone) {
+var groups = {}, out = [];
+(page.els || []).forEach(function (e) {
+var k = String(e.col || 1);
+(groups[k] = groups[k] || []).push(e);
+});
+Object.keys(groups).forEach(function (k) {
+var L = groups[k];
+if (!L.some(function (e) { return e.own && e.own.beside; })) return;
+var row = 0, end = 0, list = [], first = "", top = "0";
+L.forEach(function (e, i) {
+if (e.own && e.own.pos === "fix") return;
+var pl = effPlace(e, phone), same = !!(e.own && e.own.beside) && row > 0 && pl.x >= end;
+if (!same) {
+row++;
+/* THE SPACE ABOVE THE BLOCK THAT LEADS A ROW (none for the first block of the page, else its kind's own or the site's): the blocks beside it start on the same line */
+var mt = (S.project.site.master.types || {})[e.type] || {}, sp = phone ? mt.spaceM : mt.space;
+top = i === 0 ? "0" : sp !== "" && sp != null && !isNaN(parseFloat(sp)) ? parseFloat(sp) + "px" : "var(--bd-space)";
+}
+end = pl.x + pl.w;
+if (e.own && e.own.beside && !first) first = e.id;
+list.push({ id: e.id, row: row, x: pl.x, w: pl.w, same: same, top: top });
+});
+out.push({ first: first, list: list });
+});
+return out;
+}
 function flowRules(page, phone) {
 if (!isMaster(page)) return "";
 var out = [];
+/* A BLOCK'S PLACE IN THE PAGE (office v210, Walid: "allow a component to be fixed or pinned or relative in a page"): own.pos "" = in the page · "pin" = sticks to the top of its page while the page scrolls · "fix" = stays on the window at own.corner (tl / tr / bl / br) */
+if (!phone) page.els.forEach(function (e) {
+var po = e.own || {}, ps = ".bd-site .bd-flow > .bd-e-" + e.id;
+if (po.pos === "pin") out.push(ps + " {\nposition: sticky;\ntop: 16px;\nz-index: 20;\n}");
+if (po.pos === "fix") { var pc = /^[tb][lr]$/.test(po.corner || "") ? po.corner : "tl"; out.push(ps + " {\nposition: fixed;\n" + (pc[0] === "b" ? "bottom" : "top") + ": 16px;\n" + (pc[1] === "r" ? "right" : "left") + ": 16px;\nz-index: 30;\nwidth: auto;\nmax-width: calc(100% - 32px);\nmargin: 0;\n}"); }
+});
+/* BLOCKS SIDE BY SIDE (v210, Walid: "drag content between grid columns and rows"): own.beside = this block shares the row of the block before it, when its columns start where that one ends or later. A flow that holds such a block is laid out as a grid of the site's columns; every block of it is given its row */
+flowRows(page, phone).forEach(function (g) {
+out.push(".bd-flow:has(> .bd-e-" + g.first + ") {\ndisplay: grid;\ngrid-template-columns: repeat(var(--bd-cols), minmax(0, 1fr));\ncolumn-gap: var(--bd-gap);\nalign-items: start;\n}");
+g.list.forEach(function (r) { out.push(".bd-flow > .bd-e-" + r.id + " {\ngrid-column: " + (r.x + 1) + " / span " + r.w + ";\ngrid-row: " + r.row + ";\nmargin-left: 0;\nwidth: auto;\n}"); if (r.same) out.push(".bd-site .bd-flow > .bd-el.bd-e-" + r.id + " {\nmargin-top: " + r.top + ";\n}"); });
+});
 page.els.forEach(function (e) {
 var o = e.own;
 if (!o) return;
@@ -2031,7 +2067,7 @@ var p = e.props, h = (S.project.site.shop || {});
 var cur = h.currency || "AED";
 if (e.type === "cartbtn") {
 var cs = shopCartSlug();
-return '<a class="' + base + " bd-cartbtn bd-ts-" + (p.style || "body") + (p.fix === "tl" || p.fix === "tr" ? " is-fixed is-" + p.fix : "") + '" href="' + (cs == null ? "#" : "/" + esc(cs)) + '">' + esc(p.label || "Cart") + ' <span class="bd-cart-n">0</span></a>';
+return '<a class="' + base + " bd-cartbtn bd-ts-" + (p.style || "body") + '" href="' + (cs == null ? "#" : "/" + esc(cs)) + '">' + esc(p.label || "Cart") + ' <span class="bd-cart-n">0</span></a>';
 }
 if (e.type === "cart") {
 var fp = forPage();
@@ -2276,22 +2312,6 @@ justify-self: start;
 color: inherit;
 text-decoration: none;
 white-space: nowrap;
-}
-.bd-site .bd-cartbtn.is-fixed {
-position: fixed;
-top: 16px;
-width: auto;
-margin: 0;
-z-index: 30;
-padding: 6px 10px;
-border: 1px solid currentColor;
-background: var(--bd-page, #fff);
-}
-.bd-site .bd-cartbtn.is-tl {
-left: 16px;
-}
-.bd-site .bd-cartbtn.is-tr {
-right: 16px;
 }
 
 /* SHOP · CART (THE RECEIPT) */
@@ -3575,7 +3595,7 @@ if (e.type === "toggle") {
 return '<details class="' + base + " bd-toggle bd-ts-" + (E(e, "style") || "body") + " is-mark-" + (E(e, "marker") || "plus") + '"' + (p.open ? " open" : "") + ">\n<summary>" + esc(p.title || "") + "</summary>\n<ul>\n" + (p.items || []).map(function (x) { return "<li>" + x + "</li>"; }).join("\n") + "\n</ul>\n</details>";
 }
 if (e.type === "prod" || e.type === "cartbtn" || e.type === "cart") return shopHTML(e, base, ctx);
-if (e.type === "closebtn") return '<a class="' + base + " bd-closebtn bd-ts-" + (p.style || "body") + (p.align === "right" ? " is-al-right" : "") + '" href="/" data-bd-close>' + esc(p.label || "Close") + "</a>";
+if (e.type === "closebtn") return '<a class="' + base + " bd-closebtn bd-ts-" + (p.style || "body") + '" href="/" data-bd-close>' + esc(p.label || "Close") + "</a>";
 if (e.type === "product") {
 var psrc = p.assetId ? imgSrc(p, ctx) : "";
 var pimg = psrc ? '<img src="' + esc(psrc) + '" alt="' + esc(p.alt || p.title) + '"' + imgWH(p, ctx) + (ctx === "export" ? ' loading="lazy"' : "") + ">" : (ctx === "export" ? "" : '<span class="bd-product-empty">Choose an image in the panel</span>');
@@ -8037,6 +8057,8 @@ var gone = { notes: 1, product: 1, ptitle: 1 };
 Object.keys(p.pages || {}).forEach(function (id) {
 var q = p.pages[id];
 if (q && Array.isArray(q.els)) q.els = q.els.filter(function (e) { return !(e && gone[e.type]); });
+/* v210: A CART BUTTON'S OWN "PLACE" (props.fix, v207) IS EVERY BLOCK'S POSITION NOW (own.pos / own.corner) */
+if (q && Array.isArray(q.els)) q.els.forEach(function (e) { if (e && e.type === "cartbtn" && e.props && "fix" in e.props) { if (e.props.fix === "tl" || e.props.fix === "tr") { e.own = e.own || {}; e.own.pos = "fix"; e.own.corner = e.props.fix; } delete e.props.fix; } if (e && e.type === "closebtn" && e.props && "align" in e.props) { if (e.props.align === "right" && !(e.own && e.own.x != null)) { e.own = e.own || {}; e.own.w = 2; e.own.x = Math.max(0, ((p.site && p.site.cols) || 12) - 2); } delete e.props.align; } });
 });
 }
 function sheetFix(p) {
