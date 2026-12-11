@@ -829,7 +829,7 @@ function elDefaults(type) {
 var map = {
 text: { w: 12, h: 8, props: { html: "<p>New text. Tap twice to edit.</p>", style: "body", indent: false, align: "left" } },
 gallery: { w: 12, h: 30, props: galleryDefaults() },
-library: { w: 12, h: 40, props: { items: [], cols: 5, colsM: 2, gutter: 30, gutterM: 16, ratio: "2/3", titles: false, filters: true, allLabel: "All" } },
+library: { w: 12, h: 40, props: { items: [], cols: 5, colsM: 2, ratio: "2/3", titles: false, filters: true, allLabel: "All" } },
 image: { w: 9, h: 36, x: 1, props: { assetId: "", file: "", alt: "", caption: "", fit: "contain", zoom: true } },
 link: { w: 4, h: 4, props: { text: "Link", href: "/", newTab: false, style: "underline" } },
 notes: { w: 7, h: 6, x: 5, props: { items: ["First note."] } },
@@ -842,7 +842,7 @@ menubtn: { w: 12, h: 3, props: { menu: "", mode: "button", corner: "", brand: "n
 sheetmenu: { w: 12, h: 6, props: { menu: "", marker: ">", align: "right", style: "heading", gap: 4, gapM: 14, pad: 40, padM: 16, mark: "" } },
 indexlink: { w: 12, h: 3, props: { label: "Index;", crumbs: true, sep: " / ", gap: 12, dim: 60, line: true, style: "body" } },
 pager: { w: 12, h: 3, props: { num: "num", line: false, loop: false, scope: "site", look: "arrows", nextLabel: "Next, ", prevLabel: "", align: "left", style: "body" } },
-posts: { w: 12, h: 30, props: { blog: "", layout: "grid", cols: 3, colsM: 1, gap: 40, gapM: 24, rowGap: 40, rowGapM: 24, sort: "order", limit: "", featured: "none", fLayout: "stack", fTitleStyle: "heading", showImage: true, showTitle: true, showDate: false, showMeta: true, showExcerpt: false, imagePos: "top", ratio: "auto", imgGap: 12, cardBg: "", cardPad: 0, cardPadM: "", minH: "", titleStyle: "body", titleSize: "", titleLh: "", metaStyle: "small", metaSize: "", metaLh: "", metaGap: 8, hover: "dim" } },
+posts: { w: 12, h: 30, props: { blog: "", layout: "grid", cols: 3, colsM: 1, rowGap: 40, rowGapM: 24, sort: "order", limit: "", featured: "none", fLayout: "stack", fTitleStyle: "heading", showImage: true, showTitle: true, showDate: false, showMeta: true, showExcerpt: false, imagePos: "top", ratio: "auto", imgGap: 12, cardBg: "", cardPad: 0, cardPadM: "", minH: "", titleStyle: "body", titleSize: "", titleLh: "", metaStyle: "small", metaSize: "", metaLh: "", metaGap: 8, hover: "dim" } },
 postinfo: { w: 12, h: 3, props: { back: true, backLabel: "<", date: false, words: true, time: true, sep: "", style: "small", size: "", lh: "" } },
 quote: { w: 12, h: 10, props: { html: "<p>A line worth pulling out.</p>", style: "body", align: "center", pad: 40, padX: 46, padM: 28, padXM: 22, bg: "", shadow: true, line: false } },
 toggle: { w: 12, h: 6, props: { title: "More", items: ["First", "Second"], open: false, marker: "plus", style: "body", itemGap: 0, indent: 0 } },
@@ -2824,12 +2824,19 @@ h = Math.max(h, it.fy + it.fw * r);
 });
 return Math.round((h + 4) * 100) / 100;
 }
+/* EVERY COMPONENT'S INSIDE STANDS ON THE PAGE'S COLUMNS (v216, Walid: "all components and site content MUST RESPECT THE GRID", and yes to every site): pictures, cards and covers take whole columns of the block they are in (w columns, "Across" a → round(w / a) columns each) and the only gap is the site's column gap. No component has a gap of its own */
+function gridSpan(e, across, phone) {
+var w = effPlace(e, phone).w, a = Math.max(1, parseFloat(across) || 1), s = Math.max(1, Math.min(w, Math.round(w / a)));
+return { w: w, s: s, n: Math.max(1, Math.floor(w / s)) };
+}
 function galleryRules(page, phone) {
 var out = [];
 page.els.forEach(function (e) {
 if (e.type === "library") {
 var lp = e.props;
-out.push(".bd-e-" + e.id + " {\n--cols: " + (phone ? pv(lp.colsM, lp.cols) : lp.cols) + ";\n--gut: " + (phone ? pv(lp.gutterM, lp.gutter) : lp.gutter) + "px;" + (phone ? "" : "\n--ratio: " + (lp.ratio === "auto" ? "auto" : String(lp.ratio).replace("/", " / ")) + ";") + "\n}");
+var ls = gridSpan(e, phone ? pv(lp.colsM, lp.cols) : lp.cols, phone);
+out.push(".bd-site .bd-e-" + e.id + " .bd-lib-grid {\ngrid-template-columns: repeat(" + ls.w + ", minmax(0, 1fr));\n}\n.bd-site .bd-e-" + e.id + " .bd-lib-grid > * {\ngrid-column: span " + ls.s + ";\n}");
+out.push(".bd-e-" + e.id + " {\n--cols: " + ls.n + ";\n--gut: var(--bd-gap);" + (phone ? "" : "\n--ratio: " + (lp.ratio === "auto" ? "auto" : String(lp.ratio).replace("/", " / ")) + ";") + "\n}");
 }
 }); page.els.forEach(function (e) {
 /* A PRODUCT'S PICTURES ARE A GRID LIKE A GALLERY'S */
@@ -2844,12 +2851,14 @@ if (!phone && pg.ratio && pg.ratio !== "auto") out.push(psel + " img {\naspect-r
 if (e.type !== "gallery") return;
 var g = e.props;
 var sel = ".bd-e-" + e.id + " .bd-gi";
+var gs = gridSpan(e, phone ? pv(g.colsM, g.cols) : g.cols, phone);
+if (g.layout === "grid") out.push(".bd-site .bd-e-" + e.id + " .bd-gi {\ngrid-template-columns: repeat(" + gs.w + ", minmax(0, 1fr));\n}\n.bd-site .bd-e-" + e.id + " .bd-gi > figure {\ngrid-column: span " + gs.s + ";\n}");
 if (phone) {
-out.push(sel + " {\n--cols: " + pv(g.colsM, g.cols) + ";\n--gut: " + pv(g.gutterM, g.gutter) + "px;\n--rowh: " + pv(g.rowHM, g.rowH) + "px;\n}");
+out.push(sel + " {\n--cols: " + gs.n + ";\n--gut: var(--bd-gap);\n--rowh: " + pv(g.rowHM, g.rowH) + "px;\n}");
 if (g.layout === "free" && g.freeM === "stack") out.push(sel + " {\nheight: auto;\npadding-bottom: 0;\n}\n" + sel + " figure {\nposition: static;\nwidth: 100% !important;\n}\n" + sel + " figure + figure {\nmargin-top: var(--gut);\n}");
 return;
 }
-var m = [sel + " {", "--cols: " + g.cols + ";", "--gut: " + g.gutter + "px;", "--rowh: " + g.rowH + "px;"];
+var m = [sel + " {", "--cols: " + gs.n + ";", "--gut: var(--bd-gap);", "--rowh: " + g.rowH + "px;"];
 if (g.layout === "grid" && g.align !== "start") m.push("align-items: " + g.align + ";");
 if (g.layout === "free") m.push("padding-bottom: " + freeHeight(g) + "%;");
 m.push("}");
@@ -3023,8 +3032,10 @@ font(sel, "size", "lh");
 }
 if (e.type === "posts") {
 var pc = pick(p, "cols", phone), pg2 = pick(p, "gap", phone), pr = pick(p, "rowGap", phone);
-if (pc != null) d.push("--pcols: " + pc + ";");
-if (pg2 != null) d.push("--pgap: " + pg2 + "px;");
+var ps = gridSpan(e, pc == null ? 3 : pc, phone), pgrid = !p.layout || p.layout === "grid";
+d.push("--pcols: " + ps.n + ";");
+d.push("--pgap: var(--bd-gap);");
+if (pgrid) { d.push("grid-template-columns: repeat(" + ps.w + ", minmax(0, 1fr));"); out.push(".bd-site .bd-e-" + e.id + " > .bd-post:not(.is-featured) {\ngrid-column: span " + ps.s + ";\n}"); }
 if (pr != null) d.push("--prow: " + pr + "px;");
 px("--ppad", "cardPad");
 if (postLook(e) === "trace") px("--tp-pad", "paperPad");
@@ -3421,7 +3432,7 @@ out.push(t);
 return out.sort(function (a, b) { return a.localeCompare(b); });
 }
 function galleryDefaults() {
-return { layout: "grid", items: [], cols: 3, colsM: 2, gutter: 16, gutterM: 10, ratio: "auto", align: "start", rowH: 220, rowHM: 140, captions: true, zoom: true, transition: "fade", nav: "arrows", auto: 0, counter: true, snap: 2.5, freeM: "stack" };
+return { layout: "grid", items: [], cols: 3, colsM: 2, ratio: "auto", align: "start", rowH: 220, rowHM: 140, captions: true, zoom: true, transition: "fade", nav: "arrows", auto: 0, counter: true, snap: 2.5, freeM: "stack" };
 }
 function seqPages() {
 return S.project.order.map(function (id) { return S.project.pages[id]; }).filter(function (q) { return q && q.kind !== "pin"; });
@@ -8064,7 +8075,7 @@ Object.keys(p.pages || {}).forEach(function (id) {
 var q = p.pages[id];
 if (q && Array.isArray(q.els)) q.els = q.els.filter(function (e) { return !(e && gone[e.type]); });
 /* v210: A CART BUTTON'S OWN "PLACE" (props.fix, v207) IS EVERY BLOCK'S POSITION NOW (own.pos / own.corner) */
-if (q && Array.isArray(q.els)) q.els.forEach(function (e) { if (e && e.type === "prod" && e.props) { delete e.props.gutter; delete e.props.gutterM; } });
+if (q && Array.isArray(q.els)) q.els.forEach(function (e) { if (e && e.props && (e.type === "prod" || e.type === "gallery" || e.type === "library")) { delete e.props.gutter; delete e.props.gutterM; } if (e && e.props && e.type === "posts") { delete e.props.gap; delete e.props.gapM; } });
 if (q && Array.isArray(q.els)) q.els.forEach(function (e) { if (e && e.type === "cartbtn" && e.props && "fix" in e.props) { if (e.props.fix === "tl" || e.props.fix === "tr") { e.own = e.own || {}; e.own.pos = "fix"; e.own.corner = e.props.fix; } delete e.props.fix; } if (e && e.type === "closebtn" && e.props && "align" in e.props) { if (e.props.align === "right" && !(e.own && e.own.x != null)) { e.own = e.own || {}; e.own.w = 2; e.own.x = Math.max(0, ((p.site && p.site.cols) || 12) - 2); } delete e.props.align; } });
 });
 }

@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FFAB00";
+var OF_BUILD = "#6200EA";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1890,8 +1890,8 @@ r.details += F("Caption", txt("el." + e.id + ".caption", pp.caption || "", "")) 
 var gl = pp.layout || "grid", dv = phone() ? "phone" : "desktop", gM = phone() ? "M" : "";
 var gn = function (lab, key) { return F(lab + " · " + dv, num("el." + e.id + "." + key + gM, pp[key + gM], gM ? String(pp[key] == null ? "" : pp[key]) : "")); };
 r.layout += F("Layout", seg("prop", "layout=" + gl, [["layout=grid", "Grid"], ["layout=columns", "Columns"], ["layout=justify", "Rows"], ["layout=free", "Free"], ["layout=slides", "Slides"]]));
-if (gl === "grid" || gl === "columns") r.layout += gn("Across", "cols") + gn("Gap", "gutter");
-if (gl === "justify") r.layout += gn("Row height", "rowH") + gn("Gap", "gutter");
+if (gl === "grid" || gl === "columns") r.layout += gn("Across", "cols");
+if (gl === "justify") r.layout += gn("Row height", "rowH");
 /* v185: the old editor's Crop, Captions and Counter */
 if (gl === "grid") r.layout += F("Crop", seg("prop", "ratio=" + (pp.ratio || "auto"), CROPS.map(function (x) { return ["ratio=" + x[0], x[1]]; })));
 r.behave += F("Captions", onoff("captions", pp.captions, true));
