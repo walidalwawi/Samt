@@ -521,9 +521,9 @@ quote: { x: 0, w: 12, xm: 0, wm: 4, space: "", spaceM: "" },
 toggle: { x: 0, w: 12, xm: 0, wm: 4, space: "", spaceM: "" },
 product: { x: 0, w: 12, xm: 0, wm: 4, space: "", spaceM: "" },
 prod: { x: 0, w: 12, xm: 0, wm: 4, space: "", spaceM: "" },
-cartbtn: { x: 0, w: 12, xm: 0, wm: 4, space: "", spaceM: "" },
+cartbtn: { x: 0, w: 2, xm: 0, wm: 2, space: "", spaceM: "" },
 cart: { x: 0, w: 12, xm: 0, wm: 4, space: "", spaceM: "" },
-closebtn: { x: 0, w: 12, xm: 0, wm: 4, space: "", spaceM: "" }
+closebtn: { x: 0, w: 2, xm: 0, wm: 2, space: "", spaceM: "" }
 }
 };
 }

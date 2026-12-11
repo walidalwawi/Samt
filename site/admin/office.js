@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#F50057";
+var OF_BUILD = "#2979FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -3575,8 +3575,11 @@ if (!a || !fl || !/(^|\s)bd-flow(\s|$)/.test(fl.className || "")) return null;
 var n = gridCols(), fb = fl.getBoundingClientRect(), gap = parseFloat(fd.defaultView.getComputedStyle(fl).getPropertyValue("--bd-gap")) || 0, step = (fb.width + gap) / n, me = E.effPlace(a.e, phone());
 var col = Math.max(0, Math.min(n - 1, Math.floor((x - fb.left) / step)));
 /* SIDEWAYS IS BY AS MANY COLUMNS AS THE FINGER WENT (v211, Walid: "why can't I move the component horizontally between columns"): the block steps a column for every column of travel, from where it stood; it was set under the finger's column, so a short pull did nothing */
+/* A CART OR CLOSE BUTTON IS A WORD, YET IT WAS MADE AS WIDE AS THE PAGE, SO IT HAD NO COLUMN TO GO TO (Walid, 11 Dec: "close button and cart button are the only two that don't move horizontally"): pulled sideways it takes the columns its word needs, under the finger */
+var sw = 0;
+if (me.w >= n && (a.e.type === "cartbtn" || a.e.type === "closebtn") && dxf != null && Math.abs(dxf) > step / 2) { sw = Math.min(n - 1, 2); me = { x: Math.max(0, Math.min(n - sw, col - Math.floor((sw - 1) / 2))), w: sw }; dxf = 0; }
 var sx = dxf != null ? me.x + Math.round(dxf / step) : col - Math.floor((me.w - 1) / 2);
-return { p: a.p.id, self: true, row: "s", rect: node.getBoundingClientRect(), flow: fb, step: step, gap: gap, n: n, w: me.w, x: Math.max(0, Math.min(n - me.w, sx)) };
+return { p: a.p.id, self: true, row: "s", rect: node.getBoundingClientRect(), flow: fb, step: step, gap: gap, n: n, w: me.w, setW: sw || 0, x: Math.max(0, Math.min(n - me.w, sx)) };
 }
 function frameTarget(ev, id, d) {
 var fr = $("bd-of-prev"), fd = null;
@@ -3679,7 +3682,7 @@ if (ft && ft.flow && ft.x != null) { var gr = ft.rect, gl = ft.flow.left + ft.x 
 else if (ft) { var rr = ft.rect, yy = ft.ref ? (ft.after ? rr.bottom : rr.top) : rr.top; dl.style.cssText = ft.ref ? "left:" + (rr.left * sc).toFixed(1) + "px;top:" + (yy * sc - 1.5).toFixed(1) + "px;width:" + (rr.width * sc).toFixed(1) + "px;height:3px" : "left:" + (rr.left * sc).toFixed(1) + "px;top:" + (rr.top * sc).toFixed(1) + "px;width:" + (rr.width * sc).toFixed(1) + "px;height:" + (rr.height * sc).toFixed(1) + "px;opacity:.35"; }
 else dl.style.cssText = "display:none";
 /* OVER ITS OWN ROW THE BLOCK ITSELF STEPS WITH THE FINGER */
-if (DRAG.node) { if (ft && ft.self) { if (DRAG.lx !== ft.x) { DRAG.lx = ft.x; DRAG.live = true; DRAG.node.style.setProperty("--x", ft.x); winHandles(); } } else if (DRAG.live) { DRAG.live = false; DRAG.lx = null; DRAG.node.style.removeProperty("--x"); winHandles(); } }
+if (DRAG.node) { if (ft && ft.self) { if (DRAG.lx !== ft.x + ":" + ft.w) { DRAG.lx = ft.x + ":" + ft.w; DRAG.live = true; DRAG.node.style.setProperty("--x", ft.x); DRAG.node.style.setProperty("--w", ft.w); winHandles(); } } else if (DRAG.live) { DRAG.live = false; DRAG.lx = null; DRAG.node.style.removeProperty("--x"); DRAG.node.style.removeProperty("--w"); winHandles(); } }
 } else { var wt0 = wireTarget(ev, DRAG.id); if (wt0) wt0.n.classList.add(wt0.ref ? (wt0.after ? "is-drop-a" : "is-drop-b2") : "is-drop"); }
 ev.preventDefault();
 return;
@@ -3838,9 +3841,9 @@ EAT = true;
 setTimeout(function () { EAT = false; }, 0);
 if (d.kind === "bmove") {
 if (!d.moved) return;
-if (d.node && d.live) { d.node.style.removeProperty("--x"); d.live = false; }
+if (d.node && d.live) { d.node.style.removeProperty("--x"); d.node.style.removeProperty("--w"); d.live = false; }
 var tg = d.win ? frameTarget(ev, d.id, d) : wireTarget(ev, d.id);
-if (tg && tg.self) { var sa = elAny(d.id); if (sa) { E.snap(); sa.e.own = sa.e.own || {}; sa.e.own[phone() ? "xm" : "x"] = tg.x; E.changed(); say((WIRE_NAME[sa.e.type] || "Block") + " · " + tg.w + " of " + tg.n + " columns" + (tg.x ? ", " + tg.x + " in" : "")); } }
+if (tg && tg.self) { var sa = elAny(d.id); if (sa) { E.snap(); sa.e.own = sa.e.own || {}; sa.e.own[phone() ? "xm" : "x"] = tg.x; if (tg.setW) sa.e.own[phone() ? "wm" : "w"] = tg.setW; E.changed(); say((WIRE_NAME[sa.e.type] || "Block") + " · " + tg.w + " of " + tg.n + " columns" + (tg.x ? ", " + tg.x + " in" : "")); } }
 else if (tg && moveBlock(d.id, d.pid, tg)) { if (tg.p !== U.p) pick(tg.p); U.el = d.id; var ma = elAny(d.id); say((ma ? WIRE_NAME[ma.e.type] || "Block" : "Block") + " moved" + (tg.p !== d.pid ? " to " + nameOf(page(tg.p)) : "")); }
 } else if (!d.first) E.changed();
 U.say = U.say || "";
