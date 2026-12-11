@@ -9,8 +9,8 @@
   "cols": 12,
   "colsM": 4,
   "row": 8,
-  "gap": 16,
-  "gapM": 12,
+  "gap": 15,
+  "gapM": 15,
   "indent": 0,
   "indentM": "",
   "labelW": 100,
@@ -22,15 +22,15 @@
    "rule": "#0a1000"
   },
   "sans": "IBM Plex Sans Arabic",
-  "mono": "DM Mono",
+  "mono": "Inter",
   "fs": 23.5,
   "lh": 29.6,
   "ms": 16.5,
-  "ml": 48,
+  "ml": 50,
   "fsM": 18,
   "lhM": 23,
   "msM": 13,
-  "mlM": 20,
+  "mlM": 25,
   "header": false,
   "menu": false,
   "pager": false,
@@ -42,10 +42,10 @@
   "zoom": true,
   "styles": {
    "body": {
-    "font": "sans",
-    "size": 15,
-    "lh": 22,
-    "sizeM": 14,
+    "font": "mono",
+    "size": 12,
+    "lh": 20,
+    "sizeM": 12,
     "lhM": 20,
     "weight": 400,
     "italic": false,
@@ -54,11 +54,11 @@
     "color": "#000000"
    },
    "heading": {
-    "font": "sans",
-    "size": 24,
-    "lh": 28,
+    "font": "mono",
+    "size": 20,
+    "lh": 25,
     "sizeM": 20,
-    "lhM": 24,
+    "lhM": 25,
     "weight": "400",
     "italic": false,
     "textCase": "none",
@@ -134,8 +134,8 @@
    "menu": "main"
   },
   "master": {
-   "space": 48,
-   "spaceM": 32,
+   "space": 45,
+   "spaceM": 45,
    "headX": 2,
    "headXM": 1,
    "headSpace": 0,
@@ -346,12 +346,12 @@
    "gutter": 40,
    "gutterM": 24
   },
-  "mt": 48,
-  "mr": 48,
-  "mb": 48,
-  "mtM": 24,
-  "mrM": 20,
-  "mbM": 24,
+  "mt": 50,
+  "mr": 50,
+  "mb": 50,
+  "mtM": 25,
+  "mrM": 25,
+  "mbM": 25,
   "blockStyles": {
    "quote": {
     "style": "small",
@@ -896,7 +896,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -4723,8 +4723,8 @@
      "own": {
       "x": 0,
       "w": 12,
-      "xm": 3,
-      "wm": 1
+      "xm": 0,
+      "wm": 4
      }
     }
    ],
