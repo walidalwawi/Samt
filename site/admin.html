@@ -13,7 +13,8 @@
 /* SITES — ONE BACK OFFICE FOR ALL OF THEM. THE KEY NEEDS ACCESS TO EVERY REPO LISTED */
 window.BD_SITES = [
 { owner: "walidalwawi", repo: "walidalwawi", branch: "main", domain: "walidalwawi.com", name: "Walid Al Wawi" },
-{ owner: "walidalwawi", repo: "samt", branch: "main", domain: "samt.co", name: "Samt" }
+{ owner: "walidalwawi", repo: "samt", branch: "main", domain: "samt.co", name: "Samt" },
+{ owner: "walidalwawi", repo: "awra", branch: "main", domain: "awra.samt.co", name: "Awra" }
 ];
 /* THE SITE THIS COPY OF THE BACK OFFICE IS SERVED FROM */
 window.BD_HOST = "samt";
@@ -42,11 +43,11 @@ window.BD_HOST = "samt";
 <input type="file" id="bd-upload" hidden>
 <div class="bd-ed-gate" id="bd-gate" hidden>
 <div class="bd-ed-gate-card">
-<span class="bd-ed-label">Back office · walidalwawi.com + samt.co</span>
+<span class="bd-ed-label">Back office · walidalwawi.com + samt.co + awra.samt.co</span>
 <h1>Connect your GitHub key</h1>
 <ol>
 <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a></li>
-<li>Repository access: <b>walidalwawi/walidalwawi</b> and <b>walidalwawi/samt</b> (add more sites here later)</li>
+<li>Repository access: <b>walidalwawi/walidalwawi</b>, <b>walidalwawi/samt</b> and <b>walidalwawi/awra</b> (add more sites here later)</li>
 <li>Permissions: <b>Contents → Read and write</b></li>
 <li>Generate, copy, paste it here. It stays in this browser only.</li>
 </ol>
@@ -82,6 +83,6 @@ d.querySelector("code").textContent = (ev.message || "Error") + (ev.filename ? "
 document.body.appendChild(d);
 });
 </script>
-<script src="/admin/grid.js?v=1796919283"></script>
+<script src="/admin/grid.js?v=1796919284"></script>
 </body>
 </html>
