@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#00E5FF";
+var OF_BUILD = "#E040FB";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -55,6 +55,9 @@ function kIndex(k) { return K().indexOf(k); }
 function sheetOf(pid) { return K().filter(function (k) { return (k.pages || []).indexOf(pid) > -1; })[0] || null; }
 function posts(id) { return E.postsOf(id) || []; }
 /* A LIBRARY PAGE IS A PAGE HOLDING THE LIBRARY BLOCK (ITS BOOKS ARE MANAGED LIKE A BLOG'S POSTS) */
+/* A PAGE THAT HOLDS A PRODUCT BLOCK SHOWS THE SITE'S PRODUCTS (v220) */
+function prodPg(p) { return !!p && !p.parent && (p.els || []).some(function (e) { return e.type === "prod"; }); }
+function prodN() { return ((site().shop || {}).products || []).length; }
 function libEl(p) { return p && !p.parent ? (p.els || []).filter(function (e) { return e.type === "library"; })[0] || null : null; }
 function isBlog(p) { return !!p && !p.parent && (!!p.blog || (p.els || []).some(function (e) { return e.type === "posts"; })); }
 function isFrame(p) { return !!p && p.els.length > 0 && p.els.every(function (e) { return e.type === "sheetmenu" || e.type === "indexlink" || e.type === "menubtn"; }); }
@@ -654,6 +657,7 @@ var n;
 if (isBlog(q)) { n = posts(q.id).length; return '<button class="bd-of-ptag' + (U.tab === "posts" && U.blog === q.id ? " is-on" : "") + '" data-do="posts" data-v="' + q.id + '">' + n + (n === 1 ? " post" : " posts") + "</button>"; }
 var lb = libEl(q);
 if (lb) { n = (lb.props.items || []).length; return '<button class="bd-of-ptag is-books' + (U.tab === "books" && U.p === q.id ? " is-on" : "") + '" data-do="books" data-v="' + q.id + '">' + n + (n === 1 ? " book" : " books") + "</button>"; }
+if (prodPg(q)) { n = prodN(); return '<button class="bd-of-ptag is-books' + (U.tab === "prods" && U.p === q.id ? " is-on" : "") + '" data-do="prods" data-v="' + q.id + '">' + n + (n === 1 ? " product" : " products") + "</button>"; }
 return "";
 }
 /* THE TIMELINE IS A DIAGRAM, NOT A SCALE DRAWING (Walid, note 31): EVERY WINDOW IS ONE TILE (the same on desktop and phone), A FULL PAGE FILLS ITS TILE,
@@ -695,10 +699,16 @@ var cur = curSite(), others = (window.BD_SITES || []).filter(function (x) { retu
 if (U.sites) h += others.map(function (x) { return '<button class="bd-of-trr is-site is-other" data-do="site-go" data-v="' + esc(x.repo) + '" title="' + esc(x.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(x.name) + "</span></button>"; }).join("");
 /* THE POSTS OPEN IN THE TREE (Walid's note 98, 10 Dec: "if I tap posts show all posts in the tree under Commentary, same all blogs"): while a blog's posts are open, or one of its posts is chosen, every post is a row under the blog's row; a tap chooses it */
 var postRows = function (bid, oc) { var cq = page(U.p); if (!(U.tab === "posts" && U.blog === bid) && !(cq && cq.parent === bid)) return ""; var L = posts(bid); return L.map(function (q, i) { return '<button class="bd-of-trr is-posts is-post' + (oc ? " is-ofcard" : "") + (U.p === q.id && U.tab !== "posts" && !U.pop ? " is-on" : "") + '" data-do="page" data-v="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(q.h1 || q.title || "Untitled") + "</span></button>"; }).join("") + '<button class="bd-of-trr is-posts is-post is-addpost is-last' + (oc ? " is-ofcard" : "") + '" data-do="add-post" data-v="' + bid + '"><i class="bd-of-trd"></i><span>+ Post</span></button>'; };
+/* POSTS, BOOKS AND PRODUCTS ARE ADDED THE SAME WAY (Walid, 12 Dec, v220): the tag in the row opens the items as rows under it, the last row adds one, a tap on a row opens that item's tools */
+var itemRow = function (oc, on, act, v, name, add) { return '<button class="bd-of-trr is-posts is-post' + (add ? " is-addpost is-last" : "") + (oc ? " is-ofcard" : "") + (on ? " is-on" : "") + '" data-do="' + act + '"' + (v != null ? ' data-v="' + esc(v) + '"' : "") + '><i class="bd-of-trd"></i><span>' + (add ? name : esc(name)) + "</span></button>"; };
+var bookRows = function (q, lb, oc) { if (!(U.tab === "books" && U.p === q.id && !U.pop)) return ""; return (lb.props.items || []).map(function (x, i) { return itemRow(oc, U.item === i, "book", i, x.title || "Untitled"); }).join("") + itemRow(oc, false, "item-add", null, "+ Book", true); };
+var prodRows = function (q, oc) { if (!(U.tab === "prods" && U.p === q.id && !U.pop)) return ""; return ((site().shop || {}).products || []).map(function (x) { return itemRow(oc, U.prod === x.id, "prod", x.id, x.title || "Product"); }).join("") + itemRow(oc, false, "prod-add", q.id, "+ Product", true); };
 var pageRow = function (q, k, last) {
 var on = U.p === q.id && !U.pop && (!k || !skOn()) && U.tab !== "posts", lb = libEl(q), nb = lb ? (lb.props.items || []).length : 0, npo = isBlog(q) ? posts(q.id).length : 0, r = "";
-r += '<div class="bd-of-trr ' + (k ? "is-page" : "is-card") + (on ? " is-on" : "") + (last ? " is-last" : "") + (hidden(q.id) ? " is-hid" : "") + '" data-drag="page" data-pg="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(nameOf(q)) + "</span>" + (k && E.sheetPin(k) === q.id ? '<i class="bd-of-trpin" title="Pinned: always on screen">' + MS("push_pin") + "</i>" : "") + (lb ? '<button class="bd-of-trc' + (U.tab === "books" && U.p === q.id ? " is-on" : "") + '" data-do="books" data-v="' + q.id + '">' + nb + (nb === 1 ? " book" : " books") + "</button>" : "") + (npo && !stackPlaced(q.id) ? '<button class="bd-of-trc is-posts' + (U.tab === "posts" && U.blog === q.id ? " is-on" : "") + '" data-do="posts" data-v="' + q.id + '" data-drag="sheet" data-id="b:' + q.id + '" title="Drag to place the posts in the order">' + npo + (npo === 1 ? " post" : " posts") + "</button>" : "") + eyeBtn(q.id) + (E.sheetPin(sheetOf(q.id) || {}) === q.id ? "" : TRX("p:" + q.id, nameOf(q))) + (k ? "" : '<i class="bd-of-trg" aria-hidden="true">' + MS("drag_handle") + "</i>") + "</div>";
+r += '<div class="bd-of-trr ' + (k ? "is-page" : "is-card") + (on ? " is-on" : "") + (last ? " is-last" : "") + (hidden(q.id) ? " is-hid" : "") + '" data-drag="page" data-pg="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(nameOf(q)) + "</span>" + (k && E.sheetPin(k) === q.id ? '<i class="bd-of-trpin" title="Pinned: always on screen">' + MS("push_pin") + "</i>" : "") + (lb ? '<button class="bd-of-trc' + (U.tab === "books" && U.p === q.id ? " is-on" : "") + '" data-do="books" data-v="' + q.id + '">' + nb + (nb === 1 ? " book" : " books") + "</button>" : "") + (prodPg(q) ? '<button class="bd-of-trc' + (U.tab === "prods" && U.p === q.id ? " is-on" : "") + '" data-do="prods" data-v="' + q.id + '">' + prodN() + (prodN() === 1 ? " product" : " products") + "</button>" : "") + (npo && !stackPlaced(q.id) ? '<button class="bd-of-trc is-posts' + (U.tab === "posts" && U.blog === q.id ? " is-on" : "") + '" data-do="posts" data-v="' + q.id + '" data-drag="sheet" data-id="b:' + q.id + '" title="Drag to place the posts in the order">' + npo + (npo === 1 ? " post" : " posts") + "</button>" : "") + eyeBtn(q.id) + (E.sheetPin(sheetOf(q.id) || {}) === q.id ? "" : TRX("p:" + q.id, nameOf(q))) + (k ? "" : '<i class="bd-of-trg" aria-hidden="true">' + MS("drag_handle") + "</i>") + "</div>";
 if (npo && !stackPlaced(q.id)) r += postRows(q.id, !k);
+if (lb) r += bookRows(q, lb, !k);
+if (prodPg(q)) r += prodRows(q, !k);
 /* v182 (note 86), again in v184: the posts are a tag in the blog page's row, like a library's books; the tag is dragged to give the stack a place in the order */
 return r; };
 var items = {}; E.stackList().forEach(function (x) { items[x.k ? "k:" + x.k.id : "p:" + x.p.id] = x; });
@@ -1465,7 +1475,7 @@ function confirmBtn(key, label, yes) { return '<div class="bd-of-chips"><button 
 function levelsHTML() {
 if (toolView() === "none") return "";
 var onK = !U.pop && U.sk && !U.el && selK() && !isCardK(selK()), p = !U.pop && !onK ? page(U.p) : null, par = p && p.parent ? page(p.parent) : null, k = !U.pop ? (U.set && !U.p ? null : onK ? selK() : (par ? sheetOf(par.id) : p ? sheetOf(p.id) : selK())) : null, L = [];
-var e = !U.pop && U.el && p ? elOf(U.el) : null, posts = !U.pop && U.tab === "posts" && p, books = !U.pop && U.tab === "books" && p;
+var e = !U.pop && U.el && p ? elOf(U.el) : null, posts = !U.pop && U.tab === "posts" && p, books = !U.pop && U.tab === "books" && p, prods = !U.pop && U.tab === "prods" && p;
 L.push(["site", "Site"]);
 if (!U.pop && U.set) L.push(["set:" + U.set, setName(U.set)]);
 if (k && !isCardK(k)) L.push(["sheet:" + k.id, k.name || "Sheet"]);
@@ -1473,7 +1483,8 @@ if (par) L.push(["page:" + par.id, nameOf(par)]);
 if (p) L.push(["page:" + p.id, nameOf(p)]);
 if (posts) L.push(["posts:" + p.id, "Posts"]);
 if (books) L.push(["books:" + p.id, "Books"]);
-if (e && !books) L.push(["", NAMES[e.type] || "Block"]);
+if (prods) L.push(["prods:" + p.id, "Products"]);
+if (e && !books && !prods) L.push(["", NAMES[e.type] || "Block"]);
 return '<nav class="bd-of-crumbs" aria-label="Where the tools are">' + L.map(function (x, i) { var last = i === L.length - 1; return (i ? '<i aria-hidden="true">›</i>' : "") + (last ? '<b aria-current="true">' + esc(x[1]) + "</b>" : '<button data-do="crumb" data-v="' + esc(x[0]) + '">' + esc(x[1]) + "</button>"); }).join("") + "</nav>";
 }
 /* THE TOOLS OF EACH LEVEL (Walid's notes 55–61, 3 Dec): THE SITE AND A SHEET ARE ONE LIST. A PAGE OR POST HAS TWO TABS BESIDE ITS NAME — STYLE (its look, its space, its title, description, address, and delete) AND CONTENT (everything that can be added; a block chosen on the page shows its tools under them). No headings inside a list: it is one set of tools */
@@ -1489,7 +1500,7 @@ function barHTML() {
 var tv = toolView();
 if (tv === "none") return "";
 /* FLAT IS WHERE PAPER SITS AND HOW IT MOVES: the look, the site, posts and blocks are Window's */
-if (tv === "flat" && (U.tab === "posts" || U.tab === "blog" || U.tab === "books")) return vhint("Posts and books are set in Window", "win-edit", "Window");
+if (tv === "flat" && (U.tab === "posts" || U.tab === "blog" || U.tab === "books" || U.tab === "prods")) return vhint("Posts, books and products are set in Window", "win-edit", "Window");
 var r = B(barRows()), h = "";
 if (tv === "flat") { var fk = !r.place && !r.marg && U.p && sheetOf(U.p); if (fk) r = B(sheetBar(fk)); if (!r.place && !r.marg) return vhint("Choose a sheet or card"); r = B({ name: r.name, place: r.place, marg: r.marg, tabs: true }); }
 else { r.place = ""; r.marg = ""; if (U.set && !U.p || U.sk && selK() && !isCardK(selK())) r.end = ""; }
@@ -1516,6 +1527,7 @@ var m = mode();
 if (U.tab === "posts") return postsBar();
 if (U.tab === "blog") return blogBar();
 if (U.tab === "books") return booksBar();
+if (U.tab === "prods") return prodsBar();
 if (U.set && !U.p && !U.pop && setCards(U.set).length) return setBar(U.set);
 if (U.sk && !U.el && selK()) return isCardK(selK()) && page(selK().pages[0]) ? cardBar(selK()) : sheetBar(selK());
 /* A BLOCK CHOSEN ON THE MAP (Isolate) HAS ITS TOOLS TOO, as in Window */
@@ -1694,11 +1706,33 @@ var shows = itog("words", "Word count") + itog("time", "Read time") + itog("back
 if (paOn) shows += F("Next post", seg("parr", "look=" + (pa.look === "text" ? "text" : "arrows"), [["look=arrows", "Arrows"], ["look=text", "Word"]])) + F("Align", seg("parr", "align=" + (pa.align || "left"), [["align=left", "Left"], ["align=center", "Centre"], ["align=right", "Right"]])) + (pa.look === "text" ? F("Word", txt("parrows.nextLabel", pa.nextLabel == null ? "" : pa.nextLabel, "Next, or a symbol: →")) : "");
 return B({ style: F("Paper", swatches("site.postBg", pbg, [["site.postBg", "", !pbg, "def", "Site paper", (site().colors || {}).page || "#ffffff"]])), content: shows + F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="add-post"><span class="bd-of-plus" aria-hidden="true">+</span>post</button>') });
 }
+/* ONE PRODUCT'S FIELDS: the same in the product block's tools and in the Products list (v220) */
+function prodFields(sp) {
+var h = "", shp = E.shopOf();
+var pdv = phone() ? "phone" : "desktop", pM = phone() ? "M" : "", pk = "shop." + sp.id + ".", pszs = E.shopSizes(sp), live = shopLive(sp.id);
+h += F("Name", txt(pk + "title", sp.title || "", "Product name", true));
+h += F("Price · " + esc(shp.currency), txt(pk + "price", sp.price == null ? "" : sp.price, "0"));
+h += F("Words", '<textarea class="bd-of-in is-wide" data-set="' + pk + 'text" rows="5" placeholder="What it is, what it is made of">' + esc(sp.text || "") + "</textarea>");
+h += F("Sizes", txt(pk + "sizes", sp.sizes || "", "S, M, L, XL · blank = one size", true));
+(pszs.length ? pszs : ["-"]).forEach(function (z) {
+var lv = live && live.left && live.left[z] != null && String((live.stockAt || {})[z] || "") === String((sp.stockAt || {})[z] || "0") ? live.left[z] : null;
+h += F("In stock" + (z === "-" ? "" : " · " + esc(z)), txt("shopstock." + sp.id + "." + z, (sp.stock || {})[z] == null ? "" : (sp.stock || {})[z], "not counted") + (lv != null ? '<span class="bd-of-left">' + lv + " left now</span>" : ""));
+});
+h += F("Pictures", chip("pick", "shop:" + sp.id, "Add images")) + F("&nbsp;", '<span class="bd-of-strip">' + (sp.items || []).map(function (it) { return '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(it, "edit")) + '" alt=""><button data-do="prod-img-del" data-v="' + sp.id + "|" + it.id + '" data-hold="remove this image" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>");
+return h;
+}
+function prodsBar() {
+var shp = E.shopOf(), L = shp.products, sp = U.prod ? E.shopProd(U.prod) : null, i = sp ? L.indexOf(sp) : -1, r = B();
+r.content = F("Product", count(i, L.length, "products"));
+if (sp) { r.content += prodFields(sp); r.details = F("Order", updown("prod-move", i, L.length)); r.end = chips(chip("prod-del", sp.id, "Remove product", "is-quiet is-red")); }
+r.content += F("&nbsp;", chips(chip("prod-add", null, PLUS + "product")));
+return r;
+}
 function booksBar() {
 var q = page(U.p), e = libEl(q);
 if (!e) return B();
 var bks = e.props.items || [], b = bks[U.item], r = B();
-r.content = F("Books", rail(bks.map(function (x, i) { return '<button class="bd-of-chip ' + (i === U.item ? "is-on" : "is-quiet") + '" data-do="book" data-v="' + i + '">' + esc(x.title || "Untitled") + "</button>"; }).join("")));
+r.content = F("Book", count(b ? U.item : -1, bks.length, "books"));
 r.content += F("&nbsp;", chips(chip("item-add", null, PLUS + "book") + chip("pick", e.id, PLUS + "books from pictures")));
 if (b) {
 r.content += F("Cover", chip("cover", null, b.assetId || b.src ? "Replace" : "Choose"));
@@ -1903,16 +1937,7 @@ var shp = E.shopOf(), sp = pp.pid ? E.shopProd(pp.pid) : null;
 if (!sp) {
 r.content += F("Product", chips(shp.products.map(function (x) { return chip("prod-use", e.id + "|" + x.id, esc(x.title || "Product")); }).join("") + chip("prod-new", e.id, PLUS + "new product", "is-main")));
 } else {
-var pdv = phone() ? "phone" : "desktop", pM = phone() ? "M" : "", pk = "shop." + sp.id + ".", pszs = E.shopSizes(sp), live = shopLive(sp.id);
-r.content += F("Name", txt(pk + "title", sp.title || "", "Product name", true));
-r.content += F("Price · " + esc(shp.currency), txt(pk + "price", sp.price == null ? "" : sp.price, "0"));
-r.content += F("Words", '<textarea class="bd-of-in is-wide" data-set="' + pk + 'text" rows="5" placeholder="What it is, what it is made of">' + esc(sp.text || "") + "</textarea>");
-r.content += F("Sizes", txt(pk + "sizes", sp.sizes || "", "S, M, L, XL · blank = one size", true));
-(pszs.length ? pszs : ["-"]).forEach(function (z) {
-var lv = live && live.left && live.left[z] != null && String((live.stockAt || {})[z] || "") === String((sp.stockAt || {})[z] || "0") ? live.left[z] : null;
-r.content += F("In stock" + (z === "-" ? "" : " · " + esc(z)), txt("shopstock." + sp.id + "." + z, (sp.stock || {})[z] == null ? "" : (sp.stock || {})[z], "not counted") + (lv != null ? '<span class="bd-of-left">' + lv + " left now</span>" : ""));
-});
-r.content += F("Pictures", chip("pick", "shop:" + sp.id, "Add images")) + F("&nbsp;", '<span class="bd-of-strip">' + (sp.items || []).map(function (it) { return '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(it, "edit")) + '" alt=""><button data-do="prod-img-del" data-v="' + sp.id + "|" + it.id + '" data-hold="remove this image" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>");
+r.content += prodFields(sp);
 r.details += F("This block", chips(chip("prod-swap", e.id, "Show another product")));
 }
 } else if (t === "closebtn") {
@@ -2821,6 +2846,7 @@ if (a[0] === "set") return DO.set ? DO.set(id) : draw();
 if (a[0] === "sheet") return DO.sheet(id);
 if (a[0] === "posts") return DO.posts(id);
 if (a[0] === "books") return DO.books(id);
+if (a[0] === "prods") return DO.prods(id);
 U.el = ""; U.tab = ""; U.pop = false; U.set = ""; pick(id); say(""); draw(); },
 "blk-back": function () { U.el = ""; U.item = -1; U.confirm = ""; U.linking = false; drawBar(); mark(); },
 wel: function (v) { var a = v.split("|"); if (a[0] !== U.p || skOn()) pick(a[0]); U.pop = false; U.tab = ""; U.el = a[1]; U.item = -1; U.confirm = ""; U.linking = false; draw(); },
@@ -2889,6 +2915,13 @@ posts: function (v) { if (page(v)) pick(v); U.tab = "posts"; U.say = ""; U.blog 
 under: function () { var un = under(), cur = page(U.p); var q = cur && !sheetOf(cur.id) && !cur.parent ? cur : un[0]; if (!q) return; pick(q.id); U.tab = ""; U.say = ""; draw(); },
 books: function (v) { var q = page(v), lb = libEl(q); if (!lb) return; pick(v); U.tab = "books"; U.el = lb.id; U.item = -1; U.say = ""; draw(); },
 book: function (v) { U.item = U.item === +v ? -1 : +v; drawBar(); mark(); },
+prods: function (v) { var q = page(v); if (!prodPg(q)) return; pick(v); U.tab = "prods"; if (!E.shopProd(U.prod || "")) U.prod = ""; U.say = ""; draw(); },
+prod: function (v) { U.prod = U.prod === v ? "" : v; drawBar(); },
+/* + PRODUCT MAKES THE PRODUCT AND ITS BLOCK ON THE PAGE, UNDER THE LAST PRODUCT THERE */
+"prod-add": function () { var q = page(U.p); if (!q) return; E.snap(); var sp = E.shopNew(), last = -1; q.els.forEach(function (e, i) { if (e.type === "prod") last = i; }); var el = addEl(q, "prod"); el.props.pid = sp.id; var at = q.els.indexOf(el); if (at > -1 && last > -1 && at !== last + 1) { q.els.splice(at, 1); q.els.splice(last + 1, 0, el); } U.tab = "prods"; U.prod = sp.id; E.changed(); restage(); },
+/* REMOVING A PRODUCT TAKES ITS BLOCKS OFF EVERY PAGE */
+"prod-del": function (v) { var shp = E.shopOf(), sp = E.shopProd(v); if (!sp) return; E.snap(); shp.products.splice(shp.products.indexOf(sp), 1); Object.keys(P().pages).forEach(function (id) { var q = P().pages[id]; if (q && q.els) q.els = q.els.filter(function (e) { return !(e.type === "prod" && e.props && e.props.pid === v); }); }); U.prod = ""; U.el = ""; E.changed(); say("Product removed · undo brings it back"); restage(); },
+"prod-move": function (v) { var L = E.shopOf().products, sp = E.shopProd(U.prod || ""), i = sp ? L.indexOf(sp) : -1, j = i + (+v); if (i < 0 || j < 0 || j >= L.length) return; E.snap(); L[i] = L[j]; L[j] = sp; E.changed(); restage(); },
 blogtab: function (v) { U.tab = U.tab === "blog" ? "" : "blog"; U.say = ""; U.blog = v; draw(); },
 undo: function () { E.doUndo(); U.confirm = ""; U.el = ""; say("Undone"); draw(); },
 redo: function () { if (E.doRedo) E.doRedo(); U.confirm = ""; U.el = ""; say("Done again"); draw(); },
@@ -3288,6 +3321,8 @@ drawBar();
 "link-del": function () { linkDo(function (fd, sl) { if (U.linkA) { var r = fd.createRange(); r.selectNodeContents(U.linkA); sl.removeAllRanges(); sl.addRange(r); } fd.execCommand("unlink"); }); },
 "link-no": function () { U.linking = false; drawBar(); },
 };
+/* THE TREE LISTS THE BOOKS AND PRODUCTS, SO IT IS DRAWN AGAIN WHEN ONE IS CHOSEN, ADDED, MOVED OR REMOVED */
+["book", "prod", "item-add", "item-del", "item-move", "prod-add", "prod-del", "prod-move"].forEach(function (k) { var f = DO[k]; DO[k] = function () { var r = f.apply(this, arguments); if (U.tab === "books" || U.tab === "prods") drawList(); return r; }; });
 /* HOLD TO CONFIRM (DESIGN.md §4, as in the Body — Dept. office) · a button that takes something away or cancels carries data-hold="<what it does>" · it is held, not tapped: a fill in the button's own text colour sweeps across for 900 ms (an overlay repeating the label in the other colour, clipped) · let go early and it rewinds in 200 ms and nothing happens · a tap only says "Hold to …" · slide more than 24 px off and it cancels · a full hold clicks the button once */
 var HOLD = { ms: 900, slop: 24, cur: null, eat: 0 };
 function holdInk(el) { for (var n = el; n && n.nodeType === 1; n = n.parentNode) { var c = getComputedStyle(n).backgroundColor || "", m = c.match(/[\d.]+/g) || []; if (c && (m.length > 3 ? +m[3] : 1) > 0.6) return c; } return "#fff"; }
