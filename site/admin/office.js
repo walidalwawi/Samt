@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FFD600";
+var OF_BUILD = "#D50000";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -35,7 +35,7 @@ var DRAFT = { c: -1, t: 0, v: false };
 function draft() { rev(); var now = Date.now(); if (DRAFT.c !== CHG || DRAFT.pub !== E.S.published || now - DRAFT.t > 4000) DRAFT = { c: CHG, pub: E.S.published, t: now, v: !!E.hasDraft() }; return DRAFT.v; }
 
 /* WORDS */
-var NAMES = { text: "Text", image: "Image", gallery: "Images", embed: "Video", quote: "Quote", list: "List", library: "Library", posts: "Post cards", postinfo: "Post details", pager: "Arrows", sheetmenu: "Menu", indexlink: "Back to menu", menubtn: "Menu button", html: "Code", rule: "Line", link: "Link", toggle: "List", prod: "Product", cartbtn: "Cart button", cart: "Cart" };
+var NAMES = { text: "Text", image: "Image", gallery: "Images", embed: "Video", quote: "Quote", list: "List", library: "Library", posts: "Post cards", postinfo: "Post details", pager: "Arrows", sheetmenu: "Menu", indexlink: "Back to menu", menubtn: "Menu button", html: "Code", rule: "Line", link: "Link", toggle: "List", prod: "Product", cartbtn: "Cart button", cart: "Cart", closebtn: "Close button" };
 var DECOS = [["", "None"], ["lined", "Lines"], ["grid", "Math"], ["dots", "Dots"], ["ruled", "Ruled"]];
 var COLORS = ["#ffffff", "#f6f3ec", "#ecebe8", "#f6d9dc", "#f6e9a8", "#dbe6f3", "#16140f"];
 var FONT_GROUPS = [["Sans", ["Inter", "Instrument Sans", "Hanken Grotesk", "IBM Plex Sans", "DM Sans", "Space Grotesk", "Work Sans", "Helvetica Neue", "Arial"]], ["Serif", ["EB Garamond", "Cormorant Garamond", "Libre Caslon Text", "Newsreader", "Instrument Serif", "Fraunces", "Playfair Display"]], ["Mono", ["IBM Plex Mono", "Courier Prime", "Space Mono", "DM Mono", "JetBrains Mono"]], ["Arabic", ["Noto Naskh Arabic", "IBM Plex Sans Arabic"]]];
@@ -971,7 +971,7 @@ WIRE_T = setTimeout(function () { if (!DRAG && !ANIMATING && !VDRAG && mode() !=
 Array.prototype.slice.call(w.querySelectorAll("iframe")).forEach(function (f) { if (!want[f.getAttribute("data-p")]) f.remove(); });
 }
 /* THE WIREFRAME OF ONE PAGE, IN ITS BOX ON THE MAP (px of the page × the map's scale) */
-var WIRE_NAME = { text: "Text", quote: "Quote", image: "Image", gallery: "Images", video: "Video", list: "List", toggle: "Fold", rule: "Line", posts: "Post cards", postinfo: "Post details", pager: "Arrows", library: "Library", link: "Link", indexlink: "Page link", sheetmenu: "Page links", html: "Code", menubtn: "Menu", prod: "Product", cartbtn: "Cart button", cart: "Cart" };
+var WIRE_NAME = { text: "Text", quote: "Quote", image: "Image", gallery: "Images", video: "Video", list: "List", toggle: "Fold", rule: "Line", posts: "Post cards", postinfo: "Post details", pager: "Arrows", library: "Library", link: "Link", indexlink: "Page link", sheetmenu: "Page links", html: "Code", menubtn: "Menu", prod: "Product", cartbtn: "Cart button", cart: "Cart", closebtn: "Close button" };
 function wireHTML(q, t) {
 var m = wireOf(q.id);
 if (!m) return "";
@@ -1887,13 +1887,15 @@ r.content += F("In stock" + (z === "-" ? "" : " · " + esc(z)), txt("shopstock."
 r.content += F("Pictures", chip("pick", "shop:" + sp.id, "Add images")) + F("&nbsp;", '<span class="bd-of-strip">' + (sp.items || []).map(function (it) { return '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(it, "edit")) + '" alt=""><button data-do="prod-img-del" data-v="' + sp.id + "|" + it.id + '" data-hold="remove this image" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>");
 r.details += F("This block", chips(chip("prod-swap", e.id, "Show another product")));
 }
+} else if (t === "closebtn") {
+r.content += F("Word", txt("el." + e.id + ".label", pp.label || "", "Close"));
+r.layout += F("Side", seg("prop", "align=" + (pp.align || "left"), [["align=left", "Left"], ["align=right", "Right"]]));
 } else if (t === "cartbtn") {
 r.content += F("Word", txt("el." + e.id + ".label", pp.label || "", "Cart"));
 r.layout += F("Place", seg("prop", "fix=" + (pp.fix || ""), [["fix=", "In the page"], ["fix=tl", "Top left"], ["fix=tr", "Top right"]]));
 if (E.shopCartSlug() == null) r.content += '<div class="bd-of-hint">It opens the page that holds the Cart. Add a Cart to a page or a card first.</div>';
 } else if (t === "cart") {
 var shc = E.shopOf();
-r.content += F("Name on the receipt", txt("el." + e.id + ".title", pp.title || "", site().name || "", true));
 r.content += F("Currency", txt("shopset.currency", shc.currency, "AED")) + F("Ships free to", txt("shopset.home", shc.home, "AE")) + F("Anywhere else adds", txt("shopset.abroad", shc.abroad, "0"));
 } else if (t === "embed") {
 r.content += F("Video link", txt("el." + e.id + ".url", pp.url || "", "Vimeo or YouTube", true));
@@ -1987,7 +1989,7 @@ if (anyOwn && e.type !== "library") h += F("&nbsp;", chips(chip("bs-all", e.id, 
 return h;
 }
 /* ADD (Walid, 1 Dec): A PALETTE OF PICTURES. PICK ONE, THEN TAP A BLUE LINE ON THE PAGE WHERE IT GOES */
-var ADD_GROUPS = [["Write", [["text", "Text", "Paragraphs, typed on the page"], ["heading", "Heading", "A big line of words"], ["quote", "Quote", "Set apart"], ["list", "List", "Rows; can fold out"]]], ["Pictures", [["image", "Image", "One picture, a caption"], ["gallery", "Images", "A grid, columns or slides"]]], ["Media", [["embed", "Video", "A Vimeo or YouTube link"]]], ["Shape", [["rule", "Line", "A rule across"]]], ["Collections", [["posts", "Blog", "Turns the page into a blog: its posts as cards"], ["library", "Library", "Turns the page into a library: its books"]]], ["Shop", [["prod", "Product", "Pictures, words, price, sizes, stock"], ["cartbtn", "Cart button", "The word Cart and how many are in it"], ["cart", "Cart", "The receipt; lay it on a card that slides in"]]], ["Advanced", [["html", "Code", "HTML, an embed, <style>, <script>"]]]];
+var ADD_GROUPS = [["Write", [["text", "Text", "Paragraphs, typed on the page"], ["heading", "Heading", "A big line of words"], ["quote", "Quote", "Set apart"], ["list", "List", "Rows; can fold out"]]], ["Pictures", [["image", "Image", "One picture, a caption"], ["gallery", "Images", "A grid, columns or slides"]]], ["Media", [["embed", "Video", "A Vimeo or YouTube link"]]], ["Shape", [["rule", "Line", "A rule across"], ["closebtn", "Close button", "Sends this page back where it slid in from"]]], ["Collections", [["posts", "Blog", "Turns the page into a blog: its posts as cards"], ["library", "Library", "Turns the page into a library: its books"]]], ["Shop", [["prod", "Product", "Pictures, words, price, sizes, stock"], ["cartbtn", "Cart button", "The word Cart and how many are in it"], ["cart", "Cart", "The receipt; lay it on a card that slides in"]]], ["Advanced", [["html", "Code", "HTML, an embed, <style>, <script>"]]]];
 function tilePic(k) {
 var L = function (t, r) { return '<i class="is-l" style="top:' + t + "px;right:" + (r || 8) + 'px"></i>'; };
 if (k === "text") return L(9) + L(16) + L(23, 18) + L(30, 30);
@@ -2000,6 +2002,7 @@ if (k === "embed") return '<i class="is-b is-dk" style="inset:6px 8px"></i><span
 if (k === "rule") return '<i class="is-l is-h" style="top:20px;height:1.5px"></i>';
 if (k === "html") return '<span class="is-code">&lt;/&gt;</span>';
 if (k === "posts") return [0, 1].map(function (i) { return '<i class="is-b" style="left:8px;right:8px;top:' + (6 + i * 15) + 'px;height:11px"></i>'; }).join("");
+if (k === "closebtn") return '<span class="is-code">✕</span>';
 if (k === "prod") return [0, 1, 2].map(function (i) { return '<i class="is-b" style="top:6px;height:16px;left:' + (8 + i * 29) + '%;width:25%"></i>'; }).join("") + L(27, 40) + L(33, 60);
 if (k === "cartbtn") return '<i class="is-l is-h" style="top:19px;left:8px;right:40px"></i><i class="is-b" style="right:22px;top:16px;width:8px;height:8px;border-radius:50%"></i>';
 if (k === "cart") return '<i class="is-b" style="left:8px;top:5px;bottom:5px;width:38%"></i>' + [10, 16, 22, 28].map(function (y) { return '<i class="is-l" style="top:' + y + 'px;left:14px;right:62%"></i>'; }).join("");

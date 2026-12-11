@@ -59,6 +59,7 @@ quote: '<path d="M4.5 13.5c0-3 1-5 3.5-6.5M11.5 13.5c0-3 1-5 3.5-6.5"/><path d="
 toggle: '<path d="M5 6h10M5 10h10M5 14h6"/><path d="M15.5 13v4M13.5 15h4"/>',
 product: '<rect x="4" y="2.5" width="12" height="10"/><path d="M4 15.5h9M4 18h5"/>',
 prod: '<rect x="4" y="2.5" width="12" height="10"/><path d="M4 15.5h9M4 18h5"/>',
+closebtn: '<path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>',
 cartbtn: '<path d="M3 4h2l2 9h8l1.5-6H6"/><circle cx="8" cy="16" r="1"/><circle cx="14" cy="16" r="1"/>',
 cart: '<path d="M5 2.5h10v15l-2.5-1.5L10 17.5 7.5 16 5 17.5z"/><path d="M7.5 7h5M7.5 10h5"/>',
 star: '<path d="m10 3 2.1 4.4 4.8.6-3.5 3.3.9 4.8L10 13.8 5.7 16.1l.9-4.8L3.1 8l4.8-.6z"/>'
@@ -521,7 +522,8 @@ toggle: { x: 0, w: 12, xm: 0, wm: 4, space: "", spaceM: "" },
 product: { x: 0, w: 12, xm: 0, wm: 4, space: "", spaceM: "" },
 prod: { x: 0, w: 12, xm: 0, wm: 4, space: "", spaceM: "" },
 cartbtn: { x: 0, w: 12, xm: 0, wm: 4, space: "", spaceM: "" },
-cart: { x: 0, w: 12, xm: 0, wm: 4, space: "", spaceM: "" }
+cart: { x: 0, w: 12, xm: 0, wm: 4, space: "", spaceM: "" },
+closebtn: { x: 0, w: 12, xm: 0, wm: 4, space: "", spaceM: "" }
 }
 };
 }
@@ -805,8 +807,8 @@ s.master.libFix = 1;
 if (!s.master.types.gallery) s.master.types.gallery = Object.assign({ space: "", spaceM: "" }, s.master.types.image);
 return p;
 }
-var BD_TYPE_CLASS = { text: "bd-text", notes: "bd-notes", image: "bd-figure", gallery: "bd-gallery", library: "bd-library", link: "bd-link", list: "bd-list", embed: "bd-embed", html: "bd-html", rule: "bd-rule", ptitle: "bd-ptitle", menubtn: "bd-menubtn", sheetmenu: "bd-sheetmenu", indexlink: "bd-ix", pager: "bd-pagerbar", posts: "bd-posts", postinfo: "bd-postinfo", quote: "bd-quote", toggle: "bd-toggle", product: "bd-product", prod: "bd-prod", cartbtn: "bd-cartbtn", cart: "bd-cart" };
-var BD_TYPE_NAME = { text: "Text", notes: "Notes", image: "Image", gallery: "Gallery", library: "Library", link: "Link", list: "List", embed: "Video", html: "HTML", rule: "Rule", ptitle: "Page title", menubtn: "Menu", sheetmenu: "Sheet menu", indexlink: "Index link", pager: "Page arrows", posts: "Blog posts", postinfo: "Post info", quote: "Quote", toggle: "Fold-out list", product: "Product", prod: "Product", cartbtn: "Cart button", cart: "Cart" };
+var BD_TYPE_CLASS = { text: "bd-text", notes: "bd-notes", image: "bd-figure", gallery: "bd-gallery", library: "bd-library", link: "bd-link", list: "bd-list", embed: "bd-embed", html: "bd-html", rule: "bd-rule", ptitle: "bd-ptitle", menubtn: "bd-menubtn", sheetmenu: "bd-sheetmenu", indexlink: "bd-ix", pager: "bd-pagerbar", posts: "bd-posts", postinfo: "bd-postinfo", quote: "bd-quote", toggle: "bd-toggle", product: "bd-product", prod: "bd-prod", cartbtn: "bd-cartbtn", cart: "bd-cart", closebtn: "bd-closebtn" };
+var BD_TYPE_NAME = { text: "Text", notes: "Notes", image: "Image", gallery: "Gallery", library: "Library", link: "Link", list: "List", embed: "Video", html: "HTML", rule: "Rule", ptitle: "Page title", menubtn: "Menu", sheetmenu: "Sheet menu", indexlink: "Index link", pager: "Page arrows", posts: "Blog posts", postinfo: "Post info", quote: "Quote", toggle: "Fold-out list", product: "Product", prod: "Product", cartbtn: "Cart button", cart: "Cart", closebtn: "Close button" };
 function effPlace(e, phone) {
 var s = S.project.site;
 var t = s.master.types[e.type] || { x: 0, w: 12, xm: 0, wm: 4 };
@@ -846,7 +848,9 @@ product: { w: 6, h: 30, props: { assetId: "", file: "", alt: "", title: "Product
 /* THE SHOP (office v207): a product block shows one product of site.shop.products (props.pid); the cart button is a link to the page that holds the cart */
 prod: { w: 12, h: 30, props: { pid: "", cols: 3, colsM: 1, gutter: 16, gutterM: "", ratio: "5/4", style: "body" } },
 cartbtn: { w: 12, h: 3, props: { label: "Cart", style: "body", fix: "" } },
-cart: { w: 12, h: 30, props: { title: "" } }
+cart: { w: 12, h: 30, props: {} },
+/* A CLOSE BUTTON (office v209, Walid: "tapping the button slides away said page to where it slid from"): a link the paper engine reads as "back" */
+closebtn: { w: 12, h: 3, props: { label: "Close", style: "body", align: "left" } }
 };
 var out = clone(map[type]);
 if (out && BLOCK_STYLE[type]) BLOCK_STYLE[type].forEach(function (f) { bsKeys(f).forEach(function (k) { out.props[k] = ""; }); });
@@ -1792,6 +1796,20 @@ list-style: none;
 margin-top: var(--tgap, 0px);
 }
 
+/* CLOSE BUTTON */
+.bd-site .bd-closebtn {
+display: inline-block;
+width: auto;
+justify-self: start;
+color: inherit;
+text-decoration: underline;
+text-underline-offset: 4px;
+white-space: nowrap;
+}
+.bd-site .bd-closebtn.is-al-right {
+justify-self: end;
+}
+
 /* PRODUCT */
 .bd-product {
 display: block;
@@ -2017,8 +2035,7 @@ return '<a class="' + base + " bd-cartbtn bd-ts-" + (p.style || "body") + (p.fix
 }
 if (e.type === "cart") {
 var fp = forPage();
-var mark = esc(p.title || S.project.site.name || "");
-return '<div class="' + base + ' bd-cart" data-href="/' + esc(fp ? fp.slug || "" : "") + '" data-mark="' + mark + '" data-currency="' + esc(cur) + '" data-home="' + esc(h.home || "AE") + '" data-abroad="' + (parseFloat(h.abroad) || 0) + '">\n<header class="bd-cart-head"><p class="bd-cart-mark">' + mark + '</p><p class="bd-cart-meta"><span>Receipt</span></p></header>\n<p class="bd-cart-note is-empty">' + (ctx === "export" ? "Nothing here yet." : "The cart · what was added is listed here on the live site") + "</p>\n</div>";
+return '<div class="' + base + ' bd-cart" data-href="/' + esc(fp ? fp.slug || "" : "") + '" data-currency="' + esc(cur) + '" data-home="' + esc(h.home || "AE") + '" data-abroad="' + (parseFloat(h.abroad) || 0) + '">\n<header class="bd-cart-head"><p class="bd-cart-meta"><span>Receipt</span></p></header>\n<p class="bd-cart-note is-empty">' + (ctx === "export" ? "Nothing here yet." : "The cart · what was added is listed here on the live site") + "</p>\n</div>";
 }
 var sp = p.pid ? shopProd(p.pid) : null;
 if (!sp) return ctx === "export" ? "" : '<div class="' + base + ' bd-prod is-empty">Product · choose one in the panel</div>';
@@ -2047,7 +2064,6 @@ var CUR = box ? box.getAttribute("data-currency") || "" : "";
 var HOME = box ? box.getAttribute("data-home") || "" : "";
 var ABROAD = box ? parseFloat(box.getAttribute("data-abroad")) || 0 : 0;
 var HREF = box ? box.getAttribute("data-href") || "" : "";
-var MARK = box ? box.getAttribute("data-mark") || "" : "";
 var PRODS = {};
 all(".bd-prod[data-sku]").forEach(function (n) { PRODS[n.getAttribute("data-sku")] = { name: n.getAttribute("data-name") || "", price: parseFloat(n.getAttribute("data-price")) || 0 }; });
 try { CART = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { CART = []; }
@@ -2069,7 +2085,7 @@ function lineHTML(l, i, fixed) {
 return '<li class="bd-cart-line"><span class="bd-cart-qty">' + l.qty + ' ×</span><span class="bd-cart-what">' + esc(l.name) + (l.size && l.size !== "-" ? "<i>Size " + esc(l.size) + "</i>" : "") + (fixed ? "" : '<span class="bd-cart-steps"><button type="button" data-cart="less" data-i="' + i + '" aria-label="One less">−</button><button type="button" data-cart="more" data-i="' + i + '" aria-label="One more">+</button><button type="button" data-cart="drop" data-i="' + i + '">Remove</button></span>') + '</span><span class="bd-cart-sum">' + money(l.sum != null ? l.sum : l.price * l.qty) + "</span></li>";
 }
 function field(k, label, type, auto) { return '<label class="bd-cart-f"><span>' + label + '</span><input name="' + k + '" type="' + (type || "text") + '" autocomplete="' + auto + '" value="' + esc(WHO[k] || "") + '"' + (k === "postcode" ? "" : " required") + "></label>"; }
-function headHTML(no) { var d = new Date(); return '<header class="bd-cart-head"><p class="bd-cart-mark">' + esc(MARK) + '</p><p class="bd-cart-meta"><span>' + (no ? "Order " + esc(no) : "Receipt") + "</span><span>" + d.toISOString().slice(0, 10) + " " + d.toTimeString().slice(0, 5) + "</span></p>" + (HREF ? '<a class="bd-cart-x" href="' + esc(HREF) + '">Close</a>' : "") + "</header>"; }
+function headHTML(no) { var d = new Date(); return '<header class="bd-cart-head"><p class="bd-cart-meta"><span>' + (no ? "Order " + esc(no) : "Receipt") + "</span><span>" + d.toISOString().slice(0, 10) + " " + d.toTimeString().slice(0, 5) + "</span></p></header>"; }
 function totalsHTML(sub, ship, total, cur) { return '<dl class="bd-cart-tot"><div><dt>Subtotal</dt><dd>' + money(sub) + "</dd></div><div><dt>Shipping</dt><dd>" + (ship ? money(ship) : "Free") + '</dd></div><div class="bd-cart-total"><dt>Total ' + esc(cur || CUR) + "</dt><dd>" + money(total) + "</dd></div></dl>"; }
 function receiptHTML() {
 if (PAID) return headHTML(PAID.id) + '<ul class="bd-cart-lines">' + PAID.lines.map(function (l) { return lineHTML(l, 0, true); }).join("") + "</ul>" + totalsHTML(PAID.subtotal, PAID.shipping, PAID.total, PAID.currency) + '<p class="bd-cart-stamp">' + (PAID.paid ? "Paid" : "Payment not confirmed") + '</p><p class="bd-cart-note">' + (PAID.paid ? "Thank you. A receipt is on its way to your email." : "If you paid, this page will confirm it once the payment is confirmed. Reload in a moment.") + "</p>";
@@ -2285,27 +2301,13 @@ text-transform: uppercase;
 letter-spacing: 0.02em;
 }
 .bd-site .bd-cart-head {
-position: relative;
 padding-bottom: 14px;
 border-bottom: 1px dashed currentColor;
-}
-.bd-site .bd-cart-mark {
-margin: 0 0 14px;
-font-size: 16px;
-text-transform: none;
 }
 .bd-site .bd-cart-meta {
 display: flex;
 justify-content: space-between;
 margin: 0;
-}
-.bd-site .bd-cart-x {
-position: absolute;
-top: -6px;
-right: -8px;
-padding: 8px;
-color: inherit;
-text-decoration: underline;
 }
 .bd-site .bd-cart-lines {
 margin: 0;
@@ -3573,6 +3575,7 @@ if (e.type === "toggle") {
 return '<details class="' + base + " bd-toggle bd-ts-" + (E(e, "style") || "body") + " is-mark-" + (E(e, "marker") || "plus") + '"' + (p.open ? " open" : "") + ">\n<summary>" + esc(p.title || "") + "</summary>\n<ul>\n" + (p.items || []).map(function (x) { return "<li>" + x + "</li>"; }).join("\n") + "\n</ul>\n</details>";
 }
 if (e.type === "prod" || e.type === "cartbtn" || e.type === "cart") return shopHTML(e, base, ctx);
+if (e.type === "closebtn") return '<a class="' + base + " bd-closebtn bd-ts-" + (p.style || "body") + (p.align === "right" ? " is-al-right" : "") + '" href="/" data-bd-close>' + esc(p.label || "Close") + "</a>";
 if (e.type === "product") {
 var psrc = p.assetId ? imgSrc(p, ctx) : "";
 var pimg = psrc ? '<img src="' + esc(psrc) + '" alt="' + esc(p.alt || p.title) + '"' + imgWH(p, ctx) + (ctx === "export" ? ' loading="lazy"' : "") + ">" : (ctx === "export" ? "" : '<span class="bd-product-empty">Choose an image in the panel</span>');
@@ -5468,6 +5471,8 @@ doc.addEventListener("click", function (ev) {
 if (ev.defaultPrevented || ev.button > 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
 var a = ev.target.closest && ev.target.closest("a[href]");
 if (!a || a.target === "_blank") return;
+/* A CLOSE BUTTON SENDS THE OPEN PAGE BACK WHERE IT CAME FROM */
+if (a.hasAttribute("data-bd-close")) { ev.preventDefault(); back(); return; }
 if (window.bdLayerOpen(a.href)) ev.preventDefault();
 });
 doc.addEventListener("keydown", function (ev) {
