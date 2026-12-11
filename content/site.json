@@ -9,7 +9,7 @@
   "cols": 12,
   "colsM": 6,
   "row": 8,
-  "gap": 0,
+  "gap": 20,
   "gapM": "",
   "indent": 0,
   "indentM": "",
@@ -134,7 +134,7 @@
    "menu": "main"
   },
   "master": {
-   "space": 32,
+   "space": 40,
    "spaceM": 24,
    "headX": 2,
    "headXM": 1,
@@ -294,6 +294,38 @@
      "spaceM": ""
     },
     "product": {
+     "x": 0,
+     "w": 12,
+     "xm": 0,
+     "wm": 6,
+     "space": "",
+     "spaceM": ""
+    },
+    "prod": {
+     "x": 0,
+     "w": 12,
+     "xm": 0,
+     "wm": 6,
+     "space": "",
+     "spaceM": ""
+    },
+    "cartbtn": {
+     "x": 0,
+     "w": 12,
+     "xm": 0,
+     "wm": 6,
+     "space": "",
+     "spaceM": ""
+    },
+    "cart": {
+     "x": 0,
+     "w": 12,
+     "xm": 0,
+     "wm": 6,
+     "space": "",
+     "spaceM": ""
+    },
+    "closebtn": {
      "x": 0,
      "w": 12,
      "xm": 0,
@@ -516,6 +548,11 @@
    "rule": {
     "ink": "",
     "weight": 1
+   },
+   "prod": {
+    "cols": 3,
+    "colsM": 1,
+    "ratio": "5/4"
    }
   },
   "menus": [
@@ -859,7 +896,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -916,8 +953,6 @@
       "layout": "grid",
       "cols": 4,
       "colsM": 1,
-      "gap": 50,
-      "gapM": 24,
       "rowGap": 50,
       "rowGapM": 24,
       "sort": "newest",
@@ -4395,8 +4430,6 @@
       ],
       "cols": 5,
       "colsM": 2,
-      "gutter": 30,
-      "gutterM": 15,
       "ratio": "2/3",
       "titles": true,
       "filters": true,

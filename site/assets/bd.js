@@ -627,6 +627,8 @@ doc.addEventListener("click", function (ev) {
 if (ev.defaultPrevented || ev.button > 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
 var a = ev.target.closest && ev.target.closest("a[href]");
 if (!a || a.target === "_blank") return;
+/* A CLOSE BUTTON SENDS THE OPEN PAGE BACK WHERE IT CAME FROM */
+if (a.hasAttribute("data-bd-close")) { ev.preventDefault(); back(); return; }
 if (window.bdLayerOpen(a.href)) ev.preventDefault();
 });
 doc.addEventListener("keydown", function (ev) {
