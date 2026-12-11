@@ -896,7 +896,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -4711,7 +4711,7 @@
      "m": null,
      "props": {
       "menu": "main",
-      "marker": "●",
+      "marker": "–––",
       "align": "left",
       "style": "mono",
       "gap": 40,
