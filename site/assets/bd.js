@@ -8,6 +8,8 @@ if (f.k === n) return { st: "open", i: f.i };
 /* A SET: ITS CARDS COME IN AND GO OUT TOGETHER. ONE OF THEM OPENS, THE REST OF THE SET OPENS WITH IT */
 if (k.set && f.k > -1 && K[f.k] && K[f.k].set === k.set) return { st: "open", i: pane };
 if (k.pin > -1) return { st: "open", i: k.main };
+/* A POST OPENS AND ITS STACK LIES ABOVE THIS SHEET IN THE ORDER: the post covers the sheet, the sheet stays as it was (only what lies above the stack steps away) */
+if (f.k < 0 && f.par && (k.over || []).indexOf(f.par) > -1) return p ? { st: p.st, i: p.i } : { st: k.rest === "hidden" ? "hidden" : k.rest === "peek" ? "peek" : "open", i: pane };
 /* "STRIP ONLY FOR ITS POSTS" (Walid, 1 Nov): A POST OF THIS SHEET'S BLOG OPENS → THE SHEET LEAVES A STRIP YOU CAN TAP TO COME BACK; ANY OTHER PAGE UNDERNEATH, OR A PAGE ON A SHEET BELOW IT (e.g. Commentary under Art) → IT SLIDES FULLY AWAY */
 if (k.out === "posts" && (f.k < 0 || n < f.k) && k.rest !== "still") return { st: f.par && (k.bl || []).indexOf(f.par) > -1 ? "tuck" : "hidden", i: pane };
 /* THE BLOG ANIMATION TOOL: A POST OF THIS SHEET'S BLOG OPENS UNDERNEATH, SO THE SHEET LEAVES TO THE CHOSEN SIDE */
@@ -69,7 +71,7 @@ var before = home;
 var model = els.map(function (k) {
 var c = k.getAttribute("data-covers");
 var st = k.querySelector(".bd-ly-strip > .bd-panel");
-return { el: k, e0: k.getAttribute("data-edge") || "left", em0: k.getAttribute("data-edge-m") || "top", pe: k.getAttribute("data-pe") || "", peM: k.getAttribute("data-pe-m") || "", blogs: (k.getAttribute("data-blogs") || "").split(" ").filter(Boolean), out: k.getAttribute("data-out") || "", bl: (k.getAttribute("data-bl") || "").split(" ").filter(Boolean), rest: k.getAttribute("data-rest") || "open", main: parseInt(k.getAttribute(window.matchMedia("(max-width: 760px)").matches && k.hasAttribute("data-main-m") ? "data-main-m" : "data-main"), 10) || 0, pin: isNaN(parseInt(k.getAttribute(window.matchMedia("(max-width: 760px)").matches && k.hasAttribute("data-pin-m") ? "data-pin-m" : "data-pin"), 10)) ? -1 : parseInt(k.getAttribute(window.matchMedia("(max-width: 760px)").matches && k.hasAttribute("data-pin-m") ? "data-pin-m" : "data-pin"), 10), rev: k.hasAttribute("data-rev-m"), covers: c && c !== "all" ? c.split(",") : null, panes: Array.prototype.map.call(k.querySelectorAll(".bd-ly-pane"), function (p) { return p.getAttribute("data-page"); }), track: k.querySelector(".bd-ly-track"), strip: st ? (st.className.match(/\bbd-pg-(\S+)/) || [])[1] || "" : "" };
+return { el: k, e0: k.getAttribute("data-edge") || "left", em0: k.getAttribute("data-edge-m") || "top", pe: k.getAttribute("data-pe") || "", peM: k.getAttribute("data-pe-m") || "", blogs: (k.getAttribute("data-blogs") || "").split(" ").filter(Boolean), over: (k.getAttribute("data-over") || "").split(" ").filter(Boolean), out: k.getAttribute("data-out") || "", bl: (k.getAttribute("data-bl") || "").split(" ").filter(Boolean), rest: k.getAttribute("data-rest") || "open", main: parseInt(k.getAttribute(window.matchMedia("(max-width: 760px)").matches && k.hasAttribute("data-main-m") ? "data-main-m" : "data-main"), 10) || 0, pin: isNaN(parseInt(k.getAttribute(window.matchMedia("(max-width: 760px)").matches && k.hasAttribute("data-pin-m") ? "data-pin-m" : "data-pin"), 10)) ? -1 : parseInt(k.getAttribute(window.matchMedia("(max-width: 760px)").matches && k.hasAttribute("data-pin-m") ? "data-pin-m" : "data-pin"), 10), rev: k.hasAttribute("data-rev-m"), covers: c && c !== "all" ? c.split(",") : null, panes: Array.prototype.map.call(k.querySelectorAll(".bd-ly-pane"), function (p) { return p.getAttribute("data-page"); }), track: k.querySelector(".bd-ly-track"), strip: st ? (st.className.match(/\bbd-pg-(\S+)/) || [])[1] || "" : "" };
 });
 /* THE PHONE'S OWN PAGE ORDER: --i COUNTS PAGES AS THEY LIE (CSS order), THE PLAN COUNTS THEM IN THE MARKUP */
 var vis = function (m, i) { return m.rev && window.matchMedia("(max-width: 760px)").matches ? m.panes.length - 1 - i : i; };
@@ -453,9 +455,11 @@ var on = content.querySelector(".bd-ly-art.is-shown");
 if (!a || on === a) return;
 var how = reduce ? "cut" : a.getAttribute("data-in") || "rise";
 content.querySelectorAll(".bd-ly-art.is-leave").forEach(function (x) { x.classList.remove("is-leave"); x.style.top = ""; });
+/* THE POST BEING LEFT STAYS WHERE IT WAS READ (Walid's note 93, 10 Dec: "starts from top every time I tap for next post even though I'm at the bottom"): its scroll is read BEFORE it stops being shown; taking is-shown off first collapsed the scroller to 0, so the old post jumped to its top under the new one */
 if (on) {
+var was = content.scrollTop;
+if (how !== "cut") { on.style.top = -was + "px"; on.classList.add("is-leave"); }
 on.classList.remove("is-shown", "is-enter");
-if (how !== "cut") { on.style.top = -content.scrollTop + "px"; on.classList.add("is-leave"); }
 }
 a.classList.remove("is-in-rise", "is-in-fade", "is-in-cut");
 a.classList.add("is-shown", "is-in-" + how);
