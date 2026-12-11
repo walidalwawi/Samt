@@ -76,7 +76,7 @@ var BS_BLEND = [["normal", "Normal"], ["ink", "Lines only · drop the white"], [
 var BS_TONE = [["color", "Colour"], ["grey", "Greyscale"], ["dark", "Darker"], ["light", "Lighter"]];
 var BLOCK_STYLE = {
 /* A PRODUCT'S LOOK HAS A MASTER (v213, Walid: "product styling should be in master in site tab"): Across, Gap and Crop are set once for the site; a product block with a value of its own keeps it */
-prod: [["cols", "Across", "dp", 3, null, 1], ["gutter", "Gap", "dp", 16, null, ""], ["ratio", "Crop", "sel", "5/4", [["auto", "As is"], ["1/1", "1 : 1"], ["5/4", "5 : 4"], ["4/3", "4 : 3"], ["3/4", "3 : 4"]]]],
+prod: [["cols", "Across", "dp", 3, null, 1], ["ratio", "Crop", "sel", "5/4", [["auto", "As is"], ["1/1", "1 : 1"], ["5/4", "5 : 4"], ["4/3", "4 : 3"], ["3/4", "3 : 4"]]]],
 text: [["size", "Size", "dp", ""], ["lh", "Line", "dp", ""], ["ink", "Text colour", "color", ""], ["tracking", "Spacing (em)", "px", ""], ["measure", "Max width", "px", ""]],
 image: [["blend", "Blend mode", "sel", "normal", BS_BLEND], ["backdrop", "Blend against colour", "color", ""], ["tone", "Tone", "sel", "color", BS_TONE], ["opacity", "Opacity %", "px", 100], ["radius", "Corners", "px", 0], ["hard", "Hard shadow", "bool", "0"]],
 gallery: [["blend", "Blend mode", "sel", "normal", BS_BLEND], ["backdrop", "Blend against colour", "color", ""], ["tone", "Tone", "sel", "color", BS_TONE], ["opacity", "Opacity %", "px", 100], ["radius", "Corners", "px", 0]],
@@ -848,7 +848,7 @@ quote: { w: 12, h: 10, props: { html: "<p>A line worth pulling out.</p>", style:
 toggle: { w: 12, h: 6, props: { title: "More", items: ["First", "Second"], open: false, marker: "plus", style: "body", itemGap: 0, indent: 0 } },
 product: { w: 6, h: 30, props: { assetId: "", file: "", alt: "", title: "Product name", price: "", note: "", href: "", style: "body", align: "left", size: "", lh: "" } },
 /* THE SHOP (office v207): a product block shows one product of site.shop.products (props.pid); the cart button is a link to the page that holds the cart */
-prod: { w: 12, h: 30, props: { pid: "", cols: "", colsM: "", gutter: "", gutterM: "", ratio: "", style: "body" } },
+prod: { w: 12, h: 30, props: { pid: "", cols: "", colsM: "", ratio: "", style: "body" } },
 cartbtn: { w: 12, h: 3, props: { label: "Cart", style: "body" } },
 cart: { w: 12, h: 30, props: {} },
 /* A CLOSE BUTTON (office v209, Walid: "tapping the button slides away said page to where it slid from"): a link the paper engine reads as "back" */
@@ -2255,8 +2255,9 @@ padding: 40px 12px;
 background: rgba(0, 0, 0, 0.04);
 text-align: center;
 }
+/* INSIDE A PRODUCT EVERYTHING STANDS ON THE PAGE'S COLUMNS (v215, Walid: "nothing should stop mid column or start mid column"): the words take half of the block's columns, the size menu two columns, Add to cart starts on the next column line */
 .bd-site .bd-prod-t {
-max-width: 50%;
+max-width: calc((100% + var(--bd-gap)) / 2 - var(--bd-gap));
 margin-top: 24px;
 }
 .bd-site .bd-prod-t p {
@@ -2269,14 +2270,17 @@ margin-top: 24px;
 margin: 0 0 16px;
 }
 .bd-site .bd-prod-row {
-display: flex;
+display: grid;
+grid-template-columns: repeat(var(--w, var(--bd-cols)), minmax(0, 1fr));
+column-gap: var(--bd-gap);
 align-items: center;
-gap: 32px;
 }
 .bd-site .bd-prod-size {
 appearance: none;
 -webkit-appearance: none;
-min-width: 150px;
+grid-column: span 2;
+width: 100%;
+min-width: 0;
 height: 46px;
 padding: 0 14px;
 border: 1px solid transparent;
@@ -2289,6 +2293,8 @@ font: inherit;
 border-color: #e0251b;
 }
 .bd-site .bd-prod-add {
+grid-column: span 2;
+justify-self: start;
 padding: 12px 0;
 border: 0;
 background: none;
@@ -2455,9 +2461,6 @@ transform: rotate(-4deg);
 @media (max-width: 760px) {
 .bd-site .bd-prod-t {
 max-width: none;
-}
-.bd-site .bd-prod-row {
-gap: 24px;
 }
 }
 `;
@@ -2831,9 +2834,10 @@ out.push(".bd-e-" + e.id + " {\n--cols: " + (phone ? pv(lp.colsM, lp.cols) : lp.
 }); page.els.forEach(function (e) {
 /* A PRODUCT'S PICTURES ARE A GRID LIKE A GALLERY'S */
 if (e.type !== "prod") return;
-var pg = e.props, psel = ".bd-e-" + e.id + " .bd-gi";
-var pgc = N(e, "cols", phone), pgg = N(e, "gutter", phone), pgr = E(e, "ratio");
-out.push(psel + " {\n--cols: " + (pgc == null ? (phone ? 1 : 3) : pgc) + ";\n--gut: " + (pgg == null ? 16 : pgg) + "px;\n}");
+var pg = e.props, psel = ".bd-site .bd-prod.bd-e-" + e.id + " .bd-gi";
+/* THE PICTURES STAND ON THE PAGE'S COLUMNS (v215, Walid: "all components and site content MUST RESPECT THE GRID"): the picture grid is the block's own columns with the site's gap, and each picture takes as many whole columns as "Across" allows (12 columns, 3 across = 4 each; 5 across lands on the nearest whole number). A product has no gap of its own */
+var pgc = N(e, "cols", phone), pgr = E(e, "ratio"), pgw = effPlace(e, phone).w, pgs = Math.max(1, Math.min(pgw, Math.round(pgw / Math.max(1, pgc == null ? (phone ? 1 : 3) : pgc))));
+out.push(psel + " {\ngrid-template-columns: repeat(" + pgw + ", minmax(0, 1fr));\ngap: var(--bd-gap);\n}\n" + psel + " > figure {\ngrid-column: span " + pgs + ";\n}");
 pg = { ratio: pgr };
 if (!phone && pg.ratio && pg.ratio !== "auto") out.push(psel + " img {\naspect-ratio: " + pg.ratio + ";\nobject-fit: cover;\n}");
 }); page.els.forEach(function (e) {
@@ -8054,10 +8058,13 @@ return i < 0 ? 0 : i;
 /* GONE FOR GOOD: NOTES, PRODUCT AND PAGE TITLE BLOCKS (WALID'S REVIEW) */
 function killBlocks(p) {
 var gone = { notes: 1, product: 1, ptitle: 1 };
+/* v215: A PRODUCT HAS NO GAP OF ITS OWN (its pictures use the site's column gap) */
+if (p.site && p.site.blockStyles && p.site.blockStyles.prod) { delete p.site.blockStyles.prod.gutter; delete p.site.blockStyles.prod.gutterM; }
 Object.keys(p.pages || {}).forEach(function (id) {
 var q = p.pages[id];
 if (q && Array.isArray(q.els)) q.els = q.els.filter(function (e) { return !(e && gone[e.type]); });
 /* v210: A CART BUTTON'S OWN "PLACE" (props.fix, v207) IS EVERY BLOCK'S POSITION NOW (own.pos / own.corner) */
+if (q && Array.isArray(q.els)) q.els.forEach(function (e) { if (e && e.type === "prod" && e.props) { delete e.props.gutter; delete e.props.gutterM; } });
 if (q && Array.isArray(q.els)) q.els.forEach(function (e) { if (e && e.type === "cartbtn" && e.props && "fix" in e.props) { if (e.props.fix === "tl" || e.props.fix === "tr") { e.own = e.own || {}; e.own.pos = "fix"; e.own.corner = e.props.fix; } delete e.props.fix; } if (e && e.type === "closebtn" && e.props && "align" in e.props) { if (e.props.align === "right" && !(e.own && e.own.x != null)) { e.own = e.own || {}; e.own.w = 2; e.own.x = Math.max(0, ((p.site && p.site.cols) || 12) - 2); } delete e.props.align; } });
 });
 }

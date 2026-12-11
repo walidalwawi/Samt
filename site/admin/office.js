@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FF4081";
+var OF_BUILD = "#FFAB00";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1741,7 +1741,10 @@ if (tab === "frame") {
 r.heads = { layout: "Frame", behave: "Pages" };
 /* FOUR SIDES, EACH ITS OWN (wired 7 Dec): site.mt / mr / mb / ml, and on a phone the phone's own (mtM …), which is what the sites read */
 var fm = phone() ? "M" : "";
-r.layout = '<div class="bd-of-f bd-of-padf"><label class="has-src"><span>Padding</span><button class="bd-of-glock' + (U.plock ? " is-on" : "") + '" data-do="plock" aria-pressed="' + !!U.plock + '" aria-label="Move them all together" title="Move them all together">' + MS(U.plock ? "lock" : "lock_open") + '</button></label><div class="bd-of-pads' + (U.plock ? " is-lock" : "") + '">' + [["Top", "mt"], ["Right", "mr"], ["Bottom", "mb"], ["Left", "ml"]].map(function (x) { return amtF(x[0], "site." + x[1] + fm, s[x[1] + fm], fm && s[x[1]] != null && s[x[1]] !== "" ? s[x[1]] : 0, 0, 120); }).join("") + "</div></div>" + colsCtl("site", s.layout) + rowsField(s);
+r.layout = '<div class="bd-of-f bd-of-padf"><label class="has-src"><span>Padding</span><button class="bd-of-glock' + (U.plock ? " is-on" : "") + '" data-do="plock" aria-pressed="' + !!U.plock + '" aria-label="Move them all together" title="Move them all together">' + MS(U.plock ? "lock" : "lock_open") + '</button></label><div class="bd-of-pads' + (U.plock ? " is-lock" : "") + '">' + [["Top", "mt"], ["Right", "mr"], ["Bottom", "mb"], ["Left", "ml"]].map(function (x) { return amtF(x[0], "site." + x[1] + fm, s[x[1] + fm], fm && s[x[1]] != null && s[x[1]] !== "" ? s[x[1]] : 0, 0, 120); }).join("") + "</div></div>" + colsCtl("site", s.layout) + rowsField(s)
+/* THE GRID'S OWN NUMBERS (v215, Walid: "how do we know the size of margins between items"): the gap between two columns and the space between two components were stored on the site with no tool; they are two strips here, per device */
++ F("Column gap · " + dev, amt("site.gap" + fm, s["gap" + fm], 0, 60, { ph: fm && s.gap != null && s.gap !== "" ? s.gap : 0, label: "Column gap", mst: true }))
++ F("Space between components · " + dev, amt("mspace." + (fm ? "spaceM" : "space"), s.master["space" + fm], 0, 120, { ph: fm && s.master.space != null && s.master.space !== "" ? s.master.space : 0, label: "Space between components", mst: true }));
 /* PAGE TITLE (Walid on the replica, 4 Dec): one toggle, and beside it where the title sits, Top | Bottom, greyed while the title is off. Bottom is drawn only: the site has no title-at-the-bottom yet */
 /* TITLE (Walid on the replica, 4 Dec): its name, an Off / On button and a Top / Bottom button (dim while off) */
 var tst = !s.header ? "Off" : s.titleAt === "bottom" ? "Bottom" : "Top";
@@ -1756,7 +1759,7 @@ r.details += F("CSS", '<textarea class="bd-of-in is-wide is-code" data-set="site
 if (tab === "shop") {
 var pm = (s.blockStyles || {}).prod || {}, pmM = phone() ? "M" : "";
 r.heads = { style: "Products" };
-r.style = F("Across · " + dev, amt("master.prod.cols" + pmM, pm["cols" + pmM], 1, 6, { ph: pm.cols == null || pm.cols === "" ? 3 : pm.cols, label: "Across", mst: true })) + F("Gap · " + dev, amt("master.prod.gutter" + pmM, pm["gutter" + pmM], 0, 60, { ph: pm.gutter == null || pm.gutter === "" ? 16 : pm.gutter, label: "Gap", mst: true })) + F("Crop", seg("mset", "prod.ratio=" + (pm.ratio || "5/4"), [["prod.ratio=auto", "As is"], ["prod.ratio=1/1", "1 : 1"], ["prod.ratio=5/4", "5 : 4"], ["prod.ratio=4/3", "4 : 3"], ["prod.ratio=3/4", "3 : 4"]]));
+r.style = F("Across · " + dev, amt("master.prod.cols" + pmM, pm["cols" + pmM], 1, 6, { ph: pm.cols == null || pm.cols === "" ? 3 : pm.cols, label: "Across", mst: true })) + F("Crop", seg("mset", "prod.ratio=" + (pm.ratio || "5/4"), [["prod.ratio=auto", "As is"], ["prod.ratio=1/1", "1 : 1"], ["prod.ratio=5/4", "5 : 4"], ["prod.ratio=4/3", "4 : 3"], ["prod.ratio=3/4", "3 : 4"]]));
 }
 if (tab === "motion") {
 r.heads = { behave: "Motion" };
@@ -1981,7 +1984,7 @@ return r;
 }
 /* WINDOW: THE PAGE'S OWN PANEL WITH ITS ADD TOOLS UNDER CONTENT; A TAPPED BLOCK GETS A PANEL OF ITS OWN (its name, layout, behaviour, content, details, Remove at the bottom) */
 /* A BLOCK'S LOOK: A FEW FIELDS PER KIND FROM THE ENGINE'S BLOCK MASTERS (site.blockStyles); A BLANK FOLLOWS "ALL <KIND>S", A VALUE IS THE BLOCK'S OWN */
-var BLOOK = { prod: ["cols", "gutter", "ratio"], text: ["size", "lh", "ink", "tracking"], quote: ["size", "ink", "align", "line", "bg"], list: ["size", "lh", "ink"], toggle: ["size", "lh", "marker"], image: ["radius", "tone", "opacity"], gallery: ["radius", "tone", "opacity"], embed: ["radius"], rule: ["ink", "weight"], posts: ["cardBg", "titleSize", "metaSize"], postinfo: ["size", "ink", "align", "upper"], library: ["radius", "shadow"] };
+var BLOOK = { prod: ["cols", "ratio"], text: ["size", "lh", "ink", "tracking"], quote: ["size", "ink", "align", "line", "bg"], list: ["size", "lh", "ink"], toggle: ["size", "lh", "marker"], image: ["radius", "tone", "opacity"], gallery: ["radius", "tone", "opacity"], embed: ["radius"], rule: ["ink", "weight"], posts: ["cardBg", "titleSize", "metaSize"], postinfo: ["size", "ink", "align", "upper"], library: ["radius", "shadow"] };
 var BLABEL = { cols: "Across", gutter: "Gap", ratio: "Crop", size: "Size", lh: "Line height", ink: "Text colour", tracking: "Spacing", align: "Align", line: "Line on the left", bg: "Background", marker: "Marker", radius: "Corners", tone: "Tone", opacity: "Opacity %", weight: "Thickness", cardBg: "Card colour", titleSize: "Title size", metaSize: "Details size", upper: "Capitals", shadow: "Shadow" };
 function allOf(t) { var n = (NAMES[t] || t).toLowerCase(); return "All " + (/s$/.test(n) ? n : /[^aeiou]y$/.test(n) ? n.slice(0, -1) + "ies" : n + "s"); }
 function roleKey(e) { var r = e.type === "text" ? (E.textStyle ? E.textStyle(e.props) : e.props.style || "body") : e.type === "notes" ? "mono" : e.type === "list" ? e.props.style || "body" : "body"; return (site().styles || {})[r] ? r : "body"; }
@@ -3385,9 +3388,10 @@ if (mm && mm.items[mn]) mm.items[mn][a[1]] = v;
 }
 else if (a[0] === "sheet" && k) k[a[1]] = /^sliver/.test(a[1]) ? (v === "" ? "" : parseFloat(v) || 0) : v;
 else if (a[0] === "site" && a[1] === "postBg") { s.postBox = s.postBox || {}; if (v) s.postBox.sheetBg = v; else delete s.postBox.sheetBg; }
+else if (a[0] === "mspace") { s.master[a[1]] = v === "" ? "" : parseFloat(v) || 0; }
 else if (a[0] === "site") {
 if (a[1] === "dur") s.layers.dur = parseInt(v, 10) || 700;
-else s[a[1]] = /^(pad|m[trbl]M?)$/.test(a[1]) ? parseFloat(v) || 0 : v;
+else s[a[1]] = /^(pad|m[trbl]M?)$/.test(a[1]) ? parseFloat(v) || 0 : /^gapM?$/.test(a[1]) ? (v === "" ? (a[1] === "gap" ? 0 : "") : parseFloat(v) || 0) : v;
 }
 else if (a[0] === "style") { var st = s.styles[a[1]]; if (st) st[a[2]] = v === "" ? "" : parseFloat(v) || 0; if (st && a[2] === "lh" && st.lh) st.lh = st.lh; }
 else if (a[0] === "color") { s.colors = s.colors || {};
