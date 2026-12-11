@@ -1,6 +1,14 @@
 # DESIGN.md · Walid's design rules for everything we build
 
-One file, the same copy in every repo (Bodydept, Samt, Walidalwawi). It holds every rule about how things look, feel and move. A rule for one project only lives in that project's `DESIGN-<project>.md`. How a project is built, tested and shipped lives in its `CLAUDE.md` / `Claude.md`.
+One file, the same copy in every repo (Bodydept, Samt, Walidalwawi). It holds every rule about how things look, feel and move. A rule for one project only lives in that project's own file:
+
+| File | Repo | Covers |
+|---|---|---|
+| `DESIGN-bodydept.md` | Bodydept | the Body — Dept. back office (body-dept.com/admin) and its Studio |
+| `DESIGN-site.md` | Bodydept | the public body-dept.com site, the booking widget, client emails, the logo |
+| `DESIGN-office.md` | Samt, Walidalwawi | the office (/office) that edits samt.co and walidalwawi.com |
+
+How a project is built, tested and shipped lives in its `CLAUDE.md` / `Claude.md`. Last checked against every decision: 11 Dec 2026.
 
 **Keeping it true.** When Walid sets a new rule, it goes here (or in the project file) the same day. If it clashes with an older rule, the older one is rewritten or removed, never left beside it. After editing, copy this file to every repo.
 
@@ -21,7 +29,7 @@ One file, the same copy in every repo (Bodydept, Samt, Walidalwawi). It holds ev
 
 ## 2 · Sizes (the tokens) · the industry set
 
-Every number comes from the published standards, so nothing is a matter of taste: **Material 3** (type scale, shape, motion), **Apple's Human Interface Guidelines** (tap areas), **WCAG 2.2 AA** (target size, contrast, focus, zoom) and the **4 px grid** everything sits on. One set for every project; a project may change colours and fonts, never these.
+Every number comes from the published standards, so nothing is a matter of taste: **Material 3** (type scale, shape, motion), **Apple's Human Interface Guidelines** (tap areas), **WCAG 2.2 AA** (target size, contrast, focus, zoom) and the **4 px grid** everything sits on. One set for every project; a project may change colours and fonts, never these. (The public body-dept.com site still runs on its own older sizes: see `DESIGN-site.md`, Open.)
 
 | Token | Value | Standard | What it is |
 |---|---|---|---|
@@ -33,7 +41,7 @@ Every number comes from the published standards, so nothing is a matter of taste
 | title | **24** / line 32 | Material Headline small | a figure or heading that matters |
 | display | **45** / line 52 | Material Display medium | the one big number or date on a screen |
 | weight | 400 text, **500** buttons, tabs and labels | Material Label | one weight per role |
-| corners | **8** controls (6 inside a track), **12** surfaces | Material shape: small / medium | never a loose number |
+| corners | **8** controls (6 inside a track), **12** surfaces | Material shape: small / medium | never a loose number; nested corners below |
 | spacing | **4 · 8 · 12 · 16 · 24 · 32** | the 4 px grid | every gap and padding is one of these |
 | line | 1 | | hairlines and outlines; focus ring 2 |
 | phone | **600** and below | Material compact window | the one phone block |
@@ -41,15 +49,17 @@ Every number comes from the published standards, so nothing is a matter of taste
 - **Never a bare number** for a height, corner, gap or text size in a component: use the token, so changing it changes everything.
 - **One set of controls.** A new control uses the shared control rules; it never gets its own height, corners or weight.
 - **Line heights are multiples of 4.**
+- **Nested corners are concentric (30 Nov).** A rounded thing inside a rounded box takes the box's corner minus the gap between them (border + padding), never less than half the box's corner. Once the gap is twice the box's corner or more, it goes back to its own corner token.
 - **Contrast (WCAG 2.2 AA):** text 4.5 : 1 (placeholder text too), large text (24+) and the edges of controls and the focus ring 3 : 1.
 
 ## 3 · Colour
 
 - **Each colour means one thing.**
-  - The project's **accent** means selected, on or editing (the office: #0400f6).
+  - The project's **accent** means selected, on or editing (the office, always dark: #6a67ff).
   - **Grey** (the office #474747) means looking, not editing.
   - **Red** means money owed, or an action that takes something away: Cancel, No show, Archive, Delete, Discard, Remove. A switch (on / off) is never red.
   - Status colours (green done, yellow waiting, lime VIP) mean only their status.
+  - A project may give a colour one more meaning only in its own file, and nowhere else (the office: red also marks the master's value inside a picker).
 - **Every colour comes from a token.** Pressed = the token mixed darker (`color-mix(in srgb, var(--token) 80%, #000)`), never a fixed hex.
 - **Selected text and the typing caret take the project's accent** (`::selection`, `caret-color`), never the browser's default blue.
 
@@ -71,6 +81,9 @@ Every number comes from the published standards, so nothing is a matter of taste
 ## 5 · Layout
 
 - **Nothing ever sits partly outside the window**, at any phone or iPad size, portrait or landscape. A row that does not fit wraps.
+- **A tap never scrolls a list or panel back to the top (7 Dec).** Whatever was in view stays in view after the tap and after the redraw it causes.
+- **No scroll bars anywhere.** Things still scroll; the bar is hidden.
+- **While something is open on top (a popup page, a to-do, a sheet from the bottom), only that thing scrolls.** The page under it stays still.
 - **Every control lives beside what it controls.**
 - **Never repeat a word or a control that is already on screen.** Secondary controls appear only once their parent is tapped.
 - **What you tap grows where it is.** No window, no overlay, no second copy of the same thing on screen. One open item per card; opening another closes the first. Edit lives only on an open item.
@@ -117,12 +130,14 @@ Every number comes from the published standards, so nothing is a matter of taste
 ## 9 · Surfaces
 
 - **No fake realism**: no stacked pages behind, no crease, no paper curl, no cards inside cards, no drawn browser windows, no purple-to-blue gradients. At most one soft shadow.
+- **Panels, slide-overs and popup pages have no shadow and never darken the page behind them.**
 - **No stock decoration**: no gradient text, no coloured glow round a box, no row of look-alike icon + heading + text cards standing in for a page, no 01 / 02 / 03 unless the order matters, no chart, ring or sparkline that shows no real figure. Blur and glass only where they are the material (tracing paper, a frosted panel, a Glass tag), never as trim.
 - **When Walid draws something, build that drawing, in his marks and colours, before anything cleverer.**
 
 ## 10 · Words
 
-- **Use Walid's words only** (each project lists its own: the office's timeline, cover, sheet, page, post; Body — Dept.'s page, never "tab").
+- **Use Walid's words only** (each project lists its own: the office's tree, cover, sheet, page, card, set, stack, Paper; Body — Dept.'s page, never "tab").
+- **Plain trade names for settings** (Padding, Margin, Gap, Corners), never a description ("space around the content").
 - **No instruction or help text.** A control explains itself or it is wrong.
 - **An error is not help text**: it says what went wrong and what to do next, in one line, beside the thing that failed.
 - **Sentence case** for buttons, labels and toasts. Small capitals only for labels where the project says so.
