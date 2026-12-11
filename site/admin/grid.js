@@ -75,6 +75,8 @@ var BS_CASE = [["none", "As typed"], ["uppercase", "UPPER"], ["lowercase", "lowe
 var BS_BLEND = [["normal", "Normal"], ["ink", "Lines only · drop the white"], ["multiply", "Multiply"], ["darken", "Darken"], ["lighten", "Lighten"], ["screen", "Screen"], ["overlay", "Overlay"], ["soft-light", "Soft light"], ["hard-light", "Hard light"], ["color-burn", "Colour burn"], ["difference", "Difference"], ["exclusion", "Exclusion"], ["luminosity", "Luminosity"]];
 var BS_TONE = [["color", "Colour"], ["grey", "Greyscale"], ["dark", "Darker"], ["light", "Lighter"]];
 var BLOCK_STYLE = {
+/* A PRODUCT'S LOOK HAS A MASTER (v213, Walid: "product styling should be in master in site tab"): Across, Gap and Crop are set once for the site; a product block with a value of its own keeps it */
+prod: [["cols", "Across", "dp", 3, null, 1], ["gutter", "Gap", "dp", 16, null, ""], ["ratio", "Crop", "sel", "5/4", [["auto", "As is"], ["1/1", "1 : 1"], ["5/4", "5 : 4"], ["4/3", "4 : 3"], ["3/4", "3 : 4"]]]],
 text: [["size", "Size", "dp", ""], ["lh", "Line", "dp", ""], ["ink", "Text colour", "color", ""], ["tracking", "Spacing (em)", "px", ""], ["measure", "Max width", "px", ""]],
 image: [["blend", "Blend mode", "sel", "normal", BS_BLEND], ["backdrop", "Blend against colour", "color", ""], ["tone", "Tone", "sel", "color", BS_TONE], ["opacity", "Opacity %", "px", 100], ["radius", "Corners", "px", 0], ["hard", "Hard shadow", "bool", "0"]],
 gallery: [["blend", "Blend mode", "sel", "normal", BS_BLEND], ["backdrop", "Blend against colour", "color", ""], ["tone", "Tone", "sel", "color", BS_TONE], ["opacity", "Opacity %", "px", 100], ["radius", "Corners", "px", 0]],
@@ -846,7 +848,7 @@ quote: { w: 12, h: 10, props: { html: "<p>A line worth pulling out.</p>", style:
 toggle: { w: 12, h: 6, props: { title: "More", items: ["First", "Second"], open: false, marker: "plus", style: "body", itemGap: 0, indent: 0 } },
 product: { w: 6, h: 30, props: { assetId: "", file: "", alt: "", title: "Product name", price: "", note: "", href: "", style: "body", align: "left", size: "", lh: "" } },
 /* THE SHOP (office v207): a product block shows one product of site.shop.products (props.pid); the cart button is a link to the page that holds the cart */
-prod: { w: 12, h: 30, props: { pid: "", cols: 3, colsM: 1, gutter: 16, gutterM: "", ratio: "5/4", style: "body" } },
+prod: { w: 12, h: 30, props: { pid: "", cols: "", colsM: "", gutter: "", gutterM: "", ratio: "", style: "body" } },
 cartbtn: { w: 12, h: 3, props: { label: "Cart", style: "body" } },
 cart: { w: 12, h: 30, props: {} },
 /* A CLOSE BUTTON (office v209, Walid: "tapping the button slides away said page to where it slid from"): a link the paper engine reads as "back" */
@@ -2834,7 +2836,9 @@ out.push(".bd-e-" + e.id + " {\n--cols: " + (phone ? pv(lp.colsM, lp.cols) : lp.
 /* A PRODUCT'S PICTURES ARE A GRID LIKE A GALLERY'S */
 if (e.type !== "prod") return;
 var pg = e.props, psel = ".bd-e-" + e.id + " .bd-gi";
-out.push(psel + " {\n--cols: " + (phone ? pv(pg.colsM, pg.cols) : pg.cols) + ";\n--gut: " + (phone ? pv(pg.gutterM, pg.gutter) : pg.gutter) + "px;\n}");
+var pgc = N(e, "cols", phone), pgg = N(e, "gutter", phone), pgr = E(e, "ratio");
+out.push(psel + " {\n--cols: " + (pgc == null ? (phone ? 1 : 3) : pgc) + ";\n--gut: " + (pgg == null ? 16 : pgg) + "px;\n}");
+pg = { ratio: pgr };
 if (!phone && pg.ratio && pg.ratio !== "auto") out.push(psel + " img {\naspect-ratio: " + pg.ratio + ";\nobject-fit: cover;\n}");
 }); page.els.forEach(function (e) {
 if (e.type !== "gallery") return;

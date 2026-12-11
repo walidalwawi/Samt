@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#2979FF";
+var OF_BUILD = "#00BFA5";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -447,7 +447,7 @@ function sitePanelHTML0(cur) {
 /* ONE PANEL, NO TABS (Walid's note 55, 3 Dec): the name, then every site tool one under the other; each group is one card under its heading (4 Dec) */
 var h = "", nm = B(siteBar("")).name;
 if (nm) h += '<div class="bd-of-pin"><div class="bd-of-name">' + nm + "</div></div><!--/pin-->";
-["type", "colours", "frame", "motion", "code"].forEach(function (t) { var r = B(siteBar(t)); SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + t + "-" + x[0] + '">' + card("<h3>" + (r.heads && r.heads[x[0]] || x[1]) + "</h3>" + r[x[0]]) + "</section>"; }); });
+["type", "colours", "frame", "motion"].concat(E.hasShop && E.hasShop() ? ["shop"] : [], ["code"]).forEach(function (t) { var r = B(siteBar(t)); SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + t + "-" + x[0] + '">' + card("<h3>" + (r.heads && r.heads[x[0]] || x[1]) + "</h3>" + r[x[0]]) + "</section>"; }); });
 return h;
 }
 /* THE SITE BUTTON: FULL WIDTH AT THE TOP OF THE TOOLS; TAPPED, THE SITE'S TOOLS TAKE OVER THE TOOLS PANEL (tap it again to go back) */
@@ -1752,6 +1752,12 @@ if (tab === "code") {
 r.heads = { details: "Code" };
 r.details += F("CSS", '<textarea class="bd-of-in is-wide is-code" data-set="site.css" rows="10" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="/* CSS for the whole site */">' + esc(s.css || "") + "</textarea>");
 }
+/* PRODUCTS (v213): the master every product block follows until it has a look of its own */
+if (tab === "shop") {
+var pm = (s.blockStyles || {}).prod || {}, pmM = phone() ? "M" : "";
+r.heads = { style: "Products" };
+r.style = F("Across · " + dev, amt("master.prod.cols" + pmM, pm["cols" + pmM], 1, 6, { ph: pm.cols == null || pm.cols === "" ? 3 : pm.cols, label: "Across", mst: true })) + F("Gap · " + dev, amt("master.prod.gutter" + pmM, pm["gutter" + pmM], 0, 60, { ph: pm.gutter == null || pm.gutter === "" ? 16 : pm.gutter, label: "Gap", mst: true })) + F("Crop", seg("mset", "prod.ratio=" + (pm.ratio || "5/4"), [["prod.ratio=auto", "As is"], ["prod.ratio=1/1", "1 : 1"], ["prod.ratio=5/4", "5 : 4"], ["prod.ratio=4/3", "4 : 3"], ["prod.ratio=3/4", "3 : 4"]]));
+}
 if (tab === "motion") {
 r.heads = { behave: "Motion" };
 var edges = K().map(function (k) { return phone() ? k.edgeM || k.edge : k.edge; });
@@ -1895,8 +1901,6 @@ if (!sp) {
 r.content += F("Product", chips(shp.products.map(function (x) { return chip("prod-use", e.id + "|" + x.id, esc(x.title || "Product")); }).join("") + chip("prod-new", e.id, PLUS + "new product", "is-main")));
 } else {
 var pdv = phone() ? "phone" : "desktop", pM = phone() ? "M" : "", pk = "shop." + sp.id + ".", pszs = E.shopSizes(sp), live = shopLive(sp.id);
-r.layout += F("Across · " + pdv, num("el." + e.id + ".cols" + pM, pp["cols" + pM], pM ? String(pp.cols == null ? "" : pp.cols) : "", 6, 1)) + F("Gap · " + pdv, num("el." + e.id + ".gutter" + pM, pp["gutter" + pM], pM ? String(pp.gutter == null ? "" : pp.gutter) : ""));
-r.layout += F("Crop", seg("prop", "ratio=" + (pp.ratio || "auto"), [["ratio=auto", "As is"], ["ratio=1/1", "1 : 1"], ["ratio=5/4", "5 : 4"], ["ratio=4/3", "4 : 3"], ["ratio=3/4", "3 : 4"]]));
 r.content += F("Name", txt(pk + "title", sp.title || "", "Product name", true));
 r.content += F("Price · " + esc(shp.currency), txt(pk + "price", sp.price == null ? "" : sp.price, "0"));
 r.content += F("Words", '<textarea class="bd-of-in is-wide" data-set="' + pk + 'text" rows="5" placeholder="What it is, what it is made of">' + esc(sp.text || "") + "</textarea>");
@@ -1977,12 +1981,13 @@ return r;
 }
 /* WINDOW: THE PAGE'S OWN PANEL WITH ITS ADD TOOLS UNDER CONTENT; A TAPPED BLOCK GETS A PANEL OF ITS OWN (its name, layout, behaviour, content, details, Remove at the bottom) */
 /* A BLOCK'S LOOK: A FEW FIELDS PER KIND FROM THE ENGINE'S BLOCK MASTERS (site.blockStyles); A BLANK FOLLOWS "ALL <KIND>S", A VALUE IS THE BLOCK'S OWN */
-var BLOOK = { text: ["size", "lh", "ink", "tracking"], quote: ["size", "ink", "align", "line", "bg"], list: ["size", "lh", "ink"], toggle: ["size", "lh", "marker"], image: ["radius", "tone", "opacity"], gallery: ["radius", "tone", "opacity"], embed: ["radius"], rule: ["ink", "weight"], posts: ["cardBg", "titleSize", "metaSize"], postinfo: ["size", "ink", "align", "upper"], library: ["radius", "shadow"] };
-var BLABEL = { size: "Size", lh: "Line height", ink: "Text colour", tracking: "Spacing", align: "Align", line: "Line on the left", bg: "Background", marker: "Marker", radius: "Corners", tone: "Tone", opacity: "Opacity %", weight: "Thickness", cardBg: "Card colour", titleSize: "Title size", metaSize: "Details size", upper: "Capitals", shadow: "Shadow" };
+var BLOOK = { prod: ["cols", "gutter", "ratio"], text: ["size", "lh", "ink", "tracking"], quote: ["size", "ink", "align", "line", "bg"], list: ["size", "lh", "ink"], toggle: ["size", "lh", "marker"], image: ["radius", "tone", "opacity"], gallery: ["radius", "tone", "opacity"], embed: ["radius"], rule: ["ink", "weight"], posts: ["cardBg", "titleSize", "metaSize"], postinfo: ["size", "ink", "align", "upper"], library: ["radius", "shadow"] };
+var BLABEL = { cols: "Across", gutter: "Gap", ratio: "Crop", size: "Size", lh: "Line height", ink: "Text colour", tracking: "Spacing", align: "Align", line: "Line on the left", bg: "Background", marker: "Marker", radius: "Corners", tone: "Tone", opacity: "Opacity %", weight: "Thickness", cardBg: "Card colour", titleSize: "Title size", metaSize: "Details size", upper: "Capitals", shadow: "Shadow" };
 function allOf(t) { var n = (NAMES[t] || t).toLowerCase(); return "All " + (/s$/.test(n) ? n : /[^aeiou]y$/.test(n) ? n.slice(0, -1) + "ies" : n + "s"); }
 function roleKey(e) { var r = e.type === "text" ? (E.textStyle ? E.textStyle(e.props) : e.props.style || "body") : e.type === "notes" ? "mono" : e.type === "list" ? e.props.style || "body" : "body"; return (site().styles || {})[r] ? r : "body"; }
 function roleStyle(e) { return (site().styles || {})[roleKey(e)] || {}; }
 function roleName(e) { var r = roleKey(e); return r === "body" ? "Text" : r === "heading" ? "Headings" : r.charAt(0).toUpperCase() + r.slice(1); }
+function elFold(e, b) { if (!b) return ""; var on = U.elFold === e.id, own = (BLOOK[e.type] || []).some(function (k) { return ["", "M"].some(function (m) { var v = e.props[k + m]; return v !== "" && v != null; }); }); return '<div class="bd-of-fold' + (on ? " is-open" : "") + '"><button class="bd-of-foldb" data-do="elfold" aria-expanded="' + on + '"><span>Own look</span>' + (own ? '<i class="bd-of-fdot" title="It has a look of its own" aria-label="It has a look of its own"></i>' : "") + MS("expand_more") + '</button><div class="bd-of-foldin"' + (on ? "" : " inert") + "><div>" + b + "</div></div></div>"; }
 function blockLook(e) {
 var defs = E.BLOCK_STYLE && E.BLOCK_STYLE[e.type], keys = BLOOK[e.type];
 if (!defs || !keys) return "";
@@ -2001,10 +2006,10 @@ var nomaster = e.type === "library";
 var lab = (BLABEL[key] || f[1]), tag = nomaster ? "" : srcTag(has, roled ? roleName(e) : from, "bsfollow", k), inner = "";
 if (nomaster && !has && mv != null && mv !== "") { mine = mv; has = true; }
 /* A NUMBER IS ALWAYS A GAUGE (the last plain number field is gone, 4 Dec) */
-if (f[2] === "dp" || f[2] === "px") inner = amt("bs." + e.id + "." + k, has ? mine : "", 0, 60, { ph: mv == null || mv === "" ? 0 : mv, m: nomaster || mv == null || mv === "" ? null : mv, fol: !nomaster && !has && mv != null && mv !== "", label: lab });
+if (f[2] === "dp" || f[2] === "px") inner = amt("bs." + e.id + "." + k, has ? mine : "", key === "cols" ? 1 : 0, key === "cols" ? 6 : 60, { ph: mv == null || mv === "" ? 0 : mv, m: nomaster || mv == null || mv === "" ? null : mv, fol: !nomaster && !has && mv != null && mv !== "", label: lab });
 else if (f[2] === "color") inner = swatches("bs." + e.id + "." + k, has ? mine : (mv || ""), nomaster || !mv ? null : [["bsfollow", k, !has, "def", roled ? roleName(e) : from, mv]]);
 else if (f[2] === "bool") inner = seg("bsset", k + "=" + ((has ? mine : mv) === "1" || (has ? mine : mv) === 1 || (has ? mine : mv) === true ? 1 : 0), [[k + "=0", "Off"], [k + "=1", "On"]], nomaster ? null : k + "=" + (mv === "1" || mv === 1 || mv === true ? 1 : 0));
-else if (f[2] === "sel") inner = seg("bsset", k + "=" + (has ? mine : mv), (f[4] || []).slice(0, 4).map(function (o) { return [k + "=" + o[0], o[1]]; }), nomaster ? null : k + "=" + mv);
+else if (f[2] === "sel") inner = seg("bsset", k + "=" + (has ? mine : mv), (f[4] || []).slice(0, key === "ratio" ? 5 : 4).map(function (o) { return [k + "=" + o[0], o[1]]; }), nomaster ? null : k + "=" + mv);
 else return;
 h += FT(lab, tag, inner);
 });
@@ -2063,7 +2068,8 @@ base.blk = {
 custom: custom,
 /* A BLOCK'S NAME ROW (Walid on the replica, 4 Dec): its name, and beside it the two arrows that move it up or down the page; no Done */
 name: '<div class="bd-of-namerow"><span class="bd-of-tag is-ink">' + esc(NAMES[e.type] || e.type) + "</span>" + updown("el-move", i, p.els.length) + "</div>",
-style: blockLook(e),
+/* A PRODUCT'S LOOK IS THE SITE'S (Products card in the site tab); its own is one folded card, like a page's Own look */
+style: e.type === "prod" ? elFold(e, blockLook(e)) : blockLook(e),
 layout: bt.layout,
 behave: bt.behave,
 content: bt.content,
@@ -3148,6 +3154,7 @@ change(function () { var s = site(); s.blockStyles = s.blockStyles || {}; var ms
 say("Every " + (NAMES[e.type] || e.type).toLowerCase() + " on the site now starts from this look");
 },
 /* ADD: PICK A TILE; THE WINDOW OPENS WITH THE PEN ON AND BLUE LINES SHOW WHERE IT CAN GO */
+elfold: function () { U.elFold = U.elFold === U.el ? "" : U.el; drawBar(); },
 lookfold: function (v, el) { var k = [U.p, U.k, U.set].join("|"); U.lookFor = U.lookFor === k ? "" : k; var f = el && el.closest && el.closest(".bd-of-fold"), on = !!U.lookFor; if (!f) return drawBar();
 /* THE MAT EXPANDS DOWN (Walid's note 102): no redraw, the fold opens in place */
 f.classList.toggle("is-open", on); el.setAttribute("aria-expanded", on); var fi = f.querySelector(".bd-of-foldin"); if (fi) fi.inert = !on; },
