@@ -1800,9 +1800,7 @@ margin-top: var(--tgap, 0px);
 
 /* CLOSE BUTTON */
 .bd-site .bd-closebtn {
-display: inline-block;
-width: auto;
-justify-self: start;
+display: block;
 color: inherit;
 text-decoration: underline;
 text-underline-offset: 4px;
@@ -2308,9 +2306,7 @@ cursor: default;
 
 /* SHOP · CART BUTTON */
 .bd-site .bd-cartbtn {
-display: inline-block;
-width: auto;
-justify-self: start;
+display: block;
 color: inherit;
 text-decoration: none;
 white-space: nowrap;
