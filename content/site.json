@@ -896,7 +896,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2,
+  "pubDot": 0,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -4723,8 +4723,8 @@
      "own": {
       "x": 0,
       "w": 12,
-      "xm": 0,
-      "wm": 4
+      "xm": 3,
+      "wm": 1
      }
     }
    ],

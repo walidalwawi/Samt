@@ -1,4 +1,4 @@
-/* PUBLISHED mxjefh5z */
+/* PUBLISHED mxjezeo1 */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=DM+Mono:ital,wght@0,400;1,400&display=swap");
 
@@ -11,24 +11,24 @@
 --bd-sans: "IBM Plex Sans Arabic", "Helvetica Neue", Arial, sans-serif;
 --bd-mono: "DM Mono", Menlo, Consolas, monospace;
 --bd-w: 100%;
---bd-wt: 50px;
---bd-wr: 50px;
---bd-wb: 50px;
---bd-wl: 50px;
---bd-pad: 50px;
---bd-top: 25px;
+--bd-wt: 48px;
+--bd-wr: 48px;
+--bd-wb: 48px;
+--bd-wl: 48px;
+--bd-pad: 48px;
+--bd-top: 24px;
 --bd-cols: 12;
 --bd-row: 8px;
---bd-gap: 20px;
+--bd-gap: 16px;
 --bd-indent: 0px;
 --bd-label: 100px;
---bd-fs: 12px;
---bd-lh: 20px;
+--bd-fs: 15px;
+--bd-lh: 22px;
 --bd-ms: 12px;
---bd-ml: 15px;
---bd-ls: 15px;
---bd-ll: 22px;
---bd-space: 40px;
+--bd-ml: 18px;
+--bd-ls: 24px;
+--bd-ll: 28px;
+--bd-space: 48px;
 --bd-head-x: 2;
 --bd-head-space: 0px;
 --bd-btn-font: var(--bd-sans);
@@ -1284,8 +1284,8 @@ font-style: normal;
 text-transform: none;
 letter-spacing: 0em;
 color: #000000;
-font-size: 12px;
-line-height: 20px;
+font-size: 15px;
+line-height: 22px;
 }
 .bd-text.is-heading,
 .bd-text.is-large,
@@ -1297,8 +1297,8 @@ font-weight: 400;
 font-style: normal;
 text-transform: none;
 letter-spacing: 0em;
-font-size: 15px;
-line-height: 22px;
+font-size: 24px;
+line-height: 28px;
 }
 .bd-text.is-small,
 .bd-ptitle.is-small,
@@ -1309,7 +1309,7 @@ font-weight: 400;
 font-style: normal;
 text-transform: none;
 letter-spacing: 0em;
-font-size: 13px;
+font-size: 12px;
 line-height: 18px;
 }
 .bd-text.is-caption,
@@ -1324,7 +1324,7 @@ font-weight: 400;
 font-style: normal;
 text-transform: none;
 letter-spacing: 0em;
-font-size: 13px;
+font-size: 12px;
 line-height: 18px;
 }
 .bd-text.is-mono,
@@ -1338,7 +1338,7 @@ font-style: normal;
 text-transform: uppercase;
 letter-spacing: 0.04em;
 font-size: 12px;
-line-height: 15px;
+line-height: 18px;
 }
 
 /* SCROLLBARS */
@@ -2909,22 +2909,22 @@ transition-duration: 1ms;
 @media (max-width: 760px) {
 :root {
 --bd-top: 0px;
---bd-wt: 25px;
---bd-wr: 25px;
---bd-wb: 25px;
---bd-wl: 25px;
---bd-pad: 25px;
---bd-cols: 6;
---bd-gap: 20px;
+--bd-wt: 24px;
+--bd-wr: 20px;
+--bd-wb: 24px;
+--bd-wl: 20px;
+--bd-pad: 20px;
+--bd-cols: 4;
+--bd-gap: 12px;
 --bd-indent: 0px;
 --bd-label: 88px;
---bd-fs: 11px;
---bd-lh: 18px;
---bd-ms: 11px;
---bd-ml: 16px;
---bd-ls: 25px;
---bd-ll: 21px;
---bd-space: 24px;
+--bd-fs: 14px;
+--bd-lh: 20px;
+--bd-ms: 12px;
+--bd-ml: 18px;
+--bd-ls: 20px;
+--bd-ll: 24px;
+--bd-space: 32px;
 --bd-head-x: 1;
 --bd-head-space: 0px;
 --bd-btn-top: 22px;
@@ -2977,22 +2977,22 @@ padding: 16px;
 .bd-site,
 .bd-ts-body,
 .bd-list.is-body ul {
-font-size: 11px;
-line-height: 18px;
+font-size: 14px;
+line-height: 20px;
 }
 .bd-text.is-heading,
 .bd-text.is-large,
 .bd-ptitle.is-heading,
 .bd-ts-heading,
 .bd-list.is-heading ul {
-font-size: 25px;
-line-height: 21px;
+font-size: 20px;
+line-height: 24px;
 }
 .bd-text.is-small,
 .bd-ptitle.is-small,
 .bd-ts-small,
 .bd-list.is-small ul {
-font-size: 13px;
+font-size: 12px;
 line-height: 18px;
 }
 .bd-text.is-caption,
@@ -3002,7 +3002,7 @@ line-height: 18px;
 .bd-gi figcaption,
 .bd-zoom-cap,
 .bd-list.is-caption ul {
-font-size: 13px;
+font-size: 12px;
 line-height: 18px;
 }
 .bd-text.is-mono,
@@ -3010,108 +3010,108 @@ line-height: 18px;
 .bd-ts-mono,
 .bd-notes,
 .bd-list.is-mono ul {
-font-size: 11px;
-line-height: 16px;
+font-size: 12px;
+line-height: 18px;
 }
 /* MASTER */
 .bd-flow > .bd-text {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-notes {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-figure {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-gallery {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-library {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-link {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-list {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-embed {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-html {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-rule {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-ptitle {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-menubtn {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-sheetmenu {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-ix {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-pagerbar {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-el + .bd-pagerbar {
 margin-top: 80px;
 }
 .bd-flow > .bd-posts {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-postinfo {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-quote {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-toggle {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-product {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-prod {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-cartbtn {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-cart {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-closebtn {
 --x: 0;
---w: 6;
+--w: 4;
 }
 /* COLUMNS */
 .bd-main .bd-cols {
@@ -3128,13 +3128,13 @@ column-gap: 24px;
 }
 /* PAGE: ص مت */
 .bd-flow > .bd-e-yg3i5pdn {
---x: 0;
---w: 6;
+--x: 3;
+--w: 1;
 }
 /* PAGE: HOW TO DESEED A WATERMELON FOR SAFE CONSUMPTION */
 .bd-flow > .bd-e-el3path8 {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-e-5mxm3w9z {
 padding: 28px 22px;
@@ -3148,10 +3148,10 @@ padding: 28px 22px;
 /* PAGE: JOURNAL */
 .bd-flow > .bd-e-5ygn83c2 {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-site .bd-e-5ygn83c2 > .bd-post:not(.is-featured) {
-grid-column: span 6;
+grid-column: span 4;
 }
 .bd-e-5ygn83c2 .bd-post:not(.is-featured) .bd-post-t {
 font-size: 15px;
@@ -3165,14 +3165,14 @@ line-height: 0px;
 .bd-e-5ygn83c2 {
 --pcols: 1;
 --pgap: var(--bd-gap);
-grid-template-columns: repeat(6, minmax(0, 1fr));
+grid-template-columns: repeat(4, minmax(0, 1fr));
 --prow: 24px;
 --ppad: 0px;
 }
 /* PAGE: HANDALA AND THE FREEZE POINT */
 .bd-flow > .bd-e-0q8ev202 {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-e-7bxmml6l {
 padding: 28px 22px;
@@ -3205,10 +3205,10 @@ padding: 28px 22px;
 /* PAGE: LIBRARY */
 
 .bd-site .bd-e-lb31qsc3 .bd-lib-grid {
-grid-template-columns: repeat(6, minmax(0, 1fr));
+grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .bd-site .bd-e-lb31qsc3 .bd-lib-grid > * {
-grid-column: span 3;
+grid-column: span 2;
 }
 .bd-e-lb31qsc3 {
 --cols: 2;
@@ -3217,11 +3217,11 @@ grid-column: span 3;
 /* PAGE: ABOUT */
 .bd-flow > .bd-e-u2gfdifq {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-flow > .bd-e-owa05vjv {
 --x: 0;
---w: 6;
+--w: 4;
 }
 .bd-e-cjjty14h {
 line-height: 9px;
