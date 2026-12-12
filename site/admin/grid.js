@@ -4716,11 +4716,7 @@ sheetList().forEach(function (k, n) {
 var padIns = sheetPadIns(k, n, phone);
 if (!phone && !sheetStrip(k) && sheetBlur(k) > 0) out.push('.bd-ly-k[data-k="' + k.id + '"] > .bd-ly-blur {\nposition: absolute;\ntop: 0;\nleft: 0;\nwidth: 100%;\nheight: 100%;\npointer-events: none;\n-webkit-backdrop-filter: blur(' + sheetBlur(k) + 'px);\nbackdrop-filter: blur(' + sheetBlur(k) + 'px);\n}');
 var panesK = sheetPanes(k);
-/* A CARD KEEPS THE SITE'S BACKDROP BEHIND IT (WHAT A LOOSE PAGE LAY ON): THE WINDOW BEHIND ITS PAPER IS THAT COLOUR WHILE IT IS IN */
-/* A BLOG CARD HAS NO BASE BEHIND IT (Walid, 9 Dec: "I should be able to see a blog's stack pages under it"): its stack of posts is what lies under it, and a solid Base there made its see-through and blur show nothing */
-var kblog = (k.pages || []).some(function (id) { return (S.project.pages[id] || {}).blog; });
-var kun = k.card && !kblog ? k.under || S.project.site.backdrop || "" : "";
-if (!phone && kun) out.push('.bd-ly-k[data-k="' + k.id + '"].is-st-open {\nbackground: ' + bgVal(kun) + ";\n}");
+/* A CARD IS ONLY ITS OWN PAPER (Walid, 12 Dec, v221: he changed the cart card's Backdrop and the whole window changed): a card paints nothing on the window behind it; killBlocks deletes the stored k.under */
 var under = {};
 (phone && sheetRev(k) ? sheetPanes(k, true) : (k.pages || []).map(sheetPage).filter(Boolean)).forEach(function (q, qi, qa) {
 var st = sheetStrip(k);
@@ -8071,6 +8067,8 @@ return i < 0 ? 0 : i;
 /* GONE FOR GOOD: NOTES, PRODUCT AND PAGE TITLE BLOCKS (WALID'S REVIEW) */
 function killBlocks(p) {
 var gone = { notes: 1, product: 1, ptitle: 1 };
+/* v221: A CARD HAS NO BACKDROP (it coloured the whole window behind the card) */
+if (p.site && Array.isArray(p.site.sheets)) p.site.sheets.forEach(function (k) { delete k.under; });
 /* v215: A PRODUCT HAS NO GAP OF ITS OWN (its pictures use the site's column gap) */
 if (p.site && p.site.blockStyles && p.site.blockStyles.prod) { delete p.site.blockStyles.prod.gutter; delete p.site.blockStyles.prod.gutterM; }
 Object.keys(p.pages || {}).forEach(function (id) {
