@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#3D5AFE";
+var OF_BUILD = "#FF6E40";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1539,7 +1539,7 @@ return B();
 }
 function sheetBar(k) { MST++; try { return sheetBar0(k); } finally { MST--; } }
 function sheetBar0(k) {
-var r = B({ name: nameField("Sheet", "sheet.name", k.name || ""), style: styleFields(sheetLook(k)), tabs: true });
+var r = B({ name: nameField("Sheet", "sheet.name", k.name || ""), style: styleFields(sheetLook(k)) + kinkField(k), tabs: true });
 var dev = phone() ? "phone" : "desktop";
 r.pad = padFields("kbox", k.box || {}, "", "Sheet");
 r.place = placeFields(k);
@@ -1553,9 +1553,11 @@ return r;
 ROTATE turns the sheet a quarter round the page on the screen: its hidden page hangs to the right → below → to the left → above (a one-page sheet: the side it leaves by). SWITCH makes the two pages change places on the sheet; the screen stays where it is, so the other page comes onto it (a pinned page stays on the screen and the sheet shifts instead). A SHEET LEAVES THE WAY ITS HIDDEN PAGE HANGS: both write k.edge (phone: k.edgeM) = hangOf(). IN | OUT is what lies on the screen when the site opens: k.rest "open" / "still" = in, "hidden" = out */
 /* A CARD'S TOOLS: the page's own (name, padding, columns, title, delete) with the paper's look, margins, place and In | Out from its sheet */
 /* A CARD'S BACKDROP: not on a blog card, whose posts lie under it (grid.js paints no Base there) */
+/* A SHEET OR CARD HAS A TEXT COLOUR OF ITS OWN (v222); the first swatch gives the site's back */
+function kinkField(k) { return F("Text colour", swatches("kink", k.ink || "", [["kink", "", !k.ink, "def", "Site text", (site().colors || {}).ink || "#111111"]])); }
 function cardBar(k) {
 var p = page(k.pages[0]), r = pageBar(p);
-r.style = styleFields(sheetLook(k));
+r.style = styleFields(sheetLook(k)) + kinkField(k);
 r.place = placeFields(k);
 r.cols = pageCols(p);
 r.marg = padFields("kmar", k.box || {}, "", "Card", "m");
@@ -1564,7 +1566,7 @@ if (k.set) {
 var lead = setCards(k.set)[0] === k;
 r.place = F(esc(setName(k.set)), prow(chip("set", k.set, MS("layers") + "Open") + (lead ? "" : chip("own", null, MS(k.own ? "link_off" : "link") + (k.own ? "Own" : "Linked"), k.own ? "is-on" : "is-quiet")) + chip("set-leave", null, "Leave")) + '<span class="bd-of-hint">' + (lead ? "The set follows this card's look" : k.own ? "Its look is its own" : "Its look follows the set") + "</span>") + comesIn(k);
 if (!lead && !k.own) r.style = "";
-else if (!lead) r.style = F("Look", prow(chip("own", null, MS("link") + "Take the set's look"))) + styleFields(sheetLook(k), null, sheetLook(setCards(k.set)[0]));
+else if (!lead) r.style = F("Look", prow(chip("own", null, MS("link") + "Take the set's look"))) + styleFields(sheetLook(k), null, sheetLook(setCards(k.set)[0])) + kinkField(k);
 }
 return r;
 }
@@ -2919,6 +2921,7 @@ prod: function (v) { U.prod = U.prod === v ? "" : v; drawBar(); },
 "prod-add": function () { var q = page(U.p); if (!q) return; E.snap(); var sp = E.shopNew(), last = -1; q.els.forEach(function (e, i) { if (e.type === "prod") last = i; }); var el = addEl(q, "prod"); el.props.pid = sp.id; var at = q.els.indexOf(el); if (at > -1 && last > -1 && at !== last + 1) { q.els.splice(at, 1); q.els.splice(last + 1, 0, el); } U.tab = "prods"; U.prod = sp.id; E.changed(); restage(); },
 /* REMOVING A PRODUCT TAKES ITS BLOCKS OFF EVERY PAGE */
 "prod-del": function (v) { var shp = E.shopOf(), sp = E.shopProd(v); if (!sp) return; E.snap(); shp.products.splice(shp.products.indexOf(sp), 1); Object.keys(P().pages).forEach(function (id) { var q = P().pages[id]; if (q && q.els) q.els = q.els.filter(function (e) { return !(e.type === "prod" && e.props && e.props.pid === v); }); }); U.prod = ""; U.el = ""; E.changed(); say("Product removed · undo brings it back"); restage(); },
+kink: function (v) { var k = selK(); if (!k) return; change(function () { if (v) k.ink = v; else delete k.ink; }); if (mode() === "window") restage(); },
 "prod-move": function (v) { var L = E.shopOf().products, sp = E.shopProd(U.prod || ""), i = sp ? L.indexOf(sp) : -1, j = i + (+v); if (i < 0 || j < 0 || j >= L.length) return; E.snap(); L[i] = L[j]; L[j] = sp; E.changed(); restage(); },
 blogtab: function (v) { U.tab = U.tab === "blog" ? "" : "blog"; U.say = ""; U.blog = v; draw(); },
 undo: function () { E.doUndo(); U.confirm = ""; U.el = ""; say("Undone"); draw(); },
@@ -3410,6 +3413,7 @@ else if (e) e.props[a[2]] = v;
 }
 else if (a[0] === "bs") { var be = elOf(a[1]); if (be) { var bv = String(v).trim(); if (bv === "") delete be.props[a[2]]; else be.props[a[2]] = /^#|[a-z]/i.test(bv) ? bv : parseFloat(bv); } }
 else if (a[0] === "shop") { var shp1 = E.shopProd(a[1]); if (shp1) shp1[a[2]] = a[2] === "price" ? String(v).replace(/[^0-9.]/g, "") : v; }
+else if (a[0] === "kink" && k) { if (v) k.ink = v; else delete k.ink; }
 else if (a[0] === "shopstock") { var shp2 = E.shopProd(a[1]), sz2 = a.slice(2).join("."); if (shp2) { shp2.stock = shp2.stock || {}; shp2.stockAt = shp2.stockAt || {}; var sn = String(v).replace(/[^0-9]/g, ""); if (sn === "") delete shp2.stock[sz2]; else shp2.stock[sz2] = parseInt(sn, 10); shp2.stockAt[sz2] = Date.now().toString(36); } }
 else if (a[0] === "shopset") { var shs = E.shopOf(); shs[a[1]] = a[1] === "abroad" ? (parseFloat(v) || 0) : String(v).trim().toUpperCase(); }
 else if (a[0] === "item") { var ie = elOf(U.el), it = ie && itemsOf(ie)[U.item]; if (it) it[a[1]] = a[1] === "topics" ? v.split(",").map(function (x) { return x.trim(); }).filter(Boolean) : v; }
@@ -3477,7 +3481,7 @@ if (q && mode() === "window") render(t, q);
 document.addEventListener("change", function (ev) {
 var t = ev.target;
 /* A LOOK FIELD THAT WAS TYPED IN (corners, shadow, line) IS DRAWN AGAIN WHEN THE FINGER LEAVES IT: A PAGE MAY HAVE BECOME A CARD */
-if (t.hasAttribute("data-set") && /^look\.|^color\.|^bs\.|^pbox\.|^kbox\.|^kmar\.|^site\.backdrop|^site\.postBg|^site\.dur/.test(t.getAttribute("data-set"))) { afterTap(function () { drawBar(); if (/^site\.backdrop/.test(t.getAttribute("data-set"))) drawList(); }); return; }
+if (t.hasAttribute("data-set") && /^look\.|^color\.|^bs\.|^pbox\.|^kbox\.|^kmar\.|^site\.backdrop|^site\.postBg|^kink|^site\.dur/.test(t.getAttribute("data-set"))) { afterTap(function () { drawBar(); if (/^site\.backdrop/.test(t.getAttribute("data-set"))) drawList(); }); return; }
 /* A CHOICE FROM A LIST IS WRITTEN AT ONCE */
 if (t.tagName === "SELECT" && t.hasAttribute("data-set")) { E.snap(); setPath(t.getAttribute("data-set"), t.value); E.changed(); if (mode() === "window") restage(); else draw(); return; }
 if (t.id === "bd-of-lpg") { if (t.value) $("bd-of-lurl").value = t.value; return; }

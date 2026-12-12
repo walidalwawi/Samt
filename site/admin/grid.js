@@ -4553,7 +4553,10 @@ var on = rimOuter(rim.sides, sheetAx(k, phone), qi, qn);
 var out = [];
 var pane = '.bd-ly-pane[data-page="' + q.id + '"]';
 var m = rimMask(rim, on);
-out.push(sel + " {\nposition: relative;\n" + (m || "-webkit-mask: none;\nmask: none;\n") + (m ? "box-shadow: none;\n" : "") + "}");
+/* THE BLUR STOPS WHERE THE CUT STARTS (Walid, 12 Dec, v222: "slight blur behind the card showing through the stamp edging"): the paper says how deep its cut is on each side, blurSync keeps the blur inside it */
+var rcD = m ? (rim.shape === "punch" ? Math.round(rim.size * 3) * 2 : rim.size) : 0;
+var rcV = m ? ["t", "r", "b", "l"].map(function (x) { return "--bd-rc-" + x + ": " + (on.indexOf(x) > -1 ? rcD : 0) + "px;\n"; }).join("") : "";
+out.push(sel + " {\nposition: relative;\n" + (m || "-webkit-mask: none;\nmask: none;\n") + rcV + (m ? "box-shadow: none;\n" : "") + "}");
 var drop = m ? shadowDrop(k) : "";
 if (drop) {
 var ax = sheetAx(k, phone);
@@ -4714,6 +4717,8 @@ if (upx) out.push(upx);
 });
 sheetList().forEach(function (k, n) {
 var padIns = sheetPadIns(k, n, phone);
+/* A SHEET OR CARD HAS A TEXT COLOUR OF ITS OWN (Walid, 12 Dec, v222): everything on its paper follows it; a page's or a block's own colour still wins */
+if (!phone && k.ink) out.push('.bd-ly-k[data-k="' + k.id + '"] {\ncolor: ' + k.ink + ";\n--bd-ink: " + k.ink + ";\n}");
 if (!phone && !sheetStrip(k) && sheetBlur(k) > 0) out.push('.bd-ly-k[data-k="' + k.id + '"] > .bd-ly-blur {\nposition: absolute;\ntop: 0;\nleft: 0;\nwidth: 100%;\nheight: 100%;\npointer-events: none;\n-webkit-backdrop-filter: blur(' + sheetBlur(k) + 'px);\nbackdrop-filter: blur(' + sheetBlur(k) + 'px);\n}');
 var panesK = sheetPanes(k);
 /* A CARD IS ONLY ITS OWN PAPER (Walid, 12 Dec, v221: he changed the cart card's Backdrop and the whole window changed): a card paints nothing on the window behind it; killBlocks deletes the stored k.under */
@@ -5059,10 +5064,12 @@ var d = "";
 b.papers.forEach(function (pp) {
 var r = pp.getBoundingClientRect();
 /* A PAPER LONGER THAN ITS PANE IS CUT BY THE PANE (overflow), SO THE BLUR IS CUT THERE TOO. BEFORE, THE BLUR FOLLOWED THE WHOLE PAPER AND SMEARED WHAT LAY BELOW A PINNED STRIP (28 Nov) */
-var x0 = r.left;
-var y0 = r.top;
-var x1 = r.right;
-var y1 = r.bottom;
+var rc = getComputedStyle(pp);
+var rcN = function (s) { return parseFloat(rc.getPropertyValue("--bd-rc-" + s)) || 0; };
+var x0 = r.left + rcN("l");
+var y0 = r.top + rcN("t");
+var x1 = r.right - rcN("r");
+var y1 = r.bottom - rcN("b");
 var cut = [0, 0, 0, 0];
 var pn = pp.closest(".bd-ly-pane");
 if (pn) {
@@ -5589,6 +5596,7 @@ var ins = sheetEx(w.sheet, w.k, phone, page);
 var padIns = sheetPadIns(w.sheet, w.k, phone);
 var b = page.box || {};
 var edge = [ins.top, ins.right, ins.bottom, ins.left];
+if (w.sheet.ink) out.push(".bd-site.is-layered {\ncolor: " + w.sheet.ink + ";\n--bd-ink: " + w.sheet.ink + ";\n}");
 var paper = page.sheetBg ? bgVal(page.sheetBg) : sheetPaper(cardPaperK(w.sheet, page), 100, sheetPanes(w.sheet).indexOf(page), sheetPanes(w.sheet).length);
 out.push(".bd-site.is-layered {\nposition: relative;\nbox-sizing: border-box;\nbackground: #dcd9d2;\npadding: " + edge.join(" ") + ";\n}");
 /* THE PAPER IS THE SITE'S ::before, WHICH THE NAV OVERLAY ALSO USES (opacity 0, z-index 9): TAKE IT BACK */
