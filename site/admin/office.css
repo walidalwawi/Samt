@@ -8091,3 +8091,44 @@ font-size: 11px;
 letter-spacing: 0.04em;
 text-transform: uppercase;
 }
+/* WHERE A VALUE COMES FROM (v224): a link and the master's name beside the label */
+:is(#bd-of-tools, #bd-of-side) .bd-of-f > label .bd-of-from {
+display: inline-flex;
+align-items: center;
+gap: 4px;
+margin-right: auto;
+color: #e0332d;
+font: inherit;
+letter-spacing: inherit;
+text-transform: inherit;
+white-space: nowrap;
+}
+:is(#bd-of-tools, #bd-of-side) .bd-of-f > label .bd-of-from b {
+font-weight: inherit;
+}
+:is(#bd-of-tools, #bd-of-side) .bd-of-f > label .bd-of-from .bd-of-ic {
+font-size: 14px;
+width: 14px;
+height: 14px;
+line-height: 14px;
+}
+:is(#bd-of-tools, #bd-of-side) .bd-of-f > label:has(.bd-of-from),
+:is(#bd-of-tools, #bd-of-side) .bd-of-f > label.has-src:has(.bd-of-from),
+html.is-th-draw body .bd-of-app .bd-of-tools label.has-src:has(.bd-of-from) {
+justify-content: flex-start;
+}
+:is(#bd-of-tools, #bd-of-side) .bd-of-f > label:has(.bd-of-from) > span:first-child,
+html.is-th-draw body .bd-of-app .bd-of-tools label.has-src:has(.bd-of-from) > span:first-child {
+flex: none;
+margin: 0;
+}
+/* THE RED TAG NAMES ITS MASTER ("Site 50"): near an end of the strip it stays inside it */
+:is(#bd-of-tools, #bd-of-side) .bd-of-amm > b {
+white-space: nowrap;
+}
+:is(#bd-of-tools, #bd-of-side) .bd-of-amm.is-l > b {
+transform: translateX(-8px);
+}
+:is(#bd-of-tools, #bd-of-side) .bd-of-amm.is-r > b {
+transform: translateX(calc(-100% + 8px));
+}

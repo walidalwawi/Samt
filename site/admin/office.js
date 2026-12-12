@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#1DE9B6";
+var OF_BUILD = "#B388FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1371,7 +1371,7 @@ var blank = v == null || v === "", n = parseFloat(blank ? o.ph : v); if (isNaN(n
 var pc = function (x) { return Math.round((x - lo) / (hi - lo) * 1000) / 10 + "%"; };
 var m = o.m == null || o.m === "" || isNaN(parseFloat(o.m)) ? null : Math.max(lo, Math.min(hi, parseFloat(o.m)));
 var fol = o.fol != null ? !!o.fol : m != null && blank, mst = m == null && (o.mst != null ? !!o.mst : MST > 0), step = o.step || (hi - lo >= 50 ? 5 : 1);
-return '<div class="bd-of-amt' + (o.clear ? " is-clear" : "") + (fol ? " is-fol" : "") + (!fol && m != null && n === m ? " is-same" : "") + (mst ? " is-mst" : "") + '" style="--of-at:' + pc(n) + (o.clear ? ";--of-c:" + o.clear : "") + '"><i class="bd-of-atr"></i>' + (m != null ? '<i class="bd-of-amm" style="--of-mt:' + pc(m) + '"><i></i><b role="button" tabindex="0" data-do="amback" data-v="' + set + '" aria-label="Back to the master\'s ' + fmtN(m) + '" title="Back to the master">' + fmtN(m) + "</b></i>" : "") + '<i class="bd-of-amv"><i class="bd-of-aln"></i><i class="bd-of-aar"></i></i><input type="text" inputmode="decimal" class="bd-of-anum" data-set="' + set + '" value="' + esc(blank ? "" : v) + '" placeholder="' + esc(fmtN(n)) + '" aria-label="' + esc(o.label || "") + '"><input type="range" class="bd-of-rng" data-set="' + set + '" min="' + lo + '" max="' + hi + '" step="' + step + '" value="' + n + '" aria-label="' + esc(o.label || "") + '"></div>';
+return '<div class="bd-of-amt' + (o.clear ? " is-clear" : "") + (fol ? " is-fol" : "") + (!fol && m != null && n === m ? " is-same" : "") + (mst ? " is-mst" : "") + '" style="--of-at:' + pc(n) + (o.clear ? ";--of-c:" + o.clear : "") + '"><i class="bd-of-atr"></i>' + (m != null ? '<i class="bd-of-amm' + (o.mName ? (m - lo) / (hi - lo) < 0.2 ? " is-l" : (m - lo) / (hi - lo) > 0.8 ? " is-r" : "" : "") + '" style="--of-mt:' + pc(m) + '"><i></i><b role="button" tabindex="0" data-do="amback" data-v="' + set + '" aria-label="Back to the master\'s ' + fmtN(m) + '" title="Back to the master">' + (o.mName ? esc(o.mName) + " " : "") + fmtN(m) + "</b></i>" : "") + '<i class="bd-of-amv"><i class="bd-of-aln"></i><i class="bd-of-aar"></i></i><input type="text" inputmode="decimal" class="bd-of-anum" data-set="' + set + '" value="' + esc(blank ? "" : v) + '" placeholder="' + esc(fmtN(n)) + '" aria-label="' + esc(o.label || "") + '"><input type="range" class="bd-of-rng" data-set="' + set + '" min="' + lo + '" max="' + hi + '" step="' + step + '" value="' + n + '" aria-label="' + esc(o.label || "") + '"></div>';
 }
 /* AN AMOUNT WITH ITS OWN SMALL NAME (two to a row in .bd-of-amts) */
 function amtF(name, set, v, ph, lo, hi, o) { o = Object.assign({ ph: ph, label: name }, o || {}); return '<div class="bd-of-amf"><span class="bd-of-al">' + esc(name) + "</span>" + amt(set, v, lo, hi, o) + "</div>"; }
@@ -1407,9 +1407,14 @@ return colRow(act, cur, o);
 /* WHERE A VALUE COMES FROM (Walid's note 62, 3 Dec): A FIELD THAT FOLLOWS (the sheet, the site, all blocks of its kind) IS GREY AND CANNOT BE TOUCHED; ITS TAG IS A TOGGLE — TAPPED, THE FIELD IS THIS ONE'S OWN AND CAN BE SET; TAPPED AGAIN, IT FOLLOWS AGAIN. OWNED = opened here and not set yet */
 var OWNED = {};
 function ownKey(act, key) { return U.p + "|" + (U.el || "") + "|" + act + "|" + key; }
+/* WHERE A VALUE COMES FROM IS WRITTEN BESIDE ITS LABEL (Walid, 12 Dec, v224: "label where a setting is inherited from all over the office … color linksymbol sheet"): a setting that follows shows a link and the master's name; one that is its own shows the refresh circle instead */
+function fromTag(name) { return name ? '<span class="bd-of-from" title="Follows ' + esc(String(name).toLowerCase()) + '">' + MS("link") + "<b>" + esc(name) + "</b></span>" : ""; }
+/* A STRIP SAYS IT IN ITS RED TAG ("Site 50"), SO ITS LABEL CARRIES NO LINK (Walid, 12 Dec: "the red label with number text in it should say sheet 50") */
+function noFrom(tag) { return String(tag || "").replace(/<span class="bd-of-from"[\s\S]*?<\/span>/, ""); }
+function tagName(tag) { var s = String(tag || ""), a = s.match(/<span class="bd-of-from"[^>]*>[\s\S]*?<b>([^<]*)<\/b>/) || s.match(/title="Back to ([^"]*)"/); return a ? (a[1] === "the site" ? "Site" : a[1]) : ""; }
 function srcTag(own, from, act, key) {
 /* v198 (Walid's note 90, 10 Dec): no link symbols. A setting that follows its master is framed red (FT reads the hidden mark); one that is its own carries a refresh circle at the end of its label line that gives it back to the master */
-if (!act || !own) return '<i class="bd-of-src is-mst" hidden></i>';
+if (!act || !own) return '<i class="bd-of-src is-mst" hidden></i>' + fromTag(from === "the site" ? "Site" : from);
 return '<button class="bd-of-src is-back" data-do="src" data-v="2|' + act + "|" + esc(key) + '" aria-label="Back to ' + esc(from) + '" title="Back to ' + esc(from) + '">' + MS("refresh") + "</button>";
 }
 function FT(label, tag, inner, cls) { var off = /is-mst/.test(tag || "") ? " is-master" : "", tg = tog(label, inner); if (tg) return '<div class="bd-of-f is-tog has-tag' + (cls ? " " + cls : "") + off + '">' + tg + (tag || "") + "</div>"; return '<div class="bd-of-f' + (cls ? " " + cls : "") + off + '"><label class="has-src"><span>' + label + "</span>" + (tag || "") + "</label>" + inner + "</div>"; }
@@ -1426,8 +1431,8 @@ var set = mst && mst.back[0] === "ptake", mcol = mst && hx(mst.color) ? mst.colo
 var bk = function (act, v) { return '<button class="bd-of-src is-back" data-do="' + act + '" data-v="' + esc(v) + '" aria-label="Back to ' + esc(mn) + '" title="Back to ' + esc(mn) + '">' + MS("refresh") + "</button>"; };
 var cb = mst && oc ? (set ? bk("cset", "look.color|" + mcol) : bk("follow", "color")) : "", tb = mst && ot ? (set ? bk("ctake", "thick|" + mth) : bk("follow", "thick")) : "";
 var row = colRow("look.color", col, mst ? { m: mcol, mDo: set ? ["cset", "look.color|" + mcol] : ["follow", "color"], fol: !oc, mName: mn, label: "Colour" } : { label: "Colour" });
-var bar = amt("look.thick", th, 0, 100, { m: mth, fol: mst ? !ot : false, clear: col, label: "Tracing" });
-return '<div class="bd-of-f bd-of-pk"><label class="has-src"><span>Colour</span>' + cb + "</label>" + row + '</div><div class="bd-of-f bd-of-pk"><label class="has-src"><span>Tracing</span>' + tb + "</label>" + bar + "</div>";
+var bar = amt("look.thick", th, 0, 100, { m: mth, mName: mn, fol: mst ? !ot : false, clear: col, label: "Tracing" });
+return '<div class="bd-of-f bd-of-pk"><label class="has-src"><span>Colour</span>' + (mst && !oc ? fromTag(mn) : "") + cb + "</label>" + row + '</div><div class="bd-of-f bd-of-pk"><label class="has-src"><span>Tracing</span>' + tb + "</label>" + bar + "</div>";
 }
 /* THE MASTER'S MARKER ON A STRIP: a red tag on top (link mark + its value) and a line through the strip; it never moves */
 function tmkM(v, name, pct) { if (v == null) return ""; return '<i class="bd-of-tmk is-m" style="--of-mt:' + (pct == null ? v : pct) + '%" title="' + esc(name || "") + " " + v + '"><span>' + MS("link") + "<em>" + v + '</em></span><i class="bd-of-tln"></i></i>'; }
@@ -1554,7 +1559,7 @@ ROTATE turns the sheet a quarter round the page on the screen: its hidden page h
 /* A CARD'S TOOLS: the page's own (name, padding, columns, title, delete) with the paper's look, margins, place and In | Out from its sheet */
 /* A CARD'S BACKDROP: not on a blog card, whose posts lie under it (grid.js paints no Base there) */
 /* A SHEET OR CARD HAS A TEXT COLOUR OF ITS OWN (v222); the first swatch gives the site's back */
-function kinkField(k) { return F("Text colour", swatches("kink", k.ink || "", [["kink", "", !k.ink, "def", "Site text", (site().colors || {}).ink || "#111111"]])); }
+function kinkField(k) { return FT("Text colour", k.ink ? "" : fromTag("Site"), swatches("kink", k.ink || "", [["kink", "", !k.ink, "def", "Site text", (site().colors || {}).ink || "#111111"]])); }
 function cardBar(k) {
 var p = page(k.pages[0]), r = pageBar(p);
 r.style = styleFields(sheetLook(k)) + kinkField(k);
@@ -1655,7 +1660,7 @@ var key = P + x[0] + M, dv = b[P + x[0]], own = b[key] != null && b[key] !== "";
 /* v223 (Walid, 12 Dec: "padding … shows the red master mark as 0 if the padding is actually inherited from the site padding which is 50"): a page with no padding of its own takes the site's (site.mt / mr / mb / ml, phone mtM …), so that is its master */
 var sm = inner === "Page" && P === "p" ? site()["m" + x[0] + M] != null && site()["m" + x[0] + M] !== "" ? site()["m" + x[0] + M] : site()["m" + x[0]] : null;
 var pv = ph && dv != null && dv !== "" ? dv : sm != null && sm !== "" ? String(sm) : "0", v = own ? b[key] : pv, num = Math.max(0, Math.min(GMAX, Math.round(parseFloat(v) || 0))), mv = Math.max(0, Math.min(GMAX, Math.round(parseFloat(pv) || 0)));
-return amtF(x[1], root + "." + key, own ? b[key] : "", mv, 0, GMAX, { m: mst ? mv : null, fol: mst && !own, label: x[1] + (P === "m" ? " margin" : " padding") });
+return amtF(x[1], root + "." + key, own ? b[key] : "", mv, 0, GMAX, { m: mst ? mv : null, mName: tagName(tag), fol: mst && !own, label: x[1] + (P === "m" ? " margin" : " padding") });
 };
 var lock = '<button class="bd-of-glock' + (on ? " is-on" : "") + '" data-do="plock" aria-pressed="' + on + '" aria-label="Move them all together" title="Move them all together">' + MS(on ? "lock" : "lock_open") + "</button>";
 var h = '<div class="bd-of-pads' + (on ? " is-lock" : "") + '">' + [["t", "Top"], ["r", "Right"], ["b", "Bottom"], ["l", "Left"]].map(n).join("") + "</div>";
@@ -1674,7 +1679,7 @@ function padOwn(b) { return PADK.some(function (x) { return b[x] != null && b[x]
 function addrField(p) { return p.slug !== "" ? F("Address", '<div class="bd-of-addr"><span>/</span>' + txt("page.slug", p.slug || "", "address") + "</div>") : ""; }
 /* A PAGE'S TITLE FOLLOWS THE SITE'S (Walid, 4 Dec: "inherited from the master, but a page can break out and take its own"): the same Off / On and Top / Bottom buttons, with the master tag; grey while it follows */
 function headField(p) { var st = site(), own = p.header === true || p.header === false, on = own ? p.header : !!st.header, at = (own ? p.titleAt : st.titleAt) === "bottom" ? "bottom" : "top", mo = !!st.header, ma = st.titleAt === "bottom" ? "bottom" : "top";
-return '<div class="bd-of-f bd-of-ttl"><label class="has-src"><span>Title</span>' + (own ? srcTag(true, "the site", "hfollow", "header") : "") + '</label><div class="bd-of-tpair">' + seg("ptitle", on ? "1" : "0", [["0", "Off"], ["1", "On"]], own ? (mo ? "1" : "0") : (on ? "1" : "0")) + seg("pset", "titleAt=" + at, [["titleAt=top", "Top"], ["titleAt=bottom", "Bottom"]], own ? "titleAt=" + ma : "titleAt=" + at) + "</div></div>"; }
+return '<div class="bd-of-f bd-of-ttl"><label class="has-src"><span>Title</span>' + (own ? srcTag(true, "the site", "hfollow", "header") : fromTag("Site")) + '</label><div class="bd-of-tpair">' + seg("ptitle", on ? "1" : "0", [["0", "Off"], ["1", "On"]], own ? (mo ? "1" : "0") : (on ? "1" : "0")) + seg("pset", "titleAt=" + at, [["titleAt=top", "Top"], ["titleAt=bottom", "Bottom"]], own ? "titleAt=" + ma : "titleAt=" + at) + "</div></div>"; }
 function postBar(p) {
 var sib = posts(p.parent), i = sib.indexOf(p);
 var r = B({ name: nameField("Post", "page.title", p.title || ""), tabs: true });
@@ -2036,7 +2041,7 @@ var nomaster = e.type === "library";
 var lab = (BLABEL[key] || f[1]), tag = nomaster ? "" : srcTag(has, roled ? roleName(e) : from, "bsfollow", k), inner = "";
 if (nomaster && !has && mv != null && mv !== "") { mine = mv; has = true; }
 /* A NUMBER IS ALWAYS A GAUGE (the last plain number field is gone, 4 Dec) */
-if (f[2] === "dp" || f[2] === "px") inner = amt("bs." + e.id + "." + k, has ? mine : "", key === "cols" ? 1 : 0, key === "cols" ? 6 : 60, { ph: mv == null || mv === "" ? 0 : mv, m: nomaster || mv == null || mv === "" ? null : mv, fol: !nomaster && !has && mv != null && mv !== "", label: lab });
+if (f[2] === "dp" || f[2] === "px") { tag = noFrom(tag); inner = amt("bs." + e.id + "." + k, has ? mine : "", key === "cols" ? 1 : 0, key === "cols" ? 6 : 60, { ph: mv == null || mv === "" ? 0 : mv, m: nomaster || mv == null || mv === "" ? null : mv, mName: roled ? roleName(e) : from, fol: !nomaster && !has && mv != null && mv !== "", label: lab }); }
 else if (f[2] === "color") inner = swatches("bs." + e.id + "." + k, has ? mine : (mv || ""), nomaster || !mv ? null : [["bsfollow", k, !has, "def", roled ? roleName(e) : from, mv]]);
 else if (f[2] === "bool") inner = seg("bsset", k + "=" + ((has ? mine : mv) === "1" || (has ? mine : mv) === 1 || (has ? mine : mv) === true ? 1 : 0), [[k + "=0", "Off"], [k + "=1", "On"]], nomaster ? null : k + "=" + (mv === "1" || mv === 1 || mv === true ? 1 : 0));
 else if (f[2] === "sel") inner = seg("bsset", k + "=" + (has ? mine : mv), (f[4] || []).slice(0, key === "ratio" ? 5 : 4).map(function (o) { return [k + "=" + o[0], o[1]]; }), nomaster ? null : k + "=" + mv);
