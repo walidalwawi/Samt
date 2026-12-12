@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#B388FF";
+var OF_BUILD = "#8D6E63";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1544,7 +1544,7 @@ return B();
 }
 function sheetBar(k) { MST++; try { return sheetBar0(k); } finally { MST--; } }
 function sheetBar0(k) {
-var r = B({ name: nameField("Sheet", "sheet.name", k.name || ""), style: styleFields(sheetLook(k)) + kinkField(k), tabs: true });
+var r = B({ name: nameField("Sheet", "sheet.name", k.name || ""), style: styleFields(sheetLook(k)) + kinkField(k) + btnField("kbtn", k.btn && k.btn.look, btnSite(), "Site"), tabs: true });
 var dev = phone() ? "phone" : "desktop";
 r.pad = padFields("kbox", k.box || {}, "", "Sheet");
 r.place = placeFields(k);
@@ -1560,9 +1560,15 @@ ROTATE turns the sheet a quarter round the page on the screen: its hidden page h
 /* A CARD'S BACKDROP: not on a blog card, whose posts lie under it (grid.js paints no Base there) */
 /* A SHEET OR CARD HAS A TEXT COLOUR OF ITS OWN (v222); the first swatch gives the site's back */
 function kinkField(k) { return FT("Text colour", k.ink ? "" : fromTag("Site"), swatches("kink", k.ink || "", [["kink", "", !k.ink, "def", "Site text", (site().colors || {}).ink || "#111111"]])); }
+/* BUTTONS (v225): Fill | Outline | Plain. The site's Buttons card is the master; a sheet or card, a page, a product and a cart can take a look of their own; the master's option (outlined red) gives it back */
+var BTNS = [["fill", "Fill"], ["line", "Outline"], ["plain", "Plain"]];
+function btnSite() { return (site().btn || {}).look || "fill"; }
+function btnOfK(k) { return (k && k.btn && k.btn.look) || btnSite(); }
+function btnOfP(p) { var b = p && p.box && p.box.btn; return (b && b.look) || btnOfK(p ? sheetOf(p.parent || p.id) : null); }
+function btnField(act, own, mv, from, label) { return FT(label || "Buttons", own ? "" : fromTag(from), seg(act, own || mv, BTNS, mv)); }
 function cardBar(k) {
 var p = page(k.pages[0]), r = pageBar(p);
-r.style = styleFields(sheetLook(k)) + kinkField(k);
+r.style = styleFields(sheetLook(k)) + kinkField(k) + btnField("kbtn", k.btn && k.btn.look, btnSite(), "Site");
 r.place = placeFields(k);
 r.cols = pageCols(p);
 r.marg = padFields("kmar", k.box || {}, "", "Card", "m");
@@ -1602,7 +1608,7 @@ var PADK = ["pt", "pr", "pb", "pl", "ptM", "prM", "pbM", "plM"], MARK = ["mt", "
 function pageBar(p) {
 var k = sheetOf(p.id), r = B({ name: nameField("Page", "page.title", p.title || ""), tabs: true });
 /* LOOK (Walid, 1 Dec): EVERY FIELD SHOWS; EACH ONE SAYS WHETHER IT FOLLOWS THE SHEET (or the site) OR IS THE PAGE'S OWN */
-r.style = styleFields(pageLook(p, k), pageSrc(p));
+r.style = styleFields(pageLook(p, k), pageSrc(p)) + btnField("pbtn", p.box && p.box.btn && p.box.btn.look, btnOfK(k), k ? (isCardK(k) ? "Card" : "Sheet") : "Site");
 /* SPACE: THE PADDING DRAWING, COLUMNS, AND THE MARGINS DRAGGED ON THE MAP */
 var cpm = k ? curPM(geo(k), p.id) : null, hasM = !!(cpm && (cpm.l || cpm.r || cpm.t || cpm.b));
 r.pad = padFields("pbox", p.box || {}, srcTag(padOwn(p.box || {}), "Site", "padfollow", "pbox"), "Page");
@@ -1799,7 +1805,8 @@ r.details += F("CSS", '<textarea class="bd-of-in is-wide is-code" data-set="site
 /* PRODUCTS (v213): the master every product block follows until it has a look of its own */
 if (tab === "shop") {
 var pm = (s.blockStyles || {}).prod || {}, pmM = phone() ? "M" : "";
-r.heads = { style: "Products" };
+r.heads = { style: "Products", behave: "Buttons" };
+r.behave = F("Look", seg("sbtn", btnSite(), BTNS)) + F("Corners", amt("sbtn.radius", (s.btn || {}).radius == null ? "" : (s.btn || {}).radius, 0, 24, { ph: 0, label: "Button corners", mst: true, step: 1 }));
 r.style = F("Across · " + dev, amt("master.prod.cols" + pmM, pm["cols" + pmM], 1, 6, { ph: pm.cols == null || pm.cols === "" ? 3 : pm.cols, label: "Across", mst: true })) + F("Crop", seg("mset", "prod.ratio=" + (pm.ratio || "5/4"), [["prod.ratio=auto", "As is"], ["prod.ratio=1/1", "1 : 1"], ["prod.ratio=5/4", "5 : 4"], ["prod.ratio=4/3", "4 : 3"], ["prod.ratio=3/4", "3 : 4"]]));
 }
 if (tab === "motion") {
@@ -1945,15 +1952,17 @@ if (!sp) {
 r.content += F("Product", chips(shp.products.map(function (x) { return chip("prod-use", e.id + "|" + x.id, esc(x.title || "Product")); }).join("") + chip("prod-new", e.id, PLUS + "new product", "is-main")));
 } else {
 r.content += prodFields(sp);
+r.behave += btnField("ebtn", pp.btn, btnOfP(p), "Page", "Button");
 r.details += F("This block", chips(chip("prod-swap", e.id, "Show another product")));
 }
 } else if (t === "closebtn") {
-r.content += F("Word", txt("el." + e.id + ".label", pp.label || "", "Close"));
+r.content += F("Word", txt("el." + e.id + ".label", pp.label || "", "Close")) + F("Button", seg("ebtn", pp.btn || "plain", BTNS));
 } else if (t === "cartbtn") {
-r.content += F("Word", txt("el." + e.id + ".label", pp.label || "", "Cart"));
+r.content += F("Word", txt("el." + e.id + ".label", pp.label || "", "Cart")) + F("Button", seg("ebtn", pp.btn || "plain", BTNS));
 if (E.shopCartSlug() == null) r.content += '<div class="bd-of-hint">It opens the page that holds the Cart. Add a Cart to a page or a card first.</div>';
 } else if (t === "cart") {
 var shc = E.shopOf();
+r.behave += btnField("ebtn", pp.btn, btnOfP(p), "Page", "Button");
 r.content += F("Currency", txt("shopset.currency", shc.currency, "AED")) + F("Ships free to", txt("shopset.home", shc.home, "AE")) + F("Anywhere else adds", txt("shopset.abroad", shc.abroad, "0"));
 } else if (t === "embed") {
 r.content += F("Video link", txt("el." + e.id + ".url", pp.url || "", "Vimeo or YouTube", true));
@@ -2928,6 +2937,10 @@ prod: function (v) { U.prod = U.prod === v ? "" : v; drawBar(); },
 "prod-add": function () { var q = page(U.p); if (!q) return; E.snap(); var sp = E.shopNew(), last = -1; q.els.forEach(function (e, i) { if (e.type === "prod") last = i; }); var el = addEl(q, "prod"); el.props.pid = sp.id; var at = q.els.indexOf(el); if (at > -1 && last > -1 && at !== last + 1) { q.els.splice(at, 1); q.els.splice(last + 1, 0, el); } U.tab = "prods"; U.prod = sp.id; E.changed(); restage(); },
 /* REMOVING A PRODUCT TAKES ITS BLOCKS OFF EVERY PAGE */
 "prod-del": function (v) { var shp = E.shopOf(), sp = E.shopProd(v); if (!sp) return; E.snap(); shp.products.splice(shp.products.indexOf(sp), 1); Object.keys(P().pages).forEach(function (id) { var q = P().pages[id]; if (q && q.els) q.els = q.els.filter(function (e) { return !(e.type === "prod" && e.props && e.props.pid === v); }); }); U.prod = ""; U.el = ""; E.changed(); say("Product removed · undo brings it back"); restage(); },
+sbtn: function (v) { change(function () { site().btn = Object.assign({}, site().btn || {}, { look: v }); }); if (mode() === "window") restage(); },
+kbtn: function (v) { var k = selK(); if (!k) return; change(function () { if (v === btnSite()) delete k.btn; else k.btn = { look: v }; }); if (mode() === "window") restage(); },
+pbtn: function (v) { var p = page(U.p); if (!p) return; change(function () { p.box = p.box || {}; if (v === btnOfK(sheetOf(p.parent || p.id))) delete p.box.btn; else p.box.btn = { look: v }; }); if (mode() === "window") restage(); },
+ebtn: function (v) { var e = elOf(U.el), p = page(U.p); if (!e) return; change(function () { if ((e.type === "prod" || e.type === "cart") && v === btnOfP(p)) delete e.props.btn; else e.props.btn = v; }); if (mode() === "window") restage(); },
 kink: function (v) { var k = selK(); if (!k) return; change(function () { if (v) k.ink = v; else delete k.ink; }); if (mode() === "window") restage(); },
 "prod-move": function (v) { var L = E.shopOf().products, sp = E.shopProd(U.prod || ""), i = sp ? L.indexOf(sp) : -1, j = i + (+v); if (i < 0 || j < 0 || j >= L.length) return; E.snap(); L[i] = L[j]; L[j] = sp; E.changed(); restage(); },
 blogtab: function (v) { U.tab = U.tab === "blog" ? "" : "blog"; U.say = ""; U.blog = v; draw(); },
@@ -3420,6 +3433,7 @@ else if (e) e.props[a[2]] = v;
 }
 else if (a[0] === "bs") { var be = elOf(a[1]); if (be) { var bv = String(v).trim(); if (bv === "") delete be.props[a[2]]; else be.props[a[2]] = /^#|[a-z]/i.test(bv) ? bv : parseFloat(bv); } }
 else if (a[0] === "shop") { var shp1 = E.shopProd(a[1]); if (shp1) shp1[a[2]] = a[2] === "price" ? String(v).replace(/[^0-9.]/g, "") : v; }
+else if (a[0] === "sbtn") { s.btn = s.btn || {}; var bn = parseFloat(v); if (isNaN(bn)) delete s.btn[a[1]]; else s.btn[a[1]] = Math.max(0, Math.min(24, bn)); }
 else if (a[0] === "kink" && k) { if (v) k.ink = v; else delete k.ink; }
 else if (a[0] === "shopstock") { var shp2 = E.shopProd(a[1]), sz2 = a.slice(2).join("."); if (shp2) { shp2.stock = shp2.stock || {}; shp2.stockAt = shp2.stockAt || {}; var sn = String(v).replace(/[^0-9]/g, ""); if (sn === "") delete shp2.stock[sz2]; else shp2.stock[sz2] = parseInt(sn, 10); shp2.stockAt[sz2] = Date.now().toString(36); } }
 else if (a[0] === "shopset") { var shs = E.shopOf(); shs[a[1]] = a[1] === "abroad" ? (parseFloat(v) || 0) : String(v).trim().toUpperCase(); }

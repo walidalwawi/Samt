@@ -912,6 +912,8 @@ out.push("/* TOKENS */", R + " {",
 "--bd-panel: " + s.colors.panel + ";",
 "--bd-ink: " + s.colors.ink + ";",
 "--bd-rule: " + s.colors.rule + ";",
+"--bd-paper: " + s.colors.page + ";",
+btnVars(Object.assign({ look: "fill", radius: 0 }, s.btn || {})).join("\n"),
 "--bd-sans: " + fontStack(s.sans) + ";",
 "--bd-mono: " + fontStack(s.mono, true) + ";",
 "--bd-w: " + (isSpread(s) ? "100%" : s.w + "px") + ";",
@@ -1803,10 +1805,25 @@ margin-top: var(--tgap, 0px);
 /* CLOSE BUTTON */
 .bd-site .bd-closebtn {
 display: block;
-color: inherit;
 text-decoration: underline;
 text-underline-offset: 4px;
 white-space: nowrap;
+}
+/* EVERY BUTTON (v225): made of the text colour and the paper colour of where it stands; --bd-bf fill, --bd-bl line, --bd-bpad side padding, --bd-br corners */
+.bd-site .bd-prod-add,
+.bd-site .bd-cart-pay,
+.bd-site .bd-cartbtn,
+.bd-site .bd-closebtn {
+box-sizing: border-box;
+border: 1px solid color-mix(in srgb, var(--bd-ink, #000) calc(var(--bd-bl, 0) * 100%), transparent);
+border-radius: var(--bd-br, 0px);
+background: color-mix(in srgb, var(--bd-ink, #000) calc(var(--bd-bf, 0) * 100%), transparent);
+color: color-mix(in srgb, var(--bd-paper, #fff) calc(var(--bd-bf, 0) * 100%), currentColor);
+text-decoration-color: color-mix(in srgb, currentColor calc((1 - var(--bd-bl, 0)) * 100%), transparent);
+}
+.bd-site .bd-cartbtn,
+.bd-site .bd-closebtn {
+padding: calc(var(--bd-bl, 0) * 8px) var(--bd-bpad, 0px);
 }
 
 /* PRODUCT */
@@ -2004,6 +2021,23 @@ return out.join("\n");
 /* 1 · site.shop = { currency, home, abroad, products: [{ id, title, text, price, sizes, stock, stockAt, items }] }: A PRODUCT IS KEPT ONCE, ANY NUMBER OF PRODUCT BLOCKS SHOW IT (props.pid) */
 /* 2 · THREE BLOCKS: prod (PICTURES · TITLE · TEXT · PRICE · SIZE · ADD), cartbtn (A LINK "Cart N" TO THE PAGE THAT HOLDS THE CART), cart (THE RECEIPT) */
 /* 3 · PUBLISH WRITES shop/catalog.json FOR THE SERVER; bdShop() RUNS ON THE PUBLISHED PAGES */
+/* BUTTONS (v225, Walid, 12 Dec): a button is made of the two colours of the paper it stands on. FILL = the text colour, its word in the paper colour · OUTLINE = a line and the word in the text colour · PLAIN = the word alone. The look is three numbers that pass down like any colour (site → sheet or card → page → block), so the nearest one wins and the colours are read where the button stands */
+var BTN_LOOKS = { fill: [1, 1, 18], line: [0, 1, 18], plain: [0, 0, 0] };
+/* WHAT A SHEET OR CARD HANDS DOWN TO ALL THAT STANDS ON IT: its text colour (lines follow it), its paper colour, its button look */
+function sheetVars(k) {
+var d = [];
+if (k.ink) d.push("color: " + k.ink + ";", "--bd-ink: " + k.ink + ";", "--bd-rule: " + k.ink + ";");
+if (/^#[0-9a-f]{3,8}$/i.test(String(k.color || ""))) d.push("--bd-paper: " + k.color + ";");
+return d.concat(btnVars(k.btn));
+}
+function btnVars(b) {
+var d = [];
+if (!b) return d;
+var L = BTN_LOOKS[b.look];
+if (L) d.push("--bd-bf: " + L[0] + ";", "--bd-bl: " + L[1] + ";", "--bd-bpad: " + L[2] + "px;");
+if (b.radius != null && b.radius !== "" && !isNaN(parseFloat(b.radius))) d.push("--bd-br: " + parseFloat(b.radius) + "px;");
+return d;
+}
 function shopOf(pr) {
 var s = (pr || S.project).site;
 if (!s.shop) s.shop = {};
@@ -2254,7 +2288,7 @@ display: block;
 }
 .bd-site .bd-prod.is-empty {
 padding: 40px 12px;
-background: rgba(0, 0, 0, 0.04);
+background: color-mix(in srgb, currentColor 5%, transparent);
 text-align: center;
 }
 /* INSIDE A PRODUCT EVERYTHING STANDS ON THE PAGE'S COLUMNS (v215, Walid: "nothing should stop mid column or start mid column"): the words take half of the block's columns, the size menu two columns, Add to cart starts on the next column line */
@@ -2287,7 +2321,7 @@ height: 46px;
 padding: 0 14px;
 border: 1px solid transparent;
 border-radius: 0;
-background: rgba(0, 0, 0, 0.07);
+background: color-mix(in srgb, currentColor 8%, transparent);
 color: inherit;
 font: inherit;
 }
@@ -2297,10 +2331,7 @@ border-color: #e0251b;
 .bd-site .bd-prod-add {
 grid-column: span 2;
 justify-self: start;
-padding: 12px 0;
-border: 0;
-background: none;
-color: inherit;
+padding: 12px var(--bd-bpad, 0px);
 font: inherit;
 text-decoration: underline;
 text-underline-offset: 4px;
@@ -2315,7 +2346,6 @@ cursor: default;
 /* SHOP · CART BUTTON */
 .bd-site .bd-cartbtn {
 display: block;
-color: inherit;
 text-decoration: none;
 white-space: nowrap;
 }
@@ -2362,7 +2392,7 @@ min-width: 28px;
 height: 28px;
 padding: 0 8px;
 border: 1px solid currentColor;
-border-radius: 0;
+border-radius: var(--bd-br, 0px);
 background: none;
 color: inherit;
 font: inherit;
@@ -2402,7 +2432,7 @@ opacity: 0.6;
 display: grid;
 grid-template-columns: 84px 1fr;
 align-items: center;
-border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
 }
 .bd-site .bd-cart-f span {
 opacity: 0.6;
@@ -2432,10 +2462,6 @@ color: #e0251b;
 .bd-site .bd-cart-pay {
 width: 100%;
 height: 48px;
-border: 0;
-border-radius: 0;
-background: var(--bd-ink, #000);
-color: var(--bd-paper, #fff);
 font: inherit;
 text-transform: inherit;
 letter-spacing: inherit;
@@ -2962,7 +2988,9 @@ if (sideM) d.push("width: auto;");
 if (w) d.push("max-width: " + w + ";");
 if (w && onSh && !anyM) d.push("margin: 0;");
 if (!phone) {
-if (b.ink) d.push("color: " + b.ink + ";", "--bd-ink: " + b.ink + ";");
+if (b.ink) d.push("color: " + b.ink + ";", "--bd-ink: " + b.ink + ";", "--bd-rule: " + b.ink + ";");
+if (cardOn && /^#[0-9a-f]{3,8}$/i.test(String(b.card || ""))) d.push("--bd-paper: " + b.card + ";");
+d = d.concat(btnVars(b.btn));
 if (cardOn && b.card) {
 var ca = solidPct(b.cardA, 0);
 d.push("background: " + fillCSS(b.card, ca) + ";");
@@ -3015,6 +3043,9 @@ page.els.forEach(function (e) {
 var p = e.props;
 var sel = ".bd-e-" + e.id;
 var d = [];
+/* A CART BUTTON AND A CLOSE BUTTON ARE A WORD UNTIL THEY ARE GIVEN A LOOK; A PRODUCT AND A CART FOLLOW THE PAPER THEY STAND ON */
+if (!phone && (e.type === "cartbtn" || e.type === "closebtn")) d = d.concat(btnVars({ look: p.btn || "plain" }));
+if (!phone && (e.type === "prod" || e.type === "cart") && p.btn) d = d.concat(btnVars({ look: p.btn }));
 var px = function (css, k) { var v = N(e, k, phone); if (v != null) d.push(css + ": " + v + "px;"); };
 var font = function (target, kS, kL) {
 var a = (ROLE_SIZED[e.type] ? NOWN : N)(e, kS, phone), b = (ROLE_SIZED[e.type] ? NOWN : N)(e, kL, phone);
@@ -4718,7 +4749,8 @@ if (upx) out.push(upx);
 sheetList().forEach(function (k, n) {
 var padIns = sheetPadIns(k, n, phone);
 /* A SHEET OR CARD HAS A TEXT COLOUR OF ITS OWN (Walid, 12 Dec, v222): everything on its paper follows it; a page's or a block's own colour still wins */
-if (!phone && k.ink) out.push('.bd-ly-k[data-k="' + k.id + '"] {\ncolor: ' + k.ink + ";\n--bd-ink: " + k.ink + ";\n}");
+var kv = sheetVars(k);
+if (!phone && kv.length) out.push('.bd-ly-k[data-k="' + k.id + '"] {\n' + kv.join("\n") + "\n}");
 if (!phone && !sheetStrip(k) && sheetBlur(k) > 0) out.push('.bd-ly-k[data-k="' + k.id + '"] > .bd-ly-blur {\nposition: absolute;\ntop: 0;\nleft: 0;\nwidth: 100%;\nheight: 100%;\npointer-events: none;\n-webkit-backdrop-filter: blur(' + sheetBlur(k) + 'px);\nbackdrop-filter: blur(' + sheetBlur(k) + 'px);\n}');
 var panesK = sheetPanes(k);
 /* A CARD IS ONLY ITS OWN PAPER (Walid, 12 Dec, v221: he changed the cart card's Backdrop and the whole window changed): a card paints nothing on the window behind it; killBlocks deletes the stored k.under */
@@ -5596,7 +5628,8 @@ var ins = sheetEx(w.sheet, w.k, phone, page);
 var padIns = sheetPadIns(w.sheet, w.k, phone);
 var b = page.box || {};
 var edge = [ins.top, ins.right, ins.bottom, ins.left];
-if (w.sheet.ink) out.push(".bd-site.is-layered {\ncolor: " + w.sheet.ink + ";\n--bd-ink: " + w.sheet.ink + ";\n}");
+var wv = sheetVars(w.sheet);
+if (wv.length) out.push(".bd-site.is-layered {\n" + wv.join("\n") + "\n}");
 var paper = page.sheetBg ? bgVal(page.sheetBg) : sheetPaper(cardPaperK(w.sheet, page), 100, sheetPanes(w.sheet).indexOf(page), sheetPanes(w.sheet).length);
 out.push(".bd-site.is-layered {\nposition: relative;\nbox-sizing: border-box;\nbackground: #dcd9d2;\npadding: " + edge.join(" ") + ";\n}");
 /* THE PAPER IS THE SITE'S ::before, WHICH THE NAV OVERLAY ALSO USES (opacity 0, z-index 9): TAKE IT BACK */
