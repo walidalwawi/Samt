@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FF6E40";
+var OF_BUILD = "#1DE9B6";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1652,7 +1652,9 @@ function padFields(root, b, tag, inner, pre) {
 var ph = phone(), M = ph ? "M" : "", P = pre || "p", mst = !!tag, on = !!U.plock;
 var n = function (x) {
 var key = P + x[0] + M, dv = b[P + x[0]], own = b[key] != null && b[key] !== "";
-var pv = ph && dv != null && dv !== "" ? dv : "0", v = own ? b[key] : pv, num = Math.max(0, Math.min(GMAX, Math.round(parseFloat(v) || 0))), mv = Math.max(0, Math.min(GMAX, Math.round(parseFloat(pv) || 0)));
+/* v223 (Walid, 12 Dec: "padding … shows the red master mark as 0 if the padding is actually inherited from the site padding which is 50"): a page with no padding of its own takes the site's (site.mt / mr / mb / ml, phone mtM …), so that is its master */
+var sm = inner === "Page" && P === "p" ? site()["m" + x[0] + M] != null && site()["m" + x[0] + M] !== "" ? site()["m" + x[0] + M] : site()["m" + x[0]] : null;
+var pv = ph && dv != null && dv !== "" ? dv : sm != null && sm !== "" ? String(sm) : "0", v = own ? b[key] : pv, num = Math.max(0, Math.min(GMAX, Math.round(parseFloat(v) || 0))), mv = Math.max(0, Math.min(GMAX, Math.round(parseFloat(pv) || 0)));
 return amtF(x[1], root + "." + key, own ? b[key] : "", mv, 0, GMAX, { m: mst ? mv : null, fol: mst && !own, label: x[1] + (P === "m" ? " margin" : " padding") });
 };
 var lock = '<button class="bd-of-glock' + (on ? " is-on" : "") + '" data-do="plock" aria-pressed="' + on + '" aria-label="Move them all together" title="Move them all together">' + MS(on ? "lock" : "lock_open") + "</button>";
