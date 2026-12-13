@@ -76,7 +76,7 @@ var BS_BLEND = [["normal", "Normal"], ["ink", "Lines only · drop the white"], [
 var BS_TONE = [["color", "Colour"], ["grey", "Greyscale"], ["dark", "Darker"], ["light", "Lighter"]];
 var BLOCK_STYLE = {
 /* A PRODUCT'S LOOK HAS A MASTER (v213, Walid: "product styling should be in master in site tab"): Across, Gap and Crop are set once for the site; a product block with a value of its own keeps it */
-prod: [["cols", "Across", "dp", 3, null, 1], ["ratio", "Crop", "sel", "5/4", [["auto", "As is"], ["1/1", "1 : 1"], ["5/4", "5 : 4"], ["4/3", "4 : 3"], ["3/4", "3 : 4"]]]],
+prod: [["cols", "Across", "dp", 3, null, 1], ["ratio", "Crop", "sel", "5/4", [["auto", "As is"], ["1/1", "1 : 1"], ["5/4", "5 : 4"], ["4/3", "4 : 3"], ["3/4", "3 : 4"]]], ["sizes", "Sizes", "sel", "menu", [["menu", "Menu"], ["tags", "Tags"]]]],
 text: [["size", "Size", "dp", ""], ["lh", "Line", "dp", ""], ["ink", "Text colour", "color", ""], ["tracking", "Spacing (em)", "px", ""], ["measure", "Max width", "px", ""]],
 image: [["blend", "Blend mode", "sel", "normal", BS_BLEND], ["backdrop", "Blend against colour", "color", ""], ["tone", "Tone", "sel", "color", BS_TONE], ["opacity", "Opacity %", "px", 100], ["radius", "Corners", "px", 0], ["hard", "Hard shadow", "bool", "0"]],
 gallery: [["blend", "Blend mode", "sel", "normal", BS_BLEND], ["backdrop", "Blend against colour", "color", ""], ["tone", "Tone", "sel", "color", BS_TONE], ["opacity", "Opacity %", "px", 100], ["radius", "Corners", "px", 0]],
@@ -2191,7 +2191,7 @@ return '<figure class="bd-i-' + it.id + '"><img src="' + esc(imgSrc(it, ctx)) + 
 var pics = figs ? '<div class="bd-gallery is-grid has-nocap has-zoom">\n<div class="bd-gi">\n' + figs + "\n</div>\n</div>\n" : (ctx === "export" ? "" : '<div class="bd-ed-gempty">Product · add pictures in the panel</div>\n');
 var words = String(sp.text || "").split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("\n");
 var txt = '<div class="bd-prod-t bd-ts-' + (p.style || "body") + '">\n<p class="bd-prod-n">' + esc(sp.title || "") + "</p>" + (words ? "\n" + words : "") + "\n</div>\n";
-var buy = '<div class="bd-prod-buy bd-ts-' + (p.style || "body") + '">\n<p class="bd-prod-price">' + esc(cur) + " " + shopMoney(sp.price) + '</p>\n<div class="bd-prod-row">' + (sz.length ? '<select class="bd-prod-size" aria-label="Size"><option value="">Select Size</option>' + sz.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + "</option>"; }).join("") + "</select>" : "") + '<button type="button" class="bd-prod-add">Add to cart</button></div>\n</div>';
+var buy = '<div class="bd-prod-buy bd-ts-' + (p.style || "body") + '">\n<p class="bd-prod-price">' + esc(cur) + " " + shopMoney(sp.price) + '</p>\n<div class="bd-prod-row">' + (sz.length && E(e, "sizes") === "tags" ? '<div class="bd-prod-tags" role="group" aria-label="Size">' + sz.map(function (x) { return '<button type="button" class="bd-prod-tag" data-size="' + esc(x) + '" aria-pressed="false">' + esc(x) + "</button>"; }).join("") + "</div>" : "") + (sz.length ? '<select class="bd-prod-size' + (E(e, "sizes") === "tags" ? " is-tags" : "") + '" aria-label="Size"' + (E(e, "sizes") === "tags" ? " hidden" : "") + '><option value="">Select Size</option>' + sz.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + "</option>"; }).join("") + "</select>" : "") + '<button type="button" class="bd-prod-add">Add to cart</button></div>\n</div>';
 return '<div class="' + base + ' bd-prod" data-sku="' + esc(sp.id) + '" data-name="' + esc(sp.title || "") + '" data-price="' + (parseFloat(sp.price) || 0) + '">\n' + pics + txt + buy + "\n</div>";
 }
 /* THE SHOP ON THE PUBLISHED PAGE */
@@ -2272,16 +2272,26 @@ o.textContent = o.value + (out ? " · Sold out" : "");
 if (!out) any = true;
 });
 else { var one = left(sku, "-"); any = !(one != null && one < 1); }
+/* SIZES AS TAGS (v230): a tag with none left cannot be tapped */
+Array.prototype.forEach.call(n.querySelectorAll(".bd-prod-tag"), function (t) { var x = left(sku, t.getAttribute("data-size")), out = x != null && x < 1; t.disabled = out; if (out && sel && sel.value === t.getAttribute("data-size")) { sel.value = ""; t.classList.remove("is-on"); t.setAttribute("aria-pressed", "false"); } });
 if (add) { add.disabled = !any; add.textContent = any ? "Add to cart" : "Sold out"; }
 });
 }
 function readForm() { var f = root.querySelector(".bd-cart-form"); if (!f) return; Array.prototype.forEach.call(f.elements, function (n) { if (n.name) WHO[n.name] = n.value.trim(); }); keep(); }
 function room(l) { var x = left(l.sku, l.size); return x == null ? 10 : Math.min(10, x); }
 root.addEventListener("click", function (ev) {
+var tag = ev.target.closest && ev.target.closest(".bd-prod-tag");
+if (tag) {
+var tb = tag.closest(".bd-prod"), ts = tb.querySelector(".bd-prod-size"), tg = tag.parentNode;
+if (ts) ts.value = tag.getAttribute("data-size");
+tg.classList.remove("is-miss");
+Array.prototype.forEach.call(tg.children, function (t) { var on = t === tag; t.classList.toggle("is-on", on); t.setAttribute("aria-pressed", on ? "true" : "false"); });
+return;
+}
 var add = ev.target.closest && ev.target.closest(".bd-prod-add");
 if (add) {
 var pb = add.closest(".bd-prod"), sel = pb.querySelector(".bd-prod-size"), sku = pb.getAttribute("data-sku"), size = sel ? sel.value : "-";
-if (sel && !sel.value) { sel.classList.add("is-miss"); sel.focus(); return; }
+if (sel && !sel.value) { var tgs = pb.querySelector(".bd-prod-tags"); if (tgs) tgs.classList.add("is-miss"); else { sel.classList.add("is-miss"); sel.focus(); } return; }
 var hit = CART.filter(function (l) { return l.sku === sku && l.size === size; })[0];
 if (hit) hit.qty = Math.min(room(hit), hit.qty + 1); else CART.push({ sku: sku, size: size, qty: 1, name: PRODS[sku].name, price: PRODS[sku].price });
 PAID = null;
@@ -2400,6 +2410,43 @@ font: inherit;
 }
 .bd-site .bd-prod-size.is-miss {
 border-color: #e0251b;
+}
+.bd-site .bd-prod-size[hidden] {
+display: none;
+}
+/* SIZES AS TAGS (v230): each size a word on its own line of the row, the chosen one in the menu's grey box */
+.bd-site .bd-prod-tags {
+grid-column: 1 / -1;
+display: flex;
+flex-wrap: wrap;
+gap: 4px;
+margin: 0 0 16px;
+border: 1px solid transparent;
+}
+.bd-site .bd-prod-tags.is-miss {
+border-color: #e0251b;
+}
+.bd-site .bd-prod-tag {
+appearance: none;
+-webkit-appearance: none;
+min-width: 46px;
+height: 46px;
+padding: 0 14px;
+border: 0;
+border-radius: 0;
+background: transparent;
+color: inherit;
+font: inherit;
+cursor: pointer;
+transition: background-color 0.15s;
+}
+.bd-site .bd-prod-tag.is-on {
+background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.bd-site .bd-prod-tag[disabled] {
+opacity: 0.35;
+text-decoration: line-through;
+cursor: default;
 }
 .bd-site .bd-prod-add {
 grid-column: span 2;

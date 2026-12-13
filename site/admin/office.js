@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FFC400";
+var OF_BUILD = "#00ACC1";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -2046,8 +2046,8 @@ return r;
 }
 /* WINDOW: THE PAGE'S OWN PANEL WITH ITS ADD TOOLS UNDER CONTENT; A TAPPED BLOCK GETS A PANEL OF ITS OWN (its name, layout, behaviour, content, details, Remove at the bottom) */
 /* A BLOCK'S LOOK: A FEW FIELDS PER KIND FROM THE ENGINE'S BLOCK MASTERS (site.blockStyles); A BLANK FOLLOWS "ALL <KIND>S", A VALUE IS THE BLOCK'S OWN */
-var BLOOK = { prod: ["cols", "ratio"], text: ["size", "lh", "ink", "tracking"], quote: ["size", "ink", "align", "line", "bg"], list: ["size", "lh", "ink"], toggle: ["size", "lh", "marker"], image: ["radius", "tone", "opacity"], gallery: ["radius", "tone", "opacity"], embed: ["radius"], rule: ["ink", "weight"], posts: ["cardBg", "titleSize", "metaSize"], postinfo: ["size", "ink", "align", "upper"], library: ["radius", "shadow"] };
-var BLABEL = { cols: "Across", gutter: "Gap", ratio: "Crop", size: "Size", lh: "Line height", ink: "Text colour", tracking: "Spacing", align: "Align", line: "Line on the left", bg: "Background", marker: "Marker", radius: "Corners", tone: "Tone", opacity: "Opacity %", weight: "Thickness", cardBg: "Card colour", titleSize: "Title size", metaSize: "Details size", upper: "Capitals", shadow: "Shadow" };
+var BLOOK = { prod: ["cols", "ratio", "sizes"], text: ["size", "lh", "ink", "tracking"], quote: ["size", "ink", "align", "line", "bg"], list: ["size", "lh", "ink"], toggle: ["size", "lh", "marker"], image: ["radius", "tone", "opacity"], gallery: ["radius", "tone", "opacity"], embed: ["radius"], rule: ["ink", "weight"], posts: ["cardBg", "titleSize", "metaSize"], postinfo: ["size", "ink", "align", "upper"], library: ["radius", "shadow"] };
+var BLABEL = { cols: "Across", gutter: "Gap", ratio: "Crop", sizes: "Sizes", size: "Size", lh: "Line height", ink: "Text colour", tracking: "Spacing", align: "Align", line: "Line on the left", bg: "Background", marker: "Marker", radius: "Corners", tone: "Tone", opacity: "Opacity %", weight: "Thickness", cardBg: "Card colour", titleSize: "Title size", metaSize: "Details size", upper: "Capitals", shadow: "Shadow" };
 /* THE KINDS THAT HAVE A LOOK OF THEIR KIND (v228). Pictures = image + gallery, kept on the image master. A text, list or link has none: its size is its Type role's, its colour its paper's */
 var KINDS = [["image", "Pictures", ["image", "gallery"]], ["embed", "Videos"], ["quote", "Quotes"], ["toggle", "Lists"], ["rule", "Lines"], ["posts", "Post cards"], ["postinfo", "Post details"], ["library", "Library"], ["prod", "Products"]];
 function kindOf(t) { return KINDS.filter(function (x) { return (x[2] || [x[0]]).indexOf(t) > -1; })[0] || null; }
