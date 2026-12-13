@@ -2947,6 +2947,24 @@ transition: none;
 transition: none;
 }
 }
+/* THE SHEET ALWAYS ON (Walid, 14 Dec: "tracing paper on books always on just slight more transparent with a light blur and instead of blurb and open we have book title and author"; props.sheet "always", class is-always): the sheet lies on every book from the start, thinner and less blurred, the title and author at its foot; a tap opens the book */
+.bd-library.is-always .bd-lib-trace {
+visibility: visible;
+transform: none;
+transition: none;
+gap: 2px;
+background: color-mix(in srgb, var(--bd-paper, #ffffff) 55%, transparent);
+-webkit-backdrop-filter: blur(2px);
+backdrop-filter: blur(2px);
+cursor: inherit;
+}
+.bd-lib-tt,
+.bd-lib-ta {
+display: block;
+}
+.bd-lib-ta {
+font-style: italic;
+}
 .bd-library.is-book .bd-lib-item {
 perspective: 900px;
 }
@@ -3975,8 +3993,8 @@ return '<nav class="' + base + " bd-pagerbar" + (p.line ? " has-line" : "") + '"
 }
 if (e.type === "library") {
 var books = p.items || [];
-var lSheet = p.sheet === true || p.sheet === 1 || p.sheet === "1";
-var lcls = " bd-library" + (lSheet ? " is-sheet" : "") + (ON(e, "book") ? " is-book" : "") + (ON(e, "shadow") ? " has-shadow" : "") + " is-hov-" + (E(e, "hover") || "none");
+var lAlw = p.sheet === "always", lSheet = lAlw || p.sheet === true || p.sheet === 1 || p.sheet === "1";
+var lcls = " bd-library" + (lSheet ? " is-sheet" : "") + (lAlw ? " is-always" : "") + (ON(e, "book") ? " is-book" : "") + (ON(e, "shadow") ? " has-shadow" : "") + " is-hov-" + (E(e, "hover") || "none");
 if (!books.length) return ctx === "export" ? "" : '<div class="' + base + lcls + '"><div class="bd-ed-gempty">Library · add books in the panel</div></div>';
 var topics = libTopics(p);
 /* THE LIBRARIES MASTER (wired 7 Dec): a library with no Filter / Titles choice of its own follows site.blockStyles.library */
@@ -3986,7 +4004,7 @@ var bar = lFil && topics.length ? '<nav class="bd-lib-filter" aria-label="Topics
 var cells = books.map(function (b) {
 var src = libCover(b, ctx);
 var tags = (b.topics || []).map(slugify).join(" ");
-var trace = lSheet && (b.href || b.note) ? '<span class="bd-lib-trace">' + (b.note ? '<span class="bd-lib-note">' + esc(b.note) + "</span>" : "") + (b.href ? '<span class="bd-lib-open">Open</span>' : "") + "</span>" : "";
+var trace = lAlw ? (b.title || b.author ? '<span class="bd-lib-trace"><span class="bd-lib-tt">' + esc(b.title || "") + "</span>" + (b.author ? '<span class="bd-lib-ta">' + esc(b.author) + "</span>" : "") + "</span>" : "") : lSheet && (b.href || b.note) ? '<span class="bd-lib-trace">' + (b.note ? '<span class="bd-lib-note">' + esc(b.note) + "</span>" : "") + (b.href ? '<span class="bd-lib-open">Open</span>' : "") + "</span>" : "";
 var cover = '<span class="bd-lib-cover">' + (src ? '<img src="' + esc(src) + '" alt="' + esc(b.title || "") + '"' + (ctx === "export" ? ' loading="lazy"' : ' draggable="false"') + ">" : '<span class="bd-lib-blank">' + esc(b.title || "Untitled") + "</span>") + trace + "</span>";
 var inner = cover + (lTit ? '<span class="bd-lib-t">' + esc(b.title || "") + (b.author ? '<br><i>' + esc(b.author) + "</i>" : "") + "</span>" : "");
 var attrs = ' data-t="' + esc(tags) + '" data-k="' + esc(b.id) + '"';
@@ -6351,7 +6369,7 @@ root.addEventListener("click", function (ev) {
 var bk = ev.target.closest && ev.target.closest(".bd-lib-item");
 var bkOn = root.querySelector(".bd-lib-item.is-on");
 if (bkOn && bkOn !== bk) bkOn.classList.remove("is-on");
-if (bk && bk.querySelector(".bd-lib-trace")) {
+if (bk && bk.querySelector(".bd-lib-trace") && !bk.closest(".is-always")) {
 if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.defaultPrevented || host.classList.contains("is-editing")) return;
 if (!bk.classList.contains("is-on")) { ev.preventDefault(); bk.classList.add("is-on"); return; }
 if (ev.target.closest(".bd-lib-open") || ev.detail === 0) { setTimeout(function () { bk.classList.remove("is-on"); }, 600); return; }

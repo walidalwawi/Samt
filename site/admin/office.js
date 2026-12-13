@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#1E88E5";
+var OF_BUILD = "#F9A825";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1776,7 +1776,7 @@ r.end = chips(chip("item-del", null, "Remove book", "is-quiet is-red"));
 }
 r.behave = F("Titles under covers", onoff("titles", e.props.titles, false)) + F("Topic filter", onoff("filters", e.props.filters, true));
 /* THE TRACING SHEET IS SWITCHED HERE TOO (Walid, 14 Dec): the same switch as in the library block's tools */
-r.behave += F("Tracing sheet", onOff("prop", "sheet=0", "sheet=1", !!e.props.sheet && e.props.sheet !== "0"));
+r.behave += F("Tracing sheet", seg("prop", "sheet=" + (e.props.sheet === "always" ? "always" : e.props.sheet && e.props.sheet !== "0" ? "1" : "0"), [["sheet=0", "Off"], ["sheet=1", "On tap"], ["sheet=always", "Always"]]));
 return r;
 }
 function blogBar() {
@@ -2176,7 +2176,7 @@ var bks = e.props.items || [], bk = bks[U.item];
 var csrc = bk && (bk.assetId || bk.file || bk.src) ? E.imgSrc(bk, "edit") : "";
 if (bk && bk.file && (!csrc || /^data:image\/(gif|svg)/.test(csrc))) csrc = "/images/" + bk.file;
 /* FILTER | TITLES FOLLOW THE LIBRARIES MASTER TOO (Walid on the replica, 4 Dec): they sit in the look card, with the master icon */
-custom = elFold(e, blockLook(e)) + card(F("Filter", onOff("prop", "filters=0", "filters=1", e.props.filters == null || e.props.filters === "" ? true : !!e.props.filters && e.props.filters !== "0")) + F("Titles", onOff("prop", "titles=0", "titles=1", e.props.titles == null || e.props.titles === "" ? false : !!e.props.titles && e.props.titles !== "0")) + F("Tracing sheet", onOff("prop", "sheet=0", "sheet=1", !!e.props.sheet && e.props.sheet !== "0")));
+custom = elFold(e, blockLook(e)) + card(F("Filter", onOff("prop", "filters=0", "filters=1", e.props.filters == null || e.props.filters === "" ? true : !!e.props.filters && e.props.filters !== "0")) + F("Titles", onOff("prop", "titles=0", "titles=1", e.props.titles == null || e.props.titles === "" ? false : !!e.props.titles && e.props.titles !== "0")) + F("Tracing sheet", seg("prop", "sheet=" + (e.props.sheet === "always" ? "always" : e.props.sheet && e.props.sheet !== "0" ? "1" : "0"), [["sheet=0", "Off"], ["sheet=1", "On tap"], ["sheet=always", "Always"]])));
 custom += card(bk ? '<div class="bd-of-bhead"><div class="bd-of-bstack">' + count(U.item, bks.length, "books") + updown("item-move", U.item, bks.length) + '</div><button class="bd-of-bcover" data-do="cover" aria-label="Replace the cover" title="Replace the cover">' + (csrc ? '<img src="' + esc(csrc) + '" alt="">' : MS("add_photo_alternate")) + "</button></div>" + F("Title", txt("item.title", bk.title || "", "Title")) + F("Author", txt("item.author", bk.author || "", "Author")) + F("Few words", txt("item.note", bk.note || "", "A line shown on the tracing sheet")) + F("Link", txt("item.href", bk.href || "", "https://", true)) + F("Filter", txt("item.topics", (bk.topics || []).join(", "), "Art, Poetry")) + chip("item-del", null, "Remove book", "is-quiet is-red") : '<div class="bd-of-brow">' + count(-1, bks.length, "books") + "</div>", "bd-of-book");
 custom += card(chips(chip("item-add", null, PLUS + "book") + chip("pick", e.id, PLUS + "books from pictures")));
 }
