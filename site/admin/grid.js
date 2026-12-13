@@ -813,7 +813,57 @@ return p;
 }
 var BD_TYPE_CLASS = { text: "bd-text", notes: "bd-notes", image: "bd-figure", gallery: "bd-gallery", library: "bd-library", link: "bd-link", list: "bd-list", embed: "bd-embed", html: "bd-html", rule: "bd-rule", ptitle: "bd-ptitle", menubtn: "bd-menubtn", sheetmenu: "bd-sheetmenu", indexlink: "bd-ix", pager: "bd-pagerbar", posts: "bd-posts", postinfo: "bd-postinfo", quote: "bd-quote", toggle: "bd-toggle", product: "bd-product", prod: "bd-prod", cartbtn: "bd-cartbtn", cart: "bd-cart", closebtn: "bd-closebtn" };
 var BD_TYPE_NAME = { text: "Text", notes: "Notes", image: "Image", gallery: "Gallery", library: "Library", link: "Link", list: "List", embed: "Video", html: "HTML", rule: "Rule", ptitle: "Page title", menubtn: "Menu", sheetmenu: "Sheet menu", indexlink: "Index link", pager: "Page arrows", posts: "Blog posts", postinfo: "Post info", quote: "Quote", toggle: "Fold-out list", product: "Product", prod: "Product", cartbtn: "Cart button", cart: "Cart", closebtn: "Close button" };
-function effPlace(e, phone) {
+/* A NARROW PAPER HAS FEWER COLUMNS (v226, Walid, 13 Dec: "the columns are fixed everywhere so if a page or sheet is less width it should have less columns … never less than a column wide and never half a column"; he chose "Fewer columns, papers still tile"): a paper that spans n of the window's columns has n columns, never the site's 12 squeezed into it. A block's place is kept in the site's columns (own.x / own.w, the master's x / w) and drawn in the paper's: its start and its end each go to the nearest column line of the paper, so blocks that met still meet */
+var PCOLS = null;
+function paperCols(page, phone) {
+var s = S.project.site, cols = (phone ? s.colsM : s.cols) || (phone ? 4 : 12);
+if (!page || !page.id || typeof layersOn !== "function" || !layersOn()) return cols;
+var key = page.id + (phone ? ":m" : ":d");
+if (!PCOLS) { PCOLS = {}; Promise.resolve().then(function () { PCOLS = null; }); }
+if (PCOLS[key] != null) return PCOLS[key];
+var n = cols;
+try {
+var w = sheetOf(page.id);
+if (w && w.sheet && w.sheet.rest !== "peek") {
+var G = sheetGeo(w.k, phone);
+/* A PAGE PINNED ABOVE TAKES ITS SIZE FROM THE PAPER'S SIDE IT STANDS ON (Samt: the Menu's 2 columns leave Library 10) */
+var pa = sheetPinAbove(w.k, phone), psd = sheetPaperSides(w.sheet, page, phone), kb = w.sheet.box || {};
+G.slots.forEach(function (sl) {
+if (sl.q.id !== page.id || !(G.v.w > 0)) return;
+var px = sl.box.r - sl.box.l;
+[["l", "left"], ["r", "right"]].forEach(function (x) {
+if (!pa[x[1]] || !psd[x[0]]) return;
+var own = layM(G.v, phone, kb, x[0]);
+px -= w.sheet.card && boxLen(boxVal(kb, "m" + x[0], phone), x[0]) != null ? Math.max(0, pa[x[1]] - own) : pa[x[1]];
+});
+n = clamp(Math.round(px / G.v.w * cols), 1, cols);
+});
+}
+} catch (err) { n = cols; }
+PCOLS[key] = n;
+return n;
+}
+var EL_PAGE = typeof WeakMap === "function" ? new WeakMap() : null;
+function pageOfEl(e) {
+var q = EL_PAGE && EL_PAGE.get(e);
+if (q && q.els && q.els.indexOf(e) > -1 && S.project.pages[q.id] === q) return q;
+q = null;
+var P = S.project.pages;
+Object.keys(P).some(function (id) { if (P[id] && P[id].els && P[id].els.indexOf(e) > -1) { q = P[id]; return true; } return false; });
+if (q && EL_PAGE) EL_PAGE.set(e, q);
+return q;
+}
+function placeScale(x, w, from, to) {
+if (from === to) return { x: x, w: w };
+var x2 = clamp(Math.round(x * to / from), 0, to - 1), e2 = clamp(Math.round((x + w) * to / from), x2 + 1, to);
+return { x: x2, w: e2 - x2 };
+}
+/* WHAT THE OFFICE WRITES: A PLACE TAKEN ON A PAPER OF n COLUMNS, KEPT IN THE SITE'S COLUMNS */
+function placeSite(x, w, n, phone) {
+var s = S.project.site;
+return placeScale(x, w, n, (phone ? s.colsM : s.cols) || n);
+}
+function effPlace(e, phone, raw) {
 var s = S.project.site;
 var t = s.master.types[e.type] || { x: 0, w: 12, xm: 0, wm: 4 };
 var o = e.own || {};
@@ -822,7 +872,9 @@ var x = phone ? (o.xm != null ? o.xm : t.xm) : (o.x != null ? o.x : t.x);
 var w = phone ? (o.wm != null ? o.wm : t.wm) : (o.w != null ? o.w : t.w);
 w = clamp(w, 1, cols);
 x = clamp(x, 0, cols - w);
-return { x: x, w: w };
+if (raw) return { x: x, w: w };
+var n = paperCols(pageOfEl(e), phone);
+return n === cols ? { x: x, w: w } : placeScale(x, w, cols, n);
 }
 function isMaster(page) {
 return page.layout !== "free";
@@ -1987,6 +2039,7 @@ out.push({ first: first, list: list });
 return out;
 }
 function flowRules(page, phone) {
+var NAR = paperCols(page, false) !== S.project.site.cols || paperCols(page, true) !== S.project.site.colsM;
 if (!isMaster(page)) return "";
 var out = [];
 /* A BLOCK'S PLACE IN THE PAGE (office v210, Walid: "allow a component to be fixed or pinned or relative in a page"): own.pos "" = in the page · "pin" = sticks to the top of its page while the page scrolls · "fix" = stays on the window at own.corner (tl / tr / bl / br) */
@@ -2007,6 +2060,7 @@ if (!o) return;
 var H = phone ? (o.hm != null && o.hm !== "" ? o.hm : o.h) : o.h;
 H = H != null && H !== "" && +H > 0 ? Math.round(+H) : 0;
 var has = phone ? (o.xm != null || o.wm != null || o.x != null || o.w != null) : (o.x != null || o.w != null);
+if (NAR) has = true;
 if (!has && !H) return;
 var p = effPlace(e, phone), sel = ".bd-flow > .bd-e-" + e.id;
 out.push(sel + " {\n--x: " + p.x + ";\n--w: " + p.w + ";" + (H ? "\nheight: " + H + "px;" : "") + "\n}");
@@ -2906,7 +2960,9 @@ var r = isMaster(page) ? flowRules(page, phone) : posRules(page, phone ? "m" : "
 var g = galleryRules(page, phone);
 var b = blockRules(page, phone);
 var x = layersOn() || page.kind === "pin" ? "" : pageBoxCSS(page, phone, ".bd-panel.bd-pg-" + page.id, null) + (underPatternCSS(page, ".bd-panel.bd-pg-" + page.id, phone) ? "\n" + underPatternCSS(page, ".bd-panel.bd-pg-" + page.id, phone) : "") + (!phone && effPage(page).sheetBg ? '\n.bd-site[data-bd-page="' + page.slug + '"] {\nbackground: ' + bgVal(effPage(page).sheetBg) + ";\n}" : "");
-return r + (g ? "\n" + g : "") + (b ? "\n" + b : "") + (x.trim() ? "\n" + x.trim() : "");
+var sc = S.project.site, pn = paperCols(page, phone);
+var nc = paperCols(page, false) !== sc.cols || paperCols(page, true) !== sc.colsM ? ".bd-panel.bd-pg-" + page.id + " {\n--bd-cols: " + pn + ";\n}\n" : "";
+return nc + r + (g ? "\n" + g : "") + (b ? "\n" + b : "") + (x.trim() ? "\n" + x.trim() : "");
 }
 /* PAGE BOX — SPACE AROUND AND INSIDE A PAGE, AND A CARD FOR IT TO SIT ON. NUMBERS ARE PX; % IS OF THE WINDOW (TOP/BOTTOM OF ITS HEIGHT, SIDES OF ITS WIDTH) */
 var BOX_SIDES = [["t", "top"], ["r", "right"], ["b", "bottom"], ["l", "left"]];

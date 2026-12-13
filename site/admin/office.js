@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#8D6E63";
+var OF_BUILD = "#546E7A";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1037,8 +1037,9 @@ e.own = e.own || {};
 if (tg.row === "l") { at = dst.els.indexOf(ref); var was = !!(ref.own && ref.own.beside); ref.own = ref.own || {}; ref.own.beside = true; if (was) e.own.beside = true; else delete e.own.beside; }
 else if (tg.row === "r") { at = dst.els.indexOf(ref) + 1; e.own.beside = true; }
 else delete e.own.beside;
-e.own[ph ? "xm" : "x"] = tg.x;
-e.own[ph ? "wm" : "w"] = tg.w;
+var tsp = toSite(tg.x, tg.w, tg.n || gridCols(ref || e));
+e.own[ph ? "xm" : "x"] = tsp.x;
+e.own[ph ? "wm" : "w"] = tsp.w;
 }
 dst.els.splice(at, 0, e);
 E.changed();
@@ -3551,7 +3552,10 @@ THE CHOSEN BLOCK HAS A BAR LEFT AND RIGHT (its width and place on the page grid:
 A BAR UNDER IT WHERE A HEIGHT MEANS SOMETHING (picture, video, code: own.h / own.hm px) AND A MOVE GRIP (to another place, column or page) */
 var BLK_H = { image: 1, embed: 1, video: 1, html: 1 };
 function elAny(id) { var out = null; P().order.forEach(function (pid) { var q = page(pid); if (q && !out) q.els.forEach(function (e) { if (e.id === id) out = { p: q, e: e }; }); }); return out; }
-function gridCols() { return phone() ? site().colsM || 4 : site().cols || 12; }
+/* THE COLUMNS OF THE PAPER THE BLOCK LIES ON (v226: a narrow paper has fewer); a place taken there is kept in the site's columns (toSite) */
+function gridCols(e) { var q = e && E.pageOfEl ? E.pageOfEl(e) : null; return q && E.paperCols ? E.paperCols(q, phone()) : phone() ? site().colsM || 4 : site().cols || 12; }
+function flowCols(fl, fd, e) { var n = fl && fd && fd.defaultView ? parseInt(fd.defaultView.getComputedStyle(fl).getPropertyValue("--bd-cols"), 10) : 0; return n > 0 ? n : gridCols(e); }
+function toSite(x, w, n) { return E.placeSite ? E.placeSite(x, w, n, phone()) : { x: x, w: w }; }
 /* r = the block's box, f = its flow column, both in page px; t = { s, ox, oy } of the drawing it lies on */
 function blockBars(e, r, f, t) {
 var X = function (v) { return (t.ox + v * t.s).toFixed(1); }, Y = function (v) { return (t.oy + v * t.s).toFixed(1); };
@@ -3567,7 +3571,7 @@ function blkStart(ev, kind, side, win) {
 var a = elAny(U.el);
 if (!a) return null;
 var d = { type: "blk", kind: kind, side: side, id: U.el, pid: a.p.id, x: ev.clientX, y: ev.clientY, first: true, moved: false, win: win };
-var o = a.e.own || {}, ph = phone(), n = gridCols();
+var o = a.e.own || {}, ph = phone(), n = gridCols(a.e);
 var cur = E.effPlace ? E.effPlace(a.e, ph) : { x: o.x || 0, w: o.w || n };
 d.x0 = cur.x; d.w0 = cur.w; d.n = n;
 if (win) {
@@ -3602,8 +3606,9 @@ var dc = Math.round(dx / d.step), x = d.x0, w = d.w0;
 if (d.side === "r") w = Math.max(1, Math.min(d.n - d.x0, d.w0 + dc));
 else { x = Math.max(0, Math.min(d.x0 + d.w0 - 1, d.x0 + dc)); w = d.w0 - (x - d.x0); }
 if (d.lk === x + ":" + w) return; d.lk = x + ":" + w;
-e.own[ph ? "xm" : "x"] = x;
-e.own[ph ? "wm" : "w"] = w;
+var bsp = toSite(x, w, d.n);
+e.own[ph ? "xm" : "x"] = bsp.x;
+e.own[ph ? "wm" : "w"] = bsp.w;
 say((WIRE_NAME[e.type] || "Block") + " · " + w + " of " + d.n + " columns" + (x ? ", " + x + " in" : ""));
 if (d.node) { d.node.style.setProperty("--x", x); d.node.style.setProperty("--w", w); }
 else { d.r.x = d.r0.x + (x - d.x0) * d.step; d.r.w = d.r0.w + (w - d.w0) * d.step; }
@@ -3623,7 +3628,7 @@ if (d.win) winHandles(); else drawMap();
 function gridDrop(tg, node, x, y, id, fd, dxf) {
 var a = elAny(id), ra = elAny(tg.ref), fl = node.parentNode;
 if (!a || !ra || !fl || !/(^|\s)bd-flow(\s|$)/.test(fl.className || "")) return tg;
-var ph = phone(), n = gridCols(), fb = fl.getBoundingClientRect(), gap = parseFloat(fd.defaultView.getComputedStyle(fl).getPropertyValue("--bd-gap")) || 0, step = (fb.width + gap) / n;
+var ph = phone(), n = flowCols(fl, fd, ra.e), fb = fl.getBoundingClientRect(), gap = parseFloat(fd.defaultView.getComputedStyle(fl).getPropertyValue("--bd-gap")) || 0, step = (fb.width + gap) / n;
 var me = E.effPlace(a.e, ph), it = E.effPlace(ra.e, ph), col = Math.max(0, Math.min(n - 1, Math.floor((x - fb.left) / step)));
 tg.flow = fb; tg.step = step; tg.gap = gap; tg.n = n;
 tg.w = me.w;
@@ -3639,7 +3644,7 @@ return tg;
 function gridSelf(node, x, id, fd, dxf) {
 var a = elAny(id), fl = node.parentNode;
 if (!a || !fl || !/(^|\s)bd-flow(\s|$)/.test(fl.className || "")) return null;
-var n = gridCols(), fb = fl.getBoundingClientRect(), gap = parseFloat(fd.defaultView.getComputedStyle(fl).getPropertyValue("--bd-gap")) || 0, step = (fb.width + gap) / n, me = E.effPlace(a.e, phone());
+var n = flowCols(fl, fd, a.e), fb = fl.getBoundingClientRect(), gap = parseFloat(fd.defaultView.getComputedStyle(fl).getPropertyValue("--bd-gap")) || 0, step = (fb.width + gap) / n, me = E.effPlace(a.e, phone());
 var col = Math.max(0, Math.min(n - 1, Math.floor((x - fb.left) / step)));
 /* SIDEWAYS IS BY AS MANY COLUMNS AS THE FINGER WENT (v211, Walid: "why can't I move the component horizontally between columns"): the block steps a column for every column of travel, from where it stood; it was set under the finger's column, so a short pull did nothing */
 /* A CART OR CLOSE BUTTON IS A WORD, YET IT WAS MADE AS WIDE AS THE PAGE, SO IT HAD NO COLUMN TO GO TO (Walid, 11 Dec: "close button and cart button are the only two that don't move horizontally"): pulled sideways it takes the columns its word needs, under the finger */
@@ -3680,6 +3685,8 @@ return col ? { p: pid, col: +col.getAttribute("data-col"), rect: col.getBounding
 }
 /* THE WINDOW GRID IS 6 BY 6 (Walid, 5 Dec, the paper artifact; applied 9 Dec): every edge of a sheet, a page and a card lands on a sixth of the window, never a free size. In Window the edge still follows the finger and lands on the grid when it is let go */
 var G6 = 1 / 6;
+/* SIDE EDGES LAND ON COLUMN LINES (v226): a sixth of the window is 2 of the 12 columns; a phone has 4 columns, so its side edges land on quarters, and a paper is never under one step wide */
+function GW() { return phone() ? 1 / 4 : G6; }
 function snapTo(val, dim, q) { var st = dim * (q || G6); return Math.round(val / st) * st; }
 document.addEventListener("pointerdown", function (ev) {
 if (!E) return;
@@ -3756,7 +3763,7 @@ return;
 }
 if (DRAG.type === "h" && DRAG.kind === "lmove") {
 var mv = V(), st0 = DRAG.start, bw0 = mv.w - st0.l - st0.r, bh0 = mv.h - st0.t - st0.b;
-var nl = Math.max(0, Math.min(mv.w - bw0, snapTo(st0.l + (ev.clientX - DRAG.x) / DRAG.t.s, mv.w, G6))), nt = Math.max(0, Math.min(mv.h - bh0, snapTo(st0.t + (ev.clientY - DRAG.y) / DRAG.t.s, mv.h, G6)));
+var nl = Math.max(0, Math.min(mv.w - bw0, snapTo(st0.l + (ev.clientX - DRAG.x) / DRAG.t.s, mv.w, GW()))), nt = Math.max(0, Math.min(mv.h - bh0, snapTo(st0.t + (ev.clientY - DRAG.y) / DRAG.t.s, mv.h, G6)));
 if (DRAG.first) { E.snap(); DRAG.first = false; }
 var lq = page(U.p), LM = phone() ? "M" : "", mm = { l: nl, t: nt, r: mv.w - bw0 - nl, b: mv.h - bh0 - nt };
 lq.box = lq.box || {};
@@ -3777,16 +3784,16 @@ var vx = DRAG.hx + kx, vy = DRAG.hy + ky, ne = Math.abs(vx) > Math.abs(vy) ? (vx
 if (phone()) kk.edgeM = ne; else kk.edge = ne;
 say(nameOf(page(kk.pages[0])) + " hides " + { left: "to the left", right: "to the right", top: "above", bottom: "below" }[ne]);
 } else {
-var mvx = function (a, b, d, dim) { var sum = a + b, n = Math.max(0, Math.min(sum, snapTo(a + d, dim, G6))); return sum < 0.5 ? [a, b] : [n, sum - n]; };
+var mvx = function (a, b, d, dim, q) { var sum = a + b, n = Math.max(0, Math.min(sum, snapTo(a + d, dim, q || G6))); return sum < 0.5 ? [a, b] : [n, sum - n]; };
 if (DRAG.kind === "pmove") {
-var pq = page(U.p), PM = phone() ? "M" : "", px2 = mvx(ks.l, ks.r, kx, kv.w), py2 = mvx(ks.t, ks.b, ky, kv.h);
+var pq = page(U.p), PM = phone() ? "M" : "", px2 = mvx(ks.l, ks.r, kx, kv.w, GW()), py2 = mvx(ks.t, ks.b, ky, kv.h);
 pq.box = pq.box || {};
 pq.box["ml" + PM] = pct(px2[0], "l"); pq.box["mr" + PM] = pct(px2[1], "r"); pq.box["mt" + PM] = pct(py2[0], "t"); pq.box["mb" + PM] = pct(py2[1], "b");
 say(nameOf(pq) + " · " + Math.round(px2[0] / kv.w * 100) + "% from the left, " + Math.round(py2[0] / kv.h * 100) + "% from the top of its sheet");
 } else {
 /* A SHEET OF TWO PAGES MOVES ACROSS ITS PAGES' LINE ONLY (along it, it slides between its pages); one page, or a card, moves both ways */
 var g2 = DRAG.g, mm2 = { l: ks.l, r: ks.r, t: ks.t, b: ks.b };
-if (g2.N < 2 || g2.ax === "y") { var a2 = mvx(ks.l, ks.r, kx, kv.w); mm2.l = a2[0]; mm2.r = a2[1]; }
+if (g2.N < 2 || g2.ax === "y") { var a2 = mvx(ks.l, ks.r, kx, kv.w, GW()); mm2.l = a2[0]; mm2.r = a2[1]; }
 if (g2.N < 2 || g2.ax === "x") { var b2 = mvx(ks.t, ks.b, ky, kv.h); mm2.t = b2[0]; mm2.b = b2[1]; }
 sheetEdges(kk, mm2);
 /* ALONG ITS PAGES A TWO-PAGE SHEET SLIDES BETWEEN ITS PAGES: pulled a quarter of the window towards the page that hangs off, that page comes onto the screen at the release */
@@ -3808,21 +3815,22 @@ var dpx = (horiz ? ev.clientX - DRAG.x : ev.clientY - DRAG.y) / DRAG.t.s, sign =
 /* IN WINDOW THE EDGE FOLLOWS THE FINGER (Walid, 8 Dec: "the windows can resize smoothly and proper"): quarter-percent steps while it is dragged, the real page redrawn every frame (liveWin); it lands on the 5% grid when it is let go (DRAG.land) */
 var fine = mode() === "window" && !DRAG.land;
 DRAG.last = { clientX: ev.clientX, clientY: ev.clientY, preventDefault: function () {} };
-var val = Math.max(0, snapTo(DRAG.start[side] + sign * dpx, dim, fine ? 0.0025 : G6)), opp = { l: "r", r: "l", t: "b", b: "t" }[side];
+var GS = horiz ? GW() : G6;
+var val = Math.max(0, snapTo(DRAG.start[side] + sign * dpx, dim, fine ? 0.0025 : GS)), opp = { l: "r", r: "l", t: "b", b: "t" }[side];
 var g = DRAG.g, along = (horiz && g.ax === "x") || (!horiz && g.ax === "y"), two = g.N > 1, m = {};
-["l", "r", "t", "b"].forEach(function (s) { m[s] = DRAG.kind === "loose" ? snapTo(DRAG.start[s], s === "l" || s === "r" ? v.w : v.h, G6) : DRAG.cm && DRAG.cm[s] != null ? DRAG.cm[s] : DRAG.start[s]; });
+["l", "r", "t", "b"].forEach(function (s) { m[s] = DRAG.kind === "loose" ? snapTo(DRAG.start[s], s === "l" || s === "r" ? v.w : v.h, s === "l" || s === "r" ? GW() : G6) : DRAG.cm && DRAG.cm[s] != null ? DRAG.cm[s] : DRAG.start[s]; });
 /* STRICT SIZES (Walid, 4 Dec: "a page can go past its content and a sheet can go past a page", never the other way): no drag may leave a page shorter than what it holds. A page longer than one window scrolls, so one window is all it must keep. A page that is already too short may only grow */
 if (DRAG.k && !DRAG.h0) DRAG.h0 = pageHeights(DRAG.k);
 if (DRAG.first) { E.snap(); DRAG.first = false; }
 var one = false, held = false;
 if (DRAG.kind === "sheet") {
-m[side] = Math.min(val, Math.max(0, along && two ? dim * 5 / 6 : dim * 5 / 6 - m[opp]));
+m[side] = Math.min(val, Math.max(0, along && two ? dim * (1 - GS) : dim * (1 - GS) - m[opp]));
 if (along && two) { var want = g.N * dim - dim - m[opp]; if (want >= 0 && Math.abs(m[side] - want) < dim * 0.04) { m[side] = want; one = true; } }
 sheetEdges(DRAG.k, m);
 if (!pagesFit(DRAG.k, DRAG.h0)) { held = true; one = false; m[side] = holdAt((DRAG.m || DRAG.start)[side], m[side], function (x) { m[side] = x; sheetEdges(DRAG.k, m); }); }
 say((DRAG.k.name || "Sheet") + " · " + names[side] + " edge " + Math.round(m[side] / dim * 100) + "%" + (held ? " · held by its pages" : one ? " · 1 window" : ""));
 } else {
-var sl = DRAG.start.slot, room = (horiz ? sl.r - sl.l : sl.b - sl.t) - dim * G6 - m[opp];
+var sl = DRAG.start.slot, room = (horiz ? sl.r - sl.l : sl.b - sl.t) - dim * GS - m[opp];
 m[side] = Math.min(val, Math.max(0, room));
 var p = page(U.p), M = phone() ? "M" : "";
 p.box = p.box || {};
@@ -3910,7 +3918,7 @@ if (d.kind === "bmove") {
 if (!d.moved) return;
 if (d.node && d.live) { d.node.style.removeProperty("--x"); d.node.style.removeProperty("--w"); d.live = false; }
 var tg = d.win ? frameTarget(ev, d.id, d) : wireTarget(ev, d.id);
-if (tg && tg.self) { var sa = elAny(d.id); if (sa) { E.snap(); sa.e.own = sa.e.own || {}; sa.e.own[phone() ? "xm" : "x"] = tg.x; if (tg.setW) sa.e.own[phone() ? "wm" : "w"] = tg.setW; E.changed(); say((WIRE_NAME[sa.e.type] || "Block") + " · " + tg.w + " of " + tg.n + " columns" + (tg.x ? ", " + tg.x + " in" : "")); } }
+if (tg && tg.self) { var sa = elAny(d.id); if (sa) { E.snap(); sa.e.own = sa.e.own || {}; var ssp = toSite(tg.x, tg.setW || tg.w, tg.n || gridCols(sa.e)); sa.e.own[phone() ? "xm" : "x"] = ssp.x; if (tg.setW || (tg.n && tg.n !== (phone() ? site().colsM : site().cols))) sa.e.own[phone() ? "wm" : "w"] = ssp.w; E.changed(); say((WIRE_NAME[sa.e.type] || "Block") + " · " + tg.w + " of " + tg.n + " columns" + (tg.x ? ", " + tg.x + " in" : "")); } }
 else if (tg && moveBlock(d.id, d.pid, tg)) { if (tg.p !== U.p) pick(tg.p); U.el = d.id; var ma = elAny(d.id); say((ma ? WIRE_NAME[ma.e.type] || "Block" : "Block") + " moved" + (tg.p !== d.pid ? " to " + nameOf(page(tg.p)) : "")); }
 } else if (!d.first) E.changed();
 U.say = U.say || "";
