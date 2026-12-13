@@ -9930,3 +9930,44 @@ display: none;
 html body #bd-of-app#bd-of-app #bd-of-bar .bd-of-sec:not(.bd-of-blk):not(:has(> .bd-of-card, > .bd-of-fold)) > .bd-of-f > label {
 color: #9F9FA1;
 }
+/* NOTES 108 TO 113 */
+/* the role's name above its face, a number's name above the number */
+html body #bd-of-app#bd-of-app #bd-of-tools #bd-of-bar .bd-of-rhead .bd-of-rl {
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+gap: 4px;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools #bd-of-bar .bd-of-rstat {
+align-items: flex-start;
+gap: 6px;
+}
+/* the letter case sits under the sizes, with no name */
+html body #bd-of-app#bd-of-app #bd-of-tools #bd-of-bar .bd-of-f.bd-of-rcase {
+margin-top: 16px;
+padding-bottom: 0;
+}
+/* a choice track and the strips under it keep their distance */
+html body #bd-of-app#bd-of-app #bd-of-tools #bd-of-bar .bd-of-f + .bd-of-amts {
+margin-top: 16px;
+}
+/* a strip's lines are its steps */
+html body #bd-of-app#bd-of-app #bd-of-tools #bd-of-bar .bd-of-amt:not(.is-clear) .bd-of-atr {
+background: repeating-linear-gradient(90deg, rgba(237, 237, 239, 0.28) 0 1px, transparent 1px var(--of-tk, 10%)) 0 100% / 100% 9px no-repeat, #3a3a3f;
+}
+/* Refresh in the top bar carries the build dot */
+#bd-of-acts .bd-of-rfb {
+position: relative;
+}
+#bd-of-acts .bd-of-rfb > .bd-of-bdot {
+position: absolute;
+top: 3px;
+right: 3px;
+left: auto;
+bottom: auto;
+width: 6px;
+height: 6px;
+margin: 0;
+border-radius: 50%;
+background: var(--of-build, #9F9FA1);
+}
