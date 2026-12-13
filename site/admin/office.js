@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#0097A7";
+var OF_BUILD = "#F4511E";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -700,11 +700,12 @@ var cur = curSite(), others = (window.BD_SITES || []).filter(function (x) { retu
 /* THE SITE SWITCH LIVES IN THE SITE TAB (Walid, 11 Dec): the arrow at its end lists the other sites under it; a tap on one opens it. Nothing at the foot */
 if (U.sites) h += others.map(function (x) { return x.url ? '<button class="bd-of-trr is-site is-other is-door" data-do="door" data-v="' + esc(x.url) + '" title="' + esc(x.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(x.name) + '</span><bd-icon class="bd-of-ic is-bd" name="arrow-up-right" aria-hidden="true"></bd-icon></button>' : '<button class="bd-of-trr is-site is-other" data-do="site-go" data-v="' + esc(x.repo) + '" title="' + esc(x.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(x.name) + "</span></button>"; }).join("");
 /* THE POSTS OPEN IN THE TREE (Walid's note 98, 10 Dec: "if I tap posts show all posts in the tree under Commentary, same all blogs"): while a blog's posts are open, or one of its posts is chosen, every post is a row under the blog's row; a tap chooses it */
-var postRows = function (bid, oc) { var cq = page(U.p); if (!(U.tab === "posts" && U.blog === bid) && !(cq && cq.parent === bid)) return ""; var L = posts(bid); return L.map(function (q, i) { return '<button class="bd-of-trr is-posts is-post' + (oc ? " is-ofcard" : "") + (U.p === q.id && U.tab !== "posts" && !U.pop ? " is-on" : "") + '" data-do="page" data-v="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(q.h1 || q.title || "Untitled") + "</span></button>"; }).join("") + '<button class="bd-of-trr is-posts is-post is-addpost is-last' + (oc ? " is-ofcard" : "") + '" data-do="add-post" data-v="' + bid + '"><i class="bd-of-trd"></i><span>+ Post</span></button>'; };
+/* THE ITEMS ARE LISTED IN THE TOOLS (Walid, 14 Dec, v240: "books and posts should be in the tool bar not the tab bar anymore"): the tree keeps only the count tag, which opens them */
+var postRows = function (bid, oc) { return ""; var cq = page(U.p); if (!(U.tab === "posts" && U.blog === bid) && !(cq && cq.parent === bid)) return ""; var L = posts(bid); return L.map(function (q, i) { return '<button class="bd-of-trr is-posts is-post' + (oc ? " is-ofcard" : "") + (U.p === q.id && U.tab !== "posts" && !U.pop ? " is-on" : "") + '" data-do="page" data-v="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(q.h1 || q.title || "Untitled") + "</span></button>"; }).join("") + '<button class="bd-of-trr is-posts is-post is-addpost is-last' + (oc ? " is-ofcard" : "") + '" data-do="add-post" data-v="' + bid + '"><i class="bd-of-trd"></i><span>+ Post</span></button>'; };
 /* POSTS, BOOKS AND PRODUCTS ARE ADDED THE SAME WAY (Walid, 12 Dec, v220): the tag in the row opens the items as rows under it, the last row adds one, a tap on a row opens that item's tools */
 var itemRow = function (oc, on, act, v, name, add) { return '<button class="bd-of-trr is-posts is-post' + (add ? " is-addpost is-last" : "") + (oc ? " is-ofcard" : "") + (on ? " is-on" : "") + '" data-do="' + act + '"' + (v != null ? ' data-v="' + esc(v) + '"' : "") + '><i class="bd-of-trd"></i><span>' + (add ? name : esc(name)) + "</span></button>"; };
-var bookRows = function (q, lb, oc) { if (!(U.tab === "books" && U.p === q.id && !U.pop)) return ""; return (lb.props.items || []).map(function (x, i) { return itemRow(oc, U.item === i, "book", i, x.title || "Untitled"); }).join("") + itemRow(oc, false, "item-add", null, "+ Book", true); };
-var prodRows = function (q, oc) { if (!(U.tab === "prods" && U.p === q.id && !U.pop)) return ""; return ((site().shop || {}).products || []).map(function (x) { return itemRow(oc, U.prod === x.id, "prod", x.id, x.title || "Product"); }).join("") + itemRow(oc, false, "prod-add", q.id, "+ Product", true); };
+var bookRows = function (q, lb, oc) { return ""; if (!(U.tab === "books" && U.p === q.id && !U.pop)) return ""; return (lb.props.items || []).map(function (x, i) { return itemRow(oc, U.item === i, "book", i, x.title || "Untitled"); }).join("") + itemRow(oc, false, "item-add", null, "+ Book", true); };
+var prodRows = function (q, oc) { return ""; if (!(U.tab === "prods" && U.p === q.id && !U.pop)) return ""; return ((site().shop || {}).products || []).map(function (x) { return itemRow(oc, U.prod === x.id, "prod", x.id, x.title || "Product"); }).join("") + itemRow(oc, false, "prod-add", q.id, "+ Product", true); };
 var pageRow = function (q, k, last) {
 var on = U.p === q.id && !U.pop && (!k || !skOn()) && U.tab !== "posts", lb = libEl(q), nb = lb ? (lb.props.items || []).length : 0, npo = isBlog(q) ? posts(q.id).length : 0, r = "";
 r += '<div class="bd-of-trr ' + (k ? "is-page" : "is-card") + (on ? " is-on" : "") + (last ? " is-last" : "") + (hidden(q.id) ? " is-hid" : "") + '" data-drag="page" data-pg="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(nameOf(q)) + "</span>" + (k && E.sheetPin(k) === q.id ? '<i class="bd-of-trpin" title="Pinned: always on screen">' + MS("push_pin") + "</i>" : "") + (lb ? '<button class="bd-of-trc' + (U.tab === "books" && U.p === q.id ? " is-on" : "") + '" data-do="books" data-v="' + q.id + '">' + nb + (nb === 1 ? " book" : " books") + "</button>" : "") + (prodPg(q) ? '<button class="bd-of-trc' + (U.tab === "prods" && U.p === q.id ? " is-on" : "") + '" data-do="prods" data-v="' + q.id + '">' + prodN() + (prodN() === 1 ? " product" : " products") + "</button>" : "") + (npo && !stackPlaced(q.id) ? '<button class="bd-of-trc is-posts' + (U.tab === "posts" && U.blog === q.id ? " is-on" : "") + '" data-do="posts" data-v="' + q.id + '" data-drag="sheet" data-id="b:' + q.id + '" title="Drag to place the posts in the order">' + npo + (npo === 1 ? " post" : " posts") + "</button>" : "") + eyeBtn(q.id) + (E.sheetPin(sheetOf(q.id) || {}) === q.id ? "" : TRX("p:" + q.id, nameOf(q))) + (k ? "" : '<i class="bd-of-trg" aria-hidden="true">' + MS("drag_handle") + "</i>") + "</div>";
@@ -1738,7 +1739,7 @@ var itog = function (k, label) { var on = infos.length > 0 && infos.every(functi
 var ion = function (k) { return infos.length > 0 && infos.every(function (e) { return e.props[k] !== false; }); }, ichip = function (act, k, on, label) { return '<button class="bd-of-chip ' + (on ? "is-on" : "is-quiet") + '" data-do="' + act + '" data-v="' + k + "=" + (on ? 0 : 1) + '" aria-pressed="' + on + '">' + label + "</button>"; };
 var shows = F("Each post shows", chips(ichip("pinfo", "words", ion("words"), "Word count") + ichip("pinfo", "time", ion("time"), "Read time") + ichip("pinfo", "back", ion("back"), "Back link") + ichip("parr", "on", paOn, "Next post link")));
 if (paOn) shows += F("Next post", seg("parr", "look=" + (pa.look === "text" ? "text" : "arrows"), [["look=arrows", "Arrows"], ["look=text", "Word"]])) + F("Align", seg("parr", "align=" + (pa.align || "left"), [["align=left", "Left"], ["align=center", "Centre"], ["align=right", "Right"]])) + (pa.look === "text" ? F("Word", txt("parrows.nextLabel", pa.nextLabel == null ? "" : pa.nextLabel, "Next, or a symbol: →")) : "");
-return B({ style: F("Paper", swatches("site.postBg", pbg, [["site.postBg", "", !pbg, "def", "Site paper", (site().colors || {}).page || "#ffffff"]])), content: shows + F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="add-post"><span class="bd-of-plus" aria-hidden="true">+</span>post</button>') });
+return B({ style: F("Paper", swatches("site.postBg", pbg, [["site.postBg", "", !pbg, "def", "Site paper", (site().colors || {}).page || "#ffffff"]])), content: F("Posts", itemList("posts:" + b.id, ps.map(function (q) { return ["page", q.id, q.h1 || q.title || "Untitled", false, ""]; }), '<button class="bd-of-chip" data-do="add-post" data-v="' + b.id + '"><span class="bd-of-plus" aria-hidden="true">+</span>post</button>')) + shows });
 }
 /* ONE PRODUCT'S FIELDS: the same in the product block's tools and in the Products list (v220) */
 function prodFields(sp) {
@@ -1757,23 +1758,23 @@ return h;
 }
 function prodsBar() {
 var shp = E.shopOf(), L = shp.products, sp = U.prod ? E.shopProd(U.prod) : null, i = sp ? L.indexOf(sp) : -1, r = B();
-r.content = F("Product", count(i, L.length, "products"));
+r.content = F("Products", itemList("prods", L.map(function (x) { return ["prod", x.id, x.title || "Product", sp === x, ""]; }), chip("prod-add", null, PLUS + "product")));
 if (sp) { r.content += prodFields(sp); r.details = F("Order", updown("prod-move", i, L.length)); r.end = chips(chip("prod-del", sp.id, "Remove product", "is-quiet is-red")); }
-r.content += F("&nbsp;", chips(chip("prod-add", null, PLUS + "product")));
 return r;
 }
 function booksBar() {
 var q = page(U.p), e = libEl(q);
 if (!e) return B();
 var bks = e.props.items || [], b = bks[U.item], r = B();
-r.content = F("Book", count(b ? U.item : -1, bks.length, "books"));
-r.content += F("&nbsp;", chips(chip("item-add", null, PLUS + "book") + chip("pick", e.id, PLUS + "books from pictures")));
+r.content = F("Books", itemList("books:" + e.id, bks.map(function (x, n) { return ["book", n, x.title || "Untitled", n === U.item, x.author || ""]; }), chip("item-add", null, PLUS + "book") + chip("pick", e.id, PLUS + "books from pictures")));
 if (b) {
 r.content += F("Cover", chip("cover", null, b.assetId || b.src ? "Replace" : "Choose"));
 r.details = F("Title", txt("item.title", b.title || "", "Title")) + F("Author", txt("item.author", b.author || "", "Author")) + F("Few words", txt("item.note", b.note || "", "A line shown on the tracing sheet")) + F("Link", txt("item.href", b.href || "", "https://", true)) + F("Topics", txt("item.topics", (b.topics || []).join(", "), "Art, Poetry")) + F("Order", updown("item-move", U.item, bks.length));
 r.end = chips(chip("item-del", null, "Remove book", "is-quiet is-red"));
 }
 r.behave = F("Titles under covers", onoff("titles", e.props.titles, false)) + F("Topic filter", onoff("filters", e.props.filters, true));
+/* THE TRACING SHEET IS SWITCHED HERE TOO (Walid, 14 Dec): the same switch as in the library block's tools */
+r.behave += F("Tracing sheet", onOff("prop", "sheet=0", "sheet=1", !!e.props.sheet && e.props.sheet !== "0"));
 return r;
 }
 function blogBar() {
@@ -1901,6 +1902,15 @@ function chips(inner) { return '<div class="bd-of-chips">' + inner + "</div>"; }
 /* ON | OFF FOR ONE BLOCK PROP; dflt = WHAT A BLANK MEANS */
 function onoff(key, val, dflt) { var on = val == null || val === "" ? !!dflt : !!val && val !== "0"; return seg("prop", key + "=" + (on ? 1 : 0), [[key + "=0", "Off"], [key + "=1", "On"]]); }
 function updown(act, i, n) { return '<div class="bd-of-seg"><button data-do="' + act + '" data-v="-1"' + (i > 0 ? "" : " disabled") + ' aria-label="Move up" title="Move up">' + MS("north") + '</button><button data-do="' + act + '" data-v="1"' + (i > -1 && i < n - 1 ? "" : " disabled") + ' aria-label="Move down" title="Move down">' + MS("south") + '</button></div>'; }
+/* A LIST OF ITEMS IN THE TOOLS (v240): a search field, the items in a box that scrolls on its own, the add button under it. The typed words and the box's scroll are kept over a redraw */
+var IQ = {}, ISC = {};
+function itemList(key, rows, add) {
+var q = (IQ[key] || "").toLowerCase();
+return '<div class="bd-of-items"><input type="search" class="bd-of-isearch" data-iq="' + key + '" value="' + esc(IQ[key] || "") + '" placeholder="Search" aria-label="Search" autocomplete="off"><div class="bd-of-ilist" data-k="' + key + '">' + rows.map(function (r) { var nm = r[2] || "Untitled", hay = (nm + " " + (r[4] || "")).toLowerCase(); return '<button class="bd-of-irow' + (r[3] ? " is-on" : "") + '" data-do="' + r[0] + '" data-v="' + esc(r[1]) + '" data-hay="' + esc(hay) + '"' + (q && hay.indexOf(q) < 0 ? " hidden" : "") + "><span>" + esc(nm) + "</span>" + (r[4] ? "<small>" + esc(r[4]) + "</small>" : "") + "</button>"; }).join("") + '<p class="bd-of-inone"' + (rows.length ? " hidden" : "") + ">None yet</p></div>" + chips(add) + "</div>";
+}
+document.addEventListener("input", function (ev) { var t = ev.target; if (!t.classList || !t.classList.contains("bd-of-isearch")) return; var q = t.value.toLowerCase(), l = t.parentNode.querySelector(".bd-of-ilist"), n = 0; IQ[t.getAttribute("data-iq")] = t.value; [].forEach.call(l.querySelectorAll(".bd-of-irow"), function (b) { var hit = !q || b.getAttribute("data-hay").indexOf(q) > -1; b.hidden = !hit; if (hit) n++; }); var e = l.querySelector(".bd-of-inone"); e.hidden = n > 0; e.textContent = q ? "Nothing found" : "None yet"; l.scrollTop = 0; });
+document.addEventListener("scroll", function (ev) { var t = ev.target; if (t && t.classList && t.classList.contains("bd-of-ilist")) ISC[t.getAttribute("data-k")] = t.scrollTop; }, true);
+var drawBar0 = drawBar; drawBar = function () { drawBar0(); [].forEach.call(document.querySelectorAll(".bd-of-ilist"), function (l) { l.scrollTop = ISC[l.getAttribute("data-k")] || 0; }); };
 function count(i, n, word) { return '<span class="bd-of-tag is-ink">' + (i > -1 ? (i + 1) + " of " + n : n + " " + word) + "</span>"; }
 /* THE MENU OF THE SITE (the one the Sheet menu shows) */
 function menuIdx() {
