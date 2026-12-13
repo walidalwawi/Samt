@@ -1878,9 +1878,36 @@ white-space: nowrap;
 box-sizing: border-box;
 border: 1px solid color-mix(in srgb, var(--bd-ink, #000) calc(var(--bd-bl, 0) * 100%), transparent);
 border-radius: var(--bd-br, 0px);
-background: color-mix(in srgb, var(--bd-ink, #000) calc(var(--bd-bf, 0) * 100%), transparent);
+background: color-mix(in srgb, var(--bd-ink, #000) calc(var(--bd-bf, 0) * (100% - var(--bd-bh, 0) * 22% - var(--bd-bp, 0) * 16%) + (1 - var(--bd-bf, 0)) * var(--bd-bl, 0) * (var(--bd-bh, 0) * 8% + var(--bd-bp, 0) * 8%)), transparent);
 color: color-mix(in srgb, var(--bd-paper, #fff) calc(var(--bd-bf, 0) * 100%), currentColor);
 text-decoration-color: color-mix(in srgb, currentColor calc((1 - var(--bd-bl, 0)) * 100%), transparent);
+opacity: calc(1 - (1 - var(--bd-bf, 0)) * (1 - var(--bd-bl, 0)) * (var(--bd-bh, 0) * 0.45 + var(--bd-bp, 0) * 0.2));
+transition: background-color 0.2s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s cubic-bezier(0.2, 0, 0, 1);
+-webkit-tap-highlight-color: transparent;
+}
+/* BUTTON STATES (v231, Walid chose "A", Tone): colour only, nothing moves or grows. --bd-bh hover, --bd-bp pressed: a filled button lightens (78%, pressed 62%), an outlined one takes a wash (8%, 16%), a plain word fades (55%, 35%). Hover only for a real pointer; pressed lands at once; the focus line stands outside */
+@media (hover: hover) and (pointer: fine) {
+.bd-site .bd-prod-add:hover:not([disabled]),
+.bd-site .bd-cart-pay:hover:not([disabled]),
+.bd-site .bd-cartbtn:hover,
+.bd-site .bd-closebtn:hover {
+--bd-bh: 1;
+}
+}
+.bd-site .bd-prod-add:active:not([disabled]),
+.bd-site .bd-cart-pay:active:not([disabled]),
+.bd-site .bd-cartbtn:active,
+.bd-site .bd-closebtn:active {
+--bd-bh: 1;
+--bd-bp: 1;
+transition-duration: 0s;
+}
+.bd-site .bd-prod-add:focus-visible,
+.bd-site .bd-cart-pay:focus-visible,
+.bd-site .bd-cartbtn:focus-visible,
+.bd-site .bd-closebtn:focus-visible {
+outline: 1px solid var(--bd-ink, #000);
+outline-offset: 3px;
 }
 .bd-site .bd-cartbtn,
 .bd-site .bd-closebtn {
@@ -2240,7 +2267,7 @@ return headHTML() + '<ul class="bd-cart-lines">' + CART.map(function (l, i) { re
 + '<form class="bd-cart-form" novalidate><p class="bd-cart-cap">Ship to</p>'
 + '<label class="bd-cart-f"><span>Country</span><select name="country">' + ISO.map(function (c) { return '<option value="' + c + '"' + (c === WHO.country ? " selected" : "") + ">" + esc(land(c)) + "</option>"; }).join("") + "</select></label>"
 + field("name", "Name", "text", "name") + field("email", "Email", "email", "email") + field("phone", "Phone", "tel", "tel") + field("address", "Address", "text", "street-address") + field("city", "City", "text", "address-level2") + field("postcode", "Postcode", "text", "postal-code")
-+ '<p class="bd-cart-msg" role="alert">' + esc(MSG) + '</p><button type="submit" class="bd-cart-pay"' + (BUSY ? " disabled" : "") + ">" + (BUSY ? "Opening the payment page…" : "Pay " + esc(CUR) + " " + money(t.total)) + "</button>" + (ABROAD ? '<p class="bd-cart-note">Shipping is free in ' + esc(land(HOME)) + ". Anywhere else adds " + esc(CUR) + " " + money(ABROAD) + ".</p>" : "") + "</form>";
++ '<p class="bd-cart-msg" role="alert">' + esc(MSG) + '</p><button type="submit" class="bd-cart-pay' + (BUSY ? ' is-busy" disabled' : '"') + ">" + (BUSY ? "Opening the payment page…" : "Pay " + esc(CUR) + " " + money(t.total)) + "</button>" + (ABROAD ? '<p class="bd-cart-note">Shipping is free in ' + esc(land(HOME)) + ". Anywhere else adds " + esc(CUR) + " " + money(ABROAD) + ".</p>" : "") + "</form>";
 }
 function draw() {
 all(".bd-cart-n").forEach(function (n) { n.textContent = count(); });
@@ -2274,7 +2301,7 @@ if (!out) any = true;
 else { var one = left(sku, "-"); any = !(one != null && one < 1); }
 /* SIZES AS TAGS (v230): a tag with none left cannot be tapped */
 Array.prototype.forEach.call(n.querySelectorAll(".bd-prod-tag"), function (t) { var x = left(sku, t.getAttribute("data-size")), out = x != null && x < 1; t.disabled = out; if (out && sel && sel.value === t.getAttribute("data-size")) { sel.value = ""; t.classList.remove("is-on"); t.setAttribute("aria-pressed", "false"); } });
-if (add) { add.disabled = !any; add.textContent = any ? "Add to cart" : "Sold out"; }
+if (add) { add.disabled = !any; add.textContent = any ? (add.bdDone ? "Added" : "Add to cart") : "Sold out"; }
 });
 }
 function readForm() { var f = root.querySelector(".bd-cart-form"); if (!f) return; Array.prototype.forEach.call(f.elements, function (n) { if (n.name) WHO[n.name] = n.value.trim(); }); keep(); }
@@ -2296,6 +2323,12 @@ var hit = CART.filter(function (l) { return l.sku === sku && l.size === size; })
 if (hit) hit.qty = Math.min(room(hit), hit.qty + 1); else CART.push({ sku: sku, size: size, qty: 1, name: PRODS[sku].name, price: PRODS[sku].price });
 PAID = null;
 MSG = "";
+/* DONE (v231): the button says "Added" for 1.4 s at the width it had */
+add.style.minWidth = add.offsetWidth + "px";
+add.bdDone = 1;
+add.textContent = "Added";
+clearTimeout(add.bdT);
+add.bdT = setTimeout(function () { add.bdDone = 0; add.textContent = add.disabled ? "Sold out" : "Add to cart"; add.style.minWidth = ""; }, 1400);
 keep();
 show();
 return;
@@ -2438,10 +2471,24 @@ background: transparent;
 color: inherit;
 font: inherit;
 cursor: pointer;
-transition: background-color 0.15s;
+transition: background-color 0.2s cubic-bezier(0.2, 0, 0, 1);
+-webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+.bd-site .bd-prod-tag:hover:not([disabled]) {
+background: color-mix(in srgb, currentColor 4%, transparent);
+}
 }
 .bd-site .bd-prod-tag.is-on {
 background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.bd-site .bd-prod-tag:active:not([disabled]) {
+background: color-mix(in srgb, currentColor 16%, transparent);
+transition-duration: 0s;
+}
+.bd-site .bd-prod-tag:focus-visible {
+outline: 1px solid currentColor;
+outline-offset: 2px;
 }
 .bd-site .bd-prod-tag[disabled] {
 opacity: 0.35;
@@ -2518,6 +2565,21 @@ color: inherit;
 font: inherit;
 text-transform: inherit;
 cursor: pointer;
+transition: background-color 0.2s cubic-bezier(0.2, 0, 0, 1);
+-webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+.bd-site .bd-cart-steps button:hover {
+background: color-mix(in srgb, currentColor 8%, transparent);
+}
+}
+.bd-site .bd-cart-steps button:active {
+background: color-mix(in srgb, currentColor 16%, transparent);
+transition-duration: 0s;
+}
+.bd-site .bd-cart-steps button:focus-visible {
+outline: 1px solid currentColor;
+outline-offset: 2px;
 }
 .bd-site .bd-cart-sum {
 text-align: right;
@@ -2589,6 +2651,35 @@ cursor: pointer;
 }
 .bd-site .bd-cart-pay[disabled] {
 opacity: 0.5;
+}
+/* BUSY (v231): a small circle turns after the words; the button is as wide as it was */
+.bd-site .bd-cart-pay.is-busy[disabled] {
+opacity: 1;
+cursor: progress;
+}
+.bd-site .bd-cart-pay.is-busy::after {
+content: "";
+display: inline-block;
+box-sizing: border-box;
+width: 9px;
+height: 9px;
+margin-left: 7px;
+vertical-align: -1px;
+border: 1px solid currentColor;
+border-right-color: transparent;
+border-radius: 50%;
+animation: bd-spin 0.7s linear infinite;
+}
+@keyframes bd-spin {
+to {
+transform: rotate(360deg);
+}
+}
+@media (prefers-reduced-motion: reduce) {
+.bd-site .bd-cart-pay.is-busy::after {
+animation: none;
+border-right-color: currentColor;
+}
 }
 .bd-site .bd-cart-note {
 margin: 12px 0 0;
