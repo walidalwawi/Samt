@@ -1,4 +1,4 @@
-/* PUBLISHED mxmb1uga */
+/* PUBLISHED mxmb2iix */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=Inter:ital,wght@0,400;1,400&display=swap");
 
@@ -1667,6 +1667,7 @@ text-decoration-line: underline;
 text-decoration-style: solid;
 text-decoration-thickness: 1px;
 text-underline-offset: 2px;
+text-transform: capitalize;
 transition: opacity 0.15s;
 }
 .bd-site .bd-text a:hover,
@@ -1683,6 +1684,7 @@ text-decoration-line: underline;
 text-decoration-style: solid;
 text-decoration-thickness: 1px;
 text-underline-offset: 2px;
+text-transform: capitalize;
 transition: opacity 0.15s;
 }
 .bd-site .bd-mlist a:hover,

@@ -856,7 +856,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2,
+  "pubDot": 0,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -864,7 +864,7 @@
    "color": "",
    "hover": "dim",
    "gap": "2",
-   "textCase": "none"
+   "textCase": "capitalize"
   },
   "titleAt": "bottom",
   "stack": [
