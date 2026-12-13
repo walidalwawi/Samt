@@ -29,8 +29,8 @@ const W=ms=>p.waitForTimeout(ms);
 const clk=(sel,i)=>p.evaluate(([sel,i])=>{const e=[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length)[i||0];if(!e)return false;e.click();return true;},[sel,i]);
 const pick=id=>p.evaluate(id=>{const n=document.querySelector('.bd-of-list [data-pg="'+id+'"]');if(!n)return false;const r=n.getBoundingClientRect(),o={bubbles:true,clientX:r.left+6,clientY:r.top+6,pointerId:1};n.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));return true;},id);
 const sizes=()=>p.evaluate(()=>window.bdOfSizes());
-/* v234: views and the device are chosen in the views pill's menu */
-const menu=async sel=>{if(!await clk('#bd-of-vbtn'))return false;await W(150);return clk('#bd-of-vmenu '+sel);};
+/* v234: views and the device are chosen in the views pill's menu; v235: from 601px, where the view bar fits, on the bar */
+const menu=async sel=>{if(await p.evaluate(()=>document.getElementById('bd-of-head').classList.contains('is-vbar')))return clk('#bd-of-vbar '+sel);if(!await clk('#bd-of-vbtn'))return false;await W(150);return clk('#bd-of-vmenu '+sel);};
 let pulls=0,moved=0;
 const pull=async(what,h,jump)=>{const at=await p.evaluate(h=>{const e=[...document.querySelectorAll('#bd-of-map [data-h="'+h+'"]')].filter(e=>e.getClientRects().length)[0];if(!e)return null;const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];},h);if(!at)return;
 const dy=(h.slice(-1)==='t'?1:-1)*520,a=await sizes(),n=jump?1:10;pulls++;

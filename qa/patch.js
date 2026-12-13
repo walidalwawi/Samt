@@ -28,8 +28,8 @@ await p.goto('http://localhost:'+srv.address().port+'/office');await p.waitForSe
 console.log('PATCH · /office · '+SITE+' · window');
 const W=ms=>p.waitForTimeout(ms);
 const clk=(sel,i)=>p.evaluate(([sel,i])=>{const e=[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length)[i||0];if(!e)return false;e.click();return true;},[sel,i]);
-/* v234: a view is chosen in the views pill's menu */
-const view=async v=>{if(!await clk('#bd-of-vbtn'))return false;await W(150);return clk('#bd-of-vmenu [data-do=vgo][data-v="'+v+'"]');};
+/* v234: a view is chosen in the views pill's menu; v235: from 601px, where the view bar fits, on the bar */
+const view=async v=>{if(await p.evaluate(()=>document.getElementById('bd-of-head').classList.contains('is-vbar')))return clk('#bd-of-vbar [data-do=vgo][data-v="'+v+'"]');if(!await clk('#bd-of-vbtn'))return false;await W(150);return clk('#bd-of-vmenu [data-do=vgo][data-v="'+v+'"]');};
 const set=(sel,v)=>p.evaluate(([sel,v])=>{const e=[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length)[0];if(!e)return false;e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return true;},[sel,v]);
 const snap=async()=>{await p.evaluate(()=>{try{document.getElementById('bd-of-prev').contentWindow.dispatchEvent(new Event('resize'));}catch(e){}});await W(400);return p.evaluate(()=>{const d=document.getElementById('bd-of-prev').contentDocument;return [...d.querySelectorAll('.bd-el,.bd-ly-paper,.bd-panel,.bd-main,h1,h2')].map(n=>{const r=n.getBoundingClientRect(),c=getComputedStyle(n);return [String(n.className).replace(/bd-of-\S+/g,'').trim().split(/\s+/).sort().join(' '),r.left,r.top,r.width,r.height,c.backgroundColor,c.display,c.borderRadius,c.boxShadow,parseFloat(c.paddingTop),parseFloat(c.paddingLeft),c.fontSize,c.color];});});};
 const same=(a,b)=>{if(a.length!==b.length)return a.length+' parts ≠ '+b.length;for(let i=0;i<a.length;i++)for(let k=0;k<a[i].length;k++){const x=a[i][k],y=b[i][k];if(typeof x==='number'?Math.abs(x-y)>Math.max(6,Math.abs(x)*0.004):x!==y)return a[i][0].slice(0,40)+' · '+x+' ≠ '+y;}return '';};

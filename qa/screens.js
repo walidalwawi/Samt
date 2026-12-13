@@ -54,8 +54,8 @@ const ALLOW=[
 /* THE STATES · each one starts from the office loaded fresh; a state that cannot be reached is itself a failure */
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 const click=(p,sel,i)=>p.evaluate(([sel,i])=>{const l=[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length&&!e.disabled);const e=l[i==null?0:(i<0?l.length+i:i)];if(!e)return false;e.click();return true;},[sel,i]);
-/* v234: a view is chosen through the views pill and its menu, as Walid chooses it */
-const view=v=>async p=>{if(!await click(p,'#bd-of-vbtn'))return false;await W(150);return click(p,'#bd-of-vmenu [data-do=vgo][data-v="'+v+'"]');};
+/* v234: a view is chosen through the views pill and its menu, as Walid chooses it; v235: from 601px, where the view bar fits, on the bar */
+const view=v=>async p=>{if(await p.evaluate(()=>document.getElementById('bd-of-head').classList.contains('is-vbar')))return click(p,'#bd-of-vbar [data-do=vgo][data-v="'+v+'"]');if(!await click(p,'#bd-of-vbtn'))return false;await W(150);return click(p,'#bd-of-vmenu [data-do=vgo][data-v="'+v+'"]');};
 /* THE SITE IS CHOSEN ON LOAD; TAP THE TREE'S ROOT ONLY IF IT IS NOT */
 const siteOn=async p=>{await view('win-edit')(p);await W(900);return p.evaluate(()=>{if(document.querySelector('[data-do=switch].is-on'))return true;const e=document.querySelector('[data-do=switch]');if(!e)return false;e.click();return true;});};
 const STATES=[

@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#5C6BC0";
+var OF_BUILD = "#EC407A";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -412,7 +412,7 @@ if (!U.ready) return;
 try { paperAll(); } catch (err) {}
 var app = $("bd-of-app");
 /* LIVE · UNDO · PUBLISH SIT AT THE FOOT OF THE TOOLS, ABOVE THE SITE SWITCH; THE TIMELINE STANDS ON ITS OWN */
-if (!$("bd-of-map")) { app.setAttribute("data-th", "draw"); app.innerHTML = '<header class="bd-of-top" id="bd-of-top"><button class="bd-of-tabsb" id="bd-of-tabsb" data-do="tabs" aria-controls="bd-of-side" aria-expanded="true"><span>Tabs</span>' + CHEV_DOWN + '</button><div class="bd-of-acts" id="bd-of-acts"></div></header><section class="bd-of-main"><div class="bd-of-addp" id="bd-of-addp" hidden></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><aside class="bd-of-side" id="bd-of-side" aria-label="Tabs"></aside><div class="bd-of-panel" id="bd-of-panel" role="region" aria-label="Tools"><div class="bd-of-pinbox" id="bd-of-pinbox"></div><button class="bd-of-px" id="bd-of-px" data-do="tools-x" aria-label="Close the tools" title="Close">' + MS("close") + '</button><div class="bd-of-bar" id="bd-of-bar"></div></div></div><div class="bd-of-head" id="bd-of-head"><div class="bd-of-vmenu" id="bd-of-vmenu" role="menu" aria-label="Views"></div><button class="bd-of-vbtn" id="bd-of-vbtn" data-do="vmenu" aria-haspopup="menu" aria-expanded="false" aria-controls="bd-of-vmenu"><span class="bd-of-vname" id="bd-of-vname"></span>' + CHEV_DOWN + '</button></div>'; }
+if (!$("bd-of-map")) { app.setAttribute("data-th", "draw"); app.innerHTML = '<header class="bd-of-top" id="bd-of-top"><button class="bd-of-tabsb" id="bd-of-tabsb" data-do="tabs" aria-controls="bd-of-side" aria-expanded="true"><span>Tabs</span>' + CHEV_DOWN + '</button><div class="bd-of-acts" id="bd-of-acts"></div></header><section class="bd-of-main"><div class="bd-of-addp" id="bd-of-addp" hidden></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><aside class="bd-of-side" id="bd-of-side" aria-label="Tabs"></aside><div class="bd-of-panel" id="bd-of-panel" role="region" aria-label="Tools"><div class="bd-of-pinbox" id="bd-of-pinbox"></div><button class="bd-of-px" id="bd-of-px" data-do="tools-x" aria-label="Close the tools" title="Close">' + MS("close") + '</button><div class="bd-of-bar" id="bd-of-bar"></div></div></div><div class="bd-of-head" id="bd-of-head">' + vbarHTML() + '<div class="bd-of-vmenu" id="bd-of-vmenu" role="menu" aria-label="Views"></div><button class="bd-of-vbtn" id="bd-of-vbtn" data-do="vmenu" aria-haspopup="menu" aria-expanded="false" aria-controls="bd-of-vmenu"><span class="bd-of-vname" id="bd-of-vname"></span>' + CHEV_DOWN + '</button></div>'; }
 app.className = appCls();
 /* THE LAYERS TREE (Walid's paper artifact, 7 Dec): + Sheet · + Page at its head, then the site, every sheet with its pages under it, every card; it took the place of the drawn timeline */
 if (!$("bd-of-list")) $("bd-of-side").innerHTML = '<div class="bd-of-list bd-of-tr" id="bd-of-list"></div><div class="bd-of-trh" id="bd-of-thead"></div>';
@@ -474,6 +474,83 @@ function vmenuHTML() {
 var v = vNow(), row = function (act, val, on, name, sub, extra) { return '<button class="bd-of-mi' + (on ? " is-on" : "") + '" role="menuitemradio" aria-checked="' + !!on + '" data-do="' + act + '" data-v="' + val + '"><span>' + name + (sub ? " <em>" + sub + "</em>" : "") + "</span>" + (extra || "") + SVG_TICK + "</button>"; };
 return VIEWS.map(function (x) { return row("vgo", x[0], v === x[0], x[1], x[2]); }).join("") + '<i class="bd-of-mr" role="separator"></i>' + row("device", "desk", !phone(), "Desktop") + row("device", "phone", phone(), "Phone") + '<i class="bd-of-mr" role="separator"></i><button class="bd-of-mi" role="menuitem" data-do="reload" title="Refresh · load the newest office"><span>Refresh</span><i class="bd-of-bdot" aria-hidden="true"></i></button>';
 }
+/* THE VIEW BAR IS BACK ON A DESKTOP OR IPAD (Walid's note 106, 13 Dec: "Expand pen on desktop to be a horizontal bar with all the view and the arrow roller line we had before"): from 601px, where it fits beside the tabs, the pill opens out into a bar: the five views side by side (the chosen one filled), then Desktop · Phone · Refresh; under the five, the ruler of v233 with its arrow at the view the office is on. A tap on a view goes there; the arrow, or any point of the ruler, is dragged along it and the map glides live between Explode, Flat and Window (past Window the view is taken on release). A phone, or a window too narrow for the bar, keeps the pill and its menu */
+function vbarHTML() {
+var vb = function (x) { return '<button class="bd-of-vb" data-do="vgo" data-v="' + x[0] + '" aria-pressed="false"' + (x[2] ? ' title="' + x[1] + " · " + x[2] + '"' : "") + ">" + x[1] + "</button>"; };
+return '<div class="bd-of-vbar" id="bd-of-vbar" role="toolbar" aria-label="Views"><div class="bd-of-vgrp" id="bd-of-vgrp">' + VIEWS.map(vb).join("") + '<div class="bd-of-vrul" id="bd-of-vrul" aria-hidden="true"><span class="bd-of-vtks" id="bd-of-vtks"></span><span class="bd-of-varr" id="bd-of-varr"></span></div></div><span class="bd-of-vsep" aria-hidden="true"></span><button class="bd-of-vi" data-do="device" data-v="desk" aria-pressed="false" aria-label="Desktop" title="Desktop">' + MS("desktop_windows") + '</button><button class="bd-of-vi" data-do="device" data-v="phone" aria-pressed="false" aria-label="Phone" title="Phone">' + MS("smartphone") + '</button><button class="bd-of-vi" data-do="reload" aria-label="Refresh · load the newest office" title="Refresh">' + MS("refresh") + '<i class="bd-of-bdot" aria-hidden="true"></i></button></div>';
+}
+function vbtn(s) { return document.querySelector('#bd-of-vgrp > .bd-of-vb[data-v="' + s + '"]'); }
+/* THE MIDDLE OF EACH VIEW'S BUTTON ALONG THE RULER (measured when asked: five boxes) */
+function vxs() { var rl = $("bd-of-vrul"); if (!rl) return []; var l = rl.getBoundingClientRect().left; return VST.map(function (s) { var b = vbtn(s); if (!b) return 0; var r = b.getBoundingClientRect(); return r.width ? r.left + r.width / 2 - l : 0; }); }
+/* THE ARROW AT f ALONG THE FIVE STOPS (0 Explode … 4 Eye); the button of the nearest stop is the chosen one */
+function vdraw(f) {
+var a = $("bd-of-varr"); if (!a) return;
+f = Math.max(0, Math.min(VST.length - 1, f || 0));
+var k = Math.round(f);
+if (a.bdK !== k) { a.bdK = k; VST.forEach(function (s, i) { var b = vbtn(s); if (b) { b.classList.toggle("is-on", i === k); b.setAttribute("aria-pressed", i === k); } }); }
+var p = vxs(); if (p.length < 2 || !(p[p.length - 1] > 0)) return;
+var i = Math.min(p.length - 2, Math.floor(f)), x = p[i] + (p[i + 1] - p[i]) * (f - i);
+a.style.transform = "translateX(" + x.toFixed(1) + "px)"; a.dataset.x = x.toFixed(1);
+var tk = $("bd-of-vtks"), key = p.map(function (v) { return v.toFixed(0); }).join(",");
+if (tk && tk.bdP !== key) { tk.bdP = key; tk.innerHTML = p.map(function (v) { return '<i style="left:' + v.toFixed(1) + 'px"></i>'; }).join(""); }
+}
+/* WHERE A POINT x ON THE RULER LIES ALONG THE STOPS */
+function vfrac(x) { var p = vxs(), i = 0; if (p.length < 2) return 0; while (i < p.length - 2 && x > p[i + 1]) i++; return i + Math.max(0, Math.min(1, (x - p[i]) / (p[i + 1] - p[i] || 1))); }
+/* THE BAR OR THE PILL: the bar where it fits in the room right of the tabs, never over them */
+function vfit() {
+var hd = $("bd-of-head"), bar = $("bd-of-vbar"), ap = $("bd-of-app"); if (!hd || !bar || !ap) return;
+var cw = U.tabsOff ? 0 : parseFloat(getComputedStyle(ap).getPropertyValue("--ed-colw")) || 0, w = bar.offsetWidth;
+var ok = !PHONEQ.matches && w > 0 && w <= innerWidth - cw - 32;
+if (hd.classList.contains("is-vbar") !== ok) { hd.classList.toggle("is-vbar", ok); if (ok) vmenuOff(); }
+}
+/* THE BAR FOLLOWS THE OFFICE: the view (or the one it glides to), the device */
+function vbarDraw() {
+var bar = $("bd-of-vbar"); if (!bar) return;
+vfit();
+if (VDRAG && VDRAG.moved) return;
+var R = ANIMATING && VTO != null ? VTO : U.r;
+vdraw(U.homev ? VST.length - 1 : R >= 300 ? VST.indexOf(U.eye ? "win-view" : winSt()) : fOfR(R));
+bar.querySelectorAll("[data-do=device]").forEach(function (b) { var on = (b.getAttribute("data-v") === "phone") === !!phone(); b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
+}
+/* DRAG THE ARROW OR THE RULER: between Explode and Window the map slides live with the finger; past Window the view is taken on release. The ruler keeps the pointer (a mouse that crosses the preview stays with the bar) */
+document.addEventListener("pointerdown", function (ev) {
+var rl = ev.target.closest && ev.target.closest("#bd-of-vrul"); if (!rl || !$("bd-of-head").classList.contains("is-vbar")) return;
+var onArr = !!ev.target.closest("#bd-of-varr"), a = $("bd-of-varr");
+ev.preventDefault();
+try { rl.setPointerCapture(ev.pointerId); } catch (err) {}
+VDRAG = { x0: ev.clientX, m0: parseFloat(a.dataset.x) || 0, rail: !onArr, moved: !onArr, id: ev.pointerId };
+if (!onArr) vdrag(ev);
+});
+function vdrag(ev) {
+var p = vxs(), rl = $("bd-of-vrul").getBoundingClientRect().left;
+var x = VDRAG.rail ? ev.clientX - rl : VDRAG.m0 + (ev.clientX - VDRAG.x0);
+x = Math.max(p[0], Math.min(p[p.length - 1], x));
+var f = vfrac(x);
+VDRAG.f = f;
+$("bd-of-vbar").classList.add("is-drag");
+if (f <= 2) {
+if (U.homev) { U.homev = false; U.homeEdit = false; var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; }
+ANIM++; ANIMATING = false; VTO = null; setR(Math.round(rOfF(f)));
+}
+vdraw(f);
+}
+document.addEventListener("pointermove", function (ev) {
+if (!VDRAG || ev.pointerId !== VDRAG.id) return;
+if (!VDRAG.moved) { if (Math.abs(ev.clientX - VDRAG.x0) < 5) return; VDRAG.moved = true; }
+vdrag(ev);
+});
+function vend(ev) {
+if (!VDRAG || (ev && ev.pointerId !== VDRAG.id)) return;
+var d = VDRAG; VDRAG = null;
+var bar = $("bd-of-vbar"); if (bar) bar.classList.remove("is-drag");
+if (!d.moved) return;
+EAT = true; setTimeout(function () { EAT = false; }, 0);
+stGo(VST[Math.round(d.f || 0)]);
+heads();
+}
+document.addEventListener("pointerup", vend);
+document.addEventListener("pointercancel", vend);
+var VRO = window.ResizeObserver ? new ResizeObserver(function () { if (VDRAG && VDRAG.moved) return; vbarDraw(); }) : null, VROON = false;
 /* THE MENU OPENS AND CLOSES IN PLACE (opacity and a short rise, 200 ms); a tap anywhere else or Escape closes it */
 function vmenuSync() { var b = $("bd-of-vbtn"), ap = $("bd-of-app"); if (b) b.setAttribute("aria-expanded", !!U.vm); if (ap) ap.classList.toggle("is-vm", !!U.vm); }
 function vmenuOff() { if (!U.vm) return; U.vm = false; vmenuSync(); }
@@ -497,6 +574,8 @@ var s = stNow(), lk = looking() || toolView() !== "window";
 /* THE PILL NAMES THE VIEW AND THE MENU TICKS IT (the view it glides to, from the moment it is chosen) */
 var vn = $("bd-of-vname"), nm = vName(vNow()); if (vn && vn.textContent !== nm) vn.textContent = nm;
 put($("bd-of-vmenu"), vmenuHTML());
+if (VRO && !VROON && $("bd-of-vgrp")) { VROON = true; VRO.observe($("bd-of-vgrp")); }
+vbarDraw();
 if (lk && U.addp) { U.addp = false; U.placing = ""; $("bd-of-app").className = appCls(); drawAdd(); }
 var mp = $("bd-of-map"); if (mp) mp.classList.toggle("is-solid", !!solidNow());
 var ap = $("bd-of-app"), ac = appCls(); if (ap && ap.className !== ac && !ANIMATING) { var ntw = / is-nt/.test(ap.className); ap.className = ac; if (ntw !== / is-nt/.test(ac)) drawBar(); }
@@ -545,7 +624,14 @@ vmenuSync();
 tabsSync();
 if (put($("bd-of-acts"), actsHTML())) { if (window.bdNtBtn) window.bdNtBtn(); footFit(); }
 }
-function drawList() { var n = $("bd-of-list"); if (n) { var y = n.scrollTop, x = n.scrollLeft; if (put(n, listHTML())) { n.scrollTop = y; n.scrollLeft = x; } } listSee(); }
+function drawList() { var n = $("bd-of-list"); if (n) { var y = n.scrollTop, x = n.scrollLeft; if (put(n, listHTML())) { n.scrollTop = y; n.scrollLeft = x; } } listSee(); fades(); }
+/* A SCROLLER FADES OUT AT AN EDGE WHERE THERE IS MORE (Walid's note 105, 13 Dec: "some kind of fade out at the bottom when there is scroll down"): the tabs and the tools carry is-more while more lies below and is-up once they are scrolled from the top; the CSS masks that edge, so the ground shows through. Read on scroll, after each draw, when a box changes size and when a fold has finished opening */
+function fade(n) { if (!n) return; var y = n.scrollTop, more = n.scrollHeight - y - n.clientHeight > 2; if (n.classList.contains("is-more") !== more) n.classList.toggle("is-more", more); if (n.classList.contains("is-up") !== y > 2) n.classList.toggle("is-up", y > 2); }
+function fades() { fade($("bd-of-side")); fade($("bd-of-bar")); }
+document.addEventListener("scroll", function (ev) { var t = ev.target; if (t && (t.id === "bd-of-side" || t.id === "bd-of-bar")) fade(t); }, { capture: true, passive: true });
+document.addEventListener("transitionend", function (ev) { var t = ev.target; if (t && t.closest && t.closest("#bd-of-bar, #bd-of-side, #bd-of-panel")) fades(); }, true);
+var FRO = window.ResizeObserver ? new ResizeObserver(function () { fades(); }) : null, FROON = false;
+function fadeWatch() { if (FROON || !FRO || !$("bd-of-side") || !$("bd-of-bar")) return; FROON = true; FRO.observe($("bd-of-side")); FRO.observe($("bd-of-bar")); if ($("bd-of-list")) FRO.observe($("bd-of-list")); }
 /* THE CHOSEN ROW STAYS IN SIGHT (v234): when the choice changes and the tools take the bottom of the column, the tabs scroll so the chosen row is visible; measured once the column has eased to its new size */
 var LISTON = "", LISTT = 0;
 function listSee() { var k = [U.k, U.p, U.set].join("|"); if (k === LISTON) return; LISTON = k; clearTimeout(LISTT); LISTT = setTimeout(function () { var sd = $("bd-of-side"), ons = sd ? sd.querySelectorAll(".bd-of-trr.is-on") : [], r = ons[ons.length - 1]; if (!r || PHONEQ.matches) return; var a = sd.getBoundingClientRect(), b = r.getBoundingClientRect(); if (b.top < a.top + 8) sd.scrollTop -= a.top + 8 - b.top; else if (b.bottom > a.bottom - 8) sd.scrollTop += b.bottom - a.bottom + 8 + Math.min(80, a.height / 3); }, 330); }
@@ -563,7 +649,7 @@ if (pb) { pb.innerHTML = levelsHTML() + (cut > -1 ? bh.slice(0, cut) : ""); pb.c
 n.innerHTML = cut > -1 ? bh.slice(cut + 11) : bh;
 if (U.pop) n.scrollTop = k; else if (fresh && U.el) barToBlock(n); }
 var ap = $("bd-of-app"); if (ap) ap.classList.toggle("has-tools", toolsOn());
-drawSite(); drawAdd(); }
+drawSite(); drawAdd(); fadeWatch(); fades(); }
 
 /* A PAGE CARRIES ONLY ITS NAME; A BLOG A TAG WITH ITS POSTS, A LIBRARY A TAG WITH ITS BOOKS (Walid, 2 Dec) */
 function pageTag(q) {
@@ -2859,7 +2945,7 @@ own: function () { var k = selK(); if (!k || !k.set) return; change(function () 
 /* v234: the views pill and its menu; the Tabs button */
 vmenu: function () { U.vm = !U.vm; if (U.vm) vbarSync(true); vmenuSync(); },
 vgo: function (v) { U.vm = false; vmenuSync(); if (v !== stNow()) stGo(v); heads(); },
-tabs: function () { if (PHONEQ.matches) U.tl = !U.tl; else { U.tabsOff = !U.tabsOff; keepUI(); } $("bd-of-app").className = appCls(); tabsSync(); },
+tabs: function () { if (PHONEQ.matches) U.tl = !U.tl; else { U.tabsOff = !U.tabsOff; keepUI(); } $("bd-of-app").className = appCls(); tabsSync(); vbarDraw(); },
 /* THE TREE BUTTON (phone): the tree is the first part of the tools sheet. Off: it shows the tree and raises the sheet. On with the sheet down: it raises the sheet. On with the sheet up: it puts the tree away */
 tl: function () { DO.tabs(); },
 hide: function (v) { U.hid = U.hid || {}; if (U.hid[v]) delete U.hid[v]; else U.hid[v] = 1; keepUI(); drawList(); drawMap(); viewApply(); },
@@ -4173,7 +4259,7 @@ draw();
 }
 document.addEventListener("pointerup", endDrag);
 document.addEventListener("pointercancel", function () { liftCancel(DRAG); if (DRAG && DRAG.ghost) DRAG.ghost.remove(); if (DRAG && DRAG.type === "h" && !DRAG.first) E.changed(); DRAG = null; U.say = ""; if (E) draw(); });
-window.addEventListener("resize", function () { if (E) drawMap(); });
+window.addEventListener("resize", function () { if (E) drawMap(); vbarDraw(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (E && U.ready) footFit(); });
 boot();
 })();
