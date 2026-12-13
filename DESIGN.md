@@ -59,7 +59,7 @@ Every number comes from the published standards, so nothing is a matter of taste
   - **Grey** (the office #474747) means looking, not editing.
   - **Red** means money owed, or an action that takes something away: Cancel, No show, Archive, Delete, Discard, Remove. A switch (on / off) is never red.
   - Status colours (green done, yellow waiting, lime VIP) mean only their status.
-  - A project may give a colour one more meaning only in its own file, and nowhere else (the office: red also marks the master's value inside a picker).
+  - A project may give a colour one more meaning only in its own file, and nowhere else (both offices: lime #D7FF2E marks the master's value inside a picker, with #111214 text on a lime tag; red never does).
 - **Every colour comes from a token.** Pressed = the token mixed darker (`color-mix(in srgb, var(--token) 80%, #000)`), never a fixed hex.
 - **Selected text and the typing caret take the project's accent** (`::selection`, `caret-color`), never the browser's default blue.
 

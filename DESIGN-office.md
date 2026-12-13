@@ -13,10 +13,10 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 ## Always dark (7 Dec)
 
 - **The office is always dark.** It does not follow the device and has no switch.
-- Ground #26262a, cards #323238, ink #f4f2ec.
-- `--of-red` is the EDITING accent: **#6a67ff** (the name is old). `--of-look` is LOOKING (#b5b4af). `--of-danger` (#ff6a4d) only for delete, dissolve and discard.
+- The kit colours (13 Dec, shared with the Body — Dept. office): tools panel #111214, ground #1B1C1E, cards #292A2C, mats #1F2022, ink #EDEDEF.
+- `--of-red` is the EDITING accent: **#6a67ff** (the name is old). `--of-look` is LOOKING (#b5b4af). `--of-danger` (#FF4D1C) only for delete, dissolve and discard.
 - Every wash and line is written from two number tokens, `--of-k` (the ink) and `--of-w` (the paper). No colour is a bare black or white wash.
-- **Red (inside a picker) marks only the master's value** (see Pickers). It means nothing else in the office.
+- **Lime (`--of-mst`, #D7FF2E) marks only the master's value inside a picker** (see Pickers), with #111214 text on a lime tag. It means nothing else in the office. Red is only delete, dissolve and discard (13 Dec; the mark was red before).
 - The real page shown in Window keeps its own colours.
 
 ## Words
@@ -72,7 +72,7 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 
 - **Breadcrumbs on every panel (9 Dec):** Site › set › sheet › blog page › page or post › Posts or Books › block. Each crumb is a tap back to that level. The first crumb reads "Site". The crumb row is 32px whatever it holds.
 - **Title** (Off | On, Top | Bottom) is the first card, right under the page's name.
-- **Own look** is one mat (#1e1e22, 12px corner), closed by default, that opens down in place. It carries a dot when the page has its own look. Columns live inside it.
+- **Own look** is one mat (#1F2022, 12px corner), closed by default, that opens down in place. It carries a dot when the page has its own look. Columns live inside it.
 - **Nothing that changes the site is kept without a tool (9 Dec).** If the site does something, there is a control for it.
 - Label lines are 24px.
 
@@ -80,12 +80,12 @@ Read DESIGN.md first; this file only adds what belongs to the office. Same copy 
 
 Every tool picks with one of three pickers.
 
-- **COLOUR:** one row of 30px round swatches, 20px apart: the master's colour, the site's Paper / Text / Base, an own colour, the wheel. A triangle on top marks the chosen one; it is red while the chosen one is the master's.
+- **COLOUR:** one row of 30px round swatches, 20px apart: the master's colour, the site's Paper / Text / Base, an own colour, the wheel. A triangle on top marks the chosen one; it is lime while the chosen one is the master's.
 - **AMOUNT:** one 28px strip. Tracing is a checker that clears into the colour; everything else is a tick ruler. The value's triangle and its typed number sit on top.
-  - The master's value is a red tag under the strip that never moves. Tapping it gives the value back.
+  - The master's value is a lime tag under the strip that never moves. Tapping it gives the value back.
   - The number shows only when it differs from the master's.
   - Strips snap: in steps of 5 when the range spans 50 or more, otherwise 1.
-- **OPTION:** one 36px pill track. The master's option is outlined in red.
+- **OPTION:** one 36px pill track. The master's option is outlined in lime.
 - **Off / On is a two-option track.** Decoration is a track of small pattern drawings.
 - **Paper** is one label for colour and tracing together.
 - **Padding** is four strips (0–120px), two to a row, with a lock that moves them together.
