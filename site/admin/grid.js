@@ -1086,9 +1086,18 @@ transition: opacity 0.25s ease;
 }
 
 /* HEADER */
+/* THE TITLE IS A BLOCK OF ITS PAGE (13 Dec): IT STARTS ON A COLUMN LINE (--bd-head-x, COUNTED IN THE PAPER'S OWN COLUMNS), ENDS ON THE LAST ONE AND KEEPS THE SPACE BETWEEN COMPONENTS */
 .bd-head {
-padding-left: calc(100% * var(--bd-head-x) / var(--bd-cols));
-margin-bottom: var(--bd-head-space);
+--bd-colw: calc((100% - (var(--bd-cols) - 1) * var(--bd-gap)) / var(--bd-cols));
+box-sizing: border-box;
+margin-left: calc(var(--bd-head-x) * (var(--bd-colw) + var(--bd-gap)));
+width: calc((var(--bd-cols) - var(--bd-head-x)) * var(--bd-colw) + (var(--bd-cols) - var(--bd-head-x) - 1) * var(--bd-gap));
+margin-bottom: var(--bd-space);
+overflow-wrap: anywhere;
+}
+.bd-head.is-bottom {
+margin-top: var(--bd-space);
+margin-bottom: 0;
 }
 .bd-num {
 display: block;
@@ -3118,7 +3127,7 @@ var g = galleryRules(page, phone);
 var b = blockRules(page, phone);
 var x = layersOn() || page.kind === "pin" ? "" : pageBoxCSS(page, phone, ".bd-panel.bd-pg-" + page.id, null) + (underPatternCSS(page, ".bd-panel.bd-pg-" + page.id, phone) ? "\n" + underPatternCSS(page, ".bd-panel.bd-pg-" + page.id, phone) : "") + (!phone && effPage(page).sheetBg ? '\n.bd-site[data-bd-page="' + page.slug + '"] {\nbackground: ' + bgVal(effPage(page).sheetBg) + ";\n}" : "");
 var sc = S.project.site, pn = paperCols(page, phone);
-var nc = paperCols(page, false) !== sc.cols || paperCols(page, true) !== sc.colsM ? ".bd-panel.bd-pg-" + page.id + " {\n--bd-cols: " + pn + ";\n}\n" : "";
+var nc = paperCols(page, false) !== sc.cols || paperCols(page, true) !== sc.colsM ? ".bd-panel.bd-pg-" + page.id + " {\n--bd-cols: " + pn + ";\n--bd-head-x: " + clamp(Math.round((Number(phone ? pv(sc.master.headXM, sc.master.headX) : sc.master.headX) || 0) * pn / ((phone ? sc.colsM : sc.cols) || pn)), 0, pn - 1) + ";\n}\n" : "";
 return nc + r + (g ? "\n" + g : "") + (b ? "\n" + b : "") + (x.trim() ? "\n" + x.trim() : "");
 }
 /* PAGE BOX — SPACE AROUND AND INSIDE A PAGE, AND A CARD FOR IT TO SIT ON. NUMBERS ARE PX; % IS OF THE WINDOW (TOP/BOTTOM OF ITS HEIGHT, SIDES OF ITS WIDTH) */
