@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#D81B60";
+var OF_BUILD = "#6D4C41";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -2162,7 +2162,7 @@ var bks = e.props.items || [], bk = bks[U.item];
 var csrc = bk && (bk.assetId || bk.file || bk.src) ? E.imgSrc(bk, "edit") : "";
 if (bk && bk.file && (!csrc || /^data:image\/(gif|svg)/.test(csrc))) csrc = "/images/" + bk.file;
 /* FILTER | TITLES FOLLOW THE LIBRARIES MASTER TOO (Walid on the replica, 4 Dec): they sit in the look card, with the master icon */
-custom = elFold(e, blockLook(e)) + card(F("Filter", onOff("prop", "filters=0", "filters=1", e.props.filters == null || e.props.filters === "" ? true : !!e.props.filters && e.props.filters !== "0")) + F("Titles", onOff("prop", "titles=0", "titles=1", e.props.titles == null || e.props.titles === "" ? false : !!e.props.titles && e.props.titles !== "0")));
+custom = elFold(e, blockLook(e)) + card(F("Filter", onOff("prop", "filters=0", "filters=1", e.props.filters == null || e.props.filters === "" ? true : !!e.props.filters && e.props.filters !== "0")) + F("Titles", onOff("prop", "titles=0", "titles=1", e.props.titles == null || e.props.titles === "" ? false : !!e.props.titles && e.props.titles !== "0")) + F("Tracing sheet", onOff("prop", "sheet=0", "sheet=1", !!e.props.sheet && e.props.sheet !== "0")));
 custom += card(bk ? '<div class="bd-of-bhead"><div class="bd-of-bstack">' + count(U.item, bks.length, "books") + updown("item-move", U.item, bks.length) + '</div><button class="bd-of-bcover" data-do="cover" aria-label="Replace the cover" title="Replace the cover">' + (csrc ? '<img src="' + esc(csrc) + '" alt="">' : MS("add_photo_alternate")) + "</button></div>" + F("Title", txt("item.title", bk.title || "", "Title")) + F("Author", txt("item.author", bk.author || "", "Author")) + F("Few words", txt("item.note", bk.note || "", "A line shown on the tracing sheet")) + F("Link", txt("item.href", bk.href || "", "https://", true)) + F("Filter", txt("item.topics", (bk.topics || []).join(", "), "Art, Poetry")) + chip("item-del", null, "Remove book", "is-quiet is-red") : '<div class="bd-of-brow">' + count(-1, bks.length, "books") + "</div>", "bd-of-book");
 custom += card(chips(chip("item-add", null, PLUS + "book") + chip("pick", e.id, PLUS + "books from pictures")));
 }

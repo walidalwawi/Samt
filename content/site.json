@@ -4405,7 +4405,8 @@
       "titles": true,
       "filters": true,
       "allLabel": "All",
-      "spine": "#d6d6d6"
+      "spine": "#d6d6d6",
+      "sheet": true
      },
      "own": {}
     }

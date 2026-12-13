@@ -2883,11 +2883,11 @@ display: none;
 .bd-library:not(.is-book) a.bd-lib-item:not(.is-on):hover img {
 opacity: 0.85;
 }
-/* THE TRACING SHEET (Walid, 14 Dec: "a tracing paper covers the cover with text on it"): a tap lays a sheet of the page's own paper over the whole book, spine included; the book's few words stand at its foot and Open, a plain word with a diagonal arrow, right under them */
+/* THE TRACING SHEET (Walid, 14 Dec: "a tracing paper covers the cover with text on it"; a library has it only with props.sheet on, class is-sheet): a tap lays a sheet of the page's own paper over the whole book, spine included; the book's few words stand at its foot and Open, a plain word with a diagonal arrow, right under them */
 .bd-library {
 --lib-edge: 0 0 0 0 transparent;
 }
-.bd-lib-cover {
+.bd-library.is-sheet .bd-lib-cover {
 overflow: hidden;
 }
 .bd-lib-trace {
@@ -2950,7 +2950,7 @@ transition: none;
 .bd-library.is-book .bd-lib-item {
 perspective: 900px;
 }
-.bd-library.is-book {
+.bd-library.is-sheet.is-book {
 --lib-edge: 1px 1px 0 #fbfbfa, 2px 2px 0 #c9c9c7, 3px 3px 0 #fbfbfa, 4px 4px 0 #b9b9b6;
 }
 .bd-library.is-book .bd-lib-cover {
@@ -2984,7 +2984,7 @@ background: linear-gradient(90deg, rgba(0, 0, 0, 0.18), transparent);
 box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.16);
 }
 /* A BOOK HAS PAGES AND TOUCHES THE SHELF (Walid, 14 Dec: "more booky"): two page edges show on the right and bottom (--lib-edge), a tight shadow where it rests and a soft wide one; the spine is as it was */
-.bd-library.is-book.has-shadow .bd-lib-cover {
+.bd-library.is-sheet.is-book.has-shadow .bd-lib-cover {
 box-shadow: var(--lib-edge), 4px 6px 3px rgba(0, 0, 0, 0.22), 9px 14px 22px rgba(0, 0, 0, 0.16);
 }
 @media (hover: hover) {
@@ -3975,7 +3975,8 @@ return '<nav class="' + base + " bd-pagerbar" + (p.line ? " has-line" : "") + '"
 }
 if (e.type === "library") {
 var books = p.items || [];
-var lcls = " bd-library" + (ON(e, "book") ? " is-book" : "") + (ON(e, "shadow") ? " has-shadow" : "") + " is-hov-" + (E(e, "hover") || "none");
+var lSheet = p.sheet === true || p.sheet === 1 || p.sheet === "1";
+var lcls = " bd-library" + (lSheet ? " is-sheet" : "") + (ON(e, "book") ? " is-book" : "") + (ON(e, "shadow") ? " has-shadow" : "") + " is-hov-" + (E(e, "hover") || "none");
 if (!books.length) return ctx === "export" ? "" : '<div class="' + base + lcls + '"><div class="bd-ed-gempty">Library · add books in the panel</div></div>';
 var topics = libTopics(p);
 /* THE LIBRARIES MASTER (wired 7 Dec): a library with no Filter / Titles choice of its own follows site.blockStyles.library */
@@ -3985,7 +3986,7 @@ var bar = lFil && topics.length ? '<nav class="bd-lib-filter" aria-label="Topics
 var cells = books.map(function (b) {
 var src = libCover(b, ctx);
 var tags = (b.topics || []).map(slugify).join(" ");
-var trace = b.href || b.note ? '<span class="bd-lib-trace">' + (b.note ? '<span class="bd-lib-note">' + esc(b.note) + "</span>" : "") + (b.href ? '<span class="bd-lib-open">Open</span>' : "") + "</span>" : "";
+var trace = lSheet && (b.href || b.note) ? '<span class="bd-lib-trace">' + (b.note ? '<span class="bd-lib-note">' + esc(b.note) + "</span>" : "") + (b.href ? '<span class="bd-lib-open">Open</span>' : "") + "</span>" : "";
 var cover = '<span class="bd-lib-cover">' + (src ? '<img src="' + esc(src) + '" alt="' + esc(b.title || "") + '"' + (ctx === "export" ? ' loading="lazy"' : ' draggable="false"') + ">" : '<span class="bd-lib-blank">' + esc(b.title || "Untitled") + "</span>") + trace + "</span>";
 var inner = cover + (lTit ? '<span class="bd-lib-t">' + esc(b.title || "") + (b.author ? '<br><i>' + esc(b.author) + "</i>" : "") + "</span>" : "");
 var attrs = ' data-t="' + esc(tags) + '" data-k="' + esc(b.id) + '"';
@@ -6358,7 +6359,7 @@ ev.preventDefault();
 bk.classList.remove("is-on");
 return;
 }
-var a = ev.target.closest && ev.target.closest(".bd-posts.is-zine a.bd-post, .bd-posts.is-trace a.bd-post");
+var a = ev.target.closest && ev.target.closest(".bd-library.is-hov-tilt a.bd-lib-item, .bd-library.is-hov-lift a.bd-lib-item, .bd-posts.is-zine a.bd-post, .bd-posts.is-trace a.bd-post");
 if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.defaultPrevented) return;
 if (host.classList.contains("is-editing")) return;
 var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
