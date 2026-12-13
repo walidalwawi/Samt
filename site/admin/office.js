@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#F9A825";
+var OF_BUILD = "#5E35B1";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1638,12 +1638,13 @@ r.cols = pageCols(p);
 if (hasM) r.marg += F("Margins", chips(chip("pm0", null, "Clear margins")));
 if (!k) r.marg += looseSpace(p);
 r.add = addHTML(p);
-r.addable = true; r.fold = true; r.own = ["thick", "color", "edge", "deco"].some(function (x) { return pageOwn(p, x); }) || padOwn(p.box || {}) || !!(p.box && (p.box.ink || p.box.btn));
+r.addable = true; r.fold = true; r.own = ["thick", "color", "edge", "deco"].some(function (x) { return pageOwn(p, x); }) || padOwn(p.box || {}) || !!(p.box && (p.box.ink || p.box.btn)) || !!(isBlog(p) && p.titleMode);
 /* NO TYPE SWITCH (Walid on the replica, 4 Dec): a page becomes a blog or a library by adding the Blog or Library block from Content */
 /* note 102: the title sits right under the page name */
 r.ttl = headField(p);
 /* "Its posts come in" is gone (4 Dec): Motion · Stacks on the site sets it */
-if (isBlog(p)) r.blog += F("Arrows on its posts", seg("pflag", "postArrows=" + (p.postArrows === false ? 0 : 1), [["postArrows=0", "Off"], ["postArrows=1", "On"]])) + F("Post details on its posts", seg("pflag", "postInfo=" + (p.postInfo === false ? 0 : 1), [["postInfo=0", "Off"], ["postInfo=1", "On"]])) + F("Its title shows", seg("pset", "titleMode=" + (p.titleMode || ""), [["titleMode=", "As the site"]].concat(HEADS.map(function (x) { return ["titleMode=" + x[0], x[1]]; }))));
+/* THE BLOG CARD IS GONE (Walid, 14 Dec: "First one should in the posts tools not blog page ..second one say as site which means there's a master setting which means this should be on own look"): its posts' arrows and details are in the posts tools, the title mode follows the site so it lies in Own look */
+if (isBlog(p)) r.style += F("Its title shows", seg("pset", "titleMode=" + (p.titleMode || ""), [["titleMode=", "As the site"]].concat(HEADS.map(function (x) { return ["titleMode=" + x[0], x[1]]; }))));
 r.details = F("Description", txt("page.desc", p.desc || "", "For Google and link previews", true)) + addrField(p);
 var np = isBlog(p) ? posts(p.id).length : 0;
 r.end = confirmBtn("del", isBlog(p) ? (np ? "Delete blog and " + np + (np === 1 ? " post" : " posts") : "Delete blog") : "Delete page", "del-yes");
@@ -1739,7 +1740,7 @@ ps.forEach(function (q) { (q.els || []).forEach(function (e) { if (e.type === "p
 var itog = function (k, label) { var on = infos.length > 0 && infos.every(function (e) { return k === "date" ? !!e.props[k] : e.props[k] !== false; }); return F(label, onOff("pinfo", k + "=0", k + "=1", on)); }, itogOld = function (k, label) { var on = infos.length > 0 && infos.every(function (e) { return k === "date" ? !!e.props[k] : e.props[k] !== false; }); return '<button class="bd-of-tog' + (on ? " is-on" : "") + '" data-do="pinfo" data-v="' + k + "=" + (on ? 0 : 1) + '" aria-pressed="' + on + '"' + (infos.length ? "" : " disabled") + "><span>" + label + '</span><i class="bd-of-tgi" aria-hidden="true"></i></button>'; };
 /* ONE BUTTON EACH (Walid, 14 Dec: "a toggle button per each item not on and off"): the same chips as a post grid's "Each card shows" */
 var ion = function (k) { return infos.length > 0 && infos.every(function (e) { return e.props[k] !== false; }); }, ichip = function (act, k, on, label) { return '<button class="bd-of-chip ' + (on ? "is-on" : "is-quiet") + '" data-do="' + act + '" data-v="' + k + "=" + (on ? 0 : 1) + '" aria-pressed="' + on + '">' + label + "</button>"; };
-var shows = F("Each post shows", chips(ichip("pinfo", "words", ion("words"), "Word count") + ichip("pinfo", "time", ion("time"), "Read time") + ichip("pinfo", "back", ion("back"), "Back link") + ichip("parr", "on", paOn, "Next post link")));
+var shows = F("Each post shows", chips(ichip("pinfo", "words", ion("words"), "Word count") + ichip("pinfo", "time", ion("time"), "Read time") + ichip("pinfo", "back", ion("back"), "Back link") + ichip("bflag", "postInfo", b.postInfo !== false, "Post details") + ichip("parr", "on", paOn, "Next post link")));
 if (paOn) shows += F("Next post", seg("parr", "look=" + (pa.look === "text" ? "text" : "arrows"), [["look=arrows", "Arrows"], ["look=text", "Word"]])) + F("Align", seg("parr", "align=" + (pa.align || "left"), [["align=left", "Left"], ["align=center", "Centre"], ["align=right", "Right"]])) + (pa.look === "text" ? F("Word", txt("parrows.nextLabel", pa.nextLabel == null ? "" : pa.nextLabel, "Next, or a symbol: →")) : "");
 return B({ style: F("Paper", swatches("site.postBg", pbg, [["site.postBg", "", !pbg, "def", "Site paper", (site().colors || {}).page || "#ffffff"]])), content: F("Posts", itemList("posts:" + b.id, ps.map(function (q) { return ["page", q.id, q.h1 || q.title || "Untitled", false, ""]; }), '<button class="bd-of-chip" data-do="add-post" data-v="' + b.id + '"><span class="bd-of-plus" aria-hidden="true">+</span>post</button>')) + shows });
 }
@@ -3375,6 +3376,7 @@ restage();
 "prod-img-del": function (v) { var a = v.split("|"), sp = E.shopProd(a[0]); if (!sp) return; E.snap(); sp.items = (sp.items || []).filter(function (it) { return it.id !== a[1]; }); E.changed(); restage(); },
 pick: function (v) { var f = $("bd-of-file"), e = elOf(v); f.multiple = /^shop:/.test(v) || !!e && (e.type === "gallery" || e.type === "library"); f.bdEl = v; f.bdNew = ""; f.bdCover = ""; U.replaceItem = ""; f.click(); },
 /* A PAGE SWITCH THAT IS ON WHEN BLANK: OFF WRITES false, ON DELETES THE KEY */
+bflag: function (v) { var p = page(U.blog); if (!p) return; var k = v.split("=")[0], on = v.split("=")[1] === "1"; change(function () { if (on) delete p[k]; else p[k] = false; }); if (mode() === "window") restage(); },
 pflag: function (v) { var p = page(U.p); if (!p) return; var k = v.split("=")[0], on = v.split("=")[1] === "1"; change(function () { if (on) delete p[k]; else p[k] = false; }); if (mode() === "window") restage(); },
 pset: function (v) { var p = page(U.p); if (!p) return; var k = v.split("=")[0], x = v.slice(k.length + 1); change(function () { if (x) p[k] = x; else delete p[k]; }); if (mode() === "window") restage(); },
 inmenu: function (v) { var p = page(U.p), m = site().menus[menuIdx()]; if (!p || !m) return; change(function () { if (v === "1") { if (!m.items.some(function (x) { return x.type === "page" && x.page === p.id; })) m.items.push({ id: E.uid(), type: "page", page: p.id, label: "" }); } else m.items = m.items.filter(function (x) { return !(x.type === "page" && x.page === p.id); }); }); if (mode() === "window") restage(); },
