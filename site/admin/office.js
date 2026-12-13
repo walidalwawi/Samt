@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#6D4C41";
+var OF_BUILD = "#0097A7";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1734,7 +1734,9 @@ var pbg = (site().postBox || {}).sheetBg || ""; if (pbg === "none") pbg = "";
 var ps = posts(b.id), infos = [], pa = Object.assign({}, E.POST_ARROWS_DEF || {}, site().postArrows || {}), paOn = !!pa.on && b.postArrows !== false;
 ps.forEach(function (q) { (q.els || []).forEach(function (e) { if (e.type === "postinfo") infos.push(e); }); });
 var itog = function (k, label) { var on = infos.length > 0 && infos.every(function (e) { return k === "date" ? !!e.props[k] : e.props[k] !== false; }); return F(label, onOff("pinfo", k + "=0", k + "=1", on)); }, itogOld = function (k, label) { var on = infos.length > 0 && infos.every(function (e) { return k === "date" ? !!e.props[k] : e.props[k] !== false; }); return '<button class="bd-of-tog' + (on ? " is-on" : "") + '" data-do="pinfo" data-v="' + k + "=" + (on ? 0 : 1) + '" aria-pressed="' + on + '"' + (infos.length ? "" : " disabled") + "><span>" + label + '</span><i class="bd-of-tgi" aria-hidden="true"></i></button>'; };
-var shows = itog("words", "Word count") + itog("time", "Read time") + itog("back", "Back link") + F("Next post link", onOff("parr", "on=0", "on=1", paOn));
+/* ONE BUTTON EACH (Walid, 14 Dec: "a toggle button per each item not on and off"): the same chips as a post grid's "Each card shows" */
+var ion = function (k) { return infos.length > 0 && infos.every(function (e) { return e.props[k] !== false; }); }, ichip = function (act, k, on, label) { return '<button class="bd-of-chip ' + (on ? "is-on" : "is-quiet") + '" data-do="' + act + '" data-v="' + k + "=" + (on ? 0 : 1) + '" aria-pressed="' + on + '">' + label + "</button>"; };
+var shows = F("Each post shows", chips(ichip("pinfo", "words", ion("words"), "Word count") + ichip("pinfo", "time", ion("time"), "Read time") + ichip("pinfo", "back", ion("back"), "Back link") + ichip("parr", "on", paOn, "Next post link")));
 if (paOn) shows += F("Next post", seg("parr", "look=" + (pa.look === "text" ? "text" : "arrows"), [["look=arrows", "Arrows"], ["look=text", "Word"]])) + F("Align", seg("parr", "align=" + (pa.align || "left"), [["align=left", "Left"], ["align=center", "Centre"], ["align=right", "Right"]])) + (pa.look === "text" ? F("Word", txt("parrows.nextLabel", pa.nextLabel == null ? "" : pa.nextLabel, "Next, or a symbol: →")) : "");
 return B({ style: F("Paper", swatches("site.postBg", pbg, [["site.postBg", "", !pbg, "def", "Site paper", (site().colors || {}).page || "#ffffff"]])), content: shows + F("&nbsp;", '<button class="bd-of-chip is-quiet" data-do="add-post"><span class="bd-of-plus" aria-hidden="true">+</span>post</button>') });
 }
