@@ -2880,14 +2880,82 @@ line-height: 16px;
 .bd-lib-item.is-hidden {
 display: none;
 }
-.bd-library:not(.is-book) a.bd-lib-item:hover img {
+.bd-library:not(.is-book) a.bd-lib-item:not(.is-on):hover img {
 opacity: 0.85;
+}
+/* THE TRACING SHEET (Walid, 14 Dec: "a tracing paper covers the cover with text on it"): a tap lays a sheet of the page's own paper over the whole book, spine included; the book's few words stand at its foot and Open, a plain word with a diagonal arrow, right under them */
+.bd-library {
+--lib-edge: 0 0 0 0 transparent;
+}
+.bd-lib-cover {
+overflow: hidden;
+}
+.bd-lib-trace {
+position: absolute;
+top: 0;
+right: 0;
+bottom: 0;
+left: 0;
+z-index: 2;
+display: flex;
+flex-direction: column;
+justify-content: flex-end;
+gap: 8px;
+padding: 12px;
+background: color-mix(in srgb, var(--bd-paper, #ffffff) 72%, transparent);
+-webkit-backdrop-filter: blur(5px);
+backdrop-filter: blur(5px);
+color: var(--bd-ink, inherit);
+font-size: 12px;
+line-height: 16px;
+text-align: left;
+cursor: pointer;
+visibility: hidden;
+transform: translateX(-102%);
+transition: transform var(--bd-g-dur, 0.45s) var(--bd-g-ease, ease), visibility 0s linear var(--bd-g-dur, 0.45s);
+}
+.bd-library.is-book .bd-lib-trace {
+padding-left: calc(var(--spine-w, 10px) + 12px);
+}
+.bd-lib-item.is-on .bd-lib-trace {
+visibility: visible;
+transform: none;
+transition: transform var(--bd-g-dur, 0.45s) var(--bd-g-ease, ease);
+}
+.bd-lib-note,
+.bd-lib-open {
+display: block;
+}
+.bd-lib-open {
+align-self: flex-start;
+transition: opacity 0.2s var(--bd-g-ease, ease);
+}
+.bd-lib-open::after {
+content: " \\2197\\FE0E";
+}
+@media (hover: hover) and (pointer: fine) {
+.bd-lib-open:hover {
+opacity: 0.55;
+}
+}
+.bd-lib-open:active {
+opacity: 0.35;
+transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+.bd-lib-trace {
+transition: none;
+}
 }
 .bd-library.is-book .bd-lib-item {
 perspective: 900px;
 }
+.bd-library.is-book {
+--lib-edge: 1px 1px 0 #fbfbfa, 2px 2px 0 #c9c9c7, 3px 3px 0 #fbfbfa, 4px 4px 0 #b9b9b6;
+}
 .bd-library.is-book .bd-lib-cover {
 overflow: hidden;
+box-shadow: var(--lib-edge);
 border-radius: 0 var(--lib-r, 2px) var(--lib-r, 2px) 0;
 transform-origin: left center;
 transition: transform var(--bd-g-dur, 0.45s) var(--bd-g-ease, ease), box-shadow var(--bd-g-dur, 0.45s) var(--bd-g-ease, ease);
@@ -2915,22 +2983,26 @@ background: linear-gradient(90deg, rgba(0, 0, 0, 0.18), transparent);
 .bd-library.has-shadow .bd-lib-cover {
 box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.16);
 }
-@media (hover: hover) {
-.bd-library.is-hov-tilt a.bd-lib-item:hover .bd-lib-cover {
-transform: rotateY(calc(var(--bd-g-tease, 8deg) * -1));
-box-shadow: 6px 5px 12px rgba(0, 0, 0, 0.18);
+/* A BOOK HAS PAGES AND TOUCHES THE SHELF (Walid, 14 Dec: "more booky"): two page edges show on the right and bottom (--lib-edge), a tight shadow where it rests and a soft wide one; the spine is as it was */
+.bd-library.is-book.has-shadow .bd-lib-cover {
+box-shadow: var(--lib-edge), 4px 6px 3px rgba(0, 0, 0, 0.22), 9px 14px 22px rgba(0, 0, 0, 0.16);
 }
-.bd-library.is-hov-lift a.bd-lib-item:hover .bd-lib-cover {
+@media (hover: hover) {
+.bd-library.is-hov-tilt a.bd-lib-item:not(.is-on):hover .bd-lib-cover {
+transform: rotateY(calc(var(--bd-g-tease, 8deg) * -1));
+box-shadow: var(--lib-edge), 6px 5px 12px rgba(0, 0, 0, 0.18);
+}
+.bd-library.is-hov-lift a.bd-lib-item:not(.is-on):hover .bd-lib-cover {
 transform: translateY(-2px);
 }
 }
 .bd-library.is-hov-tilt a.bd-lib-item.is-open .bd-lib-cover {
 transform: rotateY(calc(var(--bd-g-open, 24deg) * -1));
-box-shadow: 14px 8px 18px rgba(0, 0, 0, 0.22);
+box-shadow: var(--lib-edge), 14px 8px 18px rgba(0, 0, 0, 0.22);
 }
 .bd-library.is-hov-lift a.bd-lib-item.is-open .bd-lib-cover {
 transform: translateY(-6px);
-box-shadow: 4px 12px 18px rgba(0, 0, 0, 0.2);
+box-shadow: var(--lib-edge), 4px 12px 18px rgba(0, 0, 0, 0.2);
 }
 
 /* ZOOM */
@@ -3913,7 +3985,8 @@ var bar = lFil && topics.length ? '<nav class="bd-lib-filter" aria-label="Topics
 var cells = books.map(function (b) {
 var src = libCover(b, ctx);
 var tags = (b.topics || []).map(slugify).join(" ");
-var cover = '<span class="bd-lib-cover">' + (src ? '<img src="' + esc(src) + '" alt="' + esc(b.title || "") + '"' + (ctx === "export" ? ' loading="lazy"' : ' draggable="false"') + ">" : '<span class="bd-lib-blank">' + esc(b.title || "Untitled") + "</span>") + "</span>";
+var trace = b.href || b.note ? '<span class="bd-lib-trace">' + (b.note ? '<span class="bd-lib-note">' + esc(b.note) + "</span>" : "") + (b.href ? '<span class="bd-lib-open">Open</span>' : "") + "</span>" : "";
+var cover = '<span class="bd-lib-cover">' + (src ? '<img src="' + esc(src) + '" alt="' + esc(b.title || "") + '"' + (ctx === "export" ? ' loading="lazy"' : ' draggable="false"') + ">" : '<span class="bd-lib-blank">' + esc(b.title || "Untitled") + "</span>") + trace + "</span>";
 var inner = cover + (lTit ? '<span class="bd-lib-t">' + esc(b.title || "") + (b.author ? '<br><i>' + esc(b.author) + "</i>" : "") + "</span>" : "");
 var attrs = ' data-t="' + esc(tags) + '" data-k="' + esc(b.id) + '"';
 return b.href ? '<a class="bd-lib-item" href="' + esc(b.href) + '" target="_blank" rel="noopener"' + attrs + ' title="' + esc(b.title || "") + '">' + inner + "</a>" : '<div class="bd-lib-item"' + attrs + ">" + inner + "</div>";
@@ -6273,7 +6346,19 @@ if (window.bdLayerOpen && window.bdLayerOpen(u)) return;
 window.location.href = u;
 };
 root.addEventListener("click", function (ev) {
-var a = ev.target.closest && ev.target.closest(".bd-library.is-hov-tilt a.bd-lib-item, .bd-library.is-hov-lift a.bd-lib-item, .bd-posts.is-zine a.bd-post, .bd-posts.is-trace a.bd-post");
+/* A BOOK: THE FIRST TAP LAYS THE TRACING SHEET OVER IT, A TAP ON "Open" FOLLOWS THE LINK, ANY OTHER TAP TAKES THE SHEET OFF; ONE BOOK AT A TIME. Enter on a book whose sheet is on opens it */
+var bk = ev.target.closest && ev.target.closest(".bd-lib-item");
+var bkOn = root.querySelector(".bd-lib-item.is-on");
+if (bkOn && bkOn !== bk) bkOn.classList.remove("is-on");
+if (bk && bk.querySelector(".bd-lib-trace")) {
+if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.defaultPrevented || host.classList.contains("is-editing")) return;
+if (!bk.classList.contains("is-on")) { ev.preventDefault(); bk.classList.add("is-on"); return; }
+if (ev.target.closest(".bd-lib-open") || ev.detail === 0) { setTimeout(function () { bk.classList.remove("is-on"); }, 600); return; }
+ev.preventDefault();
+bk.classList.remove("is-on");
+return;
+}
+var a = ev.target.closest && ev.target.closest(".bd-posts.is-zine a.bd-post, .bd-posts.is-trace a.bd-post");
 if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.defaultPrevented) return;
 if (host.classList.contains("is-editing")) return;
 var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

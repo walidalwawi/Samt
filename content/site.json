@@ -3025,7 +3025,8 @@
          "Poetry"
         ],
         "href": "https://drive.google.com/file/d/18eqx0P_jFrHIWytK9fiPCKpnhBDSVu8y/view",
-        "src": ""
+        "src": "",
+        "note": "A book is a sequence of spaces. Carrión says writers do not write books. He is right."
        },
        {
         "id": "lb2moqy",
@@ -3038,7 +3039,8 @@
          "Poetry"
         ],
         "href": "https://drive.google.com/file/d/1GlL_S_ss77-PRQmB8VH1IM4rzqD2DPSQ/view",
-        "src": ""
+        "src": "",
+        "note": "Seeing comes before words. Seven essays, three of them with no words at all."
        },
        {
         "id": "lb3le7c",
@@ -3052,7 +3054,8 @@
          "Philosophy"
         ],
         "href": "https://drive.google.com/file/d/1W5bkD9fZEX1GqhNSnJ4NvlHKhM8VAH7k/view",
-        "src": ""
+        "src": "",
+        "note": "A philosopher walks through a house. Drawers, corners, nests and shells get a chapter each."
        },
        {
         "id": "lb418s0",
@@ -3065,7 +3068,8 @@
          "Poetry"
         ],
         "href": "https://drive.google.com/file/d/1zIllGGM_cNQA2VsAqzxPir8_5rwKD7sq/view",
-        "src": ""
+        "src": "",
+        "note": "Sixty sentences, each used twice, in an order chosen by chance. Grey throughout."
        },
        {
         "id": "lb5pfsv",
@@ -3091,7 +3095,8 @@
          "Philosophy"
         ],
         "href": "https://drive.google.com/file/d/1Y9wDw96AuTcQRTOE72YZVvJ1HENBogRa/view",
-        "src": ""
+        "src": "",
+        "note": "A few pages that take the author out of the text. The reader is born at the end."
        },
        {
         "id": "lb7n3t7",
@@ -3104,7 +3109,8 @@
          "Poetry"
         ],
         "href": "https://drive.google.com/file/d/1YMLhQHbBjd08rdD_5bf3Ua64uvjBvIK5/view",
-        "src": ""
+        "src": "",
+        "note": "Arnheim argues that seeing is already thinking. Short, and firm about it."
        },
        {
         "id": "lb8anm5",
@@ -3143,7 +3149,8 @@
          "Poetry"
         ],
         "href": "https://drive.google.com/file/d/1Tu9BD4QMAUQv9N6EsSgOL0IwMXQlLoDg/view",
-        "src": ""
+        "src": "",
+        "note": "Cage has nothing to say and is saying it. Set in four columns, silences kept."
        },
        {
         "id": "lbboun9",
@@ -3156,7 +3163,8 @@
          "Literature"
         ],
         "href": "https://drive.google.com/file/d/1yuubuUFsWxoMl_qcpxja1DCOyTJibXe6/view",
-        "src": ""
+        "src": "",
+        "note": "Starts with the page, then the bed, the room, the street, the world. An inventory."
        },
        {
         "id": "lbce1fz",
@@ -3169,7 +3177,8 @@
          "Art"
         ],
         "href": "https://drive.google.com/file/d/1DIsYqDvk1PDMSGj1ZGAJ4xosVMWxJok6/view",
-        "src": ""
+        "src": "",
+        "note": "253 patterns for building, from regions down to a window seat. Use in any order."
        },
        {
         "id": "lbd9et5",
@@ -3544,7 +3553,8 @@
          "Community"
         ],
         "href": "https://drive.google.com/file/d/1LxOggem_kFqOsbrt-5gupQnIa03rk0zt/view",
-        "src": ""
+        "src": "",
+        "note": "On the decline of individualism and the small groups that take its place."
        },
        {
         "id": "lb16st59",
@@ -4013,8 +4023,8 @@
         "id": "lb268s7o",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "A Brief History of Curating",
+        "author": "Hans Ulrich Obrist",
         "topics": [
          "Art",
          "Poetry"
@@ -4026,8 +4036,8 @@
         "id": "lb275uzj",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "The Collected Poems of Odysseus Elytis",
+        "author": "Odysseus Elytis",
         "topics": [
          "Art",
          "Poetry"
@@ -4039,8 +4049,8 @@
         "id": "lb282w22",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "Why Are Artists Poor?",
+        "author": "Hans Abbing",
         "topics": [
          "Art",
          "Poetry"
@@ -4052,8 +4062,8 @@
         "id": "lb29g9ta",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "Black Skin, White Masks",
+        "author": "Frantz Fanon",
         "topics": [
          "Race",
          "Decolonisation"
@@ -4065,8 +4075,8 @@
         "id": "lb2a7xl4",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "The Black Woman's Role in the Community of Slaves",
+        "author": "Angela Davis",
         "topics": [
          "Race",
          "Decolonisation"
@@ -4078,8 +4088,8 @@
         "id": "lb2bkctw",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "Peace and Its Discontents",
+        "author": "Edward W. Said",
         "topics": [
          "Race",
          "Decolonisation"
@@ -4091,8 +4101,8 @@
         "id": "lb2cgckl",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "Palestine: A Four Thousand Year History",
+        "author": "Nur Masalha",
         "topics": [
          "Race",
          "Decolonisation"
@@ -4104,8 +4114,8 @@
         "id": "lb2d4u46",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "A Community is a Garden",
+        "author": "Kanyinsola Anifowoshe and Mikki Janower",
         "topics": [
          "Community",
          "Nature"
@@ -4130,8 +4140,8 @@
         "id": "lb2fin6z",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "A Field Guide to Roadside Wildflowers at Full Speed",
+        "author": "Chris Helzer",
         "topics": [
          "Community",
          "Nature"
@@ -4143,8 +4153,8 @@
         "id": "lb2gendh",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "How to Interview a Plant",
+        "author": "John Hartigan Jr.",
         "topics": [
          "Community",
          "Nature"
@@ -4156,8 +4166,8 @@
         "id": "lb2hw42x",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "An Invitation to Radical Tenderness",
+        "author": "Dani d'Emilia and Vanessa Andreotti",
         "topics": [
          "Community",
          "Nature"
@@ -4169,8 +4179,8 @@
         "id": "lb2iz6eq",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "Popular Ghosts",
+        "author": "María del Pilar Blanco and Esther Peeren",
         "topics": [
          "Community",
          "Nature"
@@ -4182,8 +4192,8 @@
         "id": "lb2jkg7p",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "Teaching Community",
+        "author": "bell hooks",
         "topics": [
          "Community",
          "Nature"
@@ -4195,8 +4205,8 @@
         "id": "lb2kapl0",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "Uses of the Erotic: The Erotic as Power",
+        "author": "Audre Lorde",
         "topics": [
          "Gender",
          "Sexuality"
@@ -4208,8 +4218,8 @@
         "id": "lb2l7ann",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "Decolonizing Trauma Work",
+        "author": "Renee Linklater",
         "topics": [
          "Healing",
          "Mystic"
@@ -4221,8 +4231,8 @@
         "id": "lb2mxozk",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "The Hashish Cookbook",
+        "author": "Panama Rose",
         "topics": [
          "Healing",
          "Mystic"
@@ -4234,8 +4244,8 @@
         "id": "lb2n3zwy",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "Radical Love",
+        "author": "Omid Safi",
         "topics": [
          "Healing",
          "Mystic"
@@ -4247,8 +4257,8 @@
         "id": "lb2o79ib",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "The Body Keeps the Score",
+        "author": "Bessel van der Kolk",
         "topics": [
          "Healing",
          "Mystic"
@@ -4260,8 +4270,8 @@
         "id": "lb2p7kqd",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "The Mysticism of Sound and Music",
+        "author": "Hazrat Inayat Khan",
         "topics": [
          "Healing",
          "Mystic"
@@ -4273,8 +4283,8 @@
         "id": "lb2q8zn1",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "Mystical Dimensions of Islam",
+        "author": "Annemarie Schimmel",
         "topics": [
          "Healing",
          "Mystic"
@@ -4286,8 +4296,8 @@
         "id": "lb2ro6cl",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "Patanjali Yoga Sutras",
+        "author": "Swami Vivekananda",
         "topics": [
          "Healing",
          "Mystic"
@@ -4299,8 +4309,8 @@
         "id": "lb2s7qej",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "Caliban and the Witch",
+        "author": "Silvia Federici",
         "topics": [
          "Healing",
          "Mystic"
@@ -4312,8 +4322,8 @@
         "id": "lb2taurw",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "The Wisdom of Insecurity",
+        "author": "Alan W. Watts",
         "topics": [],
         "href": "https://drive.google.com/file/d/1rEZ5dKMPaELbOwIGLEyxbJ-Nld4MREDC/view",
         "src": ""
@@ -4322,8 +4332,8 @@
         "id": "lb2uroj2",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "Speculation as a Mode of Production",
+        "author": "Marina Vishmidt",
         "topics": [],
         "href": "https://drive.google.com/file/d/1CQuuzviR1H1UBp7W1yVgtcoYbVwdTgjR/view",
         "src": ""
@@ -4332,8 +4342,8 @@
         "id": "lb2vyo20",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "Inter/Nationalism",
+        "author": "Steven Salaita",
         "topics": [],
         "href": "https://drive.google.com/file/d/1TWRdY45l5JKq8OnMg-li30Fxu_-1fFMw/view",
         "src": ""
@@ -4342,8 +4352,8 @@
         "id": "lb2weaiz",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "The Limits of Constructedness: Memory and Nationalism in the Arab Middle East",
+        "author": "Haim Gerber",
         "topics": [],
         "href": "https://drive.google.com/file/d/10P4ySnaQ0NXj0gZVvMLrDhUN7YHT3r3l/view",
         "src": ""
@@ -4352,8 +4362,8 @@
         "id": "lb2x0svl",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "Elinor Ostrom's Rules for Radicals",
+        "author": "Derek Wall",
         "topics": [],
         "href": "https://drive.google.com/file/d/1BKHJ-cMqkUspzDs2F2uLjO5COOrMwujw/view",
         "src": ""
@@ -4362,8 +4372,8 @@
         "id": "lb2yf535",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "Reflections on Arab Nationalism",
+        "author": "Efraim Karsh and Inari Karsh",
         "topics": [],
         "href": "https://drive.google.com/file/d/1hMYhhUmMN_VtRV6TK17Ni8VB8sQEYE3j/view",
         "src": ""
@@ -4372,8 +4382,8 @@
         "id": "lb2zdt3h",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "Taking Butler Elsewhere",
+        "author": "Nicky Gregson and Gillian Rose",
         "topics": [],
         "href": "https://drive.google.com/file/d/1Yc9_bGD-PHyhDMDZB_dMNNHhu78w6mKk/view",
         "src": ""
@@ -4382,8 +4392,8 @@
         "id": "lb30wtg0",
         "assetId": "",
         "file": "",
-        "title": "",
-        "author": "",
+        "title": "The Rhetoric of Soft Tools",
+        "author": "Marisa Olson",
         "topics": [],
         "href": "https://drive.google.com/file/d/1Yt4Ff3rU8GwpzBFTbayB4iFdF6vdOKLu/view",
         "src": ""
