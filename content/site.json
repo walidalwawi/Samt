@@ -502,7 +502,7 @@
     "sizeM": "",
     "lh": "",
     "lhM": "",
-    "ink": "#000000",
+    "ink": "",
     "tracking": "",
     "measure": 600
    },
@@ -515,7 +515,7 @@
     "backdrop": ""
    },
    "gallery": {
-    "blend": "normal",
+    "blend": "ink",
     "tone": "color",
     "opacity": 100,
     "radius": 0,
@@ -911,7 +911,8 @@
    "k:cco7ol2c0",
    "k:glg17d2m"
   ],
-  "sets": {}
+  "sets": {},
+  "chainV1": 1
  },
  "order": [
   "56ud3gky",

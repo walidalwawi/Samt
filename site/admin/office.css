@@ -8142,3 +8142,132 @@ transform: translateX(-8px);
 :is(#bd-of-tools, #bd-of-side) .bd-of-amm.is-r > b {
 transform: translateX(calc(-100% + 8px));
 }
+/* COMPARTMENTS (v228, Walid, 13 Dec: "tidy the way these look so they are not all bleeding into each other in the tools settings panels with clear compartmentalising and hierarchy"). THREE LEVELS, NO HAIRLINES: 1 · a card is a mat with its name on top · 2 · inside a fold the settings stand in named groups, each a lighter mat · 3 · a field is its label and its picker. The space between two mats is always 10px, inside a mat 16px, between two fields 22px */
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-sec.bd-of-sec {
+display: block;
+margin: 0;
+padding: 0;
+border: 0;
+}
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-card.bd-of-card,
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-fold.bd-of-fold {
+display: block;
+margin: 0 12px 10px;
+padding: 16px;
+border: 0;
+border-radius: 12px;
+background: #1e1e22;
+}
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-card.bd-of-card::before {
+content: none;
+}
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-fold.bd-of-fold {
+padding: 0;
+overflow: hidden;
+}
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-card.bd-of-card > h3 {
+display: block;
+margin: 0 0 16px;
+padding: 0;
+background: none;
+font-size: var(--of-fs-s);
+font-weight: 500;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: var(--of-ink);
+}
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-card.bd-of-card > .bd-of-f.bd-of-f {
+margin: 0;
+padding: 0;
+background: none;
+}
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-card.bd-of-card > * + .bd-of-f.bd-of-f {
+margin-top: 22px;
+}
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-card.bd-of-card > h3 + .bd-of-f.bd-of-f {
+margin-top: 0;
+}
+/* THE FOLD'S NAME IS A CARD'S NAME */
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-fold > .bd-of-foldb {
+width: 100%;
+height: 48px;
+min-height: 48px;
+padding: 0 16px;
+}
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-fold > .bd-of-foldb > span:first-child {
+font-size: var(--of-fs-s);
+font-weight: 500;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: var(--of-ink);
+}
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-fold > .bd-of-foldin > div {
+display: grid;
+gap: 10px;
+padding: 0 10px;
+}
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-fold.is-open > .bd-of-foldin > div {
+padding-top: 0;
+padding-bottom: 10px;
+}
+/* A NAMED GROUP INSIDE A FOLD */
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-grp {
+display: grid;
+gap: 22px;
+padding: 14px;
+border-radius: 10px;
+background: #27272c;
+}
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-grp > h4 {
+margin: 0 0 -6px;
+font-family: var(--of-mono);
+font-size: var(--of-fs-s);
+font-weight: 400;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: var(--of-mute);
+}
+/* A FOLD WITH NO GROUPS (a block's Own look, a kind's master): its fields stand straight in the mat */
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-fold > .bd-of-foldin > div > .bd-of-f {
+padding: 0 6px;
+}
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-fold > .bd-of-foldin > div:has(> .bd-of-f) {
+gap: 22px;
+}
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-fold.is-open > .bd-of-foldin > div:has(> .bd-of-f) {
+padding-bottom: 16px;
+}
+/* COMPONENTS: one folded row per kind, each a lighter mat inside the card */
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-kinds {
+display: grid;
+gap: 6px;
+}
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-kinds > .bd-of-kind.bd-of-fold {
+margin: 0;
+border-radius: 10px;
+background: #27272c;
+}
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-kind > .bd-of-foldb {
+height: 44px;
+min-height: 44px;
+padding: 0 14px;
+}
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-kind > .bd-of-foldb > span:first-child {
+font-family: inherit;
+font-size: inherit;
+letter-spacing: 0;
+text-transform: none;
+}
+/* THE TYPE CARD: Text, Headings and Links are three groups of one card */
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-card hr.bd-of-rhr {
+display: block;
+height: 10px;
+margin: 16px -16px;
+border: 0;
+background: var(--of-k, #121214);
+}
+/* THE END OF A PANEL (Delete, Remove, Dissolve) STANDS CLEAR OF THE LAST MAT */
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-end.bd-of-end {
+margin: 6px 12px 12px;
+padding: 0;
+}

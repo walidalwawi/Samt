@@ -139,8 +139,17 @@ function bsNorm(f, v) {
 if (f[2] === "bool") return v === true || v === "1" || v === 1 ? "1" : v === false || v === "0" || v === 0 ? "0" : "";
 return v;
 }
+/* PICTURES ARE ONE MASTER (v228): an image and a gallery share Blend, Tone, Opacity and Corners, kept once on the image master */
+var PIC_KEYS = ["blend", "backdrop", "tone", "opacity", "radius"];
+/* A COMPONENT'S TEXT COLOUR HAS NO MASTER OF ITS KIND (v228): it follows its page, then its paper, then the site */
+var CHAIN_INK = ["text", "notes", "list", "link", "quote", "postinfo"];
 function bsSite(type) {
 var b = S.project && S.project.site.blockStyles;
+if (type === "gallery" && b && b.image) {
+var g = Object.assign({}, b.gallery || {});
+PIC_KEYS.forEach(function (k) { if (b.image[k] !== undefined) g[k] = b.image[k]; });
+return g;
+}
 return (b && b[type]) || {};
 }
 function E(e, k) {
@@ -2078,6 +2087,16 @@ return out.join("\n");
 /* BUTTONS (v225, Walid, 12 Dec): a button is made of the two colours of the paper it stands on. FILL = the text colour, its word in the paper colour · OUTLINE = a line and the word in the text colour · PLAIN = the word alone. The look is three numbers that pass down like any colour (site → sheet or card → page → block), so the nearest one wins and the colours are read where the button stands */
 var BTN_LOOKS = { fill: [1, 1, 18], line: [0, 1, 18], plain: [0, 0, 0] };
 /* WHAT A SHEET OR CARD HANDS DOWN TO ALL THAT STANDS ON IT: its text colour (lines follow it), its paper colour, its button look */
+/* ONE CHAIN (v228, Walid, 13 Dec): PADDING RUNS SITE → PAPER → PAGE. A sheet's or card's padding is no longer added round its pages: it replaces the site's (--bd-wt …) for every page on it that has none of its own */
+function sheetPadVars(k, phone) {
+var b = k.box || {};
+var d = [];
+BOX_SIDES.forEach(function (sd) {
+var v = parseFloat(boxVal(b, "p" + sd[0], phone));
+if (!isNaN(v)) d.push("--bd-w" + sd[0] + ": " + v + "px;");
+});
+return d;
+}
 function sheetVars(k) {
 var d = [];
 if (k.ink) d.push("color: " + k.ink + ";", "--bd-ink: " + k.ink + ";", "--bd-rule: " + k.ink + ";");
@@ -4424,7 +4443,7 @@ var base = k.rest === "peek" ? NO_INS : sheetInsets(n, phone);
 var b = k.box || {};
 var o = {};
 BOX_SIDES.forEach(function (sd) {
-o[sd[1]] = (base[sd[1]] || 0) + (parseFloat(boxVal(b, "p" + sd[0], phone)) || 0);
+o[sd[1]] = base[sd[1]] || 0;
 });
 return o;
 }
@@ -4807,6 +4826,8 @@ var padIns = sheetPadIns(k, n, phone);
 /* A SHEET OR CARD HAS A TEXT COLOUR OF ITS OWN (Walid, 12 Dec, v222): everything on its paper follows it; a page's or a block's own colour still wins */
 var kv = sheetVars(k);
 if (!phone && kv.length) out.push('.bd-ly-k[data-k="' + k.id + '"] {\n' + kv.join("\n") + "\n}");
+var kpv = sheetPadVars(k, phone);
+if (kpv.length) out.push('.bd-ly-k[data-k="' + k.id + '"] {\n' + kpv.join("\n") + "\n}");
 if (!phone && !sheetStrip(k) && sheetBlur(k) > 0) out.push('.bd-ly-k[data-k="' + k.id + '"] > .bd-ly-blur {\nposition: absolute;\ntop: 0;\nleft: 0;\nwidth: 100%;\nheight: 100%;\npointer-events: none;\n-webkit-backdrop-filter: blur(' + sheetBlur(k) + 'px);\nbackdrop-filter: blur(' + sheetBlur(k) + 'px);\n}');
 var panesK = sheetPanes(k);
 /* A CARD IS ONLY ITS OWN PAPER (Walid, 12 Dec, v221: he changed the cart card's Backdrop and the whole window changed): a card paints nothing on the window behind it; killBlocks deletes the stored k.under */
@@ -5686,6 +5707,8 @@ var b = page.box || {};
 var edge = [ins.top, ins.right, ins.bottom, ins.left];
 var wv = sheetVars(w.sheet);
 if (wv.length) out.push(".bd-site.is-layered {\n" + wv.join("\n") + "\n}");
+var wpv = sheetPadVars(w.sheet, phone);
+if (wpv.length) out.push(".bd-site.is-layered {\n" + wpv.join("\n") + "\n}");
 var paper = page.sheetBg ? bgVal(page.sheetBg) : sheetPaper(cardPaperK(w.sheet, page), 100, sheetPanes(w.sheet).indexOf(page), sheetPanes(w.sheet).length);
 out.push(".bd-site.is-layered {\nposition: relative;\nbox-sizing: border-box;\nbackground: #dcd9d2;\npadding: " + edge.join(" ") + ";\n}");
 /* THE PAPER IS THE SITE'S ::before, WHICH THE NAV OVERLAY ALSO USES (opacity 0, z-index 9): TAKE IT BACK */
@@ -8162,8 +8185,53 @@ return i < 0 ? 0 : i;
 }
 /* KEEP EVERY SHEET TIDY: NO MISSING PAGES, AND A STRIP LIES WHERE THE EXPORT PUTS IT (LEFT/TOP EDGE = LAST, RIGHT/BOTTOM EDGE = FIRST) */
 /* GONE FOR GOOD: NOTES, PRODUCT AND PAGE TITLE BLOCKS (WALID'S REVIEW) */
+function chainFix(p) {
+var s = p.site;
+if (!s) return;
+var bs = s.blockStyles || {};
+var each = function (t, f) { Object.keys(p.pages || {}).forEach(function (id) { var q = p.pages[id]; if (q && Array.isArray(q.els)) q.els.forEach(function (e) { if (e && e.type === t) { e.props = e.props || {}; f(e); } }); }); };
+var blank = function (v) { return v === "" || v == null; };
+/* 1 · THE HIDDEN "ALL TEXTS" COLOURS GO: one that differs from the site's text colour is kept on each block that followed it */
+var sink = String((s.colors || {}).ink || "").toLowerCase();
+CHAIN_INK.forEach(function (t) {
+var m = bs[t] && bs[t].ink;
+if (blank(m)) return;
+if (String(m).toLowerCase() !== sink) each(t, function (e) { if (blank(e.props.ink)) e.props.ink = m; });
+bs[t].ink = "";
+});
+/* A TEXT'S SPACING FOLLOWS ITS TYPE ROLE: the hidden "all texts" spacing is kept on each text that followed it */
+if (bs.text && !blank(bs.text.tracking)) { var tk = bs.text.tracking; each("text", function (e) { if (blank(e.props.tracking)) e.props.tracking = tk; }); bs.text.tracking = ""; }
+/* 2 · PICTURES: a gallery master that differs from the image master is kept on each gallery that followed it */
+if (bs.image && bs.gallery) PIC_KEYS.forEach(function (k) {
+var g = bs.gallery[k], im = bs.image[k];
+if (g === undefined || String(g) === String(im == null ? "" : im)) return;
+if (!blank(g)) each("gallery", function (e) { if (blank(e.props[k])) e.props[k] = g; });
+bs.gallery[k] = im;
+});
+/* 3 · A SHEET'S PADDING WAS ADDED ROUND ITS PAGES; NOW ITS PAGES FOLLOW IT. Done once: nothing (0) is cleared, an amount becomes the site's padding plus it, and a page with padding of its own gains it */
+if (!s.chainV1 && Array.isArray(s.sheets)) {
+s.sheets.forEach(function (k) {
+if (!k || !k.box) return;
+["t", "r", "b", "l"].forEach(function (sd) {
+["M", ""].forEach(function (M) {
+var key = "p" + sd + M, old = k.box[key];
+if (blank(old)) return;
+var n = parseFloat(old) || 0;
+if (!n) { delete k.box[key]; return; }
+var svM = parseFloat(!blank(s["m" + sd + "M"]) ? s["m" + sd + "M"] : s["m" + sd]) || 0;
+var sv = M ? svM : parseFloat(s["m" + sd]) || 0;
+if (!M && blank(k.box[key + "M"])) k.box[key + "M"] = String(svM + n);
+k.box[key] = String(sv + n);
+(k.pages || []).forEach(function (id) { var q = p.pages[id]; if (q && q.box && !blank(q.box[key])) q.box[key] = String((parseFloat(q.box[key]) || 0) + n); });
+});
+});
+});
+}
+s.chainV1 = 1;
+}
 function killBlocks(p) {
 var gone = { notes: 1, product: 1, ptitle: 1 };
+chainFix(p);
 /* v221: A CARD HAS NO BACKDROP (it coloured the whole window behind the card) */
 if (p.site && Array.isArray(p.site.sheets)) p.site.sheets.forEach(function (k) { delete k.under; });
 /* v215: A PRODUCT HAS NO GAP OF ITS OWN (its pictures use the site's column gap) */
