@@ -3154,8 +3154,9 @@
    "vh": 1160,
    "office": "234",
    "at": "2026-12-13T19:31:30.843Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done in office v236 (green dot). Size, Line height and Spacing are named above their numbers.",
+   "doneAt": "2026-12-13T20:05:15.000Z"
   },
   {
    "n": 109,
@@ -3182,8 +3183,9 @@
    "vh": 1160,
    "office": "234",
    "at": "2026-12-13T19:31:52.030Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done in office v236. The letter case track sits under the size settings, with no label.",
+   "doneAt": "2026-12-13T20:05:15.000Z"
   },
   {
    "n": 110,
@@ -3210,8 +3212,9 @@
    "vh": 1160,
    "office": "234",
    "at": "2026-12-13T19:32:21.929Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done in office v236. Text and Headings are written above their typeface.",
+   "doneAt": "2026-12-13T20:05:15.000Z"
   },
   {
    "n": 111,
@@ -3238,8 +3241,9 @@
    "vh": 1160,
    "office": "234",
    "at": "2026-12-13T19:33:13.172Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done in office v236. The line choice and Thickness / Gap under it are 16 apart.",
+   "doneAt": "2026-12-13T20:05:15.000Z"
   },
   {
    "n": 112,
@@ -3266,8 +3270,9 @@
    "vh": 1160,
    "office": "234",
    "at": "2026-12-13T19:34:42.105Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done in office v236. A strip now draws one line per step (Speed: 12 steps of 100; long ranges one line every 2, 5 or 10 steps).",
+   "doneAt": "2026-12-13T20:05:15.000Z"
   },
   {
    "n": 113,
@@ -3294,8 +3299,9 @@
    "vh": 1160,
    "office": "234",
    "at": "2026-12-13T19:35:55.349Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done in office v236. Refresh is in the top bar before undo, with the build dot; it left the view bar. On a phone it is also still in the views menu.",
+   "doneAt": "2026-12-13T20:05:15.000Z"
   }
  ]
 }
