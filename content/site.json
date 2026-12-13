@@ -552,7 +552,8 @@
    "prod": {
     "cols": 3,
     "colsM": 1,
-    "ratio": "5/4"
+    "ratio": "5/4",
+    "sizes": "menu"
    }
   },
   "menus": [
@@ -683,46 +684,6 @@
     "shadowSize": 10,
     "shadowA": 15,
     "revM": false
-   },
-   {
-    "id": "cco7ol2c0",
-    "name": "FISH BIRD",
-    "pages": [
-     "co7ol2c0"
-    ],
-    "restPage": "",
-    "edge": "bottom",
-    "edgeM": "bottom",
-    "rest": "hidden",
-    "peek": 200,
-    "peekM": 52,
-    "axis": "y",
-    "covers": "all",
-    "coverPages": [],
-    "color": "#ffffff",
-    "alpha": 0,
-    "blur": 0,
-    "shadow": "none",
-    "grain": 0,
-    "nudge": 0,
-    "dur": "",
-    "box": {
-     "mt": "33.33%",
-     "mr": "33.33%",
-     "mb": "33.33%",
-     "ml": "33.33%"
-    },
-    "pattern": "",
-    "patColor": "#000000",
-    "patSize": 28,
-    "patAlpha": 14,
-    "out": "hide",
-    "lv": "",
-    "arrive": "slide",
-    "main": "co7ol2c0",
-    "hover": "",
-    "card": true,
-    "rim": {}
    },
    {
     "id": "glg17d2m",
@@ -895,7 +856,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -918,7 +879,6 @@
   "56ud3gky",
   "aj2hm4y8",
   "fji5ongj",
-  "co7ol2c0",
   "ipk7ns57",
   "k2b6e868",
   "ap7jj2t4",
@@ -1002,7 +962,9 @@
       "imgBlend": "ink",
       "imgBackdrop": "",
       "cardBg": "",
-      "titleSize": ""
+      "titleSize": "",
+      "titleSizeM": "",
+      "metaSizeM": ""
      },
      "own": {
       "x": 0,
@@ -1036,7 +998,8 @@
    },
    "blog": true,
    "box": {
-    "mb": ""
+    "mb": "",
+    "mr": ""
    },
    "keepLay": {
     "mrM": "0",
@@ -4528,6 +4491,10 @@
       "style": "body",
       "indent": false,
       "align": "left"
+     },
+     "own": {
+      "x": 0,
+      "w": 12
      }
     },
     {
@@ -4644,6 +4611,10 @@
       "sizeM": "",
       "lhM": "",
       "lh": 9
+     },
+     "own": {
+      "x": 0,
+      "w": 12
      }
     }
    ],
@@ -4763,65 +4734,6 @@
    },
    "header": true,
    "titleAt": "bottom"
-  },
-  "co7ol2c0": {
-   "id": "co7ol2c0",
-   "title": "FISH BIRD",
-   "h1": "",
-   "num": "",
-   "slug": "f",
-   "section": "",
-   "desc": "",
-   "layout": "master",
-   "css": "",
-   "els": [
-    {
-     "id": "n8do561s",
-     "type": "indexlink",
-     "d": {
-      "x": 0,
-      "y": 50,
-      "w": 12,
-      "h": 3
-     },
-     "m": null,
-     "props": {
-      "label": "Index;",
-      "crumbs": true,
-      "sep": " / ",
-      "gap": 12,
-      "dim": 60,
-      "line": true,
-      "style": "body"
-     }
-    }
-   ],
-   "kind": "page",
-   "stack": [],
-   "pin": {
-    "place": "top",
-    "fixed": false,
-    "show": "all",
-    "pages": [],
-    "h": "",
-    "hM": "",
-    "gap": "",
-    "gapM": ""
-   },
-   "box": {},
-   "ownLayout": false,
-   "colset": {
-    "cols": 2,
-    "align": "spread",
-    "spans": [
-     6,
-     6
-    ],
-    "colsM": 1,
-    "gutter": 40,
-    "gutterM": 24
-   },
-   "mode": "sheet"
   }
  }
 }

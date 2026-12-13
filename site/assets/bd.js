@@ -182,10 +182,12 @@ var d = "";
 b.papers.forEach(function (pp) {
 var r = pp.getBoundingClientRect();
 /* A PAPER LONGER THAN ITS PANE IS CUT BY THE PANE (overflow), SO THE BLUR IS CUT THERE TOO. BEFORE, THE BLUR FOLLOWED THE WHOLE PAPER AND SMEARED WHAT LAY BELOW A PINNED STRIP (28 Nov) */
-var x0 = r.left;
-var y0 = r.top;
-var x1 = r.right;
-var y1 = r.bottom;
+var rc = getComputedStyle(pp);
+var rcN = function (s) { return parseFloat(rc.getPropertyValue("--bd-rc-" + s)) || 0; };
+var x0 = r.left + rcN("l");
+var y0 = r.top + rcN("t");
+var x1 = r.right - rcN("r");
+var y1 = r.bottom - rcN("b");
 var cut = [0, 0, 0, 0];
 var pn = pp.closest(".bd-ly-pane");
 if (pn) {
@@ -696,7 +698,6 @@ var BD_DATA = {"site":"Samt","menu":false,"groups":[{"label":"","items":[{"title
 {"title":"About","slug":"about"}]}],"pager":false,"nav":{"icon":"text","label":"ص مت","openLabel":"×","corner":"right","headings":false,"accordion":true,"current":"arrow","title":"hide"},"sections":[],"pages":[{"section":"","slug":"menu","num":"","title":"ص مت"},
 {"section":"","slug":"how-to-deseed-a-watermelon","num":"","title":"How To Deseed A Watermelon For Safe Consumption"},
 {"section":"","slug":"","num":"","title":"Journal"},
-{"section":"","slug":"f","num":"","title":"FISH BIRD"},
 {"section":"","slug":"handala-and-the-freeze-point","num":"","title":"Handala And The Freeze Point"},
 {"section":"","slug":"militant-improvisation","num":"","title":"Militant Improvisation"},
 {"section":"","slug":"the-bourgeoi-rtist","num":"","title":"The Bourgeoi’rtist"},
