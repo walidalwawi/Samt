@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#26A69A";
+var OF_BUILD = "#FFA726";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -364,7 +364,7 @@ return a.join(" › ");
 function boot() {
 var key = "";
 try { key = localStorage.getItem(KEY) || ""; } catch (err) {}
-try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); if (u.device) U.device = u.device; if (u.back) U.back = u.back; U.eye = !!u.eye; U.pen = !u.eye; U.wire = u.wire !== false; U.theme = "draw"; U.hid = u.hid || {}; U.solid = 0; /* note 100: no Solid paper button */ U.split = +u.split || 0; } catch (err) {}
+try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); if (u.device) U.device = u.device; if (u.back) U.back = u.back; U.wire = u.wire !== false; U.theme = "draw"; U.hid = u.hid || {}; U.solid = 0; /* note 100: no Solid paper button */ U.split = +u.split || 0; } catch (err) {}
 themeOn();
 if (!key) return gate("");
 $("bd-of-app").innerHTML = '<p class="bd-of-wait">Opening your site…</p>';
@@ -390,7 +390,11 @@ U.pop = true;
 var t0 = w.toast;
 if (typeof t0 === "function") w.toast = function (m) { note(m, !/^Published/.test(String(m))); return t0.apply(this, arguments); };
 if (!U.device) U.device = window.innerWidth < 760 ? "phone" : "desk";
+/* THE OFFICE OPENS ON THE EYE (Walid, 13 Dec: "whatever website it displays should always open on the window eye view first"): every load and every site switch starts in Window, looking, on the page the site opens on; the view it was left on is not brought back */
+U.eye = false;
+U.pen = true;
 draw();
+try { stGo("win-view", true); } catch (err) {}
 setInterval(status, 600);
 return;
 }

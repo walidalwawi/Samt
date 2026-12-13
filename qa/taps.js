@@ -37,9 +37,10 @@ if(!view){await p.waitForTimeout(30);const f0=await fill();if(f0)fail('T1',label
 await p.waitForTimeout(wait||700);const f=await fill();if(f)fail('T1',label+' · at rest: '+f);
 if(!view&&!await p.evaluate(()=>window.__pill===document.getElementById('bd-of-vpill')))fail('T2',label+' rebuilt the view bar');};
 const foot=()=>p.evaluate(()=>{const q=s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return null;const r=e.getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom)];};return {acts:q('#bd-of-acts'),swap:q('#bd-of-swap'),panel:q('.bd-of-tools > .bd-of-panel'),vh:innerHeight};});
-/* T5 first, while no page has been loaded yet */
-await st('flat');await p.waitForTimeout(800);await st('win-edit');await p.waitForTimeout(380);await st('flat');await p.waitForTimeout(1200);
-if(await p.evaluate(()=>!!(document.getElementById('bd-of-prev').bdFor)))fail('T5','Window loaded a page while only passing through');
+/* T5 first. The office opens on the eye (v233), so a page is already drawn: leave for Flat, then count the pages the preview loads while Window is only passed through */
+await st('flat');await p.waitForTimeout(1200);await p.evaluate(()=>{window.__loads=0;document.getElementById('bd-of-prev').addEventListener('load',()=>{window.__loads++;});});
+await st('win-edit');await p.waitForTimeout(380);await st('flat');await p.waitForTimeout(1200);
+if(await p.evaluate(()=>window.__loads>0))fail('T5','Window loaded a page while only passing through');
 for(const v of ['flat','win-edit','explode','flat'])await tap('view '+v,()=>st(v),true,v==='win-edit'?1600:700);
 await tap('timeline',()=>clk('#bd-of-vtl'));
 const out=await p.evaluate(()=>[...document.querySelectorAll('.bd-of-list [data-pg]')].filter(e=>e.getClientRects().length).length);
