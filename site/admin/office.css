@@ -5752,7 +5752,7 @@ color-scheme: dark;
 --of-hover: rgba(237, 237, 239, 0.12);
 --of-page: #232426;
 --of-post: #8A8A8C;
---of-red: #6a67ff;
+--of-red: #2B4BFF;
 --of-look: #B4B4B6;
 --of-danger: #FF4D1C;
 --of-redsoft: color-mix(in srgb, var(--of-red) 16%, var(--of-card));
@@ -6340,7 +6340,7 @@ flex: none;
 width: 5px;
 height: 5px;
 border-radius: 1.5px;
-background: #8f8cff;
+background: #7088FF;
 }
 html body .bd-of-app .bd-of-trr.is-site .bd-of-trd {
 background: #EDEDEF;
@@ -6809,7 +6809,7 @@ left: calc(var(--of-sx1, 20px) - 1px);
 display: none;
 width: 2px;
 height: var(--of-sh, 0px);
-background: #6a67ff;
+background: #2B4BFF;
 pointer-events: none;
 }
 html body .bd-of-app .bd-of-treebox::after {
@@ -8271,4 +8271,215 @@ background: var(--of-k, #121214);
 html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools #bd-of-bar .bd-of-end.bd-of-end {
 margin: 6px 12px 12px;
 padding: 0;
+}
+
+/* ONE SHELL (v234, Walid, 13 Dec: one shell for the Samt office and the Body Dept office). Labels speak in sentence case in the sans face; buttons are filled (no outline, 36 high, corner 8); the foot is one row: a dot and one word · notes, undo, redo · Discard · Publish. The three pickers (swatches, strips, option tracks) are not buttons and are left as they are. These rules carry three ids so they win over every older layer */
+/* LABELS: card names, group names, field labels and captions */
+html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox) :is(.bd-of-f > label, .bd-of-f label, .bd-of-card > h3, .bd-of-sec > h3, .bd-of-grp > h4, .bd-of-foldb, .bd-of-foldb > span:not(.bd-of-ic, .bd-of-fdot, [aria-hidden]), .bd-of-gl, .bd-of-rcap, .bd-of-rlcap, .bd-of-rlsub, .bd-of-mcap, .bd-of-ends, .bd-of-pl, .bd-of-hint, .bd-of-crumbs, .bd-of-crumbs > :not(.bd-of-ic, bd-icon), .bd-of-cap, .bd-of-boxcap, .bd-of-tile b, .bd-of-addh, .bd-of-addn, .bd-of-src, .bd-of-from, .bd-of-note, .bd-of-trc, .bd-of-trw, .bd-of-al, .bd-of-rsub) {
+font-family: Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+font-size: 12px;
+letter-spacing: 0;
+text-transform: none;
+}
+/* BUTTONS: plain · chosen · danger · primary, all filled */
+html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox, #bd-of-addp) :is(.bd-of-chip, .bd-of-trn) {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+box-sizing: border-box;
+height: 36px;
+min-height: 36px;
+padding: 0 16px;
+margin: 0;
+border: 0;
+border-radius: 8px;
+outline: 0;
+background: #292A2C;
+box-shadow: none;
+color: #EDEDEF;
+font: 500 14px / 1 Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+letter-spacing: 0;
+text-transform: none;
+text-decoration: none;
+white-space: nowrap;
+opacity: 1;
+cursor: pointer;
+transition: background-color 200ms var(--of-ease, cubic-bezier(0.2, 0, 0, 1)), color 200ms var(--of-ease, cubic-bezier(0.2, 0, 0, 1)), opacity 200ms var(--of-ease, cubic-bezier(0.2, 0, 0, 1));
+}
+html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox, #bd-of-addp) :is(.bd-of-chip, .bd-of-trn)::before,
+html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox, #bd-of-addp) :is(.bd-of-chip, .bd-of-trn)::after {
+content: none;
+}
+html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox, #bd-of-addp) .bd-of-chip:is(.is-on, .is-main) {
+background: #EDEDEF;
+color: #111214;
+}
+html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox, #bd-of-addp) .bd-of-chip.is-red {
+background: #FF4D1C;
+color: #111214;
+}
+html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox, #bd-of-addp) .bd-of-chip.is-off {
+color: #9F9FA1;
+}
+html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox, #bd-of-addp) :is(.bd-of-chip, .bd-of-trn) .bd-of-ic {
+color: inherit;
+}
+/* hover: only for a real pointer */
+@media (hover: hover) and (pointer: fine) {
+html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox, #bd-of-addp) :is(.bd-of-chip, .bd-of-trn):not(:disabled):hover {
+background: #333436;
+}
+html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox, #bd-of-addp) .bd-of-chip:is(.is-on, .is-main):not(:disabled):hover {
+background: #FFFFFF;
+}
+html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox, #bd-of-addp) .bd-of-chip.is-red:not(:disabled):hover {
+background: #FF6A40;
+}
+}
+/* pressed: darker, lands at once */
+html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox, #bd-of-addp) :is(.bd-of-chip, .bd-of-trn):not(:disabled):active {
+background: #3B3C3F;
+transition-duration: 0ms;
+}
+html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox, #bd-of-addp) .bd-of-chip:is(.is-on, .is-main):not(:disabled):active {
+background: #CFCFD2;
+}
+html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox, #bd-of-addp) .bd-of-chip.is-red:not(:disabled):active {
+background: #D93E14;
+}
+html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox, #bd-of-addp) :is(.bd-of-chip, .bd-of-trn):focus-visible {
+outline: 2px solid #2B4BFF;
+outline-offset: 2px;
+}
+html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox, #bd-of-addp) :is(.bd-of-chip, .bd-of-trn):disabled {
+opacity: 0.35;
+cursor: default;
+}
+/* PLAIN ICON BUTTONS (notes, undo, redo): no ground until a pointer is on them */
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-chip.bd-of-icon {
+flex: none;
+width: 36px;
+min-width: 36px;
+padding: 0;
+background: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-chip.bd-of-icon:not(:disabled):hover {
+background: #292A2C;
+}
+}
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-chip.bd-of-icon:not(:disabled):active {
+background: #333436;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-chip.bd-of-icon.is-on {
+background: #EDEDEF;
+color: #111214;
+}
+/* THE FOOT: one row, 8 apart, on the panel's ground */
+html body #bd-of-app#bd-of-app #bd-of-tools > #bd-of-acts {
+display: flex;
+flex-direction: row;
+flex-wrap: nowrap;
+align-items: center;
+gap: 8px;
+padding: 12px;
+background: #111214;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools > #bd-of-acts > .bd-of-status {
+display: flex;
+flex: 1 1 auto;
+align-items: center;
+gap: 8px;
+min-width: 0;
+margin: 0;
+padding: 0;
+color: #EDEDEF;
+font: 400 12px / 16px Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+letter-spacing: 0;
+text-transform: none;
+white-space: nowrap;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools > #bd-of-acts > .bd-of-status::before {
+content: "";
+display: block;
+flex: none;
+width: 8px;
+height: 8px;
+margin: 0;
+border-radius: 50%;
+background: #9F9FA1;
+box-shadow: none;
+transition: background-color 200ms var(--of-ease, cubic-bezier(0.2, 0, 0, 1));
+}
+html body #bd-of-app#bd-of-app #bd-of-tools > #bd-of-acts > .bd-of-status.is-draft::before {
+background: #FFB300;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools > #bd-of-acts > .bd-of-status.is-warn::before {
+background: #FF4D1C;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools > #bd-of-acts > .bd-of-btns {
+display: flex;
+flex: none;
+flex-wrap: nowrap;
+align-items: center;
+gap: 8px;
+width: auto;
+margin: 0 0 0 auto;
+padding: 0;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools > #bd-of-acts > .bd-of-btns::before,
+html body #bd-of-app#bd-of-app #bd-of-tools > #bd-of-acts > .bd-of-btns::after {
+content: none;
+display: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools > #bd-of-acts > .bd-of-btns > * {
+flex: none;
+order: 0;
+min-width: 0;
+margin: 0;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools > #bd-of-acts > .bd-of-btns > .bd-of-chip:not(.bd-of-icon) {
+width: auto;
+padding: 0 16px;
+}
+/* a longer message (publishing, what held a drag) takes the whole line above the buttons while it shows */
+html body #bd-of-app#bd-of-app #bd-of-tools > #bd-of-acts:has(> .bd-of-status.is-msg) {
+flex-wrap: wrap;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools > #bd-of-acts > .bd-of-status.is-msg {
+flex: 1 1 100%;
+white-space: normal;
+}
+/* a column too narrow for the word beside the buttons keeps the dot (status() measures it: footFit); the word stays for a screen reader and in the dot's title */
+html body #bd-of-app#bd-of-app #bd-of-tools > #bd-of-acts.is-tight > .bd-of-status:not(.is-msg) > .bd-of-stw {
+display: none;
+}
+html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox) .bd-of-trn .bd-of-plus {
+font-size: 14px;
+}
+/* THE DOOR TO THE BODY DEPT OFFICE: a site row with an arrow that says it leaves */
+html body #bd-of-app#bd-of-app .bd-of-trr.is-door {
+display: flex;
+align-items: center;
+}
+html body #bd-of-app#bd-of-app .bd-of-trr.is-door > .bd-of-ic {
+position: static;
+align-self: center;
+flex: none;
+width: 14px;
+height: 14px;
+margin-left: auto;
+color: #9F9FA1;
+}
+/* the three plain icon buttons stand as one group: their 36px squares touch (the glyphs are 36 apart), which gives the status word its room on a phone */
+html body #bd-of-app#bd-of-app #bd-of-tools > #bd-of-acts > .bd-of-btns > .bd-of-icon + .bd-of-icon {
+margin-left: -8px;
+}
+/* the phone tree's sheet name is a group name like every other: sentence case, sans, grey */
+html body #bd-of-app#bd-of-app #bd-of-treebox .bd-of-trk > .bd-of-trr.is-sheet > span {
+font-family: Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+font-size: 12px;
+letter-spacing: 0;
+text-transform: none;
 }

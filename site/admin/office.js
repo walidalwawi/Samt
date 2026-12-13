@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FFA726";
+var OF_BUILD = "#5C6BC0";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -414,12 +414,23 @@ if (U.busy) return U.busy;
 var s = String(E.S.status || "");
 if (/…/.test(s) && /publish|going live|upload|copying/i.test(s)) return s;
 if (E.S.statusWarn && s) return s;
-return draft() ? "Not live yet" : "Live";
+return draft() ? "Unpublished" : "Live";
+}
+/* THE FOOT IS ONE ROW (v234): where the column is too narrow for the word beside the buttons, only the dot shows (the word stays in its title and for a screen reader). Measured when the words change and when the foot changes width, never while something moves */
+var FOOTW = 0, FOOTRO = window.ResizeObserver ? new ResizeObserver(function (en) { var w = Math.round(en[0].contentRect.width); if (w !== FOOTW) { FOOTW = w; footFit(); } }) : null;
+function footFit() {
+var a = $("bd-of-acts"), el = $("bd-of-status"), bt = a && a.querySelector(".bd-of-btns");
+if (!a || !el || !bt) return;
+if (FOOTRO && !a._ofro) { a._ofro = 1; FOOTRO.observe(a); }
+var cs = getComputedStyle(a), room = a.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - bt.offsetWidth - 8;
+a.classList.remove("is-tight");
+var need = el.scrollWidth;
+a.classList.toggle("is-tight", !el.classList.contains("is-msg") && need > room);
 }
 function status() {
 if (!E) return;
 var el = $("bd-of-status");
-if (el) { var t = statusText(); if (el.textContent !== t) el.textContent = t; el.classList.toggle("is-draft", draft()); el.classList.toggle("is-warn", !!E.S.statusWarn); }
+if (el) { var t = statusText(); if (el.textContent !== t) el.innerHTML = '<span class="bd-of-stw">' + esc(t) + "</span>"; el.setAttribute("aria-label", t); el.classList.toggle("is-draft", draft()); el.classList.toggle("is-warn", !!E.S.statusWarn); el.classList.toggle("is-msg", t !== "Live" && t !== "Unpublished"); el.title = t; footFit(); }
 var pb = $("bd-of-pub");
 if (pb) pb.disabled = !draft() || !!U.busy;
 var db = $("bd-of-disc");
@@ -621,8 +632,9 @@ document.addEventListener("pointercancel", vend);
 /* LIVE / UNDO / DISCARD / PUBLISH: THE ROW ON TOP OF THE TOOLS PANEL */
 function actsHTML() {
 /* ASKING TO DISCARD: ONLY THE QUESTION'S TWO ANSWERS SHOW, SO PUBLISH (ALSO RED) NEVER SITS BESIDE IT */
-var st = '<span class="bd-of-status" id="bd-of-status">' + esc(statusText()) + "</span>";
-return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button><button class="bd-of-chip is-quiet" id="bd-of-disc" data-do="discard-yes" data-hold="discard changes"' + (draft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (draft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
+/* ONE SHELL (v234): one row: the dot and one word · notes, undo, redo · Discard · Publish */
+var t = statusText(), st = '<span class="bd-of-status' + (draft() ? " is-draft" : "") + (t !== "Live" && t !== "Unpublished" ? " is-msg" : "") + '" id="bd-of-status" role="status" aria-label="' + esc(t) + '" title="' + esc(t) + '"><span class="bd-of-stw">' + esc(t) + "</span></span>";
+return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button><button class="bd-of-chip is-red" id="bd-of-disc" data-do="discard-yes" data-hold="discard changes"' + (draft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (draft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
 }
 /* A VIEW BUTTON THAT CHANGES WIDTH (its name shown when chosen, an icon font arriving) is measured again */
 var VRO = window.ResizeObserver ? new ResizeObserver(function () { if (VDRAG && VDRAG.moved) return; vforget(); vbarSync(true); }) : null;
@@ -639,7 +651,7 @@ hd.classList.toggle("is-home", !!U.homev);
 hd.classList.toggle("is-homeedit", he);
 if (mp) mp.classList.toggle("is-homeedit", he);
 vbarSync(true);
-if (put($("bd-of-acts"), actsHTML()) && window.bdNtBtn) window.bdNtBtn();
+if (put($("bd-of-acts"), actsHTML())) { if (window.bdNtBtn) window.bdNtBtn(); footFit(); }
 }
 function drawList() { var n = $("bd-of-list"); if (n) { var y = n.scrollTop, x = n.scrollLeft; if (put(n, listHTML())) { n.scrollTop = y; n.scrollLeft = x; } } }
 /* A BLOCK TAPPED ON THE PAGE TAKES THE TOOLS FROM THE SITE (the site is chosen on load) */
@@ -695,13 +707,15 @@ return { ax: g.ax, rect: r, slots: slots, mat: mt };
 }
 function eyeBtn(id) { var off = hidden(id); return '<button class="bd-of-eyeb' + (off ? " is-off" : "") + '" data-do="hide" data-v="' + id + '" aria-label="' + (off ? "Show" : "Hide") + ' on the map" title="' + (off ? "Show" : "Hide") + '">' + MS(off ? "visibility_off" : "visibility") + "</button>"; }
 /* THE CROSS AND DISSOLVE ON A ROW (paper artifact): the cross deletes at once (undo brings it back), Dissolve turns a sheet or a set back into loose cards */
+/* THE DOOR (v234, one shell): the Body Dept office is another app, not a site of this office: its row in the site list leaves for its address (saved first) */
+var BD_DOOR = { name: "Body Dept", domain: "body-dept.com/admin", url: "https://body-dept.com/admin" };
 function TRX(v, nm) { return '<button class="bd-of-trx" data-do="row-del" data-v="' + v + '" data-hold="delete ' + esc(nm) + '" aria-label="Hold to delete ' + esc(nm) + '" title="Hold to delete">' + MS("close") + "</button>"; }
 function TRW(v) { return '<button class="bd-of-trw" data-do="row-dis" data-v="' + v + '" data-hold="dissolve">Dissolve</button>'; }
 function listHTML() {
 /* ONE ROW EACH: the site; a sheet (its grip moves it in the order) with its pages under it on a tree line, in the order they lie; a blog's Posts hang from the blog page; a library says how many books it holds; a card is a row of its own. The eye hides one on the map */
-var cur = curSite(), others = (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; }), h = '<div class="bd-of-trr is-site' + (U.pop ? " is-on" : "") + '" data-do="switch" role="button" tabindex="0" aria-pressed="' + !!U.pop + '" title="' + esc(cur.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(cur.name) + "</span>" + (others.length ? '<button class="bd-of-eyeb bd-of-sitearr' + (U.sites ? " is-open" : "") + '" data-do="sites" aria-expanded="' + !!U.sites + '" aria-label="Other sites" title="Other sites"><bd-icon class="bd-of-ic is-bd" name="chevron-down" aria-hidden="true"></bd-icon></button>' : "") + "</div>";
+var cur = curSite(), others = (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; }).concat(BD_DOOR ? [BD_DOOR] : []), h = '<div class="bd-of-trr is-site' + (U.pop ? " is-on" : "") + '" data-do="switch" role="button" tabindex="0" aria-pressed="' + !!U.pop + '" title="' + esc(cur.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(cur.name) + "</span>" + (others.length ? '<button class="bd-of-eyeb bd-of-sitearr' + (U.sites ? " is-open" : "") + '" data-do="sites" aria-expanded="' + !!U.sites + '" aria-label="Other sites" title="Other sites"><bd-icon class="bd-of-ic is-bd" name="chevron-down" aria-hidden="true"></bd-icon></button>' : "") + "</div>";
 /* THE SITE SWITCH LIVES IN THE SITE TAB (Walid, 11 Dec): the arrow at its end lists the other sites under it; a tap on one opens it. Nothing at the foot */
-if (U.sites) h += others.map(function (x) { return '<button class="bd-of-trr is-site is-other" data-do="site-go" data-v="' + esc(x.repo) + '" title="' + esc(x.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(x.name) + "</span></button>"; }).join("");
+if (U.sites) h += others.map(function (x) { return x.url ? '<button class="bd-of-trr is-site is-other is-door" data-do="door" data-v="' + esc(x.url) + '" title="' + esc(x.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(x.name) + '</span><bd-icon class="bd-of-ic is-bd" name="arrow-up-right" aria-hidden="true"></bd-icon></button>' : '<button class="bd-of-trr is-site is-other" data-do="site-go" data-v="' + esc(x.repo) + '" title="' + esc(x.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(x.name) + "</span></button>"; }).join("");
 /* THE POSTS OPEN IN THE TREE (Walid's note 98, 10 Dec: "if I tap posts show all posts in the tree under Commentary, same all blogs"): while a blog's posts are open, or one of its posts is chosen, every post is a row under the blog's row; a tap chooses it */
 var postRows = function (bid, oc) { var cq = page(U.p); if (!(U.tab === "posts" && U.blog === bid) && !(cq && cq.parent === bid)) return ""; var L = posts(bid); return L.map(function (q, i) { return '<button class="bd-of-trr is-posts is-post' + (oc ? " is-ofcard" : "") + (U.p === q.id && U.tab !== "posts" && !U.pop ? " is-on" : "") + '" data-do="page" data-v="' + q.id + '"><i class="bd-of-trd"></i><span>' + esc(q.h1 || q.title || "Untitled") + "</span></button>"; }).join("") + '<button class="bd-of-trr is-posts is-post is-addpost is-last' + (oc ? " is-ofcard" : "") + '" data-do="add-post" data-v="' + bid + '"><i class="bd-of-trd"></i><span>+ Post</span></button>'; };
 /* POSTS, BOOKS AND PRODUCTS ARE ADDED THE SAME WAY (Walid, 12 Dec, v220): the tag in the row opens the items as rows under it, the last row adds one, a tap on a row opens that item's tools */
@@ -2264,7 +2278,7 @@ var js = siteJS();
 doc = E.exportLayered(p, p.title + " — " + site().name);
 var body = E.layerDoc(p, "view");
 var back = "<script>try{var k=parent.__bdOfKeep;if(k){document.querySelectorAll(\".bd-ly-content, .bd-ly-pane\").forEach(function(x,i){if(k[i])x.scrollTop=k[i];});}}catch(e){}<\/script>";
-doc = doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + "\nhtml::after{display:none}\nhtml.bd-of-still *,html.bd-of-still *::before,html.bd-of-still *::after{transition:none !important;animation:none !important}\n.bd-of-can{cursor:pointer}\nhtml.bd-of-still .bd-flow{background-image:repeating-linear-gradient(to right,rgba(107,92,255,.45) 0,rgba(107,92,255,.45) 1px,rgba(107,92,255,.07) 1px,rgba(107,92,255,.07) calc(var(--bd-colw) - 1px),rgba(107,92,255,.45) calc(var(--bd-colw) - 1px),rgba(107,92,255,.45) var(--bd-colw),transparent var(--bd-colw),transparent calc(var(--bd-colw) + var(--bd-gap)))}\nhtml.bd-of-wire .bd-flow > .bd-el,html.bd-of-wire .bd-head{outline:1px solid rgba(107,92,255,.9);outline-offset:-1px;background:rgba(107,92,255,.1) !important;border-color:transparent !important;box-shadow:none !important;color:transparent !important;text-shadow:none !important;min-height:18px}\nhtml.bd-of-wire .bd-flow > .bd-el > *,html.bd-of-wire .bd-head > *{visibility:hidden !important}\nhtml.bd-of-wire .bd-head::before{content:\"Title\" !important}\nhtml.bd-of-wire .bd-flow > .bd-el::before,html.bd-of-wire .bd-head::before{content:attr(data-ofn);position:absolute;visibility:visible;margin:calc(5px * var(--of-ws,1)) 0 0 calc(22px * var(--of-ws,1));padding:0;font:500 calc(10px * var(--of-ws,1))/1 -apple-system,BlinkMacSystemFont,\"Helvetica Neue\",Arial,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap;color:rgb(107,92,255);background:none;border:0;width:auto;height:auto;pointer-events:none}\n[contenteditable]{cursor:text;-webkit-user-select:text;user-select:text;outline:none}\n</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n" + back + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
+doc = doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + "\nhtml::after{display:none}\nhtml.bd-of-still *,html.bd-of-still *::before,html.bd-of-still *::after{transition:none !important;animation:none !important}\n.bd-of-can{cursor:pointer}\nhtml.bd-of-still .bd-flow{background-image:repeating-linear-gradient(to right,rgba(43,75,255,.45) 0,rgba(43,75,255,.45) 1px,rgba(43,75,255,.07) 1px,rgba(43,75,255,.07) calc(var(--bd-colw) - 1px),rgba(43,75,255,.45) calc(var(--bd-colw) - 1px),rgba(43,75,255,.45) var(--bd-colw),transparent var(--bd-colw),transparent calc(var(--bd-colw) + var(--bd-gap)))}\nhtml.bd-of-wire .bd-flow > .bd-el,html.bd-of-wire .bd-head{outline:1px solid rgba(43,75,255,.9);outline-offset:-1px;background:rgba(43,75,255,.1) !important;border-color:transparent !important;box-shadow:none !important;color:transparent !important;text-shadow:none !important;min-height:18px}\nhtml.bd-of-wire .bd-flow > .bd-el > *,html.bd-of-wire .bd-head > *{visibility:hidden !important}\nhtml.bd-of-wire .bd-head::before{content:\"Title\" !important}\nhtml.bd-of-wire .bd-flow > .bd-el::before,html.bd-of-wire .bd-head::before{content:attr(data-ofn);position:absolute;visibility:visible;margin:calc(5px * var(--of-ws,1)) 0 0 calc(22px * var(--of-ws,1));padding:0;font:500 calc(10px * var(--of-ws,1))/1 -apple-system,BlinkMacSystemFont,\"Helvetica Neue\",Arial,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap;color:rgb(43,75,255);background:none;border:0;width:auto;height:auto;pointer-events:none}\n[contenteditable]{cursor:text;-webkit-user-select:text;user-select:text;outline:none}\n</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n" + back + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
 return doc;
 }
 /* A CHANGE MADE IN WINDOW PATCHES THE PAGE THAT IS UP (Walid, 3 Dec: "this is unusable"): the page used to be loaded again from nothing after every change (every picture, the fonts, the site's script). Now the new drawing is compared with the last one; when only its styles, attributes or words differ, just those are written into the page that is already there. Anything else (a block added, moved or removed, an undo, another page or device) still loads the page again */
@@ -2959,6 +2973,7 @@ U.el = ""; U.tab = ""; U.pop = false; U.set = ""; pick(id); say(""); draw(); },
 "blk-back": function () { U.el = ""; U.item = -1; U.confirm = ""; U.linking = false; drawBar(); mark(); },
 wel: function (v) { var a = v.split("|"); if (a[0] !== U.p || skOn()) pick(a[0]); U.pop = false; U.tab = ""; U.el = a[1]; U.item = -1; U.confirm = ""; U.linking = false; draw(); },
 "sites": function () { U.sites = !U.sites; drawList(); },
+door: function (v) { try { E.saveNow && E.saveNow(); } catch (err) {} location.href = v; },
 "site-go": function (v) { if (E.REPO && E.REPO.repo === v) { U.pop = false; return draw(); } try { E.saveNow && E.saveNow(); localStorage.setItem(SITE, v); } catch (err) {} location.reload(); },
 homev: function () { U.homev = !U.homev; U.homeEdit = false; U.confirm = ""; keepUI(); heads(); if (mode() === "window") { var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; drawMap(); } else animTo(300); },
 st: function (v) { var cur = stNow(); if (v === cur && v === "cover-edit") v = "cover-view"; else if (v === cur && v === "win-view") v = winSt(); stGo(v); heads(); /* v193: Explode no longer opens the site's tools (it has no tools); Window with the site chosen does */ },
