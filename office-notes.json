@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 113,
+ "next": 114,
  "items": [
   {
    "n": 1,
@@ -3262,6 +3262,34 @@
    "vh": 1160,
    "office": "234",
    "at": "2026-12-13T19:34:42.105Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 113,
+   "text": "Refresh should be here not in view bar",
+   "site": "walidalwawi",
+   "view": "window",
+   "device": "desktop",
+   "path": "Cover › [Menu]",
+   "area": "top of tools",
+   "el": {
+    "tag": "SPAN",
+    "text": "sticky_note_2 9 Discard Publish",
+    "do": "",
+    "v": "",
+    "cls": "bd-of-btns",
+    "field": ""
+   },
+   "anchor": "#bd-of-acts",
+   "px": 44.8,
+   "py": 66.1,
+   "where": "walidalwawi · window · desktop · Cover › [Menu] · top of tools · sticky_note_2 9 Discard Publish",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "234",
+   "at": "2026-12-13T19:35:55.349Z",
    "status": "open",
    "reply": ""
   }
