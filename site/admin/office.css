@@ -10070,61 +10070,13 @@ color: var(--of-mute);
 background: rgba(237, 237, 239, 0.08);
 }
 }
-
-/* ONE SWITCH FOR OFF AND ON (v241): a field whose only choice is Off or On is its label and a switch on one line */
-html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools .bd-of-f:has(> .bd-of-sw) {
+/* AN OFF | ON IS ONE NAMED TOGGLE BUTTON (v243): the chip of "Each card shows", full width, its name inside; the master's value outlined lime */
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools .bd-of-f.is-swf > .bd-of-chips {
 display: flex;
-flex-direction: row;
-align-items: center;
-justify-content: space-between;
-gap: 16px;
 }
-html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools .bd-of-f:has(> .bd-of-sw) > label {
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools .bd-of-f.is-swf > .bd-of-chips > .bd-of-chip.is-sw {
 flex: 1;
-min-width: 0;
-margin: 0;
 }
-html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools button.bd-of-sw.bd-of-sw {
-position: relative;
-flex: none;
-width: 44px;
-min-width: 44px;
-height: 26px;
-min-height: 0;
-margin: 0;
-padding: 0;
-border: 0;
-border-radius: 13px;
-background: #3A3B3E;
-box-shadow: none;
-cursor: pointer;
--webkit-tap-highlight-color: transparent;
-transition: background 0.2s var(--of-ease), box-shadow 0.2s var(--of-ease);
-}
-html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools button.bd-of-sw.bd-of-sw > i {
-position: absolute;
-top: 3px;
-left: 3px;
-width: 20px;
-height: 20px;
-border-radius: 50%;
-background: #9F9FA1;
-transition: transform 0.2s var(--of-ease), background 0.2s var(--of-ease);
-}
-html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools button.bd-of-sw.bd-of-sw.is-on {
-background: #EDEDEF;
-}
-html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools button.bd-of-sw.bd-of-sw.is-on > i {
-transform: translateX(18px);
-background: #111214;
-}
-html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools button.bd-of-sw.bd-of-sw.is-m {
-box-shadow: 0 0 0 2px var(--of-mst);
-}
-html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools button.bd-of-sw.bd-of-sw:focus-visible {
-outline: 1px solid #2B4BFF;
-outline-offset: 3px;
-}
-.bd-of-app .bd-of-tpair > .bd-of-sw {
-align-self: center;
+html body .bd-of-app #bd-of-tools.bd-of-tools.bd-of-tools.bd-of-tools .bd-of-chip.is-sw.is-m {
+box-shadow: inset 0 0 0 1px var(--of-mst);
 }
