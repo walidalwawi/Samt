@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#546E7A";
+var OF_BUILD = "#7CB342";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -2245,6 +2245,30 @@ return true;
 for (i = 0; i < A.length; i++) if (!patchOps(A[i], B[i], path.concat(i), ops)) return false;
 return true;
 }
+/* THE SAME BLOCKS IN ANOTHER ORDER (v227): a block moved on its page is the same node put elsewhere, so the page is not loaded again. Every flow whose run of blocks changed is laid again from the nodes that are already there, in the last drawing and in the live page alike; after that the usual comparison finds only styles and attributes */
+function patchOrder(old, nd, fd) {
+var A = old.body.querySelectorAll(".bd-flow"), B = nd.body.querySelectorAll(".bd-flow"), Lv = fd.body.querySelectorAll(".bd-flow"), i, bad = false;
+var ids = function (fl) { return Array.prototype.map.call(fl.childNodes, function (c) { return c.nodeType === 1 ? elIdOf(c) || "?" : ""; }).filter(function (x) { return x; }); };
+/* NOTHING MOVED: the usual comparison takes it from here */
+if (A.length !== B.length) return true;
+var sameRun = true;
+for (i = 0; i < B.length; i++) if (ids(A[i]).join() !== ids(B[i]).join()) sameRun = false;
+if (sameRun) return true;
+if (Lv.length !== B.length) return false;
+var maps = [old, fd].map(function (doc, w) { var m = {}; Array.prototype.forEach.call(w ? Lv : A, function (fl) { Array.prototype.forEach.call(fl.children, function (c) { var id = elIdOf(c); if (!id || m[id]) bad = true; else m[id] = c; }); }); return m; });
+var plan = [];
+for (i = 0; i < B.length; i++) {
+var want = ids(B[i]);
+if (want.indexOf("?") > -1 || want.some(function (id) { return !maps[0][id] || !maps[1][id]; })) return false;
+if (want.join() !== ids(A[i]).join() || want.join() !== ids(Lv[i]).join()) plan.push(i);
+}
+if (bad) return false;
+[[A, maps[0], old], [Lv, maps[1], fd]].forEach(function (x) {
+plan.forEach(function (j) { var fl = x[0][j]; while (fl.firstChild) fl.removeChild(fl.firstChild); });
+plan.forEach(function (j) { Array.prototype.forEach.call(B[j].childNodes, function (c) { var id = c.nodeType === 1 ? elIdOf(c) : ""; x[0][j].appendChild(id ? x[1][id] : x[2].createTextNode(c.nodeType === 3 ? c.data : "")); }); });
+});
+return true;
+}
 /* THE SAME NODE IN THE LIVE PAGE: the path is walked through the drawing's own children; the page's script may have added nodes of its own at the end, never in between (checked by tag) */
 function patchNode(root, ref, path) {
 var n = root, r = ref;
@@ -2257,13 +2281,16 @@ return n;
 }
 function patch(fr, p) {
 var L = PATCHED, fd = null;
-if (!L || L.fr !== fr || L.pid !== p.id || L.dev !== U.device || L.p !== p || L.els.length !== p.els.length || L.els.some(function (e, i) { return e !== p.els[i]; })) return why("another page, device, or new blocks");
+if (!L || L.fr !== fr || L.pid !== p.id || L.dev !== U.device || L.p !== p || L.els.length !== p.els.length || L.els.some(function (e) { return p.els.indexOf(e) < 0; })) return why("another page, device, or new blocks");
+
 try { fd = fr.contentDocument; } catch (err) {}
 if (!fd || !fd.getElementById("bd-ly") || fr.parentNode.querySelector("iframe.is-next")) return why("a page is loading");
 var nd;
 try { nd = new DOMParser().parseFromString(winDoc(p), "text/html"); } catch (err) { return why("the page could not be drawn"); }
 var os = L.dom.head.querySelectorAll("style"), ns = nd.head.querySelectorAll("style"), ls = fd.head.querySelectorAll("style"), ops = [], i;
 if (os.length !== ns.length || ls.length < ns.length) return why("its styles are not as they were");
+if (!patchOrder(L.dom, nd, fd)) return why("its blocks could not be put in their new order");
+L.els = p.els.slice();
 if (!patchOps(L.dom.body, nd.body, [], ops)) return why("its structure changed");
 var todo = [];
 for (i = 0; i < ops.length; i++) { var n = patchNode(fd.body, L.dom.body, ops[i].path); if (!n) return why("the page is not as it was drawn"); todo.push([n, ops[i], ops[i].add ? n.childNodes[ops[i].at] || null : null]); }
@@ -2398,7 +2425,7 @@ if (h !== t.bdH) { t.innerHTML = h; t.bdH = h; }
 setInterval(function () { if (!ANIMATING) tagsDraw(); }, 250);
 /* WINDOW, EDITING (Walid, 3 Dec): THE CHOSEN SHEET OR PAGE KEEPS ITS RED BARS ON THE REAL PAGE, MEASURED FROM IT; A PAGE SMALLER THAN THE WINDOW KEEPS ITS MOVE GRIP */
 /* THE REAL PAGE FOLLOWS A DRAG: only the site's CSS changes while an edge is pulled, so it alone is made again (E.exportCSS) and written into the page's own <style>, once a frame. PATCHED.dom gets the same text, so the patch at the end finds the page as it was drawn */
-var LIVEQ = 0, LIVEWHY = "";
+var LIVEQ = 0, LIVEWHY = "", LIVECOLS = null;
 window.bdOfLive = function () { return LIVEWHY; };
 function liveWin() {
 if (LIVEQ) return;
@@ -2416,6 +2443,10 @@ for (i = 0; i < os.length; i++) if (os[i].textContent.indexOf(WINCSS) > -1) { cs
 if (cssAt < 0 || !ls[cssAt]) { LIVEWHY = "its style was not found"; return; }
 var css = esc2(E.exportCSS());
 if (css === WINCSS) { LIVEWHY = "same"; return; }
+/* A PAPER THAT GAINS OR LOSES A COLUMN LAYS ITS BLOCKS AGAIN (v226): they travel to their new columns (v227), they do not jump */
+var csig = (css.match(/--bd-cols:\s*\d+/g) || []).join(), flp = null;
+if (LIVECOLS != null && csig !== LIVECOLS && !still()) { flp = []; flowEls(fd, function (fl) { Array.prototype.forEach.call(fl.children, function (k) { if (elIdOf(k)) flp.push({ n: k, a: k.getBoundingClientRect(), size: true }); }); }); }
+LIVECOLS = csig;
 var txt = os[cssAt].textContent, at = txt.indexOf(WINCSS);
 txt = txt.slice(0, at) + css + txt.slice(at + WINCSS.length);
 WINCSS = css;
@@ -2423,12 +2454,14 @@ L.cssAt = cssAt;
 LIVEWHY = "drawn";
 os[L.cssAt].textContent = txt;
 ls[L.cssAt].textContent = txt;
+if (flp && flp.length) flipPlay(flp, 200);
 try { fr.contentWindow.dispatchEvent(new fr.contentWindow.Event("resize")); } catch (err) {}
 });
 }
 function winHandles() {
 var hd = $("bd-of-whand");
 if (!hd) return;
+if ((DRAG && DRAG.lift) || (FLIPT && FLIPT.lift)) return;
 var fr = $("bd-of-prev"), fd = null, out = "";
 if (mode() !== "window" || !U.pen || U.homev || !fr || U.placing) { if (hd.bdH) { hd.innerHTML = ""; hd.bdH = ""; } WR = null; return; }
 var s = fr.getBoundingClientRect().width / (fr.offsetWidth || 1);
@@ -3625,15 +3658,15 @@ if (d.win) winHandles(); else drawMap();
 }
 /* WHERE A BLOCK DRAGGED IN WINDOW WOULD GO: the block under the finger (before / after it), else its column, else its page */
 /* WHERE A DRAGGED BLOCK LANDS ON THE GRID (v210, Walid: "drag content between grid columns and rows"): the finger's column is the block's column (tg.x); let go over the middle of another block, in columns that block leaves free, it shares that block's row (tg.row "l" / "r"), made narrower when it would not fit; over its top or bottom quarter it takes a row of its own above or below */
-function gridDrop(tg, node, x, y, id, fd, dxf) {
+function gridDrop(tg, node, x, y, id, fd, dxf, cf) {
 var a = elAny(id), ra = elAny(tg.ref), fl = node.parentNode;
 if (!a || !ra || !fl || !/(^|\s)bd-flow(\s|$)/.test(fl.className || "")) return tg;
-var ph = phone(), n = flowCols(fl, fd, ra.e), fb = fl.getBoundingClientRect(), gap = parseFloat(fd.defaultView.getComputedStyle(fl).getPropertyValue("--bd-gap")) || 0, step = (fb.width + gap) / n;
+var ph = phone(), n = cf ? cf.cols || gridCols(ra.e) : flowCols(fl, fd, ra.e), fb = cf ? cf.fb : fl.getBoundingClientRect(), gap = cf ? cf.gap : parseFloat(fd.defaultView.getComputedStyle(fl).getPropertyValue("--bd-gap")) || 0, step = (fb.width + gap) / n;
 var me = E.effPlace(a.e, ph), it = E.effPlace(ra.e, ph), col = Math.max(0, Math.min(n - 1, Math.floor((x - fb.left) / step)));
 tg.flow = fb; tg.step = step; tg.gap = gap; tg.n = n;
 tg.w = me.w;
-tg.x = Math.max(0, Math.min(n - me.w, dxf != null ? me.x + Math.round(dxf / step) : col - Math.floor((me.w - 1) / 2)));
-var r = tg.rect, mid = y > r.top + r.height * 0.25 && y < r.bottom - r.height * 0.25;
+tg.x = Math.max(0, Math.min(n - me.w, cf && cf.vx != null ? Math.round(cf.vx / step) : dxf != null ? me.x + Math.round(dxf / step) : col - Math.floor((me.w - 1) / 2)));
+var r = tg.rect, mid = !tg.noRow && y > r.top + r.height * 0.25 && y < r.bottom - r.height * 0.25;
 if (!mid || (ra.e.own && ra.e.own.pos === "fix")) return tg;
 var freeL = it.x, freeR = n - (it.x + it.w);
 if (col >= it.x + it.w && freeR > 0) { tg.row = "r"; tg.w = Math.min(me.w, freeR); tg.x = Math.max(it.x + it.w, Math.min(n - tg.w, col)); }
@@ -3641,17 +3674,17 @@ else if (col < it.x && freeL > 0) { tg.row = "l"; tg.w = Math.min(me.w, freeL); 
 return tg;
 }
 /* LET GO OVER ITSELF: THE BLOCK KEEPS ITS ROW AND MOVES TO THE FINGER'S COLUMN */
-function gridSelf(node, x, id, fd, dxf) {
+function gridSelf(node, x, id, fd, dxf, cf) {
 var a = elAny(id), fl = node.parentNode;
 if (!a || !fl || !/(^|\s)bd-flow(\s|$)/.test(fl.className || "")) return null;
-var n = flowCols(fl, fd, a.e), fb = fl.getBoundingClientRect(), gap = parseFloat(fd.defaultView.getComputedStyle(fl).getPropertyValue("--bd-gap")) || 0, step = (fb.width + gap) / n, me = E.effPlace(a.e, phone());
+var n = cf ? cf.cols || gridCols(a.e) : flowCols(fl, fd, a.e), fb = cf ? cf.fb : fl.getBoundingClientRect(), gap = cf ? cf.gap : parseFloat(fd.defaultView.getComputedStyle(fl).getPropertyValue("--bd-gap")) || 0, step = (fb.width + gap) / n, me = E.effPlace(a.e, phone());
 var col = Math.max(0, Math.min(n - 1, Math.floor((x - fb.left) / step)));
 /* SIDEWAYS IS BY AS MANY COLUMNS AS THE FINGER WENT (v211, Walid: "why can't I move the component horizontally between columns"): the block steps a column for every column of travel, from where it stood; it was set under the finger's column, so a short pull did nothing */
 /* A CART OR CLOSE BUTTON IS A WORD, YET IT WAS MADE AS WIDE AS THE PAGE, SO IT HAD NO COLUMN TO GO TO (Walid, 11 Dec: "close button and cart button are the only two that don't move horizontally"): pulled sideways it takes the columns its word needs, under the finger */
 var sw = 0;
 if (me.w >= n && (a.e.type === "cartbtn" || a.e.type === "closebtn") && dxf != null && Math.abs(dxf) > step / 2) { sw = Math.min(n - 1, 2); me = { x: Math.max(0, Math.min(n - sw, col - Math.floor((sw - 1) / 2))), w: sw }; dxf = 0; }
 var sx = dxf != null ? me.x + Math.round(dxf / step) : col - Math.floor((me.w - 1) / 2);
-return { p: a.p.id, self: true, row: "s", rect: node.getBoundingClientRect(), flow: fb, step: step, gap: gap, n: n, w: me.w, setW: sw || 0, x: Math.max(0, Math.min(n - me.w, sx)) };
+return { p: a.p.id, self: true, row: "s", rect: cf ? cf.me : node.getBoundingClientRect(), flow: fb, step: step, gap: gap, n: n, w: me.w, setW: sw || 0, x: Math.max(0, Math.min(n - me.w, sx)) };
 }
 function frameTarget(ev, id, d) {
 var fr = $("bd-of-prev"), fd = null;
@@ -3692,7 +3725,7 @@ document.addEventListener("pointerdown", function (ev) {
 if (!E) return;
 var hEl = ev.target.closest("[data-h]"), dEl = ev.target.closest("[data-drag]");
 var bk = hEl && /^(bw|bh|bmove):/.exec(hEl.getAttribute("data-h"));
-if (bk) { var bd = blkStart(ev, bk[1], hEl.getAttribute("data-h").split(":")[1], !!hEl.closest("#bd-of-whand")); if (bd) { DRAG = bd; ev.preventDefault(); } return; }
+if (bk) { var bd = blkStart(ev, bk[1], hEl.getAttribute("data-h").split(":")[1], !!hEl.closest("#bd-of-whand")); if (bd) { DRAG = bd; try { hEl.setPointerCapture(ev.pointerId); } catch (err) {} ev.preventDefault(); } return; }
 var wEl = ev.target.closest(".bd-of-wb");
 if (wEl && !hEl) { DRAG = { type: "el", id: wEl.getAttribute("data-wel"), from: wEl.getAttribute("data-wp"), x: ev.clientX, y: ev.clientY, moved: false }; return; }
 if (hEl && hEl.getAttribute("data-h") === "lmove:m" && loosePage()) {
@@ -3727,7 +3760,177 @@ if (!el) return {};
 return { pg: el.closest(".bd-of-list [data-pg]"), row: el.closest(".bd-of-list [data-sheet]"), under: el.closest("[data-under]") };
 }
 /* A PAGE DROPPED ON A PAGE ROW OF A SHEET joins that sheet: above the row = before that page, below = after it, along the way the sheet's pages lie (Rotate turns that way) */
+/* A MOUSE OR TRACKPAD KEEPS ITS DRAG OVER THE PAGE (v227, Walid, 13 Dec: "very clean when using my finger but not a trackpad or mouse"): a finger stays with what it touched, a mouse pointer is handed to whatever lies under it, and over the preview that is the page's own document, so the office stopped hearing the drag there. While anything is dragged the preview takes no pointer (html.is-ofdrag) */
+var LANDING = null;
+document.addEventListener("pointerdown", function () { if (LANDING) LANDING.end(); }, true);
+function dragShield(on) { document.documentElement.classList.toggle("is-ofdrag", !!on); }
+document.addEventListener("pointerdown", function () { if (DRAG) dragShield(true); });
+document.addEventListener("pointerup", function () { dragShield(false); }, true);
+document.addEventListener("pointercancel", function () { dragShield(false); }, true);
 function rowSide(ev, k, n) { var r = n.getBoundingClientRect(), first = ev.clientY < r.top + r.height / 2, x = (k.pages || []).length < 2 || E.sheetAx(k, phone()) === "x"; return x ? (first ? "l" : "r") : (first ? "t" : "b"); }
+/* THE BLOCK ITSELF FOLLOWS THE FINGER (v227, Walid, 13 Dec, with a recording of a board whose cards lift, part and settle: "why can't our drag and drop be this smooth" · "always smooth all ways like an app"). In Window a block pulled by its move grip is lifted: it moves with the finger by transform alone, the rows part where it would land, and at the release everything travels to its new place (flipPlay); the page is not loaded again (patch puts the blocks in their new order). The page is measured ONCE, when the block is lifted: every flow, every block in it. After that only transforms are written (DESIGN.md §6, §7) */
+var EASE = "cubic-bezier(0.2, 0, 0, 1)", FLIPT = null;
+/* AN INLINE STYLE PUT ON A NODE OF THE PAGE FOR A MOTION, AND TAKEN OFF AGAIN AS IT WAS (important: the pen's page stops every transition with !important) */
+function sty(n, k, v) { n.bdSt = n.bdSt || {}; if (!(k in n.bdSt)) n.bdSt[k] = [n.style.getPropertyValue(k), n.style.getPropertyPriority(k)]; n.style.setProperty(k, v, "important"); }
+function unsty(n) { var o = n.bdSt; if (!o) return; n.bdSt = null; Object.keys(o).forEach(function (k) { if (o[k][0]) n.style.setProperty(k, o[k][0], o[k][1]); else n.style.removeProperty(k); }); if (!n.getAttribute("style")) n.removeAttribute("style"); }
+/* EVERYTHING IN THE LIST TRAVELS FROM WHERE IT WAS SEEN (x.a) TO WHERE IT NOW LIES: read all, write all, one transition */
+function flipPlay(list, ms, done) {
+if (FLIPT) FLIPT.end();
+list = list.filter(function (x) { return x.n && x.n.isConnected; });
+if (!list.length) { if (done) done(); return; }
+list.forEach(function (x) { sty(x.n, "transition", "none"); sty(x.n, "transform", "none"); });
+list.forEach(function (x) { x.z = x.n.getBoundingClientRect(); });
+var any = false;
+list.forEach(function (x) {
+var dx = x.a.left - x.z.left, dy = x.a.top - x.z.top, sx = x.size && x.z.width > 1 ? x.a.width / x.z.width : 1, sy = x.size && x.z.height > 1 ? x.a.height / x.z.height : 1;
+x.mv = Math.abs(dx) + Math.abs(dy) > 0.5 || Math.abs(sx - 1) + Math.abs(sy - 1) > 0.004;
+if (x.mv) { any = true; sty(x.n, "transform-origin", "0 0"); sty(x.n, "transform", "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px)" + (sx !== 1 || sy !== 1 ? " scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")" : "")); }
+});
+if ((!any && !list.some(function (x) { return x.then; })) || still()) { list.forEach(function (x) { unsty(x.n); }); if (done) done(); return; }
+void list[0].n.ownerDocument.body.offsetWidth;
+list.forEach(function (x) { if (x.mv || x.then) { sty(x.n, "will-change", "transform"); sty(x.n, "transition", "transform " + ms + "ms " + EASE + ", box-shadow " + ms + "ms " + EASE + ", opacity " + ms + "ms " + EASE); sty(x.n, "transform", "none"); if (x.then) x.then(); } });
+var T0 = { t: 0, end: function () { clearTimeout(T0.t); if (FLIPT === T0) FLIPT = null; list.forEach(function (x) { unsty(x.n); }); if (done) done(); } };
+T0.t = setTimeout(T0.end, ms + 40);
+FLIPT = T0;
+}
+function flowEls(fd, each) {
+var win = fd.defaultView, vw = win.innerWidth, vh = win.innerHeight;
+Array.prototype.forEach.call(fd.querySelectorAll(".bd-flow"), function (fl) {
+var fb = fl.getBoundingClientRect();
+if (fb.width < 2 || fb.right < 0 || fb.left > vw || fb.bottom < 0 || fb.top > vh) return;
+each(fl, fb);
+});
+}
+function elIdOf(k) { var m = /(?:^|\s)bd-e-(\w+)/.exec(typeof k.className === "string" ? k.className : ""); return m ? m[1] : ""; }
+function liftStart(d) {
+if (FLIPT) FLIPT.end();
+var fr = $("bd-of-prev"), fd = d.node.ownerDocument, win = fd.defaultView, b = fr.getBoundingClientRect();
+var L = { fd: fd, b: b, s: b.width / (fr.offsetWidth || 1), flows: [], me: d.node.getBoundingClientRect(), src: null, shared: false, row: 0, slot: 0, space: 0, clip: null };
+var pos0 = win.getComputedStyle(d.node).position, cl = d.node.closest(".bd-ly-pane, .bd-ly-art, .bd-ly-content");
+L.clip = cl ? cl.getBoundingClientRect() : null;
+/* THE PAGE SCROLLS UNDER A BLOCK HELD NEAR ITS TOP OR BOTTOM EDGE; what was measured is read through the scroll since */
+for (var sn = d.node.parentNode; sn && sn.nodeType === 1; sn = sn.parentNode) { if (sn.scrollHeight > sn.clientHeight + 1 && /auto|scroll/.test(win.getComputedStyle(sn).overflowY)) { L.sc = sn; L.sc0 = sn.scrollTop; break; } }
+flowEls(fd, function (fl, fb) {
+var cs = win.getComputedStyle(fl), F = { n: fl, fb: fb, sc: !!(L.sc && L.sc.contains(fl)), gap: parseFloat(cs.getPropertyValue("--bd-gap")) || 0, cols: parseInt(cs.getPropertyValue("--bd-cols"), 10) || 0, kids: [], rows: [], space: -1 };
+Array.prototype.forEach.call(fl.children, function (k) {
+var id = elIdOf(k);
+if (!id) return;
+if (k === d.node) { L.src = F; return; }
+if (win.getComputedStyle(k).position === "fixed") return;
+var r = k.getBoundingClientRect();
+F.kids.push({ n: k, id: id, r: r, t: r.top, b: r.bottom, ty: 0, after: L.src === F, row: 0 });
+});
+L.flows.push(F);
+});
+var me = L.me, S = L.src, flowing = pos0 !== "fixed" && !!S;
+if (flowing) {
+/* DOES IT SHARE ITS ROW? then the row stays when it leaves */
+L.shared = S.kids.some(function (k) { return Math.min(k.b, me.bottom) - Math.max(k.t, me.top) > Math.min(k.b - k.t, me.height) / 2; });
+var nx = S.kids.filter(function (k) { return k.after && k.t >= me.bottom - 1; })[0], pv = S.kids.filter(function (k) { return !k.after && k.b <= me.top + 1; }).pop();
+L.space = Math.max(0, nx ? nx.t - me.bottom : pv ? me.top - pv.b : 0);
+}
+L.slot = me.height + L.space;
+L.srcShift = flowing && !L.shared ? L.slot : 0;
+/* THE FLOWS AS THEY LIE ONCE THE BLOCK HAS LEFT: its row closed; rows are what the finger is read against, so a slot that opens never moves the answer */
+L.flows.forEach(function (F) {
+F.kids.forEach(function (k) { if (F === S && k.after) { k.t -= L.srcShift; k.b -= L.srcShift; } });
+F.kids.forEach(function (k) {
+var R = F.rows[F.rows.length - 1];
+if (R && Math.min(k.b, R.b) - Math.max(k.t, R.t) > Math.min(k.b - k.t, R.b - R.t) / 2) { R.kids.push(k); R.t = Math.min(R.t, k.t); R.b = Math.max(R.b, k.b); }
+else { R = { t: k.t, b: k.b, kids: [k], i: F.rows.length }; F.rows.push(R); }
+k.row = R.i;
+});
+if (F.rows.length > 1) F.space = Math.max(0, F.rows[1].t - F.rows[0].b);
+});
+if (S) L.row = S.rows.filter(function (R) { return !R.kids[0].after; }).length;
+d.lift = L;
+d.ltg = null;
+var hd = $("bd-of-whand");
+if (hd) hd.classList.add("is-lift");
+if (pos0 === "static") sty(d.node, "position", "relative");
+sty(d.node, "z-index", "60");
+sty(d.node, "transition", "none");
+sty(d.node, "pointer-events", "none");
+sty(d.node, "will-change", "transform");
+sty(d.node, "box-shadow", "0 14px 36px rgba(0, 0, 0, 0.22)");
+sty(d.node, "opacity", "0.94");
+if (!still()) L.flows.forEach(function (F) { F.kids.forEach(function (k) { sty(k.n, "transition", "transform 200ms " + EASE); }); });
+}
+function liftMove(ev, d) {
+var L = d.lift, x = (ev.clientX - L.b.left) / L.s, yv = (ev.clientY - L.b.top) / L.s, dxf = (ev.clientX - d.x) / L.s, dyf = (ev.clientY - d.y) / L.s, me = L.me, ds = L.sc ? L.sc.scrollTop - L.sc0 : 0;
+sty(d.node, "transform", "translate(" + dxf.toFixed(1) + "px," + (dyf + ds).toFixed(1) + "px)");
+L.dx = dxf; L.dy = dyf; L.ds = ds; L.ev = { clientX: ev.clientX, clientY: ev.clientY };
+/* A FINGER JUST PAST THE TOP OR BOTTOM OF THE WINDOW STILL MEANS THE ROW AT THAT EDGE */
+var vh = L.fd.defaultView.innerHeight, yh = Math.max(1, Math.min(vh - 2, yv));
+var hit = L.fd.elementFromPoint(x, yh), y = yh, fl = hit && hit.closest ? hit.closest(".bd-flow") : null, F = null, tg = null, slot = -1, box = null, i;
+for (i = 0; i < L.flows.length; i++) if (L.flows[i].n === fl) F = L.flows[i];
+/* OVER THE EMPTY PAPER UNDER OR BESIDE A FLOW: the flow of that paper the finger stands in line with, else the nearest one */
+if (!F && hit && hit.contains) { var fbest = 1e9; L.flows.forEach(function (F3) { if (!hit.contains(F3.n)) return; var q = F3.fb, o3 = F3.sc ? ds : 0, ddx = x < q.left ? q.left - x : x > q.right ? x - q.right : 0, ddy = yh < q.top - o3 ? q.top - o3 - yh : yh > q.bottom - o3 ? yh - (q.bottom - o3) : 0, dd = ddx * 4 + ddy; if (dd < fbest) { fbest = dd; F = F3; } }); }
+var fs = F && F.sc ? ds : 0;
+y = yh + fs;
+if (F) {
+var cf = { fb: F.fb, gap: F.gap, cols: F.cols, vx: me.left + dxf - F.fb.left, me: me }, self = false;
+if (F === L.src && L.shared && y >= me.top && y <= me.bottom) self = true;
+else if (!F.rows.length) self = F === L.src;
+else {
+var R = null, bd = 1e9;
+F.rows.forEach(function (r2) { var dd = y < r2.t ? r2.t - y : y > r2.b ? y - r2.b : 0; if (dd < bd) { bd = dd; R = r2; } });
+var hh = R.b - R.t, near = R.kids[0], nd = 1e9;
+R.kids.forEach(function (k) { var dd = x < k.r.left ? k.r.left - x : x > k.r.right ? x - k.r.right : 0; if (dd < nd) { nd = dd; near = k; } });
+var rect = function (k) { return { left: k.r.left, right: k.r.right, top: k.t, bottom: k.b, width: k.r.width, height: k.b - k.t }; }, ra;
+if (bd === 0 && y > R.t + hh * 0.25 && y < R.b - hh * 0.25) {
+ra = elAny(near.id);
+if (ra) { var t1 = gridDrop({ p: ra.p.id, ref: near.id, after: false, rect: rect(near) }, near.n, x, y, d.id, L.fd, dxf, cf); if (t1.row) { tg = t1; box = { t: near.t, h: near.b - near.t }; } }
+}
+if (!tg) {
+var after = y > (R.t + R.b) / 2, j = R.i + (after ? 1 : 0);
+if (F === L.src && !L.shared && j === L.row) self = true;
+else {
+var ref = after ? R.kids[R.kids.length - 1] : R.kids[0];
+ra = elAny(ref.id);
+if (ra) { tg = gridDrop({ p: ra.p.id, ref: ref.id, after: after, rect: rect(ref), noRow: true }, ref.n, x, y, d.id, L.fd, dxf, cf); slot = j; box = { t: j < F.rows.length ? F.rows[j].t : F.rows[F.rows.length - 1].b + (F === L.src ? L.space : F.space < 0 ? L.space : F.space), h: me.height }; }
+}
+}
+}
+if (self) { tg = gridSelf(d.node, x, d.id, L.fd, dxf, cf); slot = L.shared || !L.srcShift ? -1 : L.row; box = { t: me.top, h: me.height }; }
+} else { tg = frameTarget(ev, d.id, d); if (tg && tg.self) tg = null; }
+d.ltg = tg;
+/* THE ROWS PART: what lay after the block closes up, what lies at or after the landing row steps down by the block's height */
+L.flows.forEach(function (F2) {
+var sh = F2 === L.src ? L.slot : me.height + (F2.space < 0 ? L.space : F2.space);
+F2.kids.forEach(function (k) {
+var ty = (F2 === L.src && k.after ? -L.srcShift : 0) + (F2 === F && slot >= 0 && k.row >= slot ? sh : 0);
+if (ty !== k.ty) { k.ty = ty; sty(k.n, "transform", ty ? "translateY(" + ty.toFixed(1) + "px)" : "none"); }
+});
+});
+/* WHERE IT LANDS: the columns it will take, as a faint box in the open row */
+var dl = $("bd-of-dropl"), sc = L.s;
+if (!dl) { dl = document.createElement("div"); dl.id = "bd-of-dropl"; dl.className = "bd-of-dropl is-slot"; $("bd-of-win").appendChild(dl); }
+if (tg && tg.flow && tg.x != null && box) { var gl = tg.flow.left + tg.x * tg.step, gw = tg.w * tg.step - tg.gap; dl.style.cssText = "left:" + (gl * sc).toFixed(1) + "px;top:" + ((box.t - fs) * sc).toFixed(1) + "px;width:" + (gw * sc).toFixed(1) + "px;height:" + (box.h * sc).toFixed(1) + "px"; }
+else if (tg && tg.rect) { var rr = tg.rect; dl.style.cssText = "left:" + (rr.left * sc).toFixed(1) + "px;top:" + (rr.top * sc).toFixed(1) + "px;width:" + (rr.width * sc).toFixed(1) + "px;height:" + (rr.height * sc).toFixed(1) + "px"; }
+else dl.style.cssText = "display:none";
+/* ITS OWN PAPER CUTS THE BLOCK OFF AT ITS EDGE: outside it the name goes with the finger */
+var edge = 70, av = 0;
+if (L.sc && L.clip && x >= L.clip.left && x <= L.clip.right) { var ct = Math.max(0, L.clip.top), cb = Math.min(L.fd.defaultView.innerHeight, L.clip.bottom); if (yv < ct + edge) av = -Math.ceil((ct + edge - yv) / edge * 16); else if (yv > cb - edge) av = Math.ceil((yv - (cb - edge)) / edge * 16); av = Math.max(-24, Math.min(24, av)); }
+L.av = av;
+if (av && !L.raf) { var roll = function () { L.raf = 0; if (DRAG !== d || !L.av) return; var was = L.sc.scrollTop; L.sc.scrollTop = was + L.av; if (L.sc.scrollTop !== was) { liftMove(L.ev, d); if (L.av && !L.raf) L.raf = requestAnimationFrame(roll); } }; L.raf = requestAnimationFrame(roll); }
+if (d.ghost) { var out = L.clip && (x < L.clip.left || x > L.clip.right || yv < L.clip.top || yv > L.clip.bottom); d.ghost.style.display = out ? "" : "none"; if (out) { d.ghost.style.left = ev.clientX + "px"; d.ghost.style.top = ev.clientY + "px"; } }
+}
+/* WHERE EVERYTHING IS SEEN AT THE RELEASE (no measuring: the first places and what was written since) */
+function liftFirst(d) {
+var L = d.lift, me = L.me, ds = L.ds || 0, out = [{ n: d.node, a: { left: me.left + (L.dx || 0), top: me.top + (L.dy || 0), width: me.width, height: me.height }, then: function () { sty(d.node, "box-shadow", "0 0 0 rgba(0, 0, 0, 0)"); sty(d.node, "opacity", "1"); } }];
+L.flows.forEach(function (F) { F.kids.forEach(function (k) { out.push({ n: k.n, a: { left: k.r.left, top: k.r.top + k.ty - (F.sc ? ds : 0), width: k.r.width, height: k.r.height } }); }); });
+return out;
+}
+function liftSettle(d, first) {
+var fr = $("bd-of-prev"), fd = null, hd = $("bd-of-whand");
+try { fd = fr.contentDocument; } catch (err) {}
+var done = function () { if (hd) hd.classList.remove("is-lift"); if (!DRAG) winHandles(); try { fr.contentWindow.dispatchEvent(new fr.contentWindow.Event("resize")); } catch (err) {} };
+if (fd !== d.lift.fd || !d.node.isConnected) { first.forEach(function (x) { unsty(x.n); }); done(); return; }
+flipPlay(first, 300, done);
+if (FLIPT) FLIPT.lift = true;
+}
+function liftCancel(d) { if (!d || !d.lift) return; liftFirst(d).forEach(function (x) { unsty(x.n); }); var hd = $("bd-of-whand"); if (hd) hd.classList.remove("is-lift"); var dl = $("bd-of-dropl"); if (dl) dl.remove(); }
 /* A BLOCK'S DRAG IS WORKED OUT ONCE A FRAME (v211, Walid: "how damn laggy and unusable the dragging and resizing is"): an iPad sends many moves a frame and each one measured the page again; now only the last one before the screen is drawn counts, and a size is written only when it lands on another column or row */
 var DRAGEV = null, DRAGRAF = 0;
 function dragFlush() { DRAGRAF = 0; var e2 = DRAGEV; DRAGEV = null; if (e2 && DRAG && DRAG.type === "blk") dragMove(e2); }
@@ -3744,7 +3947,8 @@ if (DRAG.type === "blk") { var fb = $("bd-of-ftb"); if (fb) fb.hidden = true; }
 if (DRAG.type === "blk" && DRAG.kind !== "bmove") { blkMove(ev, DRAG); ev.preventDefault(); return; }
 if (DRAG.type === "blk") {
 if (!DRAG.moved && Math.abs(ev.clientX - DRAG.x) + Math.abs(ev.clientY - DRAG.y) < 8) return;
-if (!DRAG.moved) { DRAG.moved = true; DRAG.ghost = document.createElement("div"); DRAG.ghost.className = "bd-of-ghost"; var ga = elAny(DRAG.id); DRAG.ghost.textContent = ga ? WIRE_NAME[ga.e.type] || ga.e.type : "Block"; document.body.appendChild(DRAG.ghost); }
+if (!DRAG.moved) { DRAG.moved = true; DRAG.ghost = document.createElement("div"); DRAG.ghost.className = "bd-of-ghost"; var ga = elAny(DRAG.id); DRAG.ghost.textContent = ga ? WIRE_NAME[ga.e.type] || ga.e.type : "Block"; document.body.appendChild(DRAG.ghost); if (DRAG.win && DRAG.node && DRAG.node.isConnected) { DRAG.ghost.style.display = "none"; liftStart(DRAG); } }
+if (DRAG.lift) { liftMove(ev, DRAG); ev.preventDefault(); return; }
 DRAG.ghost.style.left = ev.clientX + "px";
 DRAG.ghost.style.top = ev.clientY + "px";
 document.querySelectorAll(".is-drop, .is-drop-a, .is-drop-b2").forEach(function (n) { n.classList.remove("is-drop", "is-drop-a", "is-drop-b2"); });
@@ -3917,15 +4121,35 @@ setTimeout(function () { EAT = false; }, 0);
 if (d.kind === "bmove") {
 if (!d.moved) return;
 if (d.node && d.live) { d.node.style.removeProperty("--x"); d.node.style.removeProperty("--w"); d.live = false; }
-var tg = d.win ? frameTarget(ev, d.id, d) : wireTarget(ev, d.id);
+var tg = d.lift ? d.ltg : d.win ? frameTarget(ev, d.id, d) : wireTarget(ev, d.id), first = d.lift ? liftFirst(d) : null;
 if (tg && tg.self) { var sa = elAny(d.id); if (sa) { E.snap(); sa.e.own = sa.e.own || {}; var ssp = toSite(tg.x, tg.setW || tg.w, tg.n || gridCols(sa.e)); sa.e.own[phone() ? "xm" : "x"] = ssp.x; if (tg.setW || (tg.n && tg.n !== (phone() ? site().colsM : site().cols))) sa.e.own[phone() ? "wm" : "w"] = ssp.w; E.changed(); say((WIRE_NAME[sa.e.type] || "Block") + " · " + tg.w + " of " + tg.n + " columns" + (tg.x ? ", " + tg.x + " in" : "")); } }
 else if (tg && moveBlock(d.id, d.pid, tg)) { if (tg.p !== U.p) pick(tg.p); U.el = d.id; var ma = elAny(d.id); say((ma ? WIRE_NAME[ma.e.type] || "Block" : "Block") + " moved" + (tg.p !== d.pid ? " to " + nameOf(page(tg.p)) : "")); }
 } else if (!d.first) E.changed();
 U.say = U.say || "";
 if (mode() === "window") restage(); else draw();
+if (first) liftSettle(d, first);
 return;
 }
-if (d.type === "h") { if (!d.first && d.last && mode() === "window") { DRAG = d; d.land = true; try { dragMove(d.last); } catch (err) {} DRAG = null; } if (!d.first) E.changed(); U.say = ""; if (mode() === "window") restage(); draw(); return; }
+if (d.type === "h") {
+var fin = function () { if (!d.first) E.changed(); U.say = ""; if (mode() === "window") restage(); draw(); };
+if (!d.first && d.last && mode() === "window") {
+/* THE EDGE TRAVELS TO ITS GRID LINE (v227): it was let go between two lines and jumped to the nearer one. Now the same drag is played on from where the finger left it to the place that line asks for, over 200 ms, so the paper and everything on it are drawn on the way */
+var l0 = { clientX: d.last.clientX, clientY: d.last.clientY }, l1 = { clientX: l0.clientX, clientY: l0.clientY };
+DRAG = d; d.land = true; try { dragMove(d.last); } catch (err) {} DRAG = null;
+if (d.m && d.start && d.t && typeof d.side === "string" && !still()) d.side.split("").forEach(function (sd) { if (d.m[sd] == null || d.start[sd] == null) return; var sg = sd === "l" || sd === "t" ? 1 : -1, at = (sd === "l" || sd === "r" ? d.x : d.y) + sg * (d.m[sd] - d.start[sd]) * d.t.s; if (sd === "l" || sd === "r") l1.clientX = at; else l1.clientY = at; });
+if (Math.abs(l1.clientX - l0.clientX) + Math.abs(l1.clientY - l0.clientY) > 2) {
+var t0 = 0, noop = function () {}, play = function (f, land) { DRAG = d; d.land = !!land; try { dragMove({ clientX: l0.clientX + (l1.clientX - l0.clientX) * f, clientY: l0.clientY + (l1.clientY - l0.clientY) * f, preventDefault: noop }); } catch (err) {} DRAG = null; };
+var L9 = { raf: 0, end: function () { if (LANDING !== L9) return; LANDING = null; cancelAnimationFrame(L9.raf); play(1, true); fin(); } };
+var tick = function (now) { if (LANDING !== L9) return; if (!t0) t0 = now; var f = Math.min(1, (now - t0) / 200); if (f >= 1) return L9.end(); play(ease(f)); L9.raf = requestAnimationFrame(tick); };
+LANDING = L9;
+play(0);
+L9.raf = requestAnimationFrame(tick);
+return;
+}
+}
+fin();
+return;
+}
 if (d.ghost) d.ghost.remove();
 EAT = true;
 setTimeout(function () { EAT = false; }, 0);
@@ -3966,7 +4190,7 @@ draw();
 /* THE SEAM BETWEEN THE TREE AND THE TOOLS IS A HANDLE: dragged, it shares the column's height between them (kept with the office's own settings) */
 document.addEventListener("pointerdown", function (ev) { var sp = ev.target.closest && ev.target.closest("#bd-of-split"); if (!sp) return; ev.preventDefault(); var tl = $("bd-of-tools"), sd = $("bd-of-side"), app = $("bd-of-app"); if (!tl || !sd) return; var move = function (e) { var r = tl.getBoundingClientRect(), top = sd.getBoundingClientRect().top; U.split = Math.round(Math.max(12, Math.min(70, (e.clientY - top) / r.height * 100)) * 10) / 10; app.style.setProperty("--of-split", U.split + "%"); }, up = function () { document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up); sp.classList.remove("is-drag"); keepUI(); }; sp.classList.add("is-drag"); document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up); });
 document.addEventListener("pointerup", endDrag);
-document.addEventListener("pointercancel", function () { if (DRAG && DRAG.ghost) DRAG.ghost.remove(); if (DRAG && DRAG.type === "h" && !DRAG.first) E.changed(); DRAG = null; U.say = ""; if (E) draw(); });
+document.addEventListener("pointercancel", function () { liftCancel(DRAG); if (DRAG && DRAG.ghost) DRAG.ghost.remove(); if (DRAG && DRAG.type === "h" && !DRAG.first) E.changed(); DRAG = null; U.say = ""; if (E) draw(); });
 window.addEventListener("resize", function () { vforget(); if (E) drawMap(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { vforget(); if (E && U.ready) vbarSync(true); });
 boot();

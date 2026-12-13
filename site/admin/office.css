@@ -3603,6 +3603,16 @@ border-radius: 2px;
 background: var(--of-red);
 pointer-events: none;
 }
+/* THE OPEN ROW WHERE A LIFTED BLOCK WILL LAND (v227): a faint box on the columns it takes; the block's own bars wait while it travels */
+.bd-of-dropl.is-slot {
+opacity: 0.22;
+}
+html.is-ofdrag .bd-of-win iframe {
+pointer-events: none;
+}
+.bd-of-whand.is-lift {
+opacity: 0;
+}
 
 /* NOTES 50 – 54 (3 Dec) */
 /* every sheet and every page underneath is named at the left of the three columns, with an eye that hides it from the map and the window (viewing only) */
