@@ -1,4 +1,4 @@
-/* PUBLISHED mxlyrr8l */
+/* PUBLISHED mxmb1uga */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=Inter:ital,wght@0,400;1,400&display=swap");
 
@@ -124,9 +124,18 @@ transition: opacity 0.25s ease;
 }
 
 /* HEADER */
+/* THE TITLE IS A BLOCK OF ITS PAGE (13 Dec): IT STARTS ON A COLUMN LINE (--bd-head-x, COUNTED IN THE PAPER'S OWN COLUMNS), ENDS ON THE LAST ONE AND KEEPS THE SPACE BETWEEN COMPONENTS */
 .bd-head {
-padding-left: calc(100% * var(--bd-head-x) / var(--bd-cols));
-margin-bottom: var(--bd-head-space);
+--bd-colw: calc((100% - (var(--bd-cols) - 1) * var(--bd-gap)) / var(--bd-cols));
+box-sizing: border-box;
+margin-left: calc(var(--bd-head-x) * (var(--bd-colw) + var(--bd-gap)));
+width: calc((var(--bd-cols) - var(--bd-head-x)) * var(--bd-colw) + (var(--bd-cols) - var(--bd-head-x) - 1) * var(--bd-gap));
+margin-bottom: var(--bd-space);
+overflow-wrap: anywhere;
+}
+.bd-head.is-bottom {
+margin-top: var(--bd-space);
+margin-bottom: 0;
 }
 .bd-num {
 display: block;
@@ -1207,14 +1216,82 @@ line-height: 16px;
 .bd-lib-item.is-hidden {
 display: none;
 }
-.bd-library:not(.is-book) a.bd-lib-item:hover img {
+.bd-library:not(.is-book) a.bd-lib-item:not(.is-on):hover img {
 opacity: 0.85;
+}
+/* THE TRACING SHEET (Walid, 14 Dec: "a tracing paper covers the cover with text on it"; a library has it only with props.sheet on, class is-sheet): a tap lays a sheet of the page's own paper over the whole book, spine included; the book's few words stand at its foot and Open, a plain word with a diagonal arrow, right under them */
+.bd-library {
+--lib-edge: 0 0 0 0 transparent;
+}
+.bd-library.is-sheet .bd-lib-cover {
+overflow: hidden;
+}
+.bd-lib-trace {
+position: absolute;
+top: 0;
+right: 0;
+bottom: 0;
+left: 0;
+z-index: 2;
+display: flex;
+flex-direction: column;
+justify-content: flex-end;
+gap: 8px;
+padding: 12px;
+background: color-mix(in srgb, var(--bd-paper, #ffffff) 72%, transparent);
+-webkit-backdrop-filter: blur(5px);
+backdrop-filter: blur(5px);
+color: var(--bd-ink, inherit);
+font-size: 12px;
+line-height: 16px;
+text-align: left;
+cursor: pointer;
+visibility: hidden;
+transform: translateX(-102%);
+transition: transform var(--bd-g-dur, 0.45s) var(--bd-g-ease, ease), visibility 0s linear var(--bd-g-dur, 0.45s);
+}
+.bd-library.is-book .bd-lib-trace {
+padding-left: calc(var(--spine-w, 10px) + 12px);
+}
+.bd-lib-item.is-on .bd-lib-trace {
+visibility: visible;
+transform: none;
+transition: transform var(--bd-g-dur, 0.45s) var(--bd-g-ease, ease);
+}
+.bd-lib-note,
+.bd-lib-open {
+display: block;
+}
+.bd-lib-open {
+align-self: flex-start;
+transition: opacity 0.2s var(--bd-g-ease, ease);
+}
+.bd-lib-open::after {
+content: " \2197\FE0E";
+}
+@media (hover: hover) and (pointer: fine) {
+.bd-lib-open:hover {
+opacity: 0.55;
+}
+}
+.bd-lib-open:active {
+opacity: 0.35;
+transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+.bd-lib-trace {
+transition: none;
+}
 }
 .bd-library.is-book .bd-lib-item {
 perspective: 900px;
 }
+.bd-library.is-sheet.is-book {
+--lib-edge: 1px 1px 0 #fbfbfa, 2px 2px 0 #c9c9c7, 3px 3px 0 #fbfbfa, 4px 4px 0 #b9b9b6;
+}
 .bd-library.is-book .bd-lib-cover {
 overflow: hidden;
+box-shadow: var(--lib-edge);
 border-radius: 0 var(--lib-r, 2px) var(--lib-r, 2px) 0;
 transform-origin: left center;
 transition: transform var(--bd-g-dur, 0.45s) var(--bd-g-ease, ease), box-shadow var(--bd-g-dur, 0.45s) var(--bd-g-ease, ease);
@@ -1242,22 +1319,26 @@ background: linear-gradient(90deg, rgba(0, 0, 0, 0.18), transparent);
 .bd-library.has-shadow .bd-lib-cover {
 box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.16);
 }
-@media (hover: hover) {
-.bd-library.is-hov-tilt a.bd-lib-item:hover .bd-lib-cover {
-transform: rotateY(calc(var(--bd-g-tease, 8deg) * -1));
-box-shadow: 6px 5px 12px rgba(0, 0, 0, 0.18);
+/* A BOOK HAS PAGES AND TOUCHES THE SHELF (Walid, 14 Dec: "more booky"): two page edges show on the right and bottom (--lib-edge), a tight shadow where it rests and a soft wide one; the spine is as it was */
+.bd-library.is-sheet.is-book.has-shadow .bd-lib-cover {
+box-shadow: var(--lib-edge), 4px 6px 3px rgba(0, 0, 0, 0.22), 9px 14px 22px rgba(0, 0, 0, 0.16);
 }
-.bd-library.is-hov-lift a.bd-lib-item:hover .bd-lib-cover {
+@media (hover: hover) {
+.bd-library.is-hov-tilt a.bd-lib-item:not(.is-on):hover .bd-lib-cover {
+transform: rotateY(calc(var(--bd-g-tease, 8deg) * -1));
+box-shadow: var(--lib-edge), 6px 5px 12px rgba(0, 0, 0, 0.18);
+}
+.bd-library.is-hov-lift a.bd-lib-item:not(.is-on):hover .bd-lib-cover {
 transform: translateY(-2px);
 }
 }
 .bd-library.is-hov-tilt a.bd-lib-item.is-open .bd-lib-cover {
 transform: rotateY(calc(var(--bd-g-open, 24deg) * -1));
-box-shadow: 14px 8px 18px rgba(0, 0, 0, 0.22);
+box-shadow: var(--lib-edge), 14px 8px 18px rgba(0, 0, 0, 0.22);
 }
 .bd-library.is-hov-lift a.bd-lib-item.is-open .bd-lib-cover {
 transform: translateY(-6px);
-box-shadow: 4px 12px 18px rgba(0, 0, 0, 0.2);
+box-shadow: var(--lib-edge), 4px 12px 18px rgba(0, 0, 0, 0.2);
 }
 
 /* ZOOM */
@@ -1636,6 +1717,7 @@ column-gap: 30px;
 /* PAGE: ص مت */
 .bd-panel.bd-pg-56ud3gky {
 --bd-cols: 2;
+--bd-head-x: 0;
 }
 .bd-flow > .bd-e-yg3i5pdn {
 --x: 0;
@@ -1711,6 +1793,7 @@ mix-blend-mode: multiply;
 /* PAGE: JOURNAL */
 .bd-panel.bd-pg-fji5ongj {
 --bd-cols: 10;
+--bd-head-x: 2;
 }
 .bd-flow > .bd-e-5ygn83c2 {
 --x: 0;
@@ -1963,6 +2046,7 @@ max-width: 600px;
 /* PAGE: LIBRARY */
 .bd-panel.bd-pg-b2lr3tkr {
 --bd-cols: 10;
+--bd-head-x: 2;
 }
 .bd-flow > .bd-e-lb31qsc3 {
 --x: 0;
@@ -1988,6 +2072,7 @@ grid-column: span 2;
 /* PAGE: ABOUT */
 .bd-panel.bd-pg-nsye72w3 {
 --bd-cols: 10;
+--bd-head-x: 2;
 }
 .bd-flow > .bd-e-u2gfdifq {
 --x: 0;
@@ -2867,6 +2952,7 @@ column-gap: 24px;
 /* PAGE: ص مت */
 .bd-panel.bd-pg-56ud3gky {
 --bd-cols: 4;
+--bd-head-x: 1;
 }
 .bd-flow > .bd-e-yg3i5pdn {
 --x: 0;
@@ -2889,6 +2975,7 @@ padding: 28px 22px;
 /* PAGE: JOURNAL */
 .bd-panel.bd-pg-fji5ongj {
 --bd-cols: 4;
+--bd-head-x: 1;
 }
 .bd-flow > .bd-e-5ygn83c2 {
 --x: 0;
@@ -2949,6 +3036,7 @@ padding: 28px 22px;
 /* PAGE: LIBRARY */
 .bd-panel.bd-pg-b2lr3tkr {
 --bd-cols: 4;
+--bd-head-x: 1;
 }
 .bd-flow > .bd-e-lb31qsc3 {
 --x: 0;
@@ -2967,6 +3055,7 @@ grid-column: span 2;
 /* PAGE: ABOUT */
 .bd-panel.bd-pg-nsye72w3 {
 --bd-cols: 4;
+--bd-head-x: 1;
 }
 .bd-flow > .bd-e-u2gfdifq {
 --x: 0;

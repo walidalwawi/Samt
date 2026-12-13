@@ -863,6 +863,18 @@ if (window.bdLayerOpen && window.bdLayerOpen(u)) return;
 window.location.href = u;
 };
 root.addEventListener("click", function (ev) {
+/* A BOOK: THE FIRST TAP LAYS THE TRACING SHEET OVER IT, A TAP ON "Open" FOLLOWS THE LINK, ANY OTHER TAP TAKES THE SHEET OFF; ONE BOOK AT A TIME. Enter on a book whose sheet is on opens it */
+var bk = ev.target.closest && ev.target.closest(".bd-lib-item");
+var bkOn = root.querySelector(".bd-lib-item.is-on");
+if (bkOn && bkOn !== bk) bkOn.classList.remove("is-on");
+if (bk && bk.querySelector(".bd-lib-trace")) {
+if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.defaultPrevented || host.classList.contains("is-editing")) return;
+if (!bk.classList.contains("is-on")) { ev.preventDefault(); bk.classList.add("is-on"); return; }
+if (ev.target.closest(".bd-lib-open") || ev.detail === 0) { setTimeout(function () { bk.classList.remove("is-on"); }, 600); return; }
+ev.preventDefault();
+bk.classList.remove("is-on");
+return;
+}
 var a = ev.target.closest && ev.target.closest(".bd-library.is-hov-tilt a.bd-lib-item, .bd-library.is-hov-lift a.bd-lib-item, .bd-posts.is-zine a.bd-post, .bd-posts.is-trace a.bd-post");
 if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.defaultPrevented) return;
 if (host.classList.contains("is-editing")) return;
