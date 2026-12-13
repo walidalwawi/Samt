@@ -8483,3 +8483,1161 @@ font-size: 12px;
 letter-spacing: 0;
 text-transform: none;
 }
+/* EDITOR LAYOUT (v234, Walid's approved mock-up "Office as an editor", 13 Dec: "we build it for samt etc office"). A top bar (Tabs · status, undo, redo, Discard, Publish) · the tabs (the tree as a plain list) on the left · under them, only while there are tools, ONE rounded grey panel in the bottom 70% of the column · the map in all the rest · the views as a pill at the bottom right, its menu above it. Phone: the tabs are a list over the page, the tools a sheet from the bottom. These rules carry the app's id twice and the part's own id so they win over every older layer of the frame */
+html body #bd-of-app#bd-of-app {
+--ed-ease: cubic-bezier(0.2, 0, 0, 1);
+--ed-top: 57px;
+--ed-colw: 324px;
+--ed-pane: #242427;
+--ed-mat: #2d2d31;
+--ed-line: rgba(237, 237, 239, 0.1);
+--ed-blue: #2B4BFF;
+display: block;
+position: fixed;
+inset: 0;
+height: auto;
+min-height: 0;
+padding: 0;
+overflow: hidden;
+}
+/* TOP BAR */
+html body #bd-of-app#bd-of-app > #bd-of-top {
+position: fixed;
+z-index: 60;
+top: 0;
+left: 0;
+right: 0;
+height: 56px;
+display: flex;
+align-items: center;
+gap: 8px;
+padding: 0 calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
+margin: 0;
+border-bottom: 1px solid var(--ed-line);
+background: transparent;
+box-sizing: content-box;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-tabsb {
+flex: none;
+display: flex;
+align-items: center;
+gap: 6px;
+height: 36px;
+padding: 0 10px;
+margin: 0 0 0 -10px;
+border: 0;
+border-radius: 8px;
+background: transparent;
+color: #EDEDEF;
+font: 400 16px / 1 Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+cursor: pointer;
+transition: background-color 200ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-tabsb .bd-of-chev {
+transition: transform 300ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-tabsb[aria-expanded="false"] .bd-of-chev {
+transform: rotate(-90deg);
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts {
+position: static;
+order: 0;
+flex: 0 1 auto;
+display: flex;
+flex-direction: row;
+flex-wrap: nowrap;
+align-items: center;
+justify-content: flex-end;
+gap: 4px;
+min-width: 0;
+height: 56px;
+margin: 0 0 0 auto;
+padding: 0;
+border: 0;
+border-radius: 0;
+background: none;
+box-shadow: none;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts::before,
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts::after {
+content: none;
+display: none;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-status {
+display: flex;
+flex: 0 1 auto;
+align-items: center;
+gap: 8px;
+min-width: 0;
+margin: 0 8px 0 0;
+padding: 0;
+color: #9F9FA1;
+font: 500 13px / 16px Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+letter-spacing: 0;
+text-transform: none;
+white-space: nowrap;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-status > .bd-of-stw {
+min-width: 0;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-status::before {
+content: none;
+display: none;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-status > .bd-of-sdot {
+display: block;
+flex: none;
+width: 8px;
+height: 8px;
+margin: 0;
+border-radius: 50%;
+background: #6D6D72;
+box-shadow: none;
+transition: background-color 200ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-status.is-draft > .bd-of-sdot {
+background: #FFB300;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-status.is-warn > .bd-of-sdot {
+background: #FF4D1C;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts.is-tight > .bd-of-status:not(.is-msg) > .bd-of-stw {
+display: none;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-btns {
+display: flex;
+flex: none;
+flex-wrap: nowrap;
+align-items: center;
+gap: 4px;
+width: auto;
+margin: 0;
+padding: 0;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-btns::before,
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-btns::after {
+content: none;
+display: none;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-btns > * {
+flex: none;
+order: 0;
+margin: 0;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts .bd-of-chip {
+position: relative;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+box-sizing: border-box;
+width: auto;
+min-width: 0;
+height: 36px;
+min-height: 36px;
+padding: 0 10px;
+margin: 0;
+border: 0;
+border-radius: 8px;
+outline: 0;
+background: transparent;
+box-shadow: none;
+color: #EDEDEF;
+font: 400 16px / 1 Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+letter-spacing: 0;
+text-transform: none;
+white-space: nowrap;
+opacity: 1;
+cursor: pointer;
+transition: background-color 200ms var(--ed-ease), color 200ms var(--ed-ease), opacity 200ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts .bd-of-chip::before,
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts .bd-of-chip::after {
+content: none;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts .bd-of-chip.bd-of-icon {
+width: 36px;
+padding: 0;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts .bd-of-chip .bd-of-ic {
+color: inherit;
+font-size: 20px;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts .bd-of-chip.bd-of-icon.is-on {
+background: #EDEDEF;
+color: #111214;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts #bd-of-disc {
+margin-left: 13px;
+color: #FF4D1C;
+}
+/* the faint upright line between redo and Discard (the mock-up's separator) */
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts #bd-of-disc::before {
+content: "";
+position: absolute;
+left: -9px;
+top: 8px;
+width: 1px;
+height: 20px;
+background: var(--ed-line);
+pointer-events: none;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts #bd-of-pub {
+margin-left: 4px;
+padding: 0 14px;
+background: #EDEDEF;
+color: #111214;
+font-weight: 500;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts .bd-of-chip:disabled {
+opacity: 0.35;
+cursor: default;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts .bd-of-chip:focus-visible,
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-tabsb:focus-visible {
+outline: 2px solid var(--ed-blue);
+outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-tabsb:hover,
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts .bd-of-chip:not(:disabled):not(#bd-of-pub):hover {
+background: #292A2C;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts #bd-of-pub:not(:disabled):hover {
+background: #FFFFFF;
+}
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-tabsb:active,
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts .bd-of-chip:not(:disabled):not(#bd-of-pub):active {
+background: #303034;
+transition-duration: 0ms;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts #bd-of-pub:not(:disabled):active {
+background: #CFCFD2;
+transition-duration: 0ms;
+}
+/* THE MAP: all the room right of the column, under the top bar */
+html body #bd-of-app#bd-of-app > .bd-of-main {
+position: fixed;
+z-index: 1;
+top: var(--ed-top);
+left: var(--ed-colw);
+right: 0;
+bottom: 0;
+display: flex;
+flex-direction: column;
+gap: 0;
+width: auto;
+height: auto;
+min-width: 0;
+min-height: 0;
+margin: 0;
+padding: 8px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) 8px;
+transition: left 300ms var(--ed-ease), padding 300ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app.is-tabsoff > .bd-of-main {
+left: 0;
+padding-left: calc(16px + env(safe-area-inset-left));
+}
+html body #bd-of-app#bd-of-app > .bd-of-main > #bd-of-map {
+flex: 1 1 auto;
+height: auto;
+min-height: 0;
+}
+html body #bd-of-app#bd-of-app > .bd-of-main > #bd-of-say {
+left: 24px;
+right: 120px;
+bottom: calc(28px + env(safe-area-inset-bottom));
+}
+/* THE COLUMN: a box with no ground that holds its two parts (no card, no pinches); it takes no taps itself, its parts do */
+html body #bd-of-app#bd-of-app > #bd-of-tools {
+position: fixed;
+z-index: 45;
+top: var(--ed-top);
+left: 0;
+right: auto;
+bottom: 0;
+display: block;
+width: var(--ed-colw);
+height: auto;
+margin: 0;
+padding: 0;
+border: 0;
+border-radius: 0;
+background: none;
+box-shadow: none;
+overflow: visible;
+pointer-events: none;
+transform: none;
+}
+html body #bd-of-app#bd-of-app > #bd-of-tools > * {
+pointer-events: auto;
+}
+/* THE TABS: the tree as a plain list on the office ground. All the column while there are no tools; the top 30% while the panel shows */
+html body #bd-of-app#bd-of-app > #bd-of-tools > #bd-of-side {
+position: fixed;
+z-index: 40;
+top: var(--ed-top);
+left: 0;
+bottom: 0;
+display: block;
+width: var(--ed-colw);
+height: auto;
+min-height: 0;
+max-height: none;
+margin: 0;
+padding: 8px 8px 24px calc(8px + env(safe-area-inset-left));
+border: 0;
+border-radius: 0;
+background: none;
+box-shadow: none;
+overflow-x: hidden;
+overflow-y: auto;
+overscroll-behavior: contain;
+scrollbar-width: none;
+transform: none;
+transition: transform 300ms var(--ed-ease), bottom 300ms var(--ed-ease), padding 300ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app > #bd-of-tools > #bd-of-side::-webkit-scrollbar {
+display: none;
+}
+html body #bd-of-app#bd-of-app.is-tabsoff > #bd-of-tools > #bd-of-side {
+transform: translateX(-100%);
+}
+html body #bd-of-app#bd-of-app.has-tools > #bd-of-tools > #bd-of-side {
+bottom: calc((100% - var(--ed-top)) * 0.7 + 8px);
+padding-bottom: 8px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side > #bd-of-list {
+display: block;
+flex: none;
+height: auto;
+max-height: none;
+margin: 0;
+padding: 0;
+overflow: visible;
+background: none;
+}
+/* A ROW: 40 high, corner 10; the chosen one is a grey mat */
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk {
+display: block;
+margin: 0;
+padding: 0;
+border: 0;
+border-radius: 0;
+background: none;
+box-shadow: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk::before,
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk::after,
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr::before,
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr::after {
+content: none;
+display: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr {
+position: relative;
+display: flex;
+align-items: center;
+gap: 10px;
+width: auto;
+height: 40px;
+min-height: 40px;
+margin: 0;
+padding: 0 8px 0 12px;
+border: 0;
+border-radius: 10px;
+background: transparent;
+box-shadow: none;
+color: #9F9FA1;
+font: 400 16px / 20px Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+letter-spacing: 0;
+text-transform: none;
+text-align: left;
+transition: background-color 200ms var(--ed-ease), color 200ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr:is(.is-site, .is-sheet, .is-card) {
+color: #EDEDEF;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-on {
+background: var(--ed-pane);
+box-shadow: none;
+color: #EDEDEF;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr > span:not(.bd-of-cs1) {
+flex: 1 1 auto;
+min-width: 0;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+/* the mark before a name: a chevron for the site, a sheet (open: its pages lie under it), a card and a set */
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr > .bd-of-trd {
+position: static;
+flex: none;
+display: block;
+width: 14px;
+height: 14px;
+margin: 0;
+border: 0;
+border-radius: 0;
+background: currentColor;
+color: #9F9FA1;
+-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+transition: transform 200ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-sheet > .bd-of-trd {
+transform: rotate(90deg);
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr:is(.is-page, .is-post, .is-base, .is-other) > .bd-of-trd {
+display: none;
+}
+/* a page of a sheet lies indented on a thin line under its sheet */
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-page,
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-post:not(.is-ofcard) {
+height: 34px;
+min-height: 34px;
+margin: 0 0 0 30px;
+padding-left: 22px;
+border-radius: 0 10px 10px 0;
+box-shadow: inset 1px 0 0 var(--ed-line);
+font-size: 14px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-page:nth-child(2) {
+margin-top: 2px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-page.is-last,
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-post.is-last {
+margin-bottom: 6px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-page.is-on {
+background: var(--ed-pane);
+box-shadow: inset 2px 0 0 #EDEDEF;
+color: #EDEDEF;
+}
+/* a blog's posts, a library's books, a shop's products: one step further in, smaller */
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-post {
+height: 32px;
+min-height: 32px;
+margin-left: 30px;
+padding-left: 40px;
+border-radius: 0 10px 10px 0;
+box-shadow: inset 1px 0 0 var(--ed-line);
+font-size: 13px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-post.is-on {
+background: var(--ed-pane);
+box-shadow: inset 2px 0 0 #EDEDEF;
+color: #EDEDEF;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-site.is-other {
+height: 34px;
+min-height: 34px;
+margin-left: 30px;
+padding-left: 22px;
+border-radius: 0 10px 10px 0;
+box-shadow: inset 1px 0 0 var(--ed-line);
+color: #9F9FA1;
+font-size: 14px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-hid > span {
+opacity: 0.45;
+}
+/* the row's own things (its count, the pin, the eye, Dissolve, the cross) are quiet at its right; the ones that act show on the chosen row, and under a pointer */
+/* relative: their wider tap area (::after) stays round each one, never the whole row */
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr :is(.bd-of-trc, .bd-of-trw, .bd-of-trx, .bd-of-eyeb, .bd-of-trpin) {
+position: relative;
+flex: none;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+height: 28px;
+min-width: 0;
+min-height: 0;
+margin: 0;
+padding: 0 6px;
+border: 0;
+border-radius: 6px;
+background: none;
+box-shadow: none;
+color: #6D6D72;
+font: 400 12px / 1 Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+letter-spacing: 0;
+text-transform: none;
+opacity: 1;
+transition: color 200ms var(--ed-ease), background-color 200ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr :is(.bd-of-trx, .bd-of-eyeb, .bd-of-trpin) {
+width: 28px;
+padding: 0;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr :is(.bd-of-trx, .bd-of-eyeb, .bd-of-trpin) .bd-of-ic {
+font-size: 16px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr .bd-of-trc.is-on {
+color: #EDEDEF;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr .bd-of-trw {
+color: #FF4D1C;
+}
+/* hidden, they keep their room, so nothing in the row moves when a pointer brings them */
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr:not(.is-on) :is(.bd-of-trw, .bd-of-trx, .bd-of-eyeb:not(.is-off):not(.bd-of-sitearr)) {
+visibility: hidden;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr > .bd-of-trg {
+display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr:not(.is-on):hover {
+background: rgba(237, 237, 239, 0.04);
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr:hover :is(.bd-of-trw, .bd-of-trx, .bd-of-eyeb) {
+visibility: visible;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr :is(.bd-of-trc, .bd-of-trx, .bd-of-eyeb):hover {
+color: #EDEDEF;
+background: rgba(237, 237, 239, 0.08);
+}
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr .bd-of-sitearr .bd-of-ic {
+transition: transform 200ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr .bd-of-sitearr.is-open .bd-of-ic {
+transform: rotate(180deg);
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-base {
+margin-top: 6px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-under.is-end {
+min-height: 12px;
+}
+/* NEW SHEET… · NEW PAGE…: two quiet rows at the end of the tabs */
+html body #bd-of-app#bd-of-app #bd-of-side > #bd-of-thead {
+display: block;
+margin: 0;
+padding: 0;
+border: 0;
+background: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-side > #bd-of-thead > .bd-of-trnew {
+display: flex;
+align-items: center;
+gap: 10px;
+width: 100%;
+height: 40px;
+margin: 0;
+padding: 0 12px;
+border: 0;
+border-radius: 10px;
+background: transparent;
+color: #9F9FA1;
+font: 400 16px / 20px Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+text-align: left;
+cursor: pointer;
+transition: background-color 200ms var(--ed-ease), color 200ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app #bd-of-side > #bd-of-thead > .bd-of-trnew > .bd-of-plus {
+display: inline-flex;
+justify-content: center;
+width: 14px;
+font-size: 18px;
+}
+@media (hover: hover) and (pointer: fine) {
+html body #bd-of-app#bd-of-app #bd-of-side > #bd-of-thead > .bd-of-trnew:hover {
+background: rgba(237, 237, 239, 0.04);
+color: #EDEDEF;
+}
+}
+html body #bd-of-app#bd-of-app #bd-of-side > #bd-of-thead > .bd-of-trnew:active {
+background: var(--ed-pane);
+transition-duration: 0ms;
+}
+html body #bd-of-app#bd-of-app #bd-of-side :is(.bd-of-trr, .bd-of-trnew):focus-visible {
+outline: 2px solid var(--ed-blue);
+outline-offset: -2px;
+}
+/* THE TOOLS: ONE ROUNDED GREY PANEL in the bottom 70% of the column, only while there are tools; it rises into place and leaves the same way */
+html body #bd-of-app#bd-of-app > #bd-of-tools > #bd-of-panel {
+position: fixed;
+z-index: 45;
+left: calc(8px + env(safe-area-inset-left));
+right: auto;
+top: auto;
+bottom: calc(16px + env(safe-area-inset-bottom));
+display: flex;
+flex-direction: column;
+width: calc(var(--ed-colw) - 16px);
+height: calc((100% - var(--ed-top)) * 0.7 - 16px);
+max-height: none;
+margin: 0;
+padding: 0;
+border: 0;
+border-radius: 16px;
+background: var(--ed-pane);
+box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+overflow: hidden;
+opacity: 0;
+visibility: hidden;
+pointer-events: none;
+transform: translateY(8px);
+transition: opacity 300ms var(--ed-ease), transform 300ms var(--ed-ease), visibility 0s linear 300ms;
+}
+html body #bd-of-app#bd-of-app.has-tools > #bd-of-tools > #bd-of-panel {
+opacity: 1;
+visibility: visible;
+pointer-events: auto;
+transform: none;
+transition: opacity 300ms var(--ed-ease), transform 300ms var(--ed-ease), visibility 0s linear 0s;
+}
+html body #bd-of-app#bd-of-app > #bd-of-tools > #bd-of-panel::before,
+html body #bd-of-app#bd-of-app > #bd-of-tools > #bd-of-panel::after {
+content: none;
+display: none;
+}
+/* ITS HEADER: the name on the left, where it lies (the breadcrumbs, each a tap back) on the right, one 48px row */
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox {
+position: relative;
+z-index: 1;
+flex: none;
+display: flex;
+flex-direction: row;
+align-items: center;
+gap: 12px;
+height: 48px;
+min-height: 48px;
+max-height: 48px;
+margin: 0;
+padding: 0 20px;
+border: 0;
+border-radius: 0;
+background: var(--ed-pane);
+box-shadow: none;
+overflow: hidden;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox::before,
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox::after {
+content: none;
+display: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox > .bd-of-pin {
+position: static;
+order: 1;
+flex: 1 1 0;
+display: flex;
+align-items: center;
+min-width: 72px;
+height: 48px;
+margin: 0;
+padding: 0;
+background: none;
+pointer-events: auto;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox > .bd-of-pin > .bd-of-name {
+position: static;
+display: flex;
+flex-direction: row;
+align-items: center;
+flex: 1 1 auto;
+min-width: 0;
+height: 48px;
+margin: 0;
+padding: 0;
+border: 0;
+background: none;
+box-shadow: none;
+color: #EDEDEF;
+font: 500 16px / 20px Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox .bd-of-name::before,
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox .bd-of-name::after {
+content: none;
+display: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox .bd-of-name > .bd-of-f {
+flex-direction: row;
+flex: 1 1 auto;
+display: flex;
+align-items: center;
+height: 48px;
+min-width: 0;
+margin: 0;
+padding: 0;
+background: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox .bd-of-name .bd-of-in.is-name {
+display: block;
+align-self: center;
+flex: 1 1 auto;
+width: 100%;
+
+height: var(--of-ctl);
+min-height: 0;
+max-height: var(--of-ctl);
+margin: auto 0;
+padding: 0;
+border: 0;
+border-bottom: 1px solid transparent;
+border-radius: 0;
+background: none;
+box-shadow: none;
+color: #EDEDEF;
+font: 500 16px / var(--of-ctl) Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+letter-spacing: 0;
+text-overflow: ellipsis;
+transition: border-color 200ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox .bd-of-name .bd-of-in.is-name:focus {
+border-bottom-color: rgba(237, 237, 239, 0.4);
+outline: 0;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox .bd-of-name .bd-of-hint {
+color: #9F9FA1;
+font-size: 13px;
+font-weight: 400;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox > .bd-of-crumbs {
+order: 2;
+flex: 0 1 auto;
+display: flex;
+flex-wrap: nowrap;
+align-items: center;
+justify-content: flex-end;
+gap: 4px;
+min-width: 0;
+max-width: 60%;
+height: 48px;
+min-height: 0;
+margin: 0;
+padding: 0;
+overflow: hidden;
+background: none;
+color: #9F9FA1;
+font: 400 13px / 16px Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+white-space: nowrap;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox > .bd-of-crumbs > * {
+flex: 0 1 auto;
+min-width: 0;
+height: auto;
+min-height: 0;
+margin: 0;
+padding: 0;
+border: 0;
+background: none;
+color: inherit;
+font: inherit;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox > .bd-of-crumbs > i {
+flex: none;
+color: #6D6D72;
+font-style: normal;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox > .bd-of-crumbs > b {
+flex: none;
+color: #9F9FA1;
+font-weight: 400;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox > .bd-of-crumbs > button {
+height: var(--of-ctl);
+line-height: var(--of-ctl);
+cursor: pointer;
+transition: color 200ms var(--ed-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox > .bd-of-crumbs > button:hover {
+color: #EDEDEF;
+}
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox > .bd-of-crumbs > button:focus-visible {
+outline: 2px solid var(--ed-blue);
+outline-offset: 2px;
+}
+/* THE HEADER NAMES ONE STEP BACK: of the breadcrumbs only the level above shows, "‹ Reading", a tap goes there; the name on the left is where the tools are */
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox > .bd-of-crumbs > * {
+display: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox > .bd-of-crumbs > button:has(+ i + b) {
+display: block;
+flex: 0 1 auto;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox > .bd-of-crumbs > button:has(+ i + b)::before {
+content: "‹ ";
+}
+/* a block: its kind is the name on the left (the page's name field waits for the page) */
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox.is-blk > .bd-of-pin {
+display: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox.is-blk > .bd-of-crumbs {
+flex: 1 1 auto;
+max-width: none;
+justify-content: space-between;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox.is-blk > .bd-of-crumbs > b {
+display: block;
+order: -1;
+flex: 0 1 auto;
+color: #EDEDEF;
+font: 500 16px / 20px Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+/* the block's own row under it: its order arrows, quiet, on the panel's ground */
+html body #bd-of-app#bd-of-app #bd-of-bar .bd-of-sec.bd-of-blk > .bd-of-namerow {
+display: flex;
+align-items: center;
+justify-content: space-between;
+height: 40px;
+min-height: 40px;
+margin: 0 0 8px;
+padding: 0 12px;
+border: 0;
+border-radius: 12px;
+background: var(--ed-mat);
+box-shadow: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-bar .bd-of-sec.bd-of-blk > .bd-of-namerow > .bd-of-tag {
+display: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-bar .bd-of-sec.bd-of-blk > .bd-of-namerow::before {
+content: "Order";
+color: #9F9FA1;
+font: 400 13px / 16px Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+/* the close control is the phone's (the sheet goes down until something is chosen again) */
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-px {
+display: none;
+}
+/* THE TOOLS SCROLL UNDER THE HEADER; cards are mats #2d2d31, corner 12, name on top */
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-bar {
+position: static;
+flex: 1 1 auto;
+display: block;
+min-height: 0;
+height: auto;
+max-height: none;
+margin: 0;
+padding: 4px 8px 16px;
+border: 0;
+border-radius: 0;
+background: none;
+overflow-x: hidden;
+overflow-y: auto;
+overscroll-behavior: contain;
+scrollbar-width: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-bar::-webkit-scrollbar {
+display: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-bar::after {
+content: none;
+display: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools #bd-of-bar .bd-of-card.bd-of-card,
+html body #bd-of-app#bd-of-app #bd-of-tools #bd-of-bar .bd-of-fold.bd-of-fold {
+margin: 0 0 8px;
+border-radius: 12px;
+background: var(--ed-mat);
+}
+html body #bd-of-app#bd-of-app #bd-of-tools #bd-of-bar .bd-of-card.bd-of-card {
+padding: 12px 12px 16px;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools #bd-of-bar .bd-of-card.bd-of-card > h3 {
+display: flex;
+align-items: center;
+height: 28px;
+margin: 0 0 8px;
+color: #EDEDEF;
+font-size: 13px;
+font-weight: 500;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools #bd-of-bar .bd-of-fold > .bd-of-foldb > span:first-child {
+color: #EDEDEF;
+font-size: 13px;
+font-weight: 500;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools #bd-of-bar :is(.bd-of-grp, .bd-of-kinds > .bd-of-kind.bd-of-fold) {
+background: #36363b;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools #bd-of-bar .bd-of-end.bd-of-end {
+margin: 8px 0 4px;
+padding: 8px 0;
+}
+/* the three pickers keep their shapes; on the lighter mats their tracks step up one shade so they still read (the mock-up's #3a3a3f) */
+html body #bd-of-app#bd-of-app #bd-of-tools #bd-of-bar .bd-of-seg {
+background: #3a3a3f;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools #bd-of-bar .bd-of-atr {
+background: repeating-linear-gradient(90deg, rgba(237, 237, 239, 0.28) 0 1px, transparent 1px 10%) 0 100% / 100% 9px no-repeat, #3a3a3f;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools #bd-of-bar .bd-of-amt.is-clear .bd-of-atr {
+background: linear-gradient(90deg, transparent, var(--of-c, #fff)), repeating-conic-gradient(#45454b 0 25%, #333337 0 50%) 0 0 / 12px 12px;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools #bd-of-bar .bd-of-chip:not(.is-on):not(.is-main):not(.is-red) {
+background: #3a3a3f;
+}
+/* THE VIEWS: a pill at the bottom right; its menu opens above it */
+html body #bd-of-app#bd-of-app > #bd-of-head {
+position: fixed;
+z-index: 70;
+top: auto;
+left: auto;
+right: calc(16px + env(safe-area-inset-right));
+bottom: calc(16px + env(safe-area-inset-bottom));
+display: block;
+width: auto;
+min-height: 0;
+margin: 0;
+padding: 0;
+border: 0;
+border-radius: 0;
+background: none;
+box-shadow: none;
+}
+html body #bd-of-app#bd-of-app > #bd-of-head > #bd-of-vbtn {
+display: flex;
+align-items: center;
+gap: 6px;
+height: 44px;
+margin: 0;
+padding: 0 14px;
+border: 1px solid var(--ed-line);
+border-radius: 12px;
+background: #1c1c1f;
+box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+color: #EDEDEF;
+font: 400 16px / 1 Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+white-space: nowrap;
+cursor: pointer;
+transition: background-color 200ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app > #bd-of-head > #bd-of-vbtn .bd-of-chev {
+transition: transform 200ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app.is-vm > #bd-of-head > #bd-of-vbtn .bd-of-chev {
+transform: rotate(180deg);
+}
+@media (hover: hover) and (pointer: fine) {
+html body #bd-of-app#bd-of-app > #bd-of-head > #bd-of-vbtn:hover {
+background: #242427;
+}
+}
+html body #bd-of-app#bd-of-app > #bd-of-head > #bd-of-vbtn:active {
+background: #303034;
+transition-duration: 0ms;
+}
+html body #bd-of-app#bd-of-app > #bd-of-head > #bd-of-vbtn:focus-visible {
+outline: 2px solid var(--ed-blue);
+outline-offset: 2px;
+}
+html body #bd-of-app#bd-of-app > #bd-of-head > #bd-of-vmenu {
+position: absolute;
+right: 0;
+bottom: 56px;
+width: 260px;
+margin: 0;
+padding: 8px;
+border-radius: 16px;
+background: var(--ed-pane);
+box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+opacity: 0;
+visibility: hidden;
+pointer-events: none;
+transform: translateY(8px);
+transition: opacity 200ms var(--ed-ease), transform 200ms var(--ed-ease), visibility 0s linear 200ms;
+}
+html body #bd-of-app#bd-of-app.is-vm > #bd-of-head > #bd-of-vmenu {
+opacity: 1;
+visibility: visible;
+pointer-events: auto;
+transform: none;
+transition: opacity 200ms var(--ed-ease), transform 200ms var(--ed-ease), visibility 0s linear 0s;
+}
+html body #bd-of-app#bd-of-app #bd-of-vmenu > .bd-of-mi {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+width: 100%;
+height: 40px;
+margin: 0;
+padding: 0 12px;
+border: 0;
+border-radius: 8px;
+background: transparent;
+color: #EDEDEF;
+font: 400 16px / 20px Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+text-align: left;
+cursor: pointer;
+transition: background-color 200ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app #bd-of-vmenu > .bd-of-mi > span {
+min-width: 0;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+html body #bd-of-app#bd-of-app #bd-of-vmenu > .bd-of-mi em {
+color: #9F9FA1;
+font-size: 13px;
+font-style: normal;
+}
+html body #bd-of-app#bd-of-app #bd-of-vmenu > .bd-of-mi > .bd-of-tick {
+flex: none;
+color: var(--ed-blue);
+opacity: 0;
+transition: opacity 200ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app #bd-of-vmenu > .bd-of-mi.is-on > .bd-of-tick {
+opacity: 1;
+}
+html body #bd-of-app#bd-of-app #bd-of-vmenu > .bd-of-mi > .bd-of-bdot {
+position: static;
+flex: none;
+width: 8px;
+height: 8px;
+margin: 0;
+border-radius: 50%;
+background: var(--of-build, #9F9FA1);
+}
+@media (hover: hover) and (pointer: fine) {
+html body #bd-of-app#bd-of-app #bd-of-vmenu > .bd-of-mi:hover {
+background: #2d2d31;
+}
+}
+html body #bd-of-app#bd-of-app #bd-of-vmenu > .bd-of-mi:active {
+background: #303034;
+transition-duration: 0ms;
+}
+html body #bd-of-app#bd-of-app #bd-of-vmenu > .bd-of-mi:focus-visible {
+outline: 2px solid var(--ed-blue);
+outline-offset: -2px;
+}
+html body #bd-of-app#bd-of-app #bd-of-vmenu > .bd-of-mr {
+display: block;
+height: 1px;
+margin: 6px 12px;
+background: var(--ed-line);
+}
+/* PHONE */
+@media (max-width: 600px) {
+html body #bd-of-app#bd-of-app > #bd-of-top {
+gap: 4px;
+padding: 0 calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-tabsb {
+margin: 0 0 0 -8px;
+padding: 0 8px;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-status {
+margin: 0 4px 0 0;
+}
+/* the word does not fit beside the buttons: the dot alone (its word stays its label) */
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-status > .bd-of-stw {
+display: none;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts .bd-of-chip:not(.bd-of-icon) {
+padding: 0 6px;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts #bd-of-pub {
+padding: 0 12px;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts {
+gap: 2px;
+}
+/* Publish is its word alone here, so the bar's buttons fit a 375 wide phone */
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts #bd-of-pub > svg {
+display: none;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts #bd-of-disc {
+margin-left: 0;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts #bd-of-disc::before {
+display: none;
+}
+html body #bd-of-app#bd-of-app > .bd-of-main,
+html body #bd-of-app#bd-of-app.is-tabsoff > .bd-of-main {
+left: 0;
+padding: 4px calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));
+}
+html body #bd-of-app#bd-of-app > .bd-of-main > #bd-of-map {
+border-radius: 8px 8px 0 0;
+}
+html body #bd-of-app#bd-of-app > .bd-of-main > #bd-of-say {
+left: 16px;
+right: 96px;
+bottom: calc(28px + env(safe-area-inset-bottom));
+}
+/* the column is the whole window under the top bar: the tabs list and the tools sheet lie in it, over the views pill */
+html body #bd-of-app#bd-of-app > #bd-of-tools {
+z-index: 75;
+right: 0;
+width: auto;
+}
+/* the tabs: a list over the page; it closes when a row is picked */
+html body #bd-of-app#bd-of-app > #bd-of-tools > #bd-of-side,
+html body #bd-of-app#bd-of-app.has-tools > #bd-of-tools > #bd-of-side {
+z-index: 80;
+left: 0;
+right: 0;
+bottom: 0;
+width: auto;
+padding: 8px calc(8px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+background: #1B1C1E;
+transform: translateX(-100%);
+visibility: hidden;
+transition: transform 300ms var(--ed-ease), visibility 0s linear 300ms;
+}
+html body #bd-of-app#bd-of-app.is-tl > #bd-of-tools > #bd-of-side {
+transform: none;
+visibility: visible;
+transition: transform 300ms var(--ed-ease), visibility 0s linear 0s;
+}
+/* the tools: a rounded grey sheet from the bottom, above the views pill */
+html body #bd-of-app#bd-of-app > #bd-of-tools > #bd-of-panel {
+left: calc(12px + env(safe-area-inset-left));
+right: calc(12px + env(safe-area-inset-right));
+bottom: calc(72px + env(safe-area-inset-bottom));
+width: auto;
+height: auto;
+max-height: 62%;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox {
+padding: 0 52px 0 20px;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-px {
+position: absolute;
+z-index: 2;
+top: 6px;
+right: 8px;
+display: flex;
+align-items: center;
+justify-content: center;
+width: 36px;
+height: 36px;
+margin: 0;
+padding: 0;
+border: 0;
+border-radius: 8px;
+background: transparent;
+color: #9F9FA1;
+cursor: pointer;
+transition: background-color 200ms var(--ed-ease), color 200ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-px:active {
+background: #303034;
+color: #EDEDEF;
+transition-duration: 0ms;
+}
+html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-px:focus-visible {
+outline: 2px solid var(--ed-blue);
+outline-offset: -2px;
+}
+html body #bd-of-app#bd-of-app > #bd-of-head {
+right: calc(12px + env(safe-area-inset-right));
+bottom: calc(16px + env(safe-area-inset-bottom));
+}
+}

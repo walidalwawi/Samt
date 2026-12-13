@@ -231,53 +231,22 @@ function say(m) { U.say = m || ""; clearTimeout(U.sayT); if (U.say && !DRAG) U.s
 /* WHAT THE ENGINE HAS TO SAY (its toasts: a failed publish, an upload that did not go, "Published") SHOWS IN THE READING LINE */
 function note(m, warn) { U.note = String(m || ""); U.noteWarn = warn !== false; clearTimeout(U.noteT); sayDraw(); U.noteT = setTimeout(function () { U.note = ""; sayDraw(); }, 7000); }
 /* OFFICE LOOK: Drawing is the only look (Walid, 3 Dec: Clean and Instrument retired). html.is-th-draw is always on. */
-function themeOn() { document.documentElement.classList.add("is-th-draw"); document.documentElement.style.setProperty("--of-build", OF_BUILD); if (document.body) vcols(); }
-function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye, pen: U.pen, wire: wireOn(), theme: "draw", hid: U.hid || {}, solid: U.solid || 0, split: U.split || 0 })); } catch (err) {} }
+function themeOn() { document.documentElement.classList.add("is-th-draw"); document.documentElement.style.setProperty("--of-build", OF_BUILD); }
+function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye, pen: U.pen, wire: wireOn(), theme: "draw", hid: U.hid || {}, solid: U.solid || 0, tabsOff: !!U.tabsOff })); } catch (err) {} }
 
 /* THE RULER: 0 EXPLODE · 100 FLAT · 200 ISOLATE · 300 WINDOW */
 /* THE APP'S CLASS: THE VIEW, AND (PHONE) THE TIMELINE SHOWN AS ITS OWN VIEW */
-function appCls() { return "bd-of-app is-" + mode() + (U.tl ? " is-tl" : "") + (U.sh ? " is-sh" : "") + (U.addp ? " is-addp" : "") + (toolView() === "none" ? " is-nt" : "") + (U.eye && mode() === "window" ? " is-look" : ""); }
-/* ON A PHONE THE TREE LIES UNDER THE VIEW BAR AND THE ADD ROW ON THE NAME BAR (Walid, 8 Dec): while the window is phone-wide the tree's own node is moved into #bd-of-treebox (in the main part, before the map) and the Add row into the tools sheet, before its name bar; both go back when it is not */
+function appCls() { return "bd-of-app is-" + mode() + (U.tl ? " is-tl" : "") + (U.sh ? " is-sh" : "") + (U.addp ? " is-addp" : "") + (toolView() === "none" ? " is-nt" : "") + (U.eye && mode() === "window" ? " is-look" : "") + (U.tabsOff ? " is-tabsoff" : "") + (toolsOn() ? " has-tools" : "") + (U.vm ? " is-vm" : ""); }
+/* THE EDITOR LAYOUT (v234, Walid's approved mock-up "Office as an editor"): the tools are one grey panel under the tabs, shown only while there are tools to show (U.hasT, set by drawBar). On a phone it is a sheet from the bottom: it comes up when something is chosen (choose()) and its close control puts it away (U.sh) */
+/* the tools lie in the column: hidden with it on a desktop; on a phone they are the sheet, up while something is chosen */
+function toolsOn() { return !!U.hasT && (PHONEQ.matches ? !!U.sh : !U.tabsOff); }
+/* SOMETHING WAS CHOSEN (a tree row, a block, a crumb, the site): on a phone the tools sheet comes up and the tabs list closes */
+var CHOOSE = { page: 1, sheet: 1, set: 1, setcard: 1, "switch": 1, book: 1, prod: 1, crumb: 1, wel: 1, "add-post": 1, "item-add": 1, "prod-add": 1, "add-page": 1, "add-sheet": 1, "site-go": 1 };
+function choose() { if (!PHONEQ.matches) return; U.sh = true; U.tl = false; var ap = $("bd-of-app"); if (ap) { ap.classList.remove("is-tl"); ap.classList.add("is-sh"); ap.classList.toggle("has-tools", toolsOn()); } tabsSync(); }
 var PHONEQ = window.matchMedia("(max-width: 600px)");
-/* THE LINES FROM THE TREE BUTTON AND THE + DOWN TO WHAT THEY OPENED (phone, v170): where each button stands over #bd-of-treebox, and how far above it */
-function stems() {
-var box = $("bd-of-treebox"), a = $("bd-of-vtl"), b = $("bd-of-vadd");
-if (!box || !a || !PHONEQ.matches) return;
-var r = box.getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b ? b.getBoundingClientRect() : null;
-if (!r.width) return;
-box.style.setProperty("--of-sx1", Math.round(ra.left + ra.width / 2 - r.left) + "px");
-if (rb) box.style.setProperty("--of-sx2", Math.round(rb.left + rb.width / 2 - r.left) + "px");
-box.style.setProperty("--of-sh", Math.max(0, Math.round(r.top - ra.bottom)) + "px");
-}
-function placeParts() {
-var side = $("bd-of-side"), box = $("bd-of-treebox"), grab = $("bd-of-grab");
-if (!side || !box || !grab) return;
-var add = $("bd-of-addp"), map = $("bd-of-map");
-if (PHONEQ.matches) { if (side.parentNode !== box) box.insertBefore(side, box.firstChild); if (add && add.parentNode !== box) box.appendChild(add); stems(); }
-else { if (side.parentNode === box) grab.parentNode.insertBefore(side, grab.nextSibling); if (add && map && add.parentNode !== map.parentNode) map.parentNode.insertBefore(add, map); }
-}
-if (PHONEQ.addEventListener) PHONEQ.addEventListener("change", function () { placeParts(); try { draw(); } catch (err) {} });
-/* PHONE (Walid, 3 Dec): THE TOOLS ARE A SHEET THAT SLIDES UP OVER THE MAP (its own scroll) AND DOWN BY ITS HANDLE, LIKE THE BODY — DEPT. TOOLBAR. It comes up for the site button and for every page or sheet chosen */
-function sheetUp(on) { U.sh = !!on; var a = $("bd-of-app"); if (a) a.className = appCls(); grabSync(); }
-/* THE TOOLS BAR (phone): the name of what the tools edit on one side, an arrow on the other; only the arrow slides the tools up or down */
-function grabSync() {
-var n = $("bd-of-gname"), b = $("bd-of-garrow");
-if (!n || !b || !E) return;
-var w = /\[([^\]]*)\]/.exec(window.bdOfWhere()), t = U.pop ? curSite().name || "Site" : w ? w[1] : curSite().name || "Site";
-/* THE NAME BAR IS THE NAME FIELD (Walid, 4 Dec: "the name field bar, next to it the arrow, same size and name field text; when I tap the arrow to expand it becomes editable"): a copy of the pinned name input sits in the bar, read-only while the tools are down */
-var src = document.querySelector("#bd-of-pinbox .bd-of-in.is-name"), inp = n.querySelector("input");
-if (src) {
-if (!inp || inp.getAttribute("data-set") !== src.getAttribute("data-set")) { n.textContent = ""; inp = src.cloneNode(false); n.appendChild(inp); inp.addEventListener("input", function () { var o = document.querySelector("#bd-of-pinbox .bd-of-in.is-name"); if (o) o.value = this.value; }); }
-if (document.activeElement !== inp && inp.value !== src.value) inp.value = src.value;
-inp.readOnly = !U.sh; inp.tabIndex = U.sh ? 0 : -1;
-if (!U.sh && document.activeElement === inp) inp.blur();
-} else if (inp || n.textContent !== t) n.textContent = t;
-n.classList.toggle("has-in", !!src); n.classList.toggle("is-edit", !!src && !!U.sh);
-var gb = $("bd-of-gback"); if (gb) gb.hidden = true;
-b.setAttribute("aria-expanded", !!U.sh);
-b.setAttribute("aria-label", U.sh ? "Close the tools" : "Open the tools");
-b.classList.toggle("is-up", !!U.sh);
-}
+if (PHONEQ.addEventListener) PHONEQ.addEventListener("change", function () { U.tl = false; try { draw(); } catch (err) {} });
+/* PHONE: THE TOOLS ARE A SHEET FROM THE BOTTOM (v234); its close control puts it away until something is chosen again */
+function sheetUp(on) { U.sh = !!on; var a = $("bd-of-app"); if (a) a.className = appCls(); }
 /* VIEWING ONLY (Walid, notes 51 / 52): a sheet or a page underneath can be hidden from the map and the window (U.hid), and the paper made solid for looking (U.solid 0 – 100). Nothing of it is saved into the site */
 function hidden(id) { return !!(U.hid && U.hid[id]); }
 /* SOLID PAPER (Walid, 3 Dec): one switch, for looking only, and only in Flat and Isolate; Window and the cover always show the paper as made */
@@ -364,7 +333,7 @@ return a.join(" › ");
 function boot() {
 var key = "";
 try { key = localStorage.getItem(KEY) || ""; } catch (err) {}
-try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); if (u.device) U.device = u.device; if (u.back) U.back = u.back; U.wire = u.wire !== false; U.theme = "draw"; U.hid = u.hid || {}; U.solid = 0; /* note 100: no Solid paper button */ U.split = +u.split || 0; } catch (err) {}
+try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); if (u.device) U.device = u.device; if (u.back) U.back = u.back; U.wire = u.wire !== false; U.theme = "draw"; U.hid = u.hid || {}; U.solid = 0; /* note 100: no Solid paper button */ U.tabsOff = !!u.tabsOff; } catch (err) {}
 themeOn();
 if (!key) return gate("");
 $("bd-of-app").innerHTML = '<p class="bd-of-wait">Opening your site…</p>';
@@ -430,7 +399,7 @@ a.classList.toggle("is-tight", !el.classList.contains("is-msg") && need > room);
 function status() {
 if (!E) return;
 var el = $("bd-of-status");
-if (el) { var t = statusText(); if (el.textContent !== t) el.innerHTML = '<span class="bd-of-stw">' + esc(t) + "</span>"; el.setAttribute("aria-label", t); el.classList.toggle("is-draft", draft()); el.classList.toggle("is-warn", !!E.S.statusWarn); el.classList.toggle("is-msg", t !== "Live" && t !== "Unpublished"); el.title = t; footFit(); }
+if (el) { var t = statusText(); if (el.textContent !== t) el.innerHTML = '<span class="bd-of-sdot" aria-hidden="true"></span><span class="bd-of-stw">' + esc(t) + "</span>"; el.setAttribute("aria-label", t); el.classList.toggle("is-draft", draft()); el.classList.toggle("is-warn", !!E.S.statusWarn); el.classList.toggle("is-msg", t !== "Live" && t !== "Unpublished"); el.title = t; footFit(); }
 var pb = $("bd-of-pub");
 if (pb) pb.disabled = !draft() || !!U.busy;
 var db = $("bd-of-disc");
@@ -440,15 +409,13 @@ if (db) db.disabled = !draft() || !!U.busy;
 /* DRAW EVERYTHING: THE FRAME IS BUILT ONCE; AFTER THAT EVERY PART IS REDRAWN IN PLACE AND THE MAP (WITH ITS FRAMES) IS NEVER REBUILT, SO NOTHING RELOADS OR FLICKERS */
 function draw() {
 if (!U.ready) return;
-placeParts();
 try { paperAll(); } catch (err) {}
 var app = $("bd-of-app");
 /* LIVE · UNDO · PUBLISH SIT AT THE FOOT OF THE TOOLS, ABOVE THE SITE SWITCH; THE TIMELINE STANDS ON ITS OWN */
-if (!$("bd-of-map")) { app.setAttribute("data-th", "draw"); app.innerHTML = '<section class="bd-of-main"><div class="bd-of-head" id="bd-of-head"></div><div class="bd-of-tools bd-of-treebox" id="bd-of-treebox"></div><div class="bd-of-addp" id="bd-of-addp" hidden></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><div class="bd-of-grab" id="bd-of-grab"><button class="bd-of-back" id="bd-of-gback" data-do="blk-back" aria-label="Back to the page" title="Back to the page" hidden>' + MS("arrow_back") + '</button><span class="bd-of-gname" id="bd-of-gname"></span><button class="bd-of-chip is-quiet bd-of-icon" id="bd-of-garrow" data-do="tools-up" aria-label="Open the tools" aria-expanded="false">' + MS("keyboard_arrow_up") + '</button></div><aside class="bd-of-side" id="bd-of-side"></aside><div class="bd-of-split" id="bd-of-split" role="separator" aria-orientation="horizontal" aria-label="Drag to share the height between the tree and the tools"></div><div class="bd-of-panel"><div class="bd-of-bar" id="bd-of-bar"></div></div><div class="bd-of-acts" id="bd-of-acts"></div><div class="bd-of-swap" id="bd-of-swap"></div></div>'; } placeParts();
+if (!$("bd-of-map")) { app.setAttribute("data-th", "draw"); app.innerHTML = '<header class="bd-of-top" id="bd-of-top"><button class="bd-of-tabsb" id="bd-of-tabsb" data-do="tabs" aria-controls="bd-of-side" aria-expanded="true"><span>Tabs</span>' + CHEV_DOWN + '</button><div class="bd-of-acts" id="bd-of-acts"></div></header><section class="bd-of-main"><div class="bd-of-addp" id="bd-of-addp" hidden></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><aside class="bd-of-side" id="bd-of-side" aria-label="Tabs"></aside><div class="bd-of-panel" id="bd-of-panel" role="region" aria-label="Tools"><div class="bd-of-pinbox" id="bd-of-pinbox"></div><button class="bd-of-px" id="bd-of-px" data-do="tools-x" aria-label="Close the tools" title="Close">' + MS("close") + '</button><div class="bd-of-bar" id="bd-of-bar"></div></div></div><div class="bd-of-head" id="bd-of-head"><div class="bd-of-vmenu" id="bd-of-vmenu" role="menu" aria-label="Views"></div><button class="bd-of-vbtn" id="bd-of-vbtn" data-do="vmenu" aria-haspopup="menu" aria-expanded="false" aria-controls="bd-of-vmenu"><span class="bd-of-vname" id="bd-of-vname"></span>' + CHEV_DOWN + '</button></div>'; }
 app.className = appCls();
-if (U.split) app.style.setProperty("--of-split", U.split + "%");
 /* THE LAYERS TREE (Walid's paper artifact, 7 Dec): + Sheet · + Page at its head, then the site, every sheet with its pages under it, every card; it took the place of the drawn timeline */
-if (!$("bd-of-list")) $("bd-of-side").innerHTML = '<div class="bd-of-trh" id="bd-of-thead"></div><div class="bd-of-list bd-of-tr" id="bd-of-list"></div>';
+if (!$("bd-of-list")) $("bd-of-side").innerHTML = '<div class="bd-of-list bd-of-tr" id="bd-of-list"></div><div class="bd-of-trh" id="bd-of-thead"></div>';
 put($("bd-of-thead"), theadHTML());
 drawList();
 heads();
@@ -459,7 +426,8 @@ status();
 sayDraw();
 }
 /* THE HEAD OF THE TIMELINE (Walid, 2 Dec, option H): the site, then + page and + sheet, on one row across the three columns; the red line hangs from the site */
-function theadHTML() { return '<button class="bd-of-trn" data-do="add-sheet">' + PLUS + 'Sheet</button><button class="bd-of-trn" data-do="add-page">' + PLUS + "Page</button>"; }
+/* v234: the two quiet rows at the end of the tabs */
+function theadHTML() { return '<button class="bd-of-trnew" data-do="add-sheet">' + PLUS + '<span>New sheet…</span></button><button class="bd-of-trnew" data-do="add-page">' + PLUS + "<span>New page…</span></button>"; }
 function sitePanelHTML(cur) { MST++; try { return sitePanelHTML0(cur); } finally { MST--; } }
 function sitePanelHTML0(cur) {
 /* ONE PANEL, NO TABS (Walid's note 55, 3 Dec): the name, then every site tool one under the other; each group is one card under its heading (4 Dec) */
@@ -490,29 +458,29 @@ function wireOn() { return U.wire !== false; }
 function winSt() { return wireOn() ? "win-edit" : "win-rend"; }
 function fOfR(R) { return R <= 100 ? R / 100 : 1 + Math.min(1, (R - 100) / 200); }
 function rOfF(f) { return f <= 1 ? f * 100 : Math.min(300, 100 + (f - 1) * 200); }
-var VSPAN = { "win-rend": ["win-edit", "win-rend"], "win-view": ["win-edit", "win-rend", "win-view"] };
-var VRED = [224, 49, 43], VBLUE = [45, 107, 228], VDRAG = null;
-/* THE VIEW FILL TAKES THE OFFICE'S OWN EDITING / LOOKING COLOURS (--of-red / --of-look), SO A THEME THAT CHANGES THEM CHANGES IT TOO */
-function vcols() { var d = document.createElement("i"), out = function (v, fb) { d.style.color = "var(" + v + ")"; document.body.appendChild(d); var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(d).color); d.remove(); return m ? [+m[1], +m[2], +m[3]] : fb; }; VRED = out("--of-red", VRED); VBLUE = out("--of-look", VBLUE); }
+var VDRAG = null;
 var BDI = { add: "plus", edit: "edit", arrow_upward: "arrow-up", arrow_downward: "arrow-down", visibility: "view", undo: "undo", redo: "redo", smartphone: "mobile", text_fields: "type", crop_free: "frame", link: "link", close: "close", search: "search", image: "image", delete: "trash", content_copy: "copy", check: "check" };
-var EYE_SVG = MS("visibility");
-var PEN_SVG = MS("edit");
 var BOOK_SVG = MS("menu_book");
-/* SOLID FOR LOOKING (note 52): five dots, see-through as made → solid paper; the map and the window only */
-function solidHTML() { return '<div class="bd-of-seg is-icons bd-of-solid"><button data-do="solid"' + (U.solid ? ' class="is-on" aria-pressed="true"' : ' aria-pressed="false"') + ' aria-label="Solid paper" title="Solid paper">' + MS("opacity") + "</button></div>"; }
-/* THE HEAD IS TWO PARTS, EACH REDRAWN ONLY WHEN IT CHANGES: the view bar (never rebuilt by a tap on the site, the timeline, the device or Refresh, so its fill never restarts), and the controls beside it */
-function viewsHTML() {
-var vb = function (x) { return '<button data-do="st" data-v="' + x[0] + '" aria-label="' + x[1] + '"><span class="bd-of-vi">' + MS(x[2]) + '</span><span class="bd-of-vl">' + x[1] + "</span></button>"; };
-return '<div class="bd-of-vseg" id="bd-of-vseg"><i class="bd-of-vpill" id="bd-of-vpill"></i><button class="is-ico bd-of-vtl" id="bd-of-vtl" data-do="tl" aria-label="Timeline" title="Timeline">' + MS("account_tree") + '</button>' +
-[["explode", "Explode", "layers"], ["flat", "Flat", "grid_view"], ["win-edit", "Window", "web_asset"]].map(vb).join("") +
-'<button class="is-ico is-join" data-do="st" data-v="win-rend" aria-label="Edit on the page as it looks" title="Edit as it looks">' + PEN_SVG + "</button>" +
-'<button class="is-ico is-join" data-do="st" data-v="win-view" aria-label="Look at the site" title="Look">' + EYE_SVG + "</button>" +
-'</div><div class="bd-of-vrail" id="bd-of-vrail" aria-label="Slide between views"><div class="bd-of-vticks" id="bd-of-vticks"></div><i class="bd-of-vtri" id="bd-of-vtri"></i></div>';
+/* THE VIEWS ARE A PILL AND ITS MENU (v234, Walid's approved mock-up "Office as an editor"): the pill at the bottom right names the view; a tap opens the menu above it: Explode · Flat · Window (wireframes) · Pen (edit in place) · Eye (as the visitor), then Desktop · Phone, then Refresh. The old view bar (its fill, its triangle and the ruler that scrubbed) is gone; the map still glides between views */
+var VIEWS = [["explode", "Explode", ""], ["flat", "Flat", ""], ["win-edit", "Window", "wireframes"], ["win-rend", "Pen", "edit in place"], ["win-view", "Eye", "as the visitor"]];
+var SVG_CHEV = '<svg class="bd-of-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+var CHEV_DOWN = SVG_CHEV;
+var SVG_TICK = '<svg class="bd-of-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
+var SVG_SHARE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 14v5h14v-5"/></svg>';
+/* THE VIEW THE OFFICE IS ON, OR IS GLIDING TO */
+function vNow() { if (U.homev) return stNow(); var R = ANIMATING && VTO != null ? VTO : U.r; return R >= 300 ? (U.eye ? "win-view" : winSt()) : R < 50 ? "explode" : R < 200 ? "flat" : "win-edit"; }
+function vName(v) { var n = "Window"; VIEWS.forEach(function (x) { if (x[0] === v) n = x[1]; }); return n; }
+function vmenuHTML() {
+var v = vNow(), row = function (act, val, on, name, sub, extra) { return '<button class="bd-of-mi' + (on ? " is-on" : "") + '" role="menuitemradio" aria-checked="' + !!on + '" data-do="' + act + '" data-v="' + val + '"><span>' + name + (sub ? " <em>" + sub + "</em>" : "") + "</span>" + (extra || "") + SVG_TICK + "</button>"; };
+return VIEWS.map(function (x) { return row("vgo", x[0], v === x[0], x[1], x[2]); }).join("") + '<i class="bd-of-mr" role="separator"></i>' + row("device", "desk", !phone(), "Desktop") + row("device", "phone", phone(), "Phone") + '<i class="bd-of-mr" role="separator"></i><button class="bd-of-mi" role="menuitem" data-do="reload" title="Refresh · load the newest office"><span>Refresh</span><i class="bd-of-bdot" aria-hidden="true"></i></button>';
 }
-function headHTML() {
-return (U.homev && U.homeEdit ? '<div class="bd-of-seg bd-of-vsave"><button class="is-on" data-do="home-yes">Save cover</button></div>' : "") +
-'<span class="bd-of-space"></span><div class="bd-of-seg is-icons is-device"><button data-do="device" data-v="desk"' + (phone() ? "" : ' class="is-on"') + ' aria-label="Desktop" title="Desktop">' + MS("desktop_windows") + '</button><button data-do="device" data-v="phone"' + (phone() ? ' class="is-on"' : "") + ' aria-label="Phone" title="Phone">' + MS("smartphone") + '</button></div><div class="bd-of-seg is-icons bd-of-rf"><button data-do="reload" aria-label="Refresh · load the newest office" title="Refresh">' + MS("refresh") + '<i class="bd-of-bdot" aria-hidden="true"></i></button></div>';
-}
+/* THE MENU OPENS AND CLOSES IN PLACE (opacity and a short rise, 200 ms); a tap anywhere else or Escape closes it */
+function vmenuSync() { var b = $("bd-of-vbtn"), ap = $("bd-of-app"); if (b) b.setAttribute("aria-expanded", !!U.vm); if (ap) ap.classList.toggle("is-vm", !!U.vm); }
+function vmenuOff() { if (!U.vm) return; U.vm = false; vmenuSync(); }
+document.addEventListener("pointerdown", function (ev) { if (!U.vm || (ev.target.closest && ev.target.closest("#bd-of-head"))) return; vmenuOff(); }, true);
+document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && U.vm) { vmenuOff(); var b = $("bd-of-vbtn"); if (b) b.focus(); } });
+/* THE TABS BUTTON: from 601px it shows and hides the left column (kept with the office's own settings); on a phone it opens the tabs as a list over the page, which closes when a row is picked */
+function tabsSync() { var b = $("bd-of-tabsb"); if (b) b.setAttribute("aria-expanded", PHONEQ.matches ? !!U.tl : !U.tabsOff); }
 /* WHICH OF THE SEVEN THE OFFICE IS ON NOW */
 function stNow() {
 if (U.homev) return U.homeEdit ? "cover-edit" : "cover-view";
@@ -523,41 +491,12 @@ return U.r < 50 ? "explode" : U.r < 200 ? "flat" : "win-edit";
 function looking() { var s = stNow(); return s === "win-view" || s === "cover-view"; }
 /* THE VIEW DECIDES THE TOOLS (Walid, 10 Dec): the selection decides whose tools show, the view which of them. Explode and the eye have no tools panel; Flat holds placement; Window everything that is seen */
 function toolView() { var m = mode(); if (m === "explode" || (m === "window" && U.eye) || U.homev) return "none"; return m === "flat" ? "flat" : "window"; }
-function vbtn(s) { return document.querySelector('#bd-of-vseg [data-v="' + s + '"]'); }
-/* THE VIEW BAR IS MEASURED ONCE (when it is drawn, on resize), NOT ON EVERY FRAME OF A GLIDE */
-var VX = null, VG = {};
-function vxs() { if (VX) return VX; var r = $("bd-of-vrail"); if (!r) return []; var l = r.getBoundingClientRect().left; VX = VST.map(function (s) { var b = vbtn(s).getBoundingClientRect(); return b.left + b.width / 2 - l; }); if (!VX.every(function (x) { return x > 0; })) { var o = VX; VX = null; return o; } return VX; }
-function vgeo(s) { if (VG[s]) return VG[s]; var sp = VSPAN[s] || [s], a = vbtn(sp[0]).getBoundingClientRect(), z = vbtn(sp[sp.length - 1]).getBoundingClientRect(), g = $("bd-of-vseg").getBoundingClientRect(); var o = { l: a.left - g.left, w: z.right - a.left, c: s === "win-view" || s === "cover-view" ? VBLUE : VRED }; if (o.w > 0) VG[s] = o; return o; }
-function vforget() { VX = null; VG = {}; }
-function vrgb(c) { return "rgb(" + c.map(Math.round).join(",") + ")"; }
-/* DRAW THE FILL AND THE TRIANGLE AT f ALONG THE SEVEN STOPS (0 Explode … 6 the cover's pen; between two stops size and colour are blended). THE CHOSEN BUTTON IS MARKED FIRST AND THE BAR MEASURED AFTER, because on a phone the chosen button grows to show its name: measured before, the fill landed beside its button and then slid over */
-function vdraw(f) {
-var pl = $("bd-of-vpill"), tri = $("bd-of-vtri");
-if (!pl || !tri) return;
-f = Math.max(0, Math.min(VST.length - 1, f));
-var k = Math.round(f), sp = VSPAN[VST[k]] || [VST[k]];
-if (pl.bdK !== k) { pl.bdK = k; document.querySelectorAll("#bd-of-vseg [data-v]").forEach(function (b) { b.classList.toggle("is-on", sp.indexOf(b.getAttribute("data-v")) > -1); }); vforget(); }
-var p = vxs();
-if (!p.length) return;
-var i = Math.min(p.length - 2, Math.floor(f)), t = f - i, A = vgeo(VST[i]), B = vgeo(VST[i + 1]), m = function (a, b) { return a + (b - a) * t; }, c = A.c.map(function (v, n) { return m(v, B.c[n]); }), x = m(p[i], p[i + 1]);
-pl.style.transform = "translateX(" + m(A.l, B.l).toFixed(1) + "px)";
-pl.style.width = m(A.w, B.w).toFixed(1) + "px";
-pl.style.backgroundColor = vrgb(c);
-tri.style.transform = "translateX(" + x.toFixed(1) + "px)"; tri.dataset.x = x.toFixed(1);
-tri.style.backgroundColor = vrgb(c);
-var tk = $("bd-of-vticks"), key = p.map(function (v) { return v.toFixed(0); }).join(",");
-if (tk && tk.bdP !== key) { tk.bdP = key; tk.innerHTML = p.map(function (v) { return '<span style="left:' + v.toFixed(1) + 'px"></span>'; }).join(""); }
-}
-/* WHERE A POINT x ON THE RULER LIES ALONG THE STOPS */
-function vfrac(x) { var p = vxs(), i = 0; if (p.length < 2) return 0; while (i < p.length - 2 && x > p[i + 1]) i++; return i + Math.max(0, Math.min(1, (x - p[i]) / (p[i + 1] - p[i] || 1))); }
 /* THE BAR FOLLOWS THE OFFICE */
 function vbarSync(force) {
-if (VDRAG && VDRAG.moved) return;
-var R = ANIMATING && VTO != null ? VTO : U.r, s = stNow();
-var f = U.homev ? VST.indexOf(s) : R >= 300 ? VST.indexOf(U.eye ? "win-view" : winSt()) : fOfR(R);
-/* WHILE THE MAP GLIDES THE FILL IS ALREADY ON ITS WAY (sent once); it is only placed again when the bar itself was redrawn or its buttons changed width */
-if (!ANIMATING || force) vdraw(f);
-var va = $("bd-of-vadd"), lk = looking() || toolView() !== "window"; if (va) { va.disabled = lk; va.classList.toggle("is-off", lk); if (lk) va.classList.remove("is-tlon"); }
+var s = stNow(), lk = looking() || toolView() !== "window";
+/* THE PILL NAMES THE VIEW AND THE MENU TICKS IT (the view it glides to, from the moment it is chosen) */
+var vn = $("bd-of-vname"), nm = vName(vNow()); if (vn && vn.textContent !== nm) vn.textContent = nm;
+put($("bd-of-vmenu"), vmenuHTML());
 if (lk && U.addp) { U.addp = false; U.placing = ""; $("bd-of-app").className = appCls(); drawAdd(); }
 var mp = $("bd-of-map"); if (mp) mp.classList.toggle("is-solid", !!solidNow());
 var ap = $("bd-of-app"), ac = appCls(); if (ap && ap.className !== ac && !ANIMATING) { var ntw = / is-nt/.test(ap.className); ap.className = ac; if (ntw !== / is-nt/.test(ac)) drawBar(); }
@@ -590,83 +529,41 @@ var r = { explode: 0, flat: 100, "win-edit": 300, "win-rend": 300 }[s];
 U.tab = U.tab === "site" ? "site" : "";
 if (live) setR(r); else animTo(r);
 }
-/* DRAG: THE TRIANGLE'S RULER OR THE FILL ITSELF. BETWEEN EXPLODE AND WINDOW THE MAP SLIDES LIVE; PAST WINDOW THE FILL BLENDS AND THE STOP IS TAKEN ON RELEASE */
-document.addEventListener("pointerdown", function (ev) {
-var rail = ev.target.closest && ev.target.closest("#bd-of-vrail"), seg = ev.target.closest && ev.target.closest("#bd-of-vseg");
-if (!rail && !seg) return;
-var pl = $("bd-of-vpill"), pr = pl.getBoundingClientRect(), p = vxs(), tri = $("bd-of-vtri");
-if (seg && (ev.clientX < pr.left || ev.clientX > pr.right)) return;
-VDRAG = { x0: ev.clientX, m0: parseFloat(tri.dataset.x) || 0, rail: !!rail, moved: !!rail, id: ev.pointerId };
-if (rail) { ev.preventDefault(); vdrag(ev); }
-});
-function vdrag(ev) {
-var p = vxs(), rl = $("bd-of-vrail").getBoundingClientRect().left;
-var x = VDRAG.rail ? ev.clientX - rl : VDRAG.m0 + (ev.clientX - VDRAG.x0);
-x = Math.max(p[0], Math.min(p[p.length - 1], x));
-var f = vfrac(x);
-VDRAG.f = f;
-$("bd-of-vpill").classList.add("is-drag"); $("bd-of-vtri").classList.add("is-drag");
-if (f <= 2) {
-if (U.homev) { U.homev = false; U.homeEdit = false; var fr = $("bd-of-prev"); if (fr) fr.bdFor = ""; }
-ANIM++; ANIMATING = false; VTO = null; setR(Math.round(rOfF(f)));
-}
-vdraw(f);
-}
-document.addEventListener("pointermove", function (ev) {
-if (!VDRAG) return;
-if (!VDRAG.moved) { if (Math.abs(ev.clientX - VDRAG.x0) < 5) return; VDRAG.moved = true; }
-vdrag(ev);
-});
-function vend() {
-if (!VDRAG) return;
-var d = VDRAG; VDRAG = null;
-var pl = $("bd-of-vpill"), tri = $("bd-of-vtri");
-if (pl) pl.classList.remove("is-drag"); if (tri) tri.classList.remove("is-drag");
-if (!d.moved) return;
-EAT = true; setTimeout(function () { EAT = false; }, 0);
-stGo(VST[Math.round(d.f || 0)]);
-heads();
-}
-document.addEventListener("pointerup", vend);
-document.addEventListener("pointercancel", vend);
 /* LIVE / UNDO / DISCARD / PUBLISH: THE ROW ON TOP OF THE TOOLS PANEL */
 function actsHTML() {
 /* ASKING TO DISCARD: ONLY THE QUESTION'S TWO ANSWERS SHOW, SO PUBLISH (ALSO RED) NEVER SITS BESIDE IT */
 /* ONE SHELL (v234): one row: the dot and one word · notes, undo, redo · Discard · Publish */
-var t = statusText(), st = '<span class="bd-of-status' + (draft() ? " is-draft" : "") + (t !== "Live" && t !== "Unpublished" ? " is-msg" : "") + '" id="bd-of-status" role="status" aria-label="' + esc(t) + '" title="' + esc(t) + '"><span class="bd-of-stw">' + esc(t) + "</span></span>";
-return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button><button class="bd-of-chip is-red" id="bd-of-disc" data-do="discard-yes" data-hold="discard changes"' + (draft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (draft() && !U.busy ? "" : " disabled") + ">Publish</button></span>";
+var t = statusText(), st = '<span class="bd-of-status' + (draft() ? " is-draft" : "") + (t !== "Live" && t !== "Unpublished" ? " is-msg" : "") + '" id="bd-of-status" role="status" aria-label="' + esc(t) + '" title="' + esc(t) + '"><span class="bd-of-sdot" aria-hidden="true"></span><span class="bd-of-stw">'  + esc(t) + "</span></span>";
+return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button><button class="bd-of-chip is-red" id="bd-of-disc" data-do="discard-yes" data-hold="discard changes"' + (draft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (draft() && !U.busy ? "" : " disabled") + ">" + SVG_SHARE + "<span>Publish</span></button></span>";
 }
-/* A VIEW BUTTON THAT CHANGES WIDTH (its name shown when chosen, an icon font arriving) is measured again */
-var VRO = window.ResizeObserver ? new ResizeObserver(function () { if (VDRAG && VDRAG.moved) return; vforget(); vbarSync(true); }) : null;
 function heads() {
-var hd = $("bd-of-head");
-if (!$("bd-of-views")) hd.innerHTML = '<div class="bd-of-views" id="bd-of-views"></div><div class="bd-of-hrest" id="bd-of-hrest"></div>';
-if (put($("bd-of-views"), viewsHTML())) { vforget(); if (VRO) { VRO.disconnect(); document.querySelectorAll("#bd-of-vseg > button").forEach(function (b) { VRO.observe(b); }); } }
-put($("bd-of-hrest"), headHTML());
-var he = !!U.homev && !!U.homeEdit, mp = $("bd-of-map"), vs = $("bd-of-vseg");
-if (vs) vs.classList.toggle("is-tl", !!U.tl);
-var vt = $("bd-of-vtl"); if (vt) { vt.classList.toggle("is-tlon", !!U.tl); vt.setAttribute("aria-pressed", !!U.tl); }
-var va = $("bd-of-vadd"); if (va) { va.classList.toggle("is-tlon", !!U.addp); va.setAttribute("aria-pressed", !!U.addp); }
-hd.classList.toggle("is-home", !!U.homev);
-hd.classList.toggle("is-homeedit", he);
+var he = !!U.homev && !!U.homeEdit, mp = $("bd-of-map"), hd = $("bd-of-head");
+if (hd) { hd.classList.toggle("is-home", !!U.homev); hd.classList.toggle("is-homeedit", he); }
 if (mp) mp.classList.toggle("is-homeedit", he);
 vbarSync(true);
+vmenuSync();
+tabsSync();
 if (put($("bd-of-acts"), actsHTML())) { if (window.bdNtBtn) window.bdNtBtn(); footFit(); }
 }
-function drawList() { var n = $("bd-of-list"); if (n) { var y = n.scrollTop, x = n.scrollLeft; if (put(n, listHTML())) { n.scrollTop = y; n.scrollLeft = x; } } }
+function drawList() { var n = $("bd-of-list"); if (n) { var y = n.scrollTop, x = n.scrollLeft; if (put(n, listHTML())) { n.scrollTop = y; n.scrollLeft = x; } } listSee(); }
+/* THE CHOSEN ROW STAYS IN SIGHT (v234): when the choice changes and the tools take the bottom of the column, the tabs scroll so the chosen row is visible; measured once the column has eased to its new size */
+var LISTON = "", LISTT = 0;
+function listSee() { var k = [U.k, U.p, U.set].join("|"); if (k === LISTON) return; LISTON = k; clearTimeout(LISTT); LISTT = setTimeout(function () { var sd = $("bd-of-side"), ons = sd ? sd.querySelectorAll(".bd-of-trr.is-on") : [], r = ons[ons.length - 1]; if (!r || PHONEQ.matches) return; var a = sd.getBoundingClientRect(), b = r.getBoundingClientRect(); if (b.top < a.top + 8) sd.scrollTop -= a.top + 8 - b.top; else if (b.bottom > a.bottom - 8) sd.scrollTop += b.bottom - a.bottom + 8 + Math.min(80, a.height / 3); }, 330); }
 /* A BLOCK TAPPED ON THE PAGE TAKES THE TOOLS FROM THE SITE (the site is chosen on load) */
 /* NEW TOOLS START AT THEIR TOP: when what the tools edit changes (another sheet, page, block, or the site) their scroll goes back to the start */
 var BARFOR = "";
 function barTop() { var k = [U.pop ? "site" : "", U.k, U.p, U.el, U.sk ? 1 : 0, U.tab].join("|"); if (k === BARFOR) return false; BARFOR = k; var b = $("bd-of-bar"), pn = b && b.parentNode; if (b) b.scrollTop = 0; if (pn) pn.scrollTop = 0; return true; }
 /* A BLOCK JUST CHOSEN ON THE PAGE: ITS TOOLS LIE UNDER THE THINGS TO ADD, SO THE LIST MOVES TO THEM */
 function barToBlock(n) { var blk = n.querySelector(".bd-of-blk"); if (!blk) return; [n, n.parentNode].forEach(function (sc) { if (sc && sc.scrollHeight > sc.clientHeight + 1) sc.scrollTop += blk.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8; }); }
-function drawBar() { if (U.pop && U.el) U.pop = false; var fresh = barTop(); var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; /* THE NAME BAR IS ITS OWN PART (Walid, 4 Dec: only two pinches, one under the name and one above Live): what barHTML() puts before the pin marker goes into #bd-of-pinbox above the panel, the rest scrolls inside the panel */
+function drawBar() { if (U.pop && U.el) U.pop = false; var fresh = barTop(); var n = $("bd-of-bar"); if (n) { var k = U.pop ? n.scrollTop : 0; /* THE PANEL'S HEADER (v234): what barHTML() puts before the pin marker (the name) goes with the breadcrumbs into #bd-of-pinbox, the panel's first row; the rest scrolls under it */
 var bh = toolView() === "none" ? "" : U.pop && toolView() === "window" ? sitePanelHTML(curSite()) : U.pop ? vhint("Choose a sheet or card") : barHTML(), cut = bh.indexOf("<!--/pin-->"), pb = $("bd-of-pinbox");
-if (!pb) { pb = document.createElement("div"); pb.id = "bd-of-pinbox"; pb.className = "bd-of-pinbox"; var pn = n.closest(".bd-of-panel") || n; pn.parentNode.insertBefore(pb, pn); }
-var crumbs = levelsHTML(); pb.innerHTML = crumbs + (cut > -1 ? bh.slice(0, cut) : "");
-pb.classList.toggle("has-tabs", /bd-of-stabs/.test(pb.innerHTML));
-n.innerHTML = crumbs + (cut > -1 ? bh.slice(cut + 11) : bh);
-grabSync(); if (U.pop) n.scrollTop = k; else if (fresh && U.el) barToBlock(n); } drawSite(); drawAdd(); }
+/* THE PANEL SHOWS ONLY WHEN THERE ARE TOOLS (a hint alone is not tools); on a phone only a tap that chooses brings the sheet up (choose()) */
+U.hasT = !!bh && bh.indexOf("<!--hint-->") < 0;
+if (pb) { pb.innerHTML = levelsHTML() + (cut > -1 ? bh.slice(0, cut) : ""); pb.classList.toggle("has-tabs", /bd-of-stabs/.test(pb.innerHTML)); pb.classList.toggle("is-blk", /data-sec="block"/.test(bh)); }
+n.innerHTML = cut > -1 ? bh.slice(cut + 11) : bh;
+if (U.pop) n.scrollTop = k; else if (fresh && U.el) barToBlock(n); }
+var ap = $("bd-of-app"); if (ap) ap.classList.toggle("has-tools", toolsOn());
+drawSite(); drawAdd(); }
 
 /* A PAGE CARRIES ONLY ITS NAME; A BLOG A TAG WITH ITS POSTS, A LIBRARY A TAG WITH ITS BOOKS (Walid, 2 Dec) */
 function pageTag(q) {
@@ -1523,7 +1420,7 @@ function lookOpen() { return U.lookFor === [U.p, U.k, U.set].join("|"); }
 function cardH(t, x, cls) { return x ? '<div class="bd-of-card has-h' + (cls ? " " + cls : "") + '"><h3>' + t + "</h3>" + x + "</div>" : ""; }
 function grp(t, x) { return x ? '<div class="bd-of-grp"><h4>' + t + "</h4>" + x + "</div>" : ""; }
 function lookFold(q) { var b = q.fold ? grp("Paper", q.lookPaper) + grp("Text and buttons", q.style) + grp("Space", q.pad + q.cols) : q.lookPaper + q.style + q.pad; if (!b) return ""; if (!q.fold) return cardH("Look", b + q.cols); var on = lookOpen(); return '<div class="bd-of-card bd-of-fold' + (on ? " is-open" : "") + '"><button class="bd-of-foldb" data-do="lookfold" aria-expanded="' + on + '"><span>Own look</span>' + (q.own ? '<i class="bd-of-fdot" title="It has a look of its own" aria-label="It has a look of its own"></i>' : "") + MS("expand_more") + '</button><div class="bd-of-foldin"' + (on ? "" : " inert") + "><div>" + b + "</div></div></div>"; }
-function vhint(t, go, gl) { return '<div class="bd-of-pin"><div class="bd-of-name"><span class="bd-of-hint">' + esc(t) + "</span></div></div><!--/pin-->" + (go ? '<section class="bd-of-sec is-tab">' + card(F("&nbsp;", chips(chip("st", go, gl)))) + "</section>" : ""); }
+function vhint(t, go, gl) { return '<div class="bd-of-pin"><div class="bd-of-name"><span class="bd-of-hint">' + esc(t) + "</span></div></div><!--/pin-->" + (go ? "" : "<!--hint-->") + (go ? '<section class="bd-of-sec is-tab">' + card(F("&nbsp;", chips(chip("st", go, gl)))) + "</section>" : ""); }
 function barHTML() {
 var tv = toolView();
 if (tv === "none") return "";
@@ -1535,7 +1432,7 @@ else { r.place = ""; r.marg = ""; if (U.set && !U.p || U.sk && selK() && !isCard
 /* RELATED TOOLS SHARE ONE CARD (Walid, 4 Dec: "grouped smartly, relevant to each other"): the look with its padding · where it sits and how it behaves · a blog's own settings · what it holds · its details */
 /* THE NAME IS PINNED (Walid, 4 Dec: one window-high panel; the tools between the name and Live scroll): it sits in .bd-of-pin, sticky at the top of the scroller, flush with the first card so the two still read as one */
 var withName = function (nm, body) { return '<div class="bd-of-pin">' + nm + "</div><!--/pin-->" + body; };
-var list = function (x) { return x ? '<section class="bd-of-sec is-tab">' + x + "</section>" : ""; }, groups = function (q) { return list((q.ttl ? '<div class="bd-of-card bd-of-ttlc">' + q.ttl + "</div>" : "") + addBox(q) + (q.place + q.marg ? '<div class="bd-of-card is-place has-h"><h3>Place</h3>' + q.place + q.marg + "</div>" : "") + cardH("Paper", q.paper) + lookFold(q) + cardH("Layout", q.layout + q.behave) + cardH("Blog", q.blog) + cardH("Content", q.content) + cardH("Details", q.details)); }, end = function (x) { return x ? '<div class="bd-of-end">' + x + "</div>" : ""; };
+var list = function (x) { return x ? '<section class="bd-of-sec is-tab">' + x + "</section>" : ""; }, groups = function (q) { return list(addBox(q) + (q.ttl ? '<div class="bd-of-card bd-of-ttlc">' + q.ttl + "</div>" : "") + (q.place + q.marg ? '<div class="bd-of-card is-place has-h"><h3>Place</h3>' + q.place + q.marg + "</div>" : "") + cardH("Paper", q.paper) + lookFold(q) + cardH("Layout", q.layout + q.behave) + cardH("Blog", q.blog) + cardH("Content", q.content) + cardH("Details", q.details)); }, end = function (x) { return x ? '<div class="bd-of-end">' + x + "</div>" : ""; };
 if (r.tabs) {
 var paged = !(skOn() && selK()), b = r.blk;
 /* A CHOSEN BLOCK COMES FIRST (Walid, 4 Dec: "I can't get into the settings of the links item"): the menu page has no Content tab, so its block's tools were never reached */
@@ -2690,6 +2587,7 @@ var bk = e && e.type === "library" && t.closest(".bd-lib-item");
 if (bk) it = (e.props.items || []).map(function (x) { return x.id; }).indexOf(bk.getAttribute("data-k"));
 /* A TAPPED BLOCK BRINGS ITS TOOLS WHEREVER THE PANEL WAS (Walid, 10 Dec): the site's tools or the posts' give way to it */
 if (U.el !== id || it !== U.item || U.pop || U.tab) { U.el = id; U.item = it; U.confirm = ""; U.linking = false; U.pop = false; U.tab = ""; drawBar(); mark(); }
+if (PHONEQ.matches && !U.sh) { choose(); sheetUp(true); }
 return;
 }
 }
@@ -2957,9 +2855,13 @@ setrest: function (v) { var c = setCards(U.set); if (!c.length) return; change(f
 "set-off": function () { var c = setCards(U.set); if (!c.length) return; change(function () { c.forEach(function (k) { delete k.set; delete k.own; }); U.set = ""; }); say("The set is cards again"); },
 "set-leave": function () { var k = selK(); if (!k || !k.set) return; change(function () { delete k.set; delete k.own; }); },
 own: function () { var k = selK(); if (!k || !k.set) return; change(function () { if (k.own) delete k.own; else k.own = true; }); },
-"tools-up": function () { sheetUp(!U.sh); },
+"tools-x": function () { sheetUp(false); },
+/* v234: the views pill and its menu; the Tabs button */
+vmenu: function () { U.vm = !U.vm; if (U.vm) vbarSync(true); vmenuSync(); },
+vgo: function (v) { U.vm = false; vmenuSync(); if (v !== stNow()) stGo(v); heads(); },
+tabs: function () { if (PHONEQ.matches) U.tl = !U.tl; else { U.tabsOff = !U.tabsOff; keepUI(); } $("bd-of-app").className = appCls(); tabsSync(); },
 /* THE TREE BUTTON (phone): the tree is the first part of the tools sheet. Off: it shows the tree and raises the sheet. On with the sheet down: it raises the sheet. On with the sheet up: it puts the tree away */
-tl: function () { if (PHONEQ.matches) U.tl = !U.tl; else if (!U.tl) { U.tl = true; U.sh = true; } else if (!U.sh) U.sh = true; else U.tl = false; $("bd-of-app").className = appCls(); heads(); drawList(); grabSync(); },
+tl: function () { DO.tabs(); },
 hide: function (v) { U.hid = U.hid || {}; if (U.hid[v]) delete U.hid[v]; else U.hid[v] = 1; keepUI(); drawList(); drawMap(); viewApply(); },
 solid: function () { U.solid = U.solid ? 0 : 100; keepUI(); heads(); drawMap(); },
 crumb: function (v) { var a = v.split(":"), id = a.slice(1).join(":"); U.confirm = ""; U.linking = false; U.item = -1;
@@ -3272,7 +3174,7 @@ parr: function (v) { var a = v.split("="), b = page(U.blog); change(function () 
 "site.backdrop": function (v) { change(function () { if (v) site().backdrop = v; else delete site().backdrop; }); if (mode() === "window") restage(); },
 mfollow: function () { var p = page(U.p); if (!p) return; change(function () { var b = p.box || {}; MARK4.forEach(function (x) { delete b[x]; }); }); },
 /* THE TABS OF THE TOOLS PANEL */
-addp: function () { if (looking() || toolView() !== "window") return; U.addp = !U.addp; if (!U.addp && U.placing) U.placing = ""; $("bd-of-app").className = appCls(); heads(); drawBar(); stems(); },
+addp: function () { if (looking() || toolView() !== "window") return; U.addp = !U.addp; if (!U.addp && U.placing) U.placing = ""; $("bd-of-app").className = appCls(); heads(); drawBar(); },
 ptab: function (v) { U.ptab = v; if (v !== "content") U.placing = ""; U.confirm = ""; drawBar(); },
 /* LOOK: GIVE ONE VALUE BACK TO THE SHEET / SITE; A PAGE WITH NO CARD VALUES LEFT IS PLAIN SHEET PAPER AGAIN */
 motion: function (v) { var a = v.split("="), key = a[0], off = a[1] === "none"; if (key === "sheetOut") return DO.move(off ? "cut" : "slide");
@@ -3514,6 +3416,10 @@ if (!b) return;
 if (b.disabled) return;
 if (b.classList.contains("bd-of-mp") && b.getAttribute("data-k") !== U.k) return DO.sheet(b.getAttribute("data-k"));
 var f = DO[b.getAttribute("data-do")];
+/* v234: choosing something (a row, a page or block on the map, a crumb, the site) brings the phone's tools sheet up and closes the tabs list */
+if (CHOOSE[b.getAttribute("data-do")]) choose();
+/* a row of the views menu (a view, the device, Refresh) closes the menu as it is chosen */
+if (b.closest("#bd-of-vmenu")) vmenuOff();
 if (!f && /^bs\./.test(b.getAttribute("data-do"))) { var bp = b.getAttribute("data-do"); f = function (v) { change(function () { setPath(bp, v); }); }; }
 if (f) f(b.getAttribute("data-v"), /^(lookfold|amback)$/.test(b.getAttribute("data-do")) ? b : undefined);
 /* Walid: a sheet goes to Flat, a page (or its posts / books) to Isolate; Explode stays */
@@ -4239,6 +4145,7 @@ draw();
 return;
 }
 if (!d.moved) {
+if (d.id.slice(0, 2) !== "b:") choose();
 /* IN THE EYE THE TREE NAVIGATES THE SITE (Walid, 10 Dec): a page, card or sheet row moves the site there as a link would */
 if (U.eye && mode() === "window" && d.id.slice(0, 2) !== "b:") { var gk = d.type === "page" ? null : sheet(d.id), gid = d.type === "page" ? d.id : gk && (gk.pages.indexOf(gk.main) > -1 && gk.main !== E.sheetPin(gk, phone()) ? gk.main : gk.pages.filter(function (x) { return x !== E.sheetPin(gk, phone()); })[0] || gk.pages[0]); if (gid && eyeGo(gid)) return; }
 if (d.type === "page") { var wo = U.open; pick(d.id); U.open = wo; openSet(d.id); }
@@ -4264,11 +4171,9 @@ var sb = stackAt(ev); if (sb && (sb.end || sb.key !== skey(d.id))) stackMove(ske
 }
 draw();
 }
-/* THE SEAM BETWEEN THE TREE AND THE TOOLS IS A HANDLE: dragged, it shares the column's height between them (kept with the office's own settings) */
-document.addEventListener("pointerdown", function (ev) { var sp = ev.target.closest && ev.target.closest("#bd-of-split"); if (!sp) return; ev.preventDefault(); var tl = $("bd-of-tools"), sd = $("bd-of-side"), app = $("bd-of-app"); if (!tl || !sd) return; var move = function (e) { var r = tl.getBoundingClientRect(), top = sd.getBoundingClientRect().top; U.split = Math.round(Math.max(12, Math.min(70, (e.clientY - top) / r.height * 100)) * 10) / 10; app.style.setProperty("--of-split", U.split + "%"); }, up = function () { document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up); sp.classList.remove("is-drag"); keepUI(); }; sp.classList.add("is-drag"); document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up); });
 document.addEventListener("pointerup", endDrag);
 document.addEventListener("pointercancel", function () { liftCancel(DRAG); if (DRAG && DRAG.ghost) DRAG.ghost.remove(); if (DRAG && DRAG.type === "h" && !DRAG.first) E.changed(); DRAG = null; U.say = ""; if (E) draw(); });
-window.addEventListener("resize", function () { vforget(); if (E) drawMap(); });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { vforget(); if (E && U.ready) vbarSync(true); });
+window.addEventListener("resize", function () { if (E) drawMap(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (E && U.ready) footFit(); });
 boot();
 })();

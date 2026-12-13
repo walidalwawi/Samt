@@ -28,6 +28,8 @@ await p.goto('http://localhost:'+srv.address().port+'/office');await p.waitForSe
 console.log('PATCH · /office · '+SITE+' · window');
 const W=ms=>p.waitForTimeout(ms);
 const clk=(sel,i)=>p.evaluate(([sel,i])=>{const e=[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length)[i||0];if(!e)return false;e.click();return true;},[sel,i]);
+/* v234: a view is chosen in the views pill's menu */
+const view=async v=>{if(!await clk('#bd-of-vbtn'))return false;await W(150);return clk('#bd-of-vmenu [data-do=vgo][data-v="'+v+'"]');};
 const set=(sel,v)=>p.evaluate(([sel,v])=>{const e=[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length)[0];if(!e)return false;e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return true;},[sel,v]);
 const snap=async()=>{await p.evaluate(()=>{try{document.getElementById('bd-of-prev').contentWindow.dispatchEvent(new Event('resize'));}catch(e){}});await W(400);return p.evaluate(()=>{const d=document.getElementById('bd-of-prev').contentDocument;return [...d.querySelectorAll('.bd-el,.bd-ly-paper,.bd-panel,.bd-main,h1,h2')].map(n=>{const r=n.getBoundingClientRect(),c=getComputedStyle(n);return [String(n.className).replace(/bd-of-\S+/g,'').trim().split(/\s+/).sort().join(' '),r.left,r.top,r.width,r.height,c.backgroundColor,c.display,c.borderRadius,c.boxShadow,parseFloat(c.paddingTop),parseFloat(c.paddingLeft),c.fontSize,c.color];});});};
 const same=(a,b)=>{if(a.length!==b.length)return a.length+' parts ≠ '+b.length;for(let i=0;i<a.length;i++)for(let k=0;k<a[i].length;k++){const x=a[i][k],y=b[i][k];if(typeof x==='number'?Math.abs(x-y)>Math.max(6,Math.abs(x)*0.004):x!==y)return a[i][0].slice(0,40)+' · '+x+' ≠ '+y;}return '';};
@@ -40,8 +42,8 @@ if(!full&&l1>l0)fail('P1',pg+' · '+name+' loaded the page again · '+await p.ev
 const a=await snap();await p.evaluate(()=>window.bdOfFull());await W(2600);const d=same(a,await snap());if(d)fail(full?'P3':'P2',pg+' · '+name+' · '+d);};
 for(const id of pages.slice(0,6)){
 await p.evaluate(id=>{const n=document.querySelector('.bd-of-list [data-pg="'+id+'"]');const r=n.getBoundingClientRect(),o={bubbles:true,clientX:r.left+6,clientY:r.top+6,pointerId:1};n.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));},id);
-await W(500);await clk('[data-do=st][data-v="win-edit"]');await W(2600);
-const pg=await p.evaluate(()=>document.getElementById('bd-of-gname').textContent||'page');
+await W(500);await view('win-edit');await W(2600);
+const pg=await p.evaluate(()=>(document.querySelector('#bd-of-pinbox input.is-name')||{}).value||'page');
 if(!await p.evaluate(()=>{const f=document.getElementById('bd-of-prev');try{return !!f.contentDocument.getElementById('bd-ly');}catch(e){return false;}}))continue;
 
 /* v194: a page's look and padding are folded ("Own look"); open the fold first */
@@ -52,7 +54,7 @@ await step(pg,'padding',()=>set('.bd-of-pads .bd-of-rng','40'));
 await step(pg,'title at the top',()=>clk('[data-do=pflag][data-v^="header="]:not(.is-on)'));
 await step(pg,'paper follows again',()=>clk('.bd-of-pk .bd-of-amm > b[data-do=amback]'));
 await step(pg,'undo',()=>clk('[data-do=undo]'),true);
-await clk('[data-do=st][data-v="flat"]');await W(700);
+await view('flat');await W(700);
 }
 if(!did)fail('P0','no change could be made: the test found no page to edit');
 console.log('TOTAL · '+bad.length+' fault'+(bad.length===1?'':'s')+' · '+did+' changes checked');

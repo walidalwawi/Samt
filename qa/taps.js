@@ -1,10 +1,10 @@
-/* TAPS · /office on a phone (3 Dec) · node qa/taps.js
+/* TAPS · /office on a phone (3 Dec; v234: the editor layout) · node qa/taps.js
 The visual gate looks at screens that have come to rest. This one looks at the moment after a tap, where the glitches Walid recorded were:
-T1 the view bar's fill lands exactly on the chosen button after every view change;
-T2 a tap that is not a view (site, timeline, device, the sheet handle) never rebuilds the view bar;
-T3 the tools sheet's foot (Live · Undo · Publish) keeps its place whatever the tools show, and nothing lies over it;
-T6 the tools never slide up by themselves: a tap on a page, a sheet or the site only changes the name in the tools bar; its arrow opens and closes them;
-T4 the timeline's names are fitted the first time it is shown;
+T1 a view chosen in the views pill's menu is where the office lands: the pill names it at once and at rest, the menu ticks it and closes, the app is on it;
+T2 a tap that is not a view (a tree row, the device, the Tabs button) never rebuilds the views pill and never changes its name;
+T3 the top bar (Live · Undo · Discard · Publish) keeps its place whatever the tools show, lies inside the window, takes its own taps, and the tools sheet never runs under it or under the pill;
+T6 the tools never slide up by themselves: opening the tabs, switching views or the device does not raise them; choosing something does, and names it in the sheet's header; the sheet's close control lowers it;
+T4 the tabs list shows its rows the first time it is opened, the names do not move after, and it closes when a row is picked;
 T5 Window loads no page when it is only passed through.
 Exit 1 on any fault. Content comes from this repo through a GitHub stub, as in qa/visual.js. */
 const fs=require('fs'),path=require('path'),http=require('http');
@@ -30,36 +30,48 @@ const p=await ctx.newPage();p.on('pageerror',e=>fail('ERR',e.message.slice(0,160
 await p.goto('http://localhost:'+srv.address().port+'/office');await p.waitForSelector('.bd-of-map',{timeout:40000});await p.waitForTimeout(2500);
 console.log('TAPS · /office · '+SITE+' · phone');
 const clk=sel=>p.evaluate(sel=>{const e=[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length)[0];if(!e)return false;e.click();return true;},sel);
-const st=v=>clk('[data-do=st][data-v="'+v+'"]');
-const fill=()=>p.evaluate(()=>{const pl=document.getElementById('bd-of-vpill').getBoundingClientRect(),on=[...document.querySelectorAll('#bd-of-vseg button.is-on')];if(!on.length)return 'no button chosen';const a=on[0].getBoundingClientRect(),z=on[on.length-1].getBoundingClientRect();return Math.abs(pl.left-a.left)<1.5&&Math.abs(pl.right-z.right)<1.5?'':'fill '+Math.round(pl.left)+'–'+Math.round(pl.right)+', button '+Math.round(a.left)+'–'+Math.round(z.right);});
-const tap=async(label,fn,view,wait)=>{await p.evaluate(()=>{window.__pill=document.getElementById('bd-of-vpill');});if(await fn()===false)return fail('T0',label+' could not be tapped');
-if(!view){await p.waitForTimeout(30);const f0=await fill();if(f0)fail('T1',label+' · right after the tap: '+f0);}
-await p.waitForTimeout(wait||700);const f=await fill();if(f)fail('T1',label+' · at rest: '+f);
-if(!view&&!await p.evaluate(()=>window.__pill===document.getElementById('bd-of-vpill')))fail('T2',label+' rebuilt the view bar');};
-const foot=()=>p.evaluate(()=>{const q=s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return null;const r=e.getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom)];};return {acts:q('#bd-of-acts'),swap:q('#bd-of-swap'),panel:q('.bd-of-tools > .bd-of-panel'),vh:innerHeight};});
+const NAMES={explode:'Explode',flat:'Flat','win-edit':'Window','win-rend':'Pen','win-view':'Eye'},CLS={explode:'is-explode',flat:'is-flat','win-edit':'is-window','win-rend':'is-window','win-view':'is-window'};
+/* a view is chosen as Walid chooses it: the pill, then its row in the menu */
+const st=async v=>{if(!await clk('#bd-of-vbtn'))return false;await p.waitForTimeout(120);return clk('#bd-of-vmenu [data-do=vgo][data-v="'+v+'"]');};
+const pill=()=>p.evaluate(()=>{const n=document.getElementById('bd-of-vname');return n?n.textContent.trim():'';});
+const land=v=>p.evaluate(([v,name,cls])=>{const o=[],ap=document.getElementById('bd-of-app'),n=document.getElementById('bd-of-vname'),on=[...document.querySelectorAll('#bd-of-vmenu [data-do=vgo][aria-checked=true]')];
+if(!n||n.textContent.trim()!==name)o.push('pill reads '+(n?n.textContent.trim():'nothing')+', not '+name);
+if(on.length!==1||on[0].getAttribute('data-v')!==v)o.push('menu ticks '+(on.map(e=>e.getAttribute('data-v')).join(',')||'nothing'));
+if(!ap.classList.contains(cls))o.push('app is not '+cls);if(ap.classList.contains('is-vm'))o.push('menu still open');return o.join(' · ');},[v,NAMES[v],CLS[v]]);
+const view=async(v,wait)=>{if(await st(v)===false)return fail('T0','view '+v+' could not be chosen');await p.waitForTimeout(30);const n=await pill();if(n!==NAMES[v])fail('T1','view '+v+' · right after the tap the pill reads '+n);await p.waitForTimeout(wait||700);const f=await land(v);if(f)fail('T1','view '+v+' · at rest: '+f);};
+const tap=async(label,fn,wait)=>{await p.evaluate(()=>{window.__pill=document.getElementById('bd-of-vbtn');window.__pn=document.getElementById('bd-of-vname').textContent;});if(await fn()===false)return fail('T0',label+' could not be tapped');await p.waitForTimeout(wait||600);
+if(!await p.evaluate(()=>window.__pill===document.getElementById('bd-of-vbtn')))fail('T2',label+' rebuilt the views pill');if(!await p.evaluate(()=>window.__pn===document.getElementById('bd-of-vname').textContent))fail('T2',label+' changed the views pill\'s name');};
+const up=()=>p.evaluate(()=>document.getElementById('bd-of-app').classList.contains('has-tools'));
+const hname=()=>p.evaluate(()=>{const h=document.getElementById('bd-of-pinbox'),i=h&&h.querySelector('input.is-name');return i?i.value+' · '+i.getAttribute('data-set'):(h?h.textContent.trim():'');});
+const top=()=>p.evaluate(()=>{const q=s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return null;const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)];};
+const hit=s=>{const e=document.querySelector(s);if(!e)return 'missing';const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return h&&(h===e||e.contains(h))?'':'covered';};
+return {bar:q('#bd-of-top'),pub:q('#bd-of-pub'),undo:q('#bd-of-acts [data-do=undo]'),disc:q('#bd-of-disc'),panel:q('#bd-of-panel'),pill:q('#bd-of-vbtn'),hits:['#bd-of-pub','#bd-of-acts [data-do=undo]','#bd-of-vbtn','#bd-of-tabsb'].map(s=>s+' '+hit(s)).filter(x=>!/ $/.test(x)),vw:innerWidth,vh:innerHeight};});
+const topOK=(t,label)=>{if(!t.bar||!t.pub||!t.undo)return fail('T3',label+' · the top bar or Publish is not drawn');if(t.pub[2]>t.vw+1||t.pub[0]<0||t.bar[3]>t.vh)fail('T3',label+' · Publish lies outside the window');t.hits.forEach(h=>fail('T3',label+' · '+h));if(t.panel&&t.panel[1]<t.bar[3]-1)fail('T3',label+' · the tools run under the top bar');if(t.panel&&t.pill&&t.panel[3]>t.pill[1]+1)fail('T3',label+' · the tools run over the views pill');};
 /* T5 first. The office opens on the eye (v233), so a page is already drawn: leave for Flat, then count the pages the preview loads while Window is only passed through */
+if(await pill()!=='Eye')fail('T1','the office did not open on the eye (pill reads '+await pill()+')');
 await st('flat');await p.waitForTimeout(1200);await p.evaluate(()=>{window.__loads=0;document.getElementById('bd-of-prev').addEventListener('load',()=>{window.__loads++;});});
-await st('win-edit');await p.waitForTimeout(380);await st('flat');await p.waitForTimeout(1200);
+await st('win-edit');await p.waitForTimeout(260);await st('flat');/* 260 + the 120 the menu takes to open = 380 ms in Window, as before */await p.waitForTimeout(1200);
 if(await p.evaluate(()=>window.__loads>0))fail('T5','Window loaded a page while only passing through');
-for(const v of ['flat','win-edit','explode','flat'])await tap('view '+v,()=>st(v),true,v==='win-edit'?1600:700);
-await tap('timeline',()=>clk('#bd-of-vtl'));
-const out=await p.evaluate(()=>[...document.querySelectorAll('.bd-of-list [data-pg]')].filter(e=>e.getClientRects().length).length);
-const t1=await p.evaluate(()=>[...document.querySelectorAll('.bd-of-list [data-pg]')].map(e=>e.className).join('|'));await p.waitForTimeout(900);
-const t2=await p.evaluate(()=>[...document.querySelectorAll('.bd-of-list [data-pg]')].map(e=>e.className).join('|'));
-if(!out)fail('T4','the timeline did not show');if(t1!==t2)fail('T4','the timeline names moved after it was shown');
-const up=()=>p.evaluate(()=>document.getElementById('bd-of-app').classList.contains('is-sh'));
-const gname=()=>p.evaluate(()=>{const g=document.getElementById('bd-of-gname'),i=g.querySelector('input');return i?i.value+' · '+i.getAttribute('data-set'):g.textContent;});
-/* v168: on a phone the tree lies under the view bar; neither its button nor a tap in it raises the tools */
-if(await up())fail('T6','the tree button raised the tools');await clk('.bd-of-list [data-pg]');await p.waitForTimeout(400);if(await up())fail('T6','a tap on a page in the tree raised the tools');const n1=await gname();if(!n1)fail('T6','the tools bar shows no name');
-await clk('[data-do=switch]');await p.waitForTimeout(400);if(await gname()===n1)fail('T6','the tools bar kept the page name after the site was tapped');
-await tap('timeline off',()=>clk('#bd-of-vtl'));if(await p.evaluate(()=>!!document.querySelector('.bd-of-list [data-pg]').getClientRects().length))fail('T4','the tree button did not put the tree away');if(await up())fail('T6','the tools were up before the arrow');
-await tap('tools up',()=>clk('#bd-of-garrow'));if(!await up())fail('T6','the arrow did not open the tools');
-const f1=await foot();if(!f1.acts||f1.acts[1]>f1.vh+1)fail('T3','the foot is cut by the window (site tools)');if(f1.swap&&f1.swap[1]>f1.acts[0]+1)fail('T3','Switch site lies over the foot');if(f1.panel[1]>(f1.swap||f1.acts)[0]+1)fail('T3','the tools run under the foot');
+for(const v of ['flat','win-edit','win-rend','win-view','explode','win-edit'])await view(v,v.startsWith('win')?1600:700);
+/* T6 + T4: the Tabs button shows the list and raises nothing; a row picked closes the list and brings the tools up with its name */
+if(await up())fail('T6','the tools were up before anything was chosen');
+await tap('tabs',()=>clk('#bd-of-tabsb'));
+const out=await p.evaluate(()=>[...document.querySelectorAll('#bd-of-side [data-pg]')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>0&&r.left<innerWidth;}).length);
+const t1=await p.evaluate(()=>[...document.querySelectorAll('#bd-of-side [data-pg]')].map(e=>e.className+Math.round(e.getBoundingClientRect().top)).join('|'));await p.waitForTimeout(900);
+const t2=await p.evaluate(()=>[...document.querySelectorAll('#bd-of-side [data-pg]')].map(e=>e.className+Math.round(e.getBoundingClientRect().top)).join('|'));
+if(!out)fail('T4','the tabs list did not show');if(t1!==t2)fail('T4','the tabs names moved after they were shown');if(await up())fail('T6','the Tabs button raised the tools');
+await tap('page row',async()=>{const r=await p.evaluate(()=>{const e=[...document.querySelectorAll('#bd-of-side [data-pg]')].filter(e=>e.getClientRects().length)[0];const b=e.getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2];});await p.mouse.click(r[0],r[1]);},900);
+if(await p.evaluate(()=>document.getElementById('bd-of-app').classList.contains('is-tl')))fail('T4','the tabs list stayed open after a row was picked');
+if(!await up())fail('T6','choosing a page did not bring the tools up');const n1=await hname();if(!/page\.title/.test(n1))fail('T6','the tools header does not name the page ('+n1+')');
+const f1=await top();topOK(f1,'a page');
 await tap('device phone',()=>clk('[data-do=device][data-v=phone]'));await tap('device desk',()=>clk('[data-do=device][data-v=desk]'));
-
-await tap('tools down',()=>clk('#bd-of-garrow'));if(await up())fail('T6','the arrow did not close the tools');
-/* v193: the site row opens Window (the site's tools live there); the map's pages are tapped in Flat */
-await st('flat');await p.waitForTimeout(800);await tap('page',()=>clk('.bd-of-mp'));if(await up())fail('T6','a tap on a page on the map slid the tools up');await clk('#bd-of-garrow');await p.waitForTimeout(450);const f2=await foot();await tap('page again',()=>clk('.bd-of-mp'));const f3=await foot();
-if(f2.acts&&f3.acts&&f2.acts[0]!==f3.acts[0])fail('T3','the foot moved between a sheet and its page ('+f2.acts[0]+' → '+f3.acts[0]+')');
-if(f3.acts&&f1.acts&&f3.acts[1]!==f1.acts[1])fail('T3','the foot moved between the site and a page ('+f1.acts[1]+' → '+f3.acts[1]+')');
+await tap('close',()=>clk('#bd-of-px'),500);if(await up())fail('T6','the close control did not lower the tools');
+await view('flat');if(await up())fail('T6','a view change raised the tools');await view('win-edit',1600);if(await up())fail('T6','a view change raised the tools');
+await clk('#bd-of-tabsb');await p.waitForTimeout(400);if(await up())fail('T6','the Tabs button raised the tools');
+await tap('site row',()=>clk('#bd-of-side [data-do=switch]'),900);if(!await up())fail('T6','choosing the site did not bring its tools up');if(await hname()===n1)fail('T6','the tools header kept the page name after the site was chosen');
+const f2=await top();topOK(f2,'the site');
+if(f1.pub&&f2.pub&&f1.pub.join()!==f2.pub.join())fail('T3','Publish moved between a page and the site ('+f1.pub+' → '+f2.pub+')');
+/* v193: the map's pages are tapped in Flat; a tap there chooses, the tools follow */
+await clk('#bd-of-px');await p.waitForTimeout(400);await view('flat');await tap('page on the map',()=>clk('.bd-of-mp'));const f3=await top();topOK(f3,'a page in Flat');
+if(f1.pub&&f3.pub&&f1.pub.join()!==f3.pub.join())fail('T3','Publish moved between Window and Flat ('+f1.pub+' → '+f3.pub+')');
 await b.close();srv.close();console.log('TOTAL · '+bad.length+' faults');process.exit(bad.length?1:0);})().catch(e=>{console.error('TAPS CRASHED',e);process.exit(2);});

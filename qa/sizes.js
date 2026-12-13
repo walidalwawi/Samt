@@ -29,6 +29,8 @@ const W=ms=>p.waitForTimeout(ms);
 const clk=(sel,i)=>p.evaluate(([sel,i])=>{const e=[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length)[i||0];if(!e)return false;e.click();return true;},[sel,i]);
 const pick=id=>p.evaluate(id=>{const n=document.querySelector('.bd-of-list [data-pg="'+id+'"]');if(!n)return false;const r=n.getBoundingClientRect(),o={bubbles:true,clientX:r.left+6,clientY:r.top+6,pointerId:1};n.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));return true;},id);
 const sizes=()=>p.evaluate(()=>window.bdOfSizes());
+/* v234: views and the device are chosen in the views pill's menu */
+const menu=async sel=>{if(!await clk('#bd-of-vbtn'))return false;await W(150);return clk('#bd-of-vmenu '+sel);};
 let pulls=0,moved=0;
 const pull=async(what,h,jump)=>{const at=await p.evaluate(h=>{const e=[...document.querySelectorAll('#bd-of-map [data-h="'+h+'"]')].filter(e=>e.getClientRects().length)[0];if(!e)return null;const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];},h);if(!at)return;
 const dy=(h.slice(-1)==='t'?1:-1)*520,a=await sizes(),n=jump?1:10;pulls++;
@@ -37,15 +39,15 @@ const d=await sizes();await p.mouse.up();await W(500);const z=await sizes();
 if(process.env.DBG)console.log(what,h,JSON.stringify([a,d,z].map(s=>s.map(x=>x.name+':'+Math.round(x.h)+'/'+Math.round(x.need)).join(' '))));[d,z].forEach((s,t)=>s.forEach((x,i)=>{const lim=Math.min(x.need,a[i].h);if(x.h<lim-1)fail('S1',what+' · '+h+(jump?' in one jump':'')+(t?' · after':' · during')+' · '+x.name+' is '+Math.round(x.h)+' px, its content needs '+Math.round(x.need));}));
 if(z.some((x,i)=>Math.abs(x.h-a[i].h)>1))moved++;
 await clk('[data-do=undo]');await W(500);};
-for(const dev of ['desk','phone']){await clk('[data-do=device][data-v='+dev+']');await W(900);
+for(const dev of ['desk','phone']){await menu('[data-do=device][data-v='+dev+']');await W(900);
 const ids=(await sizes()).map(x=>x.id);
 for(const id of ids.slice(0,8)){for(const jump of [false,true]){
-if(!await pick(id))continue;await W(400);await clk('[data-do=st][data-v=flat]');await W(1300);
-const nm=dev+' · '+await p.evaluate(()=>document.getElementById('bd-of-gname').textContent||'page');
+if(!await pick(id))continue;await W(400);await menu('[data-do=vgo][data-v=flat]');await W(1300);
+const nm=dev+' · '+await p.evaluate(()=>(document.querySelector('#bd-of-pinbox input.is-name')||{}).value||'page');
 await pull(nm,'page:b',jump);await pull(nm,'page:t',jump);
-await clk('.bd-of-lv [data-do=sheet]');await W(600);
+await clk('#bd-of-pinbox [data-do=crumb][data-v^="sheet:"]');await W(600);
 await pull(nm+' · its sheet','sheet:b',jump);await pull(nm+' · its sheet','sheet:t',jump);
-await clk('[data-do=st][data-v=flat]');await W(500);}}}
+await menu('[data-do=vgo][data-v=flat]');await W(500);}}}
 if(!pulls)fail('S0','no handle could be pulled: the test found nothing to drag');
 else if(!moved)fail('S2','nothing moved in '+pulls+' pulls: the hold froze every handle');
 console.log('TOTAL · '+bad.length+' fault'+(bad.length===1?'':'s')+' · '+pulls+' pulls, '+moved+' moved something');
