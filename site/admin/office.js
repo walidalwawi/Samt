@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#8E24AA";
+var OF_BUILD = "#43A047";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -2694,6 +2694,8 @@ if (PHONEQ.matches && !U.sh) { choose(); sheetUp(true); }
 return;
 }
 }
+/* THE TRACING SHEET WORKS IN THE EYE (Walid, 14 Dec: "tracing paper text thing is not actually working"): a tap on a book of a library with the sheet goes to the page's own script, as on the site (the office kept every outside link to itself, so the book never heard the tap) */
+if (!U.pen && !U.homev && t.closest && t.closest(".bd-library.is-sheet .bd-lib-item")) return;
 if (a) {
 ev.preventDefault();
 ev.stopPropagation();
