@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#00B0FF";
+var OF_BUILD = "#FF7043";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -4264,7 +4264,7 @@ return;
 if (!d.moved) {
 if (d.id.slice(0, 2) !== "b:") choose();
 /* IN THE EYE THE TREE NAVIGATES THE SITE (Walid, 10 Dec): a page, card or sheet row moves the site there as a link would */
-if (U.eye && mode() === "window" && d.id.slice(0, 2) !== "b:") { var gk = d.type === "page" ? null : sheet(d.id), gid = d.type === "page" ? d.id : gk && (gk.pages.indexOf(gk.main) > -1 && gk.main !== E.sheetPin(gk, phone()) ? gk.main : gk.pages.filter(function (x) { return x !== E.sheetPin(gk, phone()); })[0] || gk.pages[0]); if (gid && eyeGo(gid)) return; }
+if (U.eye && mode() === "window" && d.id.slice(0, 2) !== "b:") { var gk = d.type === "page" ? null : sheet(d.id), gid = d.type === "page" ? d.id : gk && (gk.pages.indexOf(gk.main) > -1 && gk.main !== E.sheetPin(gk, phone()) ? gk.main : gk.pages.filter(function (x) { return x !== E.sheetPin(gk, phone()); })[0] || gk.pages[0]); if (gid && eyeGo(gid)) { if (gk) { U.k = gk.id; U.sk = true; U.el = ""; U.set = ""; draw(); } return; } }
 if (d.type === "page") { var wo = U.open; pick(d.id); U.open = wo; openSet(d.id); }
 else { U.confirm = ""; if (d.id.slice(0, 2) === "b:") return DO.posts(d.id.slice(2)); var k0 = sheet(d.id); if (isCardK(k0) && k0.set) { var ws = U.open; DO.set(k0.set); U.open = ws; openSet(k0.pages[0]); return draw(); } OPENNEXT = "1"; return DO.sheet(d.id); }
 U.confirm = "";

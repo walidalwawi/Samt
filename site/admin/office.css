@@ -10271,3 +10271,14 @@ border: 0;
 background: #3A3B3E;
 pointer-events: none;
 }
+
+/* THE END OF THE TREE (Walid, 14 Dec: "gap between add new sheet and base too high, cut it in half and add the other half below new page") */
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-under.is-end {
+min-height: 0;
+height: 22px;
+padding-top: 0;
+padding-bottom: 0;
+}
+html body #bd-of-app#bd-of-app #bd-of-side > #bd-of-thead {
+padding-bottom: 22px;
+}
