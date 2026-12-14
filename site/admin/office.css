@@ -10123,14 +10123,6 @@ html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk ~ .bd-of-trk::before,
 html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-site + .bd-of-trk::before {
 top: -12px;
 }
-html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk:not(:has(~ .bd-of-trk))::before {
-bottom: auto;
-height: 20px;
-}
-html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk ~ .bd-of-trk:not(:has(~ .bd-of-trk))::before,
-html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-site + .bd-of-trk:not(:has(~ .bd-of-trk))::before {
-height: 32px;
-}
 html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk::after {
 content: "";
 display: block;
@@ -10210,4 +10202,72 @@ transform: none;
 html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr .bd-of-sitearr.is-open {
 color: #EDEDEF;
 background: rgba(237, 237, 239, 0.08);
+}
+
+/* ONE TRUNK FROM THE SITE TO BASE (Walid, 14 Dec: "clean the tree lines and connect them, the main line should go from site to base"): the trunk starts under the site's name, passes the other sites while they are listed (an elbow into each), every sheet and card, and ends on Base; every elbow stops 4px before its name; the page lines carry no border of an older rule (it drew a tick at each join) */
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-site:not(.is-other) + .bd-of-trk::before {
+top: -8px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk::after {
+width: 9px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-page::before,
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-page::after {
+border: 0;
+border-radius: 0;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-page:nth-child(2)::before {
+top: -8px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-page::after {
+width: 27px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-site.is-other {
+position: relative;
+overflow: visible;
+border-radius: 10px;
+box-shadow: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-site.is-other::before {
+content: "";
+display: block;
+position: absolute;
+left: -11px;
+top: 0;
+bottom: 0;
+width: 1px;
+border: 0;
+background: #3A3B3E;
+pointer-events: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-site:not(.is-other) + .bd-of-trr.is-other::before {
+top: -8px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-site.is-other::after {
+content: "";
+display: block;
+position: absolute;
+left: -11px;
+top: 50%;
+width: 29px;
+height: 1px;
+border: 0;
+background: #3A3B3E;
+pointer-events: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-base {
+position: relative;
+overflow: visible;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-base::before {
+content: "";
+display: block;
+position: absolute;
+left: 19px;
+top: -18px;
+width: 1px;
+height: 24px;
+border: 0;
+background: #3A3B3E;
+pointer-events: none;
 }
