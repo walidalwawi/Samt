@@ -10628,3 +10628,32 @@ bottom: auto;
 height: 100lvh;
 }
 }
+
+/* THE TEXT BAR ON A QUOTE BLOCK: no Text · Heading · Quote (a quote block is the quote; its type is its own look) */
+.bd-of-ftb.is-q [data-blk] {
+display: none;
+}
+.bd-of-ftb.is-q [data-blk] + i {
+display: none;
+}
+/* ON A PHONE THE TEXT BAR FITS THE WINDOW: tighter buttons, on two lines when one is too short (its last buttons were cut off) */
+@media (max-width: 600px) {
+.bd-of-ftb {
+flex-wrap: wrap;
+gap: 0;
+max-width: calc(100% - 12px);
+}
+.bd-of-ftb button {
+flex: none;
+min-width: 28px;
+padding: 0 6px;
+}
+.bd-of-ftb i {
+flex: none;
+margin: 0 2px;
+}
+}
+.bd-of-ftb button svg {
+display: block;
+margin: 0 auto;
+}

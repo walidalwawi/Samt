@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#40C4FF";
+var OF_BUILD = "#7E57C2";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -2595,7 +2595,9 @@ if (out !== hd.bdH) { hd.innerHTML = out; hd.bdH = out; }
 }
 setInterval(function () { if (!DRAG && !ANIMATING) winHandles(); }, 300);
 /* THE TEXT BAR: TEXT · HEADING · B · I · U · S · LINK, FLOATING ABOVE THE TEXT BLOCK BEING EDITED (below it when there is no room above) */
-var FTB = [["formatBlock", "p", "Text", "Text"], ["formatBlock", "h2", "Heading", "Heading"], ["formatBlock", "blockquote", "\u201C", "Quote"], ["insertUnorderedList", "", "\u2022", "Bullets"], null, ["bold", "", "<b>B</b>", "Bold"], ["italic", "", "<em>I</em>", "Italic"], ["underline", "", '<span class="is-u">U</span>', "Underline"], ["strikeThrough", "", '<span class="is-s">S</span>', "Strike through"], ["superscript", "", "x\u00B2", "Footnote mark"], null, ["link", "", "Link", "Link"]];
+/* ALIGN (v263): Left · Centre · Right for the whole text block (props.align), three small drawings */
+function FTB_AL(d) { return '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
+var FTB = [["formatBlock", "p", "Text", "Text"], ["formatBlock", "h2", "Heading", "Heading"], ["formatBlock", "blockquote", "\u201C", "Quote"], ["insertUnorderedList", "", "\u2022", "Bullets"], null, ["align", "left", FTB_AL("M2 4h12M2 8h7M2 12h10"), "Align left"], ["align", "center", FTB_AL("M2 4h12M4.5 8h7M3 12h10"), "Align centre"], ["align", "right", FTB_AL("M2 4h12M7 8h7M4 12h10"), "Align right"], null, ["bold", "", "<b>B</b>", "Bold"], ["italic", "", "<em>I</em>", "Italic"], ["underline", "", '<span class="is-u">U</span>', "Underline"], ["strikeThrough", "", '<span class="is-s">S</span>', "Strike through"], ["superscript", "", "x\u00B2", "Footnote mark"], null, ["link", "", "Link", "Link"]];
 function ftbDraw() {
 var b = $("bd-of-ftb");
 if (!b) return;
@@ -2606,16 +2608,21 @@ try { fd = fr.contentDocument; } catch (err) {}
 var n = fd && fd.querySelector(".bd-e-" + e.id);
 if (!n) return off();
 if (!b.bdBuilt) {
-b.innerHTML = FTB.map(function (x) { return x ? '<button type="button" ' + (x[0] === "link" ? 'data-do="link"' : 'data-cmd="' + x[0] + '"' + (x[1] ? ' data-arg="' + x[1] + '"' : "")) + ' aria-label="' + x[3] + '">' + x[2] + "</button>" : "<i></i>"; }).join("");
+b.innerHTML = FTB.map(function (x) { return x ? '<button type="button" ' + (x[0] === "link" ? 'data-do="link"' : 'data-cmd="' + x[0] + '"' + (x[1] ? ' data-arg="' + x[1] + '"' : "")) + (x[0] === "formatBlock" || x[0] === "align" ? " data-blk" : "") + ' aria-label="' + x[3] + '">' + x[2] + "</button>" : "<i></i>"; }).join("");
 b.addEventListener("pointerdown", function (ev) { ev.preventDefault(); });
 b.bdBuilt = true;
 }
-var blk = "";
-try { blk = String(fd.queryCommandValue("formatBlock") || "").toLowerCase(); } catch (err) {}
+/* WHAT IS LIT: the block's role (Text or Heading, always one of the two for those roles), Quote and Bullets when the caret's line is one, the rest as the browser says */
+var role = e.type === "text" ? (E.textStyle ? E.textStyle(e.props) : e.props.style || "body") : "", an = null, inQ = false, inL = false;
+try { var fs = fd.defaultView.getSelection(); an = fs.rangeCount ? fs.getRangeAt(0).startContainer : null; if (an && an.nodeType !== 1) an = an.parentNode; if (an && !n.contains(an)) an = null; } catch (err) {}
+if (an) { var qn = an.closest("blockquote"), ln = an.closest("li"); inQ = !!qn && qn !== n && n.contains(qn); inL = !!ln && n.contains(ln); }
+else { inQ = e.type === "text" && !!n.querySelector("blockquote") && !n.querySelector(":scope > p, :scope > ul, :scope > ol"); inL = !!n.querySelector("li") && !n.querySelector("p"); }
+b.classList.toggle("is-q", e.type === "quote");
 b.querySelectorAll("button").forEach(function (x, i) {
 var c = x.getAttribute("data-cmd"), a = x.getAttribute("data-arg"), on = false;
-try { on = c === "formatBlock" ? (a === "p" ? !/^(h\d|blockquote)/.test(blk) : a === "blockquote" ? blk === "blockquote" : /^h\d/.test(blk)) : c ? fd.queryCommandState(c) : false; } catch (err) {}
+try { on = c === "align" ? e.type === "text" && (e.props.align || "left") === a : c === "formatBlock" ? (a === "p" ? role === "body" : a === "blockquote" ? inQ : role === "heading") : c === "insertUnorderedList" ? inL : c === "superscript" ? !!(an && an.closest("sup") && n.contains(an.closest("sup"))) : c ? fd.queryCommandState(c) : false; } catch (err) {}
 x.classList.toggle("is-on", !!on);
+x.setAttribute("aria-pressed", on ? "true" : "false");
 });
 var w = $("bd-of-win"), s = fr.getBoundingClientRect().width / (fr.offsetWidth || 1), r = n.getBoundingClientRect(), W = w.clientWidth, H = w.clientHeight;
 b.hidden = false;
@@ -2626,6 +2633,140 @@ b.style.left = left.toFixed(1) + "px";
 b.style.top = Math.max(6, top).toFixed(1) + "px";
 }
 setInterval(function () { if (!ANIMATING) ftbDraw(); }, 200);
+/* A TEXT'S MARKUP IS ALWAYS THE SAME FEW THINGS: paragraphs, quoted paragraphs, list rows; inside them strong, em, u, s, sup, a, br. Whatever the browser leaves behind while a format is switched (a quote inside a quote, a heading round a list, a styled span where a footnote mark was) is read into rows (textRows) and written again plain (textOut). \uE000 / \uE001 mark the selection on the way through */
+var T_INL = { STRONG: "strong", B: "strong", EM: "em", I: "em", U: "u", S: "s", STRIKE: "s", DEL: "s", SUP: "sup", A: "a" };
+var T_BLK = /^(P|DIV|H[1-6]|BLOCKQUOTE|UL|OL|LI)$/;
+var T_MK = /[\uE000\uE001]/g;
+function hasMk(t) { return t.indexOf("\uE000") >= 0 || t.indexOf("\uE001") >= 0; }
+function textRows(h, type) {
+var d = document.createElement("div"), rows = [], cur = null, ids = 0;
+/* A MARK BEFORE THE FIRST LINE OR AFTER THE LAST IS KEPT ASIDE (the cleaner would take it for loose words and put the whole text in one paragraph) */
+var lead = "", trail = "";
+h = String(h || "").replace(/^\s*([\uE000\uE001]+)\s*(?=<(p|div|h[1-6]|blockquote|ul|ol)\b)/i, function (m, a) { lead = a; return ""; }).replace(/(<\/(?:p|div|h[1-6]|blockquote|ul|ol)>)\s*([\uE000\uE001]+)\s*$/i, function (m, a, z) { trail = z; return a; });
+d.innerHTML = E.cleanHTML ? E.cleanHTML(h) : h;
+var inl = function (n, open) {
+if (n.nodeType === 3) return esc(n.nodeValue);
+if (n.nodeType !== 1) return "";
+if (n.tagName === "BR") return "<br>";
+var t = T_INL[n.tagName], kids = "";
+var o2 = t && open.indexOf(t) < 0 ? open.concat(t) : open;
+Array.prototype.forEach.call(n.childNodes, function (c) { kids += inl(c, o2); });
+if (!t || o2 === open) return kids;
+if (!kids.replace(/<br>/g, "").trim()) return kids;
+if (t === "a") return n.getAttribute("href") ? '<a href="' + esc(n.getAttribute("href")) + '"' + (n.getAttribute("target") ? ' target="' + esc(n.getAttribute("target")) + '"' : "") + (n.getAttribute("rel") ? ' rel="' + esc(n.getAttribute("rel")) + '"' : "") + ">" + kids + "</a>" : kids;
+return "<" + t + ">" + kids + "</" + t + ">";
+};
+var row = function (c) { cur = { li: c.li ? c.li : 0, ol: !!c.ol, q: c.q || 0, html: "" }; rows.push(cur); return cur; };
+var walk = function (n, c, inLi) {
+Array.prototype.forEach.call(n.childNodes, function (k) {
+if (k.nodeType === 3) { if (!cur && !k.nodeValue.trim()) return; if (!cur) row(c).loose = !inLi; cur.html += esc(k.nodeValue); return; }
+if (k.nodeType !== 1) return;
+var tag = k.tagName;
+if (!T_BLK.test(tag)) { if (k.querySelector && k.querySelector("p,div,h1,h2,h3,h4,h5,h6,blockquote,ul,ol,li")) return walk(k, c, inLi); (cur || row(c)).html += inl(k, []); return; }
+if (tag === "BLOCKQUOTE") { if (!inLi) cur = null; walk(k, { li: c.li, ol: c.ol, q: type === "quote" ? 0 : c.q || ++ids }, inLi); if (!inLi) cur = null; return; }
+if (tag === "UL" || tag === "OL") { cur = null; walk(k, { li: c.li || ++ids, ol: c.li ? c.ol : tag === "OL", q: c.q }, false); cur = null; return; }
+if (tag === "LI") { cur = null; row(c.li ? c : { li: ++ids, q: c.q }); walk(k, c, true); cur = null; return; }
+if (inLi) { if (cur && cur.html) cur.html += "<br>"; walk(k, c, true); return; }
+cur = null; walk(k, { li: 0, q: c.q }, false); cur = null;
+});
+};
+walk(d, { li: 0, q: 0 }, false);
+if (lead) rows.unshift({ li: 0, ol: false, q: 0, html: lead, loose: true });
+if (trail) rows.push({ li: 0, ol: false, q: 0, html: trail, loose: true });
+rows.forEach(function (r) { var x; do { x = r.html; r.html = r.html.replace(/<\/(strong|em|u|s|sup)><\1>/g, "").replace(/(<br>)+([\uE000\uE001]*)$/, "$2").replace(/^([\uE000\uE001]*)(<br>)+/, "$1"); } while (x !== r.html); });
+return rows;
+}
+function textOut(rows, live) {
+var out = "", q = 0, li = 0, ol = false;
+var shut = function (r) { if (li && (!r || r.li !== li || r.q !== q)) { out += ol ? "</ol>" : "</ul>"; li = 0; } if (q && (!r || r.q !== q)) { out += "</blockquote>"; q = 0; } };
+rows.forEach(function (r) {
+var h = live ? r.html : r.html.replace(T_MK, "");
+if (!h.replace(T_MK, "").replace(/<br>/g, "").trim() && !(live && hasMk(r.html))) return;
+shut(r);
+if (r.q && !q) { out += "<blockquote>"; q = r.q; }
+if (r.li && !li) { out += r.ol ? "<ol>" : "<ul>"; li = r.li; ol = r.ol; }
+out += r.li ? "<li>" + h + "</li>" : "<p>" + h + "</p>";
+});
+shut(null);
+return out || "<p></p>";
+}
+function textHTML(h, type) { return textOut(textRows(h, type), false); }
+/* A BUTTON OF THE TEXT BAR. Text · Heading = the block's type role (the whole block: a block has one role) and the chosen lines lose their quote and their bullets; Quote and Bullets turn the chosen lines on or off; B I U S x² are the browser's, and what it leaves is written plain. The selection is kept */
+function ftbCmd(cmd, arg) {
+var e = elOf(U.el), fr = $("bd-of-prev"), fd = null;
+try { fd = fr.contentDocument; } catch (err) {}
+var n = e && fd && fd.querySelector(".bd-e-" + e.id);
+if (!n || (e.type !== "text" && e.type !== "quote")) return;
+if (cmd === "align") {
+if (e.type !== "text" || (e.props.align || "left") === arg) return;
+E.snap(); snapped = "";
+e.props.align = arg;
+n.classList.toggle("is-center", arg === "center");
+n.classList.toggle("is-right", arg === "right");
+E.changed(); status(); drawBar(); ftbDraw();
+return;
+}
+var sl = fd.defaultView.getSelection(), r = sl.rangeCount ? sl.getRangeAt(0) : null;
+if (r && !(n.contains(r.startContainer) && n.contains(r.endContainer))) r = null;
+var blk = cmd === "formatBlock" || cmd === "insertUnorderedList";
+if (!blk) {
+if (!r) return;
+/* THE BROWSER KNOWS A FOOTNOTE MARK ONLY BY vertical-align: super; the site sets its marks 0.75em up, so the browser never saw one and could not take it off again (it wrapped a second one, or left a small styled span). For the length of the command the marks are "super" */
+if (cmd === "superscript" && !fd.getElementById("bd-of-supx")) { var sx = fd.createElement("style"); sx.id = "bd-of-supx"; sx.textContent = ".bd-of-supx sup{vertical-align:super!important}"; fd.head.appendChild(sx); }
+n.classList.add("bd-of-supx");
+try { fd.execCommand("styleWithCSS", false, false); fd.execCommand(cmd, false, arg || null); } catch (err) {}
+n.classList.remove("bd-of-supx");
+/* A CARET ALONE: the browser holds the format for the next letter typed; nothing is rewritten under it */
+if (sl.isCollapsed) { n.dispatchEvent(new Event("input", { bubbles: true })); return; }
+r = sl.rangeCount ? sl.getRangeAt(0) : null;
+if (r && !(n.contains(r.startContainer) && n.contains(r.endContainer))) r = null;
+}
+if (r) { var a = r.cloneRange(), z = r.cloneRange(); z.collapse(false); z.insertNode(fd.createTextNode("\uE001")); a.collapse(true); a.insertNode(fd.createTextNode("\uE000")); }
+else { n.insertBefore(fd.createTextNode("\uE000"), n.firstChild); n.appendChild(fd.createTextNode("\uE001")); }
+var rows = textRows(n.innerHTML, e.type);
+/* A MARK THAT FELL BETWEEN TWO LINES (the whole block was chosen) GOES INTO THE LINE BESIDE IT */
+rows = rows.filter(function (x, i) { if (!x.loose || x.html.replace(T_MK, "")) return true; var a = x.html.indexOf("\uE000") >= 0, z = x.html.indexOf("\uE001") >= 0, nx = rows[i + 1], pv = rows[i - 1]; if (a && z) { if (nx) nx.html = "\uE000\uE001" + nx.html; else if (pv) pv.html += "\uE000\uE001"; else return true; } else if (a) { if (nx) nx.html = "\uE000" + nx.html; else if (pv) pv.html += "\uE000"; else return true; } else if (z) { if (pv) pv.html += "\uE001"; else if (nx) nx.html = "\uE001" + nx.html; else return true; } return false; });
+var i0 = -1, i1 = -1;
+rows.forEach(function (x, i) { if (x.html.indexOf("\uE000") >= 0) i0 = i; if (x.html.indexOf("\uE001") >= 0) i1 = i; });
+if (i0 < 0) i0 = 0;
+if (i1 < i0) i1 = rows.length - 1;
+/* A SELECTION THAT ENDS AT THE VERY START OF A LINE DOES NOT TAKE THAT LINE */
+if (i1 > i0 && /^\uE001/.test(rows[i1].html)) { rows[i1].html = rows[i1].html.replace("\uE001", ""); i1--; rows[i1].html += "\uE001"; }
+var sel = rows.slice(i0, i1 + 1), id = 0;
+rows.forEach(function (x) { id = Math.max(id, x.q, x.li); });
+var near = function (k) { var p = rows[i0 - 1], nx = rows[i1 + 1]; return p && p[k] ? p[k] : nx && nx[k] ? nx[k] : ++id; };
+/* ONE STEP BACK PER PRESS (B I U S x\u00B2 were already kept by the typing they caused) */
+if (blk || snapped !== "text:" + e.id) E.snap();
+snapped = "";
+if (cmd === "formatBlock" && arg === "blockquote") {
+if (e.type !== "quote") { var allQ = sel.every(function (x) { return x.q; }), nq = allQ ? 0 : near("q"); if (allQ) { rows.slice(i1 + 1).forEach(function (x) { if (x.q === sel[0].q) x.q = -1; }); rows.forEach(function (x) { if (x.q === -1) x.q = id + 1; }); id++; } sel.forEach(function (x) { x.q = nq; }); }
+}
+else if (cmd === "insertUnorderedList") {
+var allL = sel.every(function (x) { return x.li; }), pv = rows[i0 - 1], nxt = rows[i1 + 1], nl = allL ? 0 : pv && pv.li && pv.q === sel[0].q ? pv.li : nxt && nxt.li && nxt.q === sel[0].q ? nxt.li : ++id;
+if (allL) { rows.slice(i1 + 1).forEach(function (x) { if (x.li === sel[0].li) x.li = -1; }); rows.forEach(function (x) { if (x.li === -1) x.li = id + 1; }); id++; }
+var nol = !allL && pv && pv.li === nl ? pv.ol : !allL && nxt && nxt.li === nl ? nxt.ol : false;
+sel.forEach(function (x) { x.li = nl; x.ol = nol; });
+}
+else if (cmd === "formatBlock") {
+if (e.type === "text") { var role = arg === "h2" ? "heading" : "body"; e.props.style = role; ["is-heading", "is-large", "is-small", "is-caption", "is-mono"].forEach(function (c) { n.classList.remove(c); }); if (role !== "body") n.classList.add("is-" + role); }
+sel.forEach(function (x) { x.q = 0; x.li = 0; x.ol = false; });
+}
+e.props.html = textOut(rows, false);
+n.innerHTML = textOut(rows, true);
+/* THE SELECTION GOES BACK WHERE ITS TWO MARKS LIE, AND THE MARKS GO */
+try {
+/* A MARK THAT STOOD ALONE BESIDE A FORMAT (before a bold word, after a footnote mark) STEPS INTO THE WORDS: the start goes forward, the end goes back, so the selection lies inside the format and the bar reads it */
+var pt = function (ch, fwd) { var w = fd.createTreeWalker(n, 4, null), t; while ((t = w.nextNode())) { var i = t.nodeValue.indexOf(ch); if (i < 0) continue; t.deleteData(i, 1); if (t.nodeValue.length) { if (fwd && i === t.nodeValue.length) { var a = w.nextNode(); if (a && a.parentNode.closest("p,li") === t.parentNode.closest("p,li") && !hasMk(a.nodeValue.charAt(0))) return [a, 0]; } if (!fwd && i === 0) { var z = w.previousNode(); if (z && z.parentNode.closest("p,li") === t.parentNode.closest("p,li")) return [z, z.nodeValue.length]; } return [t, i]; } var p = t.parentNode; if (p.childNodes.length === 1) { p.innerHTML = "<br>"; return [p, 0]; } var o = fwd ? w.nextNode() : w.previousNode(); if (o && o !== t && o.parentNode.closest("p,li") === p.closest("p,li")) { p.removeChild(t); return [o, fwd ? 0 : o.nodeValue.replace(T_MK, "").length]; } return [t, 0]; } return null; };
+var s0 = pt("\uE000", true), s1 = pt("\uE001", false), nr = fd.createRange();
+if (s1 && s1[0].nodeType === 3) s1[1] = Math.min(s1[1], s1[0].nodeValue.length);
+if (s0 && !s0[0].parentNode) s0 = s1;
+if (s0) { nr.setStart(s0[0], Math.min(s0[1], s0[0].nodeType === 3 ? s0[0].nodeValue.length : 0)); if (s1 && s1[0].parentNode && n.contains(s1[0])) nr.setEnd(s1[0], Math.min(s1[1], s1[0].nodeType === 3 ? s1[0].nodeValue.length : 0)); else nr.collapse(true); n.focus(); sl.removeAllRanges(); sl.addRange(nr); }
+} catch (err) {}
+E.changed();
+status();
+drawBar();
+ftbDraw();
+}
 /* A CELL'S TEXT (a list cell, a fold-out item): CLEANED LIKE A TEXT BLOCK, WITHOUT THE PARAGRAPH AROUND IT */
 function cellHTML(h) { var c = E.cleanHTML ? E.cleanHTML(h) : h; var m = /^<p>([\s\S]*)<\/p>$/.exec(c); return m && m[1].indexOf("<p>") < 0 ? m[1] : c; }
 /* THE FRAME FOLLOWS THE STOP: a page that was drawn for another stop (wireframes, the pen, the eye) is hooked again, so its frames and its typing match the bar */
@@ -2647,6 +2788,8 @@ n.bdEd = true;
 n.setAttribute("contenteditable", "true");
 n.addEventListener("focus", function () { if (U.el !== e.id || U.item !== item()) { U.el = e.id; U.item = item(); U.confirm = ""; U.linking = false; drawBar(); mark(); } });
 n.addEventListener("input", function () { typed("text:" + e.id, function () { write(n.innerHTML); }); });
+/* PASTED WORDS COME IN PLAIN: no font, size or colour from where they were copied */
+n.addEventListener("paste", function (ev) { var t = ""; try { t = (ev.clipboardData || n.ownerDocument.defaultView.clipboardData).getData("text/plain"); } catch (err) { return; } ev.preventDefault(); if ((e.type !== "text" && e.type !== "quote") || item() != null) t = t.replace(/\s*\n\s*/g, " "); try { n.ownerDocument.execCommand("insertText", false, t); } catch (err) {} });
 }
 function hook() {
 viewApply();
@@ -2669,7 +2812,7 @@ mine[e.id] = n;
 n.setAttribute("data-of", e.id);
 n.setAttribute("data-ofn", WIRE_NAME[e.type] || e.type);
 var none = function () { return -1; };
-if (e.type === "text" || e.type === "quote") editable(n, e, none, function (h) { e.props.html = E.cleanHTML ? E.cleanHTML(h) : h; });
+if (e.type === "text" || e.type === "quote") editable(n, e, none, function (h) { e.props.html = textHTML(h, e.type); });
 else if (e.type === "list") {
 /* A LIST IS EDITED ON THE PAGE: ITS HEADING AND EVERY CELL ARE TYPED IN PLACE */
 n.classList.add("bd-of-can");
@@ -2959,7 +3102,7 @@ var head = v === "heading";
 if (head) v = "text";
 var d = E.elDefaults(v);
 var el = { id: E.uid(), type: v, d: { x: 0, y: E.bottomOf(p, "d") + (p.els.length ? 3 : 0), w: Math.min(d.w, site().cols), h: d.h }, m: null, props: d.props };
-if (v === "text") el.props.html = head ? "<h2>A heading</h2>" : "<p>Write here.</p>";
+if (v === "text") { el.props.html = head ? "<p>A heading</p>" : "<p>Write here.</p>"; if (head) el.props.style = "heading"; }
 if (v === "quote") el.props.html = "<p>A quote.</p>";
 if (v === "html") el.props.code = el.props.code || "<p>Paste HTML here</p>";
 var at = p.els.length, nb = null;
@@ -3538,7 +3681,7 @@ if (EAT) { EAT = false; return; }
 var c = ev.target.closest("[data-cmd]");
 if (c) {
 ev.preventDefault();
-try { var fd = $("bd-of-prev").contentDocument; fd.execCommand(c.getAttribute("data-cmd"), false, c.getAttribute("data-arg") || null); var n = U.el && fd.querySelector(".bd-e-" + U.el); if (n) n.dispatchEvent(new Event("input", { bubbles: true })); } catch (err) {}
+ftbCmd(c.getAttribute("data-cmd"), c.getAttribute("data-arg") || "");
 return;
 }
 var b = ev.target.closest("[data-do]");

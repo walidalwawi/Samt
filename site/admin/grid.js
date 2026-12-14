@@ -1899,6 +1899,7 @@ background: color-mix(in srgb, var(--bd-ink, #000) calc(var(--bd-bf, 0) * (100% 
 color: color-mix(in srgb, var(--bd-paper, #fff) calc(var(--bd-bf, 0) * 100%), currentColor);
 text-decoration-color: color-mix(in srgb, currentColor calc((1 - var(--bd-bl, 0)) * 100%), transparent);
 opacity: calc(1 - (1 - var(--bd-bf, 0)) * (1 - var(--bd-bl, 0)) * (var(--bd-bh, 0) * 0.45 + var(--bd-bp, 0) * 0.2));
+text-align: var(--bd-bal, left);
 transition: background-color 0.2s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s cubic-bezier(0.2, 0, 0, 1);
 -webkit-tap-highlight-color: transparent;
 }
@@ -2151,7 +2152,8 @@ function btnVars(b) {
 var d = [];
 if (!b) return d;
 var L = BTN_LOOKS[b.look];
-if (L) d.push("--bd-bf: " + L[0] + ";", "--bd-bl: " + L[1] + ";", "--bd-bpad: " + L[2] + "px;");
+/* A PLAIN BUTTON IS A WORD ON ITS COLUMN LINE: left in every state (Added, Sold out, the payment circle); a filled or outlined one keeps its word in the middle (Walid, 14 Dec) */
+if (L) d.push("--bd-bf: " + L[0] + ";", "--bd-bl: " + L[1] + ";", "--bd-bpad: " + L[2] + "px;", "--bd-bal: " + (L[0] || L[1] ? "center" : "left") + ";");
 if (b.radius != null && b.radius !== "" && !isNaN(parseFloat(b.radius))) d.push("--bd-br: " + parseFloat(b.radius) + "px;");
 return d;
 }
