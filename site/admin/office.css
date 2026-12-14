@@ -10291,33 +10291,47 @@ width: 16px;
 height: 16px;
 }
 html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-status:not(.is-msg) {
-color: #9F9FA1;
+color: #34C759;
 }
 html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-status.is-draft:not(.is-msg) {
-color: #FFB300;
+color: #FF4D1C;
 }
 html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-status > .bd-of-svi {
 width: 18px;
 height: 18px;
 }
-html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts #bd-of-disc.bd-of-icon {
-color: #FF4D1C;
+/* v257 (Walid: "return the button to text just add the symbols to them .. on mobile make them only symbol buttons" · "pin and dissolve must have a red button"): symbol + word; from 600px down the word goes */
+html body #bd-of-app#bd-of-app .bd-of-chip.is-wi {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
 }
-html body #bd-of-app#bd-of-app .bd-of-chip.bd-of-icon.is-wi {
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr .bd-of-trw {
+gap: 6px;
+height: 28px;
+padding: 0 8px;
+background: #FF4D1C;
+color: #111214;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr .bd-of-trpin {
+background: #FF4D1C;
+color: #111214;
+}
+@media (max-width: 600px) {
+html body #bd-of-app#bd-of-app .bd-of-wl {
+display: none;
+}
+html body #bd-of-app#bd-of-app .bd-of-chip.is-wi,
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts #bd-of-disc.is-wi {
 flex: none;
 width: 36px;
 min-width: 36px;
 height: 36px;
 padding: 0;
-display: inline-flex;
-align-items: center;
-justify-content: center;
 }
 html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr .bd-of-trw {
 width: 28px;
-height: 28px;
 padding: 0;
-display: inline-flex;
-align-items: center;
-justify-content: center;
+}
 }
