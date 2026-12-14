@@ -10102,3 +10102,100 @@ margin-top: 0;
 padding-top: 0;
 border-top: 0;
 }
+
+/* THE TREE IS DRAWN AS A TREE (Walid's sketch, 14 Dec: "make a tree out of the links"): one trunk from the site down to the last sheet or card, an elbow into each; a sheet's own line down to its pages, an elbow into each; a row's count tag is an outlined pill joined to its name by a line */
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk {
+position: relative;
+padding-left: 20px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk::before {
+content: "";
+display: block;
+position: absolute;
+left: 19px;
+top: 0;
+bottom: 0;
+width: 1px;
+background: #3A3B3E;
+pointer-events: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk ~ .bd-of-trk::before,
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-site + .bd-of-trk::before {
+top: -12px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk:not(:has(~ .bd-of-trk))::before {
+bottom: auto;
+height: 20px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk ~ .bd-of-trk:not(:has(~ .bd-of-trk))::before,
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-site + .bd-of-trk:not(:has(~ .bd-of-trk))::before {
+height: 32px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk::after {
+content: "";
+display: block;
+position: absolute;
+left: 19px;
+top: 20px;
+width: 11px;
+height: 1px;
+background: #3A3B3E;
+pointer-events: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-page {
+margin-left: 30px;
+padding-left: 20px;
+border-radius: 10px;
+box-shadow: none;
+overflow: visible;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-page.is-on {
+box-shadow: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-page::before {
+content: "";
+display: block;
+position: absolute;
+left: -11px;
+top: 0;
+bottom: 0;
+width: 1px;
+background: #3A3B3E;
+pointer-events: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-page:nth-child(2)::before {
+top: -10px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-page.is-last::before {
+bottom: 50%;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-page::after {
+content: "";
+display: block;
+position: absolute;
+left: -11px;
+top: 50%;
+width: 19px;
+height: 1px;
+background: #3A3B3E;
+pointer-events: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr:has(> .bd-of-trc) > span:not(.bd-of-cs1) {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr:has(> .bd-of-trc) > span:not(.bd-of-cs1)::after {
+content: "";
+flex: 1 1 auto;
+min-width: 12px;
+height: 1px;
+margin-right: -10px;
+background: #3A3B3E;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr .bd-of-trc {
+height: 24px;
+padding: 0 10px;
+border: 1px solid #3A3B3E;
+border-radius: 12px;
+}
