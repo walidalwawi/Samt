@@ -17,6 +17,7 @@ NO SHADOWS, NO OUTLINES ON PANELS, SMALL CORNERS. */
 --of-page: #e2e3e5;
 --of-post: #737377;
 --of-red: #0400f6;
+--of-onred: #E1E6FF;
 --of-look: #474747;
 --of-danger: #d92d20;
 --of-redsoft: #fff0ee;
@@ -846,7 +847,7 @@ left: -2px;
 top: 100%;
 padding: 3px 8px;
 background: var(--of-red);
-color: #fff;
+color: var(--of-onred, #E1E6FF);
 font-size: var(--of-fs-s);
 font-weight: 600;
 line-height: 1.2;
@@ -1633,7 +1634,7 @@ resize: vertical;
 }
 .bd-of-otag.is-on i {
 background: var(--of-red);
-color: #fff;
+color: var(--of-onred, #E1E6FF);
 }
 
 /* COVER VIEW: THE VIEW BUTTONS ARE ALL OFF, EYE AND PEN STEP ASIDE */
@@ -1674,7 +1675,7 @@ color: var(--of-danger);
 .bd-of-app .bd-of-chip.is-on,
 .bd-of-app .bd-of-chip.is-main {
 background: var(--of-red);
-color: #fff;
+color: var(--of-onred, #E1E6FF);
 }
 .bd-of-app .bd-of-chip.bd-of-icon {
 width: var(--of-ch);
@@ -1705,7 +1706,7 @@ transition: background 0.2s var(--of-ease), color 0.2s var(--of-ease), box-shado
 }
 .bd-of-app .bd-of-seg button.is-on {
 background: var(--of-red);
-color: #fff;
+color: var(--of-onred, #E1E6FF);
 box-shadow: var(--of-raise);
 }
 /* IN THE TOOLS: ONE ROW, NEVER WRAPPED, EVERY CHOICE GETS ITS SHARE */
@@ -1815,7 +1816,7 @@ font-weight: 500;
 }
 .bd-of-ftb button.is-on {
 background: var(--of-red);
-color: #fff;
+color: var(--of-onred, #E1E6FF);
 }
 .bd-of-ftb button:not(.is-on):active {
 background: var(--of-track);
@@ -2000,7 +2001,7 @@ bottom: 100%;
 padding: 3px 8px;
 border-radius: 4px 4px 0 0;
 background: var(--of-red);
-color: #fff;
+color: var(--of-onred, #E1E6FF);
 font-size: var(--of-fs-s);
 font-weight: 600;
 line-height: 1.2;
@@ -2641,6 +2642,7 @@ backdrop-filter: none;
 /* DRAWING · WALID'S THEME (set by him in the mockup's Theme panel, 1 Dec): editing #0400f6, looking #474747, ground white → #d6d6d6, every corner 5 (inside a track 3), buttons 30 high at weight 400, tracks 5% ink, timeline pages #ebebeb, stacks #858585, tree 11px */
 html.is-th-draw {
 --of-red: #0400f6;
+--of-onred: #E1E6FF;
 --of-look: #474747;
 --of-redsoft: color-mix(in srgb, var(--of-red) 7%, var(--of-card));
 --of-pink: color-mix(in srgb, var(--of-red) 35%, var(--of-card));
@@ -2757,7 +2759,7 @@ box-shadow: 0 0 0 1.5px var(--of-red);
 }
 .bd-of-boxn.is-drag {
 background: var(--of-red);
-color: #fff;
+color: var(--of-onred, #E1E6FF);
 }
 /* ADD: TILES WITH A PICTURE OF THE BLOCK */
 
@@ -2862,7 +2864,7 @@ position: relative;
 padding: 4px 9px;
 border-radius: 99px;
 background: var(--of-red);
-color: #fff;
+color: var(--of-onred, #E1E6FF);
 font-size: var(--of-fs-s);
 font-weight: 500;
 white-space: nowrap;
@@ -3184,7 +3186,7 @@ text-overflow: ellipsis;
 }
 .bd-of-site.is-on {
 background: var(--of-red);
-color: #fff;
+color: var(--of-onred, #E1E6FF);
 }
 .bd-of-site.is-on span {
 color: rgba(var(--of-w), 0.8);
@@ -3255,7 +3257,7 @@ html .bd-of-side .bd-of-list .bd-of-p.is-sel,
 html .bd-of-side .bd-of-list .bd-of-ub.is-sel {
 border-color: var(--of-red);
 background: var(--of-red);
-color: #fff;
+color: var(--of-onred, #E1E6FF);
 }
 .bd-of-ptag {
 position: absolute;
@@ -3453,7 +3455,7 @@ html.is-th-draw .bd-of-app .bd-of-boxc {
 border: 0;
 border-radius: var(--of-cir);
 background: var(--of-red);
-color: #fff;
+color: var(--of-onred, #E1E6FF);
 font-size: var(--of-fs-s);
 }
 html.is-th-draw .bd-of-app .bd-of-boxcap {
@@ -3563,7 +3565,7 @@ height: 32px;
 margin: 6px 0 0 6px;
 border-radius: var(--of-cr);
 background: var(--of-red);
-color: #fff;
+color: var(--of-onred, #E1E6FF);
 font-size: 18px;
 touch-action: none;
 cursor: move;
@@ -3798,7 +3800,7 @@ color: rgba(var(--of-k), 0.6);
 }
 html.is-th-draw body .bd-of-app .bd-of-map .bd-of-mp.is-sel > em {
 background: var(--of-red);
-color: #fff;
+color: var(--of-onred, #E1E6FF);
 }
 html body .bd-of-app .bd-of-map .bd-of-mp .bd-of-wb i {
 left: 3px;
@@ -3931,7 +3933,7 @@ inset: -12px -8px;
 }
 html body .bd-of-app button.bd-of-src.is-own {
 background: var(--of-red);
-color: #fff;
+color: var(--of-onred, #E1E6FF);
 }
 /* A SLIDER (note 56): a line that fills up to its knob */
 html body .bd-of-app input.bd-of-rng {
@@ -3981,6 +3983,7 @@ html.is-th-draw body .bd-of-app .bd-of-tools {
 --of-track: rgba(255, 255, 255, 0.14);
 --of-hover: rgba(255, 255, 255, 0.18);
 --of-red: #ffffff;
+--of-onred: #2A2B30;
 --of-redfaint: rgba(255, 255, 255, 0.18);
 --of-redsoft: rgba(255, 255, 255, 0.14);
 --of-danger: #ffb0a1;
@@ -4110,7 +4113,7 @@ html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tile.is-on,
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg button[aria-pressed="true"] {
 border-color: var(--of-ink);
 background: var(--of-ink);
-color: var(--of-st);
+color: #2A2B30;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-seg button:disabled,
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chip:disabled {
@@ -4294,7 +4297,7 @@ color: var(--of-ink);
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide.is-on > .bd-of-mdir {
 background: var(--of-ink);
-color: var(--of-st);
+color: #2A2B30;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-mslide:not(.is-on) > .bd-of-mdir {
 opacity: 0.35;
@@ -4482,7 +4485,7 @@ margin-left: auto;
 border: 1px solid var(--of-ink);
 border-radius: 3px;
 background: var(--of-ink);
-color: var(--of-st);
+color: #2A2B30;
 text-decoration: none;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools button.bd-of-src.is-own {
@@ -4646,7 +4649,7 @@ background: radial-gradient(circle 5px at 7px 50%, var(--of-ink) 92%, transparen
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog.is-on {
 background: var(--of-ink);
-color: var(--of-st);
+color: #2A2B30;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog.is-on .bd-of-tgi {
 border-color: var(--of-st);
@@ -4690,7 +4693,7 @@ color: var(--of-ink);
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-glock.is-on {
 background: var(--of-ink);
-color: var(--of-st);
+color: #2A2B30;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-g {
 position: relative;
@@ -4964,7 +4967,7 @@ color: var(--of-ink);
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-glock.is-on {
 background: var(--of-ink);
-color: var(--of-st);
+color: #2A2B30;
 }
 /* A SWITCH: ITS NAME LARGE AND LIGHT, THE SWITCH AT THE FAR END, NO BOX */
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tog,
@@ -5136,7 +5139,7 @@ border-color: var(--of-faint);
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-chip[data-do="publish"]:not(:disabled) {
 background: var(--of-ink);
 border-color: var(--of-ink);
-color: var(--of-st);
+color: #2A2B30;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tile,
 html.is-th-draw body .bd-of-app .bd-of-tools button.bd-of-bcover {
@@ -5728,7 +5731,7 @@ border-top: 1px solid var(--of-line);
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-rtag.is-on,
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-tog.is-on .bd-of-tgi {
 background: var(--of-ink);
-color: var(--of-st);
+color: #2A2B30;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-meter + .bd-of-ends {
 margin-top: 8px;
@@ -5753,6 +5756,7 @@ color-scheme: dark;
 --of-page: #232426;
 --of-post: #8A8A8C;
 --of-red: #2B4BFF;
+--of-onred: #E1E6FF;
 --of-look: #B4B4B6;
 --of-danger: #FF4D1C;
 --of-redsoft: color-mix(in srgb, var(--of-red) 16%, var(--of-card));
@@ -5774,6 +5778,7 @@ html.is-th-draw body .bd-of-app .bd-of-tools {
 --of-track: rgba(237, 237, 239, 0.12);
 --of-hover: rgba(237, 237, 239, 0.16);
 --of-red: #EDEDEF;
+--of-onred: #2A2B30;
 --of-redfaint: rgba(237, 237, 239, 0.16);
 --of-redsoft: rgba(237, 237, 239, 0.12);
 --of-danger: #FF4D1C;
@@ -5882,7 +5887,7 @@ min-width: 40px;
 }
 html body .bd-of-app .bd-of-vseg .bd-of-vtl.is-tlon {
 background: var(--of-red);
-color: #fff;
+color: var(--of-onred, #E1E6FF);
 }
 /* THE SHEET'S PARTS: the handle on top, the tools scroll in the middle, the site switch and Live · Undo · Publish stay at its foot (nothing overlaps, the foot never jumps between tabs) */
 html body .bd-of-app .bd-of-tools > .bd-of-panel {
@@ -6403,7 +6408,7 @@ white-space: nowrap;
 }
 html body .bd-of-app .bd-of-trc.is-on {
 background: #EDEDEF;
-color: #111214;
+color: #2A2B30;
 }
 html body .bd-of-app .bd-of-trpin {
 flex: none;
@@ -6528,7 +6533,7 @@ justify-content: center;
 }
 html body .bd-of-app .bd-of-tools .bd-of-prow > .bd-of-chip.is-on {
 background: var(--of-ink);
-color: var(--of-st);
+color: #2A2B30;
 }
 html body .bd-of-app .bd-of-tools .bd-of-hint {
 display: block;
@@ -6547,7 +6552,7 @@ min-width: 40px;
 }
 html body .bd-of-app .bd-of-vseg .bd-of-vadd.is-tlon {
 background: var(--of-red);
-color: #fff;
+color: var(--of-onred, #E1E6FF);
 }
 html body .bd-of-app > .bd-of-main {
 position: relative;
@@ -6929,7 +6934,7 @@ font: 300 20px / 22px var(--of-sans, Inter, sans-serif);
 /* A SWITCH THAT IS ON IS WHITE, EVERYWHERE */
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools.bd-of-tools .bd-of-tog.bd-of-tog.is-on .bd-of-tgi.bd-of-tgi {
 background: var(--of-ink);
-color: var(--of-st);
+color: #2A2B30;
 }
 /* THE TOOLS COLUMN A LITTLE WIDER, WITH MORE ROOM INSIDE (iPad and desktop) */
 @media (min-width: 601px) {
@@ -7022,7 +7027,7 @@ display: none;
 }
 html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-trr.is-on.is-on {
 background: #EDEDEF;
-color: #111214;
+color: #2A2B30;
 box-shadow: none;
 }
 html.is-th-draw body .bd-of-app .bd-of-treebox.bd-of-treebox .bd-of-trr.is-on .bd-of-trd {
@@ -7562,7 +7567,7 @@ white-space: nowrap;
 padding: 4px 7px;
 border-radius: 4px;
 background: var(--of-mst);
-color: #111214;
+color: #3D4A00;
 font-variant-numeric: tabular-nums;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tmk em {
@@ -7773,7 +7778,7 @@ border-bottom-color: var(--of-mst);
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-tmk.is-v > span {
 top: calc(var(--of-bh, 40px) + 15px);
 background: var(--of-ink);
-color: var(--of-st);
+color: #2A2B30;
 }
 /* PADDING */
 html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-pads {
@@ -7904,7 +7909,7 @@ box-shadow: none;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-card.is-place .bd-of-seg > button.is-on {
 background: var(--of-ink);
-color: var(--of-st);
+color: #2A2B30;
 }
 html.is-th-draw body .bd-of-app .bd-of-tools.bd-of-tools .bd-of-card.is-place .bd-of-chip:active {
 background: #3a3a40;
@@ -8010,7 +8015,7 @@ min-width: 2em;
 :is(#bd-of-tools, #bd-of-side) .bd-of-aln, :is(#bd-of-tools, #bd-of-side) .bd-of-amm > i { position: absolute; top: 22px; height: 28px; width: 2px; margin-left: -1px; background: #EDEDEF; }
 :is(#bd-of-tools, #bd-of-side) .bd-of-amm > i { background: var(--of-mst); }
 :is(#bd-of-tools, #bd-of-side) .bd-of-aar { position: absolute; top: 15px; left: -6px; width: 0; height: 0; border: 6px solid transparent; border-top-color: #EDEDEF; border-bottom: 0; }
-:is(#bd-of-tools, #bd-of-side) .bd-of-amm > b { position: absolute; top: 54px; left: 0; transform: translateX(-50%); margin-left: 0; background: var(--of-mst); color: #111214; font: 500 11px/18px "JetBrains Mono", ui-monospace, monospace; padding: 0 6px; border-radius: 9px; white-space: nowrap; }
+:is(#bd-of-tools, #bd-of-side) .bd-of-amm > b { position: absolute; top: 54px; left: 0; transform: translateX(-50%); margin-left: 0; background: var(--of-mst); color: #3D4A00; font: 500 11px/18px "JetBrains Mono", ui-monospace, monospace; padding: 0 6px; border-radius: 9px; white-space: nowrap; }
 :is(#bd-of-tools, #bd-of-side) .bd-of-amt > input.bd-of-anum { position: absolute; top: -3px; left: var(--of-at); transform: translateX(-50%); width: 6ch; min-width: 0; height: 18px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #EDEDEF; font: 400 12px/18px "JetBrains Mono", ui-monospace, monospace; text-align: center; z-index: 2; }
 :is(#bd-of-tools, #bd-of-side) .bd-of-amt > input.bd-of-anum::placeholder { color: inherit; opacity: 1; }
 :is(#bd-of-tools, #bd-of-side) .bd-of-amt > input.bd-of-anum:focus { outline: 0; text-decoration: underline; }
@@ -8028,7 +8033,7 @@ min-width: 2em;
 :is(#bd-of-tools, #bd-of-side) .bd-of-seg.is-2col { flex-wrap: wrap; }
 :is(#bd-of-tools, #bd-of-side) .bd-of-seg.is-2col > button { flex: 1 1 40%; }
 :is(#bd-of-tools, #bd-of-side) .bd-of-seg > button { position: relative; flex: 1 1 0; min-width: 0; height: 30px; min-height: 30px; padding: 0 6px; margin: 0; display: grid; place-items: center; border: 0; border-radius: 13px; background: none; box-shadow: none; color: #EDEDEF; font: 400 13px/1 Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-:is(#bd-of-tools, #bd-of-side) .bd-of-seg > button.is-on { background: #EDEDEF; color: #111214; }
+:is(#bd-of-tools, #bd-of-side) .bd-of-seg > button.is-on { background: #EDEDEF; color: #2A2B30; }
 :is(#bd-of-tools, #bd-of-side) .bd-of-seg > button.is-m { box-shadow: inset 0 0 0 1.5px var(--of-mst); }
 :is(#bd-of-tools, #bd-of-side) .bd-of-seg > button::before, :is(#bd-of-tools, #bd-of-side) .bd-of-seg > button::after { content: none; }
 :is(#bd-of-tools, #bd-of-side) .bd-of-dpv { display: block; width: 22px; height: 16px; border-radius: 3px; }
@@ -8063,7 +8068,7 @@ min-width: 2em;
 :is(#bd-of-tools, #bd-of-side) .bd-of-amt.is-mst { padding-bottom: 30px; }
 :is(#bd-of-tools, #bd-of-side) .bd-of-amt.is-mst .bd-of-aln { background: var(--of-mst); }
 :is(#bd-of-tools, #bd-of-side) .bd-of-amt.is-mst .bd-of-aar { border-top-color: var(--of-mst); }
-:is(#bd-of-tools, #bd-of-side) .bd-of-amt.is-mst > input.bd-of-anum { top: 54px; width: 6ch; height: 18px; padding: 0 6px; border-radius: 9px; background: var(--of-mst); color: #111214; font: 500 11px/18px "JetBrains Mono", ui-monospace, monospace; box-sizing: content-box; width: 4ch; }
+:is(#bd-of-tools, #bd-of-side) .bd-of-amt.is-mst > input.bd-of-anum { top: 54px; width: 6ch; height: 18px; padding: 0 6px; border-radius: 9px; background: var(--of-mst); color: #3D4A00; font: 500 11px/18px "JetBrains Mono", ui-monospace, monospace; box-sizing: content-box; width: 4ch; }
 :is(#bd-of-tools, #bd-of-side) .bd-of-amt.is-mst > input.bd-of-anum:focus { text-decoration: none; box-shadow: 0 0 0 2px #EDEDEF; }
 /* TALLER, NARROWER TRIANGLES (Walid on the artifact, 10 Dec: "a bit too short and wide") */
 :is(#bd-of-tools, #bd-of-side) .bd-of-cr > button.is-on::after { top: -11px; margin-left: -5px; border-width: 10px 5px 0; }
@@ -8313,11 +8318,11 @@ content: none;
 }
 html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox, #bd-of-addp) .bd-of-chip:is(.is-on, .is-main) {
 background: #EDEDEF;
-color: #111214;
+color: #2A2B30;
 }
 html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox, #bd-of-addp) .bd-of-chip.is-red {
 background: #FF4D1C;
-color: #111214;
+color: #571300;
 }
 html body #bd-of-app#bd-of-app :is(#bd-of-tools, #bd-of-treebox, #bd-of-addp) .bd-of-chip.is-off {
 color: #9F9FA1;
@@ -8374,7 +8379,7 @@ background: #333436;
 }
 html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-chip.bd-of-icon.is-on {
 background: #EDEDEF;
-color: #111214;
+color: #2A2B30;
 }
 /* THE FOOT: one row, 8 apart, on the panel's ground */
 html body #bd-of-app#bd-of-app #bd-of-tools > #bd-of-acts {
@@ -8667,7 +8672,7 @@ font-size: 20px;
 }
 html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts .bd-of-chip.bd-of-icon.is-on {
 background: #EDEDEF;
-color: #111214;
+color: #2A2B30;
 }
 html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts #bd-of-disc {
 margin-left: 13px;
@@ -8688,7 +8693,7 @@ html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts #bd-of-pub {
 margin-left: 4px;
 padding: 0 14px;
 background: #EDEDEF;
-color: #111214;
+color: #2A2B30;
 font-weight: 500;
 }
 html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts .bd-of-chip:disabled {
@@ -9803,7 +9808,7 @@ transition: background-color 200ms var(--ed-ease), color 200ms var(--ed-ease);
 }
 html body #bd-of-app#bd-of-app #bd-of-vbar .bd-of-vb.is-on {
 background: #EDEDEF;
-color: #111214;
+color: #2A2B30;
 }
 /* DESKTOP · PHONE · REFRESH: filled icon buttons; the device in use is light */
 html body #bd-of-app#bd-of-app #bd-of-vbar .bd-of-vi {
@@ -9828,7 +9833,7 @@ transition: background-color 200ms var(--ed-ease), color 200ms var(--ed-ease);
 }
 html body #bd-of-app#bd-of-app #bd-of-vbar .bd-of-vi.is-on {
 background: #EDEDEF;
-color: #111214;
+color: #2A2B30;
 }
 html body #bd-of-app#bd-of-app #bd-of-vbar .bd-of-vi .bd-of-ic {
 color: inherit;
@@ -10050,7 +10055,7 @@ color: var(--of-mute);
 }
 .bd-of-app .bd-of-irow.is-on {
 background: #EDEDEF;
-color: #111214;
+color: #2A2B30;
 }
 .bd-of-app .bd-of-irow.is-on small {
 color: inherit;
@@ -10089,7 +10094,7 @@ height: 24px;
 padding: 0 10px;
 border-radius: 12px;
 background: var(--of-mst);
-color: #111214;
+color: #3D4A00;
 font-size: 12px;
 line-height: 24px;
 flex: none;
@@ -10312,11 +10317,11 @@ gap: 6px;
 height: 28px;
 padding: 0 8px;
 background: #FF4D1C;
-color: #111214;
+color: #571300;
 }
 html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr .bd-of-trpin {
 background: #FF4D1C;
-color: #111214;
+color: #571300;
 }
 @media (max-width: 600px) {
 html body #bd-of-app#bd-of-app .bd-of-wl {
