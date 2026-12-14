@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#AB47BC";
+var OF_BUILD = "#8BC34A";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -618,7 +618,7 @@ function actsHTML() {
 /* ASKING TO DISCARD: ONLY THE QUESTION'S TWO ANSWERS SHOW, SO PUBLISH (ALSO RED) NEVER SITS BESIDE IT */
 /* ONE SHELL (v234): one row: the dot and one word · notes, undo, redo · Discard · Publish */
 var t = statusText(), st = '<span class="bd-of-status' + (draft() ? " is-draft" : "") + (t !== "Live" && t !== "Unpublished" ? " is-msg" : "") + '" id="bd-of-status" role="status" aria-label="' + esc(t) + '" title="' + esc(t) + '">' + statusIn(t) + "</span>";
-return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon bd-of-rfb" data-do="reload" aria-label="Refresh · load the newest office" title="Refresh">' + MS("refresh") + '<i class="bd-of-bdot" aria-hidden="true"></i></button><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button><button class="bd-of-chip is-red bd-of-icon" id="bd-of-disc" data-do="discard-yes" data-hold="discard changes" aria-label="Hold to discard changes" title="Hold to discard changes"' + (draft() ? "" : " disabled") + '>' + IC_DISCARD + '</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (draft() && !U.busy ? "" : " disabled") + ">" + SVG_SHARE + "<span>Publish</span></button></span>";
+return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon bd-of-rfb" data-do="reload" aria-label="Refresh · load the newest office" title="Refresh">' + MS("refresh") + '<i class="bd-of-bdot" aria-hidden="true"></i></button><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button><button class="bd-of-chip is-red bd-of-icon" id="bd-of-disc" data-do="discard-yes" data-hold="discard changes" aria-label="Hold to discard changes" title="Hold to discard changes"' + (draft() ? "" : " disabled") + '>' + IC_TRASH + '</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (draft() && !U.busy ? "" : " disabled") + ">" + SVG_SHARE + "<span>Publish</span></button></span>";
 }
 function heads() {
 var he = !!U.homev && !!U.homeEdit, mp = $("bd-of-map"), hd = $("bd-of-head");
