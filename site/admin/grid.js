@@ -992,6 +992,7 @@ btnVars(Object.assign({ look: "fill", radius: 0 }, s.btn || {})).join("\n"),
 "--bd-row: " + (s.rows12 ? "calc(100vh / 12)" : s.row + "px") + ";",
 "--bd-gap: " + s.gap + "px;",
 "--bd-indent: " + s.indent + "px;",
+"--bd-ipg: " + (+s.indent > 0 ? "0px" : "var(--bd-lh)") + ";",
 "--bd-label: " + s.labelW + "px;",
 "--bd-fs: " + s.styles.body.size + "px;",
 "--bd-lh: " + s.styles.body.lh + "px;",
@@ -1152,8 +1153,9 @@ min-width: 0;
 .bd-text p + p {
 margin-top: var(--bd-lh);
 }
+/* AN INDENT OF 0 KEEPS THE GAP BETWEEN PARAGRAPHS (--bd-ipg) */
 .bd-text.has-indent p + p {
-margin-top: 0;
+margin-top: var(--bd-ipg, 0);
 text-indent: var(--bd-indent);
 }
 .bd-text.is-mono {
@@ -3106,6 +3108,7 @@ return [R + " {",
 "--bd-cols: " + pv(s.colsM, s.cols) + ";",
 "--bd-gap: " + pv(s.gapM, s.gap) + "px;",
 "--bd-indent: " + pv(s.indentM, s.indent) + "px;",
+"--bd-ipg: " + (+pv(s.indentM, s.indent) > 0 ? "0px" : "var(--bd-lh)") + ";",
 "--bd-label: " + pv(s.labelWM, s.labelW) + "px;",
 "--bd-fs: " + pv(s.styles.body.sizeM, s.styles.body.size) + "px;",
 "--bd-lh: " + pv(s.styles.body.lhM, s.styles.body.lh) + "px;",
@@ -3371,6 +3374,9 @@ if (!phone && (e.type === "prod" || e.type === "cart") && p.btn) d = d.concat(bt
 var px = function (css, k) { var v = N(e, k, phone); if (v != null) d.push(css + ": " + v + "px;"); };
 var font = function (target, kS, kL) {
 var a = (ROLE_SIZED[e.type] ? NOWN : N)(e, kS, phone), b = (ROLE_SIZED[e.type] ? NOWN : N)(e, kL, phone);
+/* A SIZE OR LINE OF 0 IS NO VALUE (14 Dec: a Details size of 0 hid the post details) */
+if (a != null && a <= 0) a = null;
+if (b != null && b <= 0) b = null;
 if (a != null || b != null) out.push(target + " {\n" + (a != null ? "font-size: " + a + "px;\n" : "") + (b != null ? "line-height: " + b + "px;\n" : "") + "}");
 };
 if (e.type === "quote") {
