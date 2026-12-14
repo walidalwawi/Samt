@@ -10321,3 +10321,9 @@ display: inline-flex;
 align-items: center;
 justify-content: center;
 }
+
+/* SPACE (v257, Walid: "a gap or space … holds nothing in it and has no bg"): its tile is a dashed empty box */
+.bd-of-tpic i.is-sp {
+background: none;
+border: 1px dashed #9a9aa0;
+}

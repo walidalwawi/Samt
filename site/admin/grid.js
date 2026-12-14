@@ -536,7 +536,8 @@ product: { x: 0, w: 12, xm: 0, wm: 4, space: "", spaceM: "" },
 prod: { x: 0, w: 12, xm: 0, wm: 4, space: "", spaceM: "" },
 cartbtn: { x: 0, w: 2, xm: 0, wm: 2, space: "", spaceM: "" },
 cart: { x: 0, w: 12, xm: 0, wm: 4, space: "", spaceM: "" },
-closebtn: { x: 0, w: 2, xm: 0, wm: 2, space: "", spaceM: "" }
+closebtn: { x: 0, w: 2, xm: 0, wm: 2, space: "", spaceM: "" },
+spacer: { x: 0, w: 12, xm: 0, wm: 4, space: "", spaceM: "" }
 }
 };
 }
@@ -820,8 +821,8 @@ s.master.libFix = 1;
 if (!s.master.types.gallery) s.master.types.gallery = Object.assign({ space: "", spaceM: "" }, s.master.types.image);
 return p;
 }
-var BD_TYPE_CLASS = { text: "bd-text", notes: "bd-notes", image: "bd-figure", gallery: "bd-gallery", library: "bd-library", link: "bd-link", list: "bd-list", embed: "bd-embed", html: "bd-html", rule: "bd-rule", ptitle: "bd-ptitle", menubtn: "bd-menubtn", sheetmenu: "bd-sheetmenu", indexlink: "bd-ix", pager: "bd-pagerbar", posts: "bd-posts", postinfo: "bd-postinfo", quote: "bd-quote", toggle: "bd-toggle", product: "bd-product", prod: "bd-prod", cartbtn: "bd-cartbtn", cart: "bd-cart", closebtn: "bd-closebtn" };
-var BD_TYPE_NAME = { text: "Text", notes: "Notes", image: "Image", gallery: "Gallery", library: "Library", link: "Link", list: "List", embed: "Video", html: "HTML", rule: "Rule", ptitle: "Page title", menubtn: "Menu", sheetmenu: "Sheet menu", indexlink: "Index link", pager: "Page arrows", posts: "Blog posts", postinfo: "Post info", quote: "Quote", toggle: "Fold-out list", product: "Product", prod: "Product", cartbtn: "Cart button", cart: "Cart", closebtn: "Close button" };
+var BD_TYPE_CLASS = { text: "bd-text", notes: "bd-notes", image: "bd-figure", gallery: "bd-gallery", library: "bd-library", link: "bd-link", list: "bd-list", embed: "bd-embed", html: "bd-html", rule: "bd-rule", ptitle: "bd-ptitle", menubtn: "bd-menubtn", sheetmenu: "bd-sheetmenu", indexlink: "bd-ix", pager: "bd-pagerbar", posts: "bd-posts", postinfo: "bd-postinfo", quote: "bd-quote", toggle: "bd-toggle", product: "bd-product", prod: "bd-prod", cartbtn: "bd-cartbtn", cart: "bd-cart", closebtn: "bd-closebtn", spacer: "bd-spacer" };
+var BD_TYPE_NAME = { text: "Text", notes: "Notes", image: "Image", gallery: "Gallery", library: "Library", link: "Link", list: "List", embed: "Video", html: "HTML", rule: "Rule", ptitle: "Page title", menubtn: "Menu", sheetmenu: "Sheet menu", indexlink: "Index link", pager: "Page arrows", posts: "Blog posts", postinfo: "Post info", quote: "Quote", toggle: "Fold-out list", product: "Product", prod: "Product", cartbtn: "Cart button", cart: "Cart", closebtn: "Close button", spacer: "Space" };
 /* A NARROW PAPER HAS FEWER COLUMNS (v226, Walid, 13 Dec: "the columns are fixed everywhere so if a page or sheet is less width it should have less columns … never less than a column wide and never half a column"; he chose "Fewer columns, papers still tile"): a paper that spans n of the window's columns has n columns, never the site's 12 squeezed into it. A block's place is kept in the site's columns (own.x / own.w, the master's x / w) and drawn in the paper's: its start and its end each go to the nearest column line of the paper, so blocks that met still meet */
 var PCOLS = null;
 function paperCols(page, phone) {
@@ -915,7 +916,9 @@ prod: { w: 12, h: 30, props: { pid: "", cols: "", colsM: "", ratio: "", style: "
 cartbtn: { w: 12, h: 3, props: { label: "Cart", style: "body" } },
 cart: { w: 12, h: 30, props: {} },
 /* A CLOSE BUTTON (office v209, Walid: "tapping the button slides away said page to where it slid from"): a link the paper engine reads as "back" */
-closebtn: { w: 12, h: 3, props: { label: "Close", style: "body" } }
+closebtn: { w: 12, h: 3, props: { label: "Close", style: "body" } },
+/* A SPACE (office v257, Walid: "a gap or space that I can add between components … holds nothing in it and has no bg"): an empty block, placed and sized on the grid like any other; its height is own.h / own.hm, else the space between components */
+spacer: { w: 12, h: 4, props: {} }
 };
 var out = clone(map[type]);
 if (out && BLOCK_STYLE[type]) BLOCK_STYLE[type].forEach(function (f) { bsKeys(f).forEach(function (k) { out.props[k] = ""; }); });
@@ -1267,6 +1270,11 @@ height: 0;
 margin: 0;
 border: 0;
 border-top: 1px solid var(--bd-rule);
+}
+
+/* SPACE (v257): AN EMPTY BLOCK. NOTHING IS DRAWN; ITS HEIGHT IS ITS OWN (own.h) OR THE SPACE BETWEEN COMPONENTS */
+:where(.bd-site) .bd-spacer {
+height: var(--bd-space, 45px);
 }
 
 /* BURGER */
@@ -2112,7 +2120,7 @@ out.push(sel + " {\n--x: " + p.x + ";\n--w: " + p.w + ";" + (H ? "\nheight: " + 
 if (!H) return;
 if (e.type === "image") out.push(sel + " {\ndisplay: flex;\nflex-direction: column;\n}\n" + sel + " img {\nflex: 1;\nmin-height: 0;\nheight: 100%;\nobject-fit: " + (e.props && e.props.fit === "cover" ? "cover" : "contain") + ";\n}");
 else if (e.type === "embed") out.push(sel + " {\naspect-ratio: auto;\n}");
-else out.push(sel + " {\noverflow: auto;\n}");
+else if (e.type !== "spacer") out.push(sel + " {\noverflow: auto;\n}");
 });
 return out.join("\n");
 }
@@ -4068,6 +4076,7 @@ return '<div class="' + base + ' bd-html">\n' + (p.code || "") + "\n</div>";
 if (e.type === "rule") {
 return '<hr class="' + base + ' bd-rule">';
 }
+if (e.type === "spacer") return '<div class="' + base + ' bd-spacer" aria-hidden="true"></div>';
 return "";
 }
 function sortedEls(page, key) {
