@@ -3464,7 +3464,9 @@ if (pbd.length) out.push(sel + " .bd-postinfo-back {\n" + pbd.join("\n") + "\n}"
 }
 /* MASTER + OVERRIDE LOOKS FOR TEXT-LIKE BLOCKS */
 if (e.type === "text" || e.type === "notes" || e.type === "list" || e.type === "link") {
-font(e.type === "notes" ? sel + ",\n" + sel + " li" : e.type === "list" ? sel + ",\n" + sel + " h2,\n" + sel + " li" : sel, "size", "lh");
+/* v259: A BLOCK'S OWN SIZE, LINE AND SPACING BEAT ITS TYPE ROLE (.bd-text.is-heading is two classes strong; the bare .bd-e-<id> lost to it, so an own size on a Heading, Small, Caption or Mono text never showed) */
+var ssel = ".bd-site .bd-el" + sel;
+font(e.type === "notes" ? ssel + ",\n" + ssel + " li" : e.type === "list" ? ssel + ",\n" + ssel + " h2,\n" + ssel + " li" : ssel, "size", "lh");
 if (!phone && E(e, "ink")) out.push(".bd-site " + sel + (e.type === "link" ? "" : ",\n.bd-site " + sel + " a") + " {\ncolor: " + E(e, "ink") + ";\n}");
 if (!phone) {
 if (e.type === "text" && N(e, "tracking", false) != null) d.push("letter-spacing: " + N(e, "tracking", false) + "em;");
@@ -3509,7 +3511,7 @@ if (!phone && N(e, "tracking", false) != null) t.push("letter-spacing: " + N(e, 
 if (t.length) out.push(sel + " .bd-mlist {\n" + t.join("\n") + "\n}");
 font(sel + " .bd-mbrand", "brandSize", "brandLh");
 }
-if (d.length) out.push(sel + " {\n" + d.join("\n") + "\n}");
+if (d.length) out.push((ROLE_SIZED[e.type] ? ".bd-site .bd-el" + sel : sel) + " {\n" + d.join("\n") + "\n}");
 });
 return out.join("\n");
 }
