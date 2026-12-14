@@ -10282,3 +10282,42 @@ padding-bottom: 0;
 html body #bd-of-app#bd-of-app #bd-of-side > #bd-of-thead {
 padding-bottom: 22px;
 }
+
+/* WORDS THAT ARE ICONS (Walid, 14 Dec: "what icons can we replace each text with so the button takes less space .. published unpublished should only be tick or ! in a circle") */
+html body #bd-of-app#bd-of-app .bd-of-svi {
+display: block;
+flex: none;
+width: 16px;
+height: 16px;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-status:not(.is-msg) {
+color: #9F9FA1;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-status.is-draft:not(.is-msg) {
+color: #FFB300;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-status > .bd-of-svi {
+width: 18px;
+height: 18px;
+}
+html body #bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts #bd-of-disc.bd-of-icon {
+color: #FF4D1C;
+}
+html body #bd-of-app#bd-of-app .bd-of-chip.bd-of-icon.is-wi {
+flex: none;
+width: 36px;
+min-width: 36px;
+height: 36px;
+padding: 0;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr .bd-of-trw {
+width: 28px;
+height: 28px;
+padding: 0;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+}

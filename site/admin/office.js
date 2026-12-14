@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#26C6DA";
+var OF_BUILD = "#AB47BC";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -399,7 +399,7 @@ a.classList.toggle("is-tight", !el.classList.contains("is-msg") && need > room);
 function status() {
 if (!E) return;
 var el = $("bd-of-status");
-if (el) { var t = statusText(); if (el.textContent !== t) el.innerHTML = '<span class="bd-of-sdot" aria-hidden="true"></span><span class="bd-of-stw">' + esc(t) + "</span>"; el.setAttribute("aria-label", t); el.classList.toggle("is-draft", draft()); el.classList.toggle("is-warn", !!E.S.statusWarn); el.classList.toggle("is-msg", t !== "Live" && t !== "Unpublished"); el.title = t; footFit(); }
+if (el) { var t = statusText(); if (el.getAttribute("aria-label") !== t) el.innerHTML = statusIn(t); el.setAttribute("aria-label", t); el.classList.toggle("is-draft", draft()); el.classList.toggle("is-warn", !!E.S.statusWarn); el.classList.toggle("is-msg", t !== "Live" && t !== "Unpublished"); el.title = t; footFit(); }
 var pb = $("bd-of-pub");
 if (pb) pb.disabled = !draft() || !!U.busy;
 var db = $("bd-of-disc");
@@ -467,6 +467,11 @@ var SVG_CHEV = '<svg class="bd-of-chev" width="14" height="14" viewBox="0 0 24 2
 var CHEV_DOWN = SVG_CHEV;
 var SVG_TICK = '<svg class="bd-of-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
 var SVG_SHARE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 14v5h14v-5"/></svg>';
+/* WORDS THAT ARE ICONS (v255): Discard, Delete / Remove, Dissolve, Cancel and the two resting states of the status */
+function SVGI(d) { return '<svg class="bd-of-svi" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; }
+var IC_DISCARD = SVGI('<path d="M3 12A9 9 0 1 0 6.6 4.8"/><path d="M9.4 1.6L6.4 4.9L9.7 7.9"/>'), IC_TRASH = SVGI('<path d="M4 6H20M9 6V3.5H15V6M6 6L7 21H17L18 6M10 10V17M14 10V17"/>'), IC_SPLIT = SVGI('<path d="M9 5H3V19H9M15 5H21V19H15"/>'), IC_X = SVGI('<path d="M5 5L19 19M19 5L5 19"/>'), IC_LIVE = SVGI('<circle cx="12" cy="12" r="10"/><path d="M7 12.5L10.5 16L17 8.5"/>'), IC_DRAFT = SVGI('<circle cx="12" cy="12" r="10"/><path d="M12 6.5V13"/><path d="M12 17V17.2"/>');
+function wordIcon(label) { var t = String(label).replace(/<[^>]*>/g, ""); return /^(Delete|Remove)\b/.test(t) ? IC_TRASH : /^Dissolve\b/.test(t) ? IC_SPLIT : /^Cancel$/.test(t) ? IC_X : ""; }
+function statusIn(t) { return t === "Live" ? IC_LIVE : t === "Unpublished" ? IC_DRAFT : '<span class="bd-of-sdot" aria-hidden="true"></span><span class="bd-of-stw">' + esc(t) + "</span>"; }
 /* THE VIEW THE OFFICE IS ON, OR IS GLIDING TO */
 function vNow() { if (U.homev) return stNow(); var R = ANIMATING && VTO != null ? VTO : U.r; return R >= 300 ? (U.eye ? "win-view" : winSt()) : R < 50 ? "explode" : R < 200 ? "flat" : "win-edit"; }
 function vName(v) { var n = "Window"; VIEWS.forEach(function (x) { if (x[0] === v) n = x[1]; }); return n; }
@@ -612,8 +617,8 @@ if (live) setR(r); else animTo(r);
 function actsHTML() {
 /* ASKING TO DISCARD: ONLY THE QUESTION'S TWO ANSWERS SHOW, SO PUBLISH (ALSO RED) NEVER SITS BESIDE IT */
 /* ONE SHELL (v234): one row: the dot and one word · notes, undo, redo · Discard · Publish */
-var t = statusText(), st = '<span class="bd-of-status' + (draft() ? " is-draft" : "") + (t !== "Live" && t !== "Unpublished" ? " is-msg" : "") + '" id="bd-of-status" role="status" aria-label="' + esc(t) + '" title="' + esc(t) + '"><span class="bd-of-sdot" aria-hidden="true"></span><span class="bd-of-stw">'  + esc(t) + "</span></span>";
-return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon bd-of-rfb" data-do="reload" aria-label="Refresh · load the newest office" title="Refresh">' + MS("refresh") + '<i class="bd-of-bdot" aria-hidden="true"></i></button><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button><button class="bd-of-chip is-red" id="bd-of-disc" data-do="discard-yes" data-hold="discard changes"' + (draft() ? "" : " disabled") + '>Discard</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (draft() && !U.busy ? "" : " disabled") + ">" + SVG_SHARE + "<span>Publish</span></button></span>";
+var t = statusText(), st = '<span class="bd-of-status' + (draft() ? " is-draft" : "") + (t !== "Live" && t !== "Unpublished" ? " is-msg" : "") + '" id="bd-of-status" role="status" aria-label="' + esc(t) + '" title="' + esc(t) + '">' + statusIn(t) + "</span>";
+return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon bd-of-rfb" data-do="reload" aria-label="Refresh · load the newest office" title="Refresh">' + MS("refresh") + '<i class="bd-of-bdot" aria-hidden="true"></i></button><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button><button class="bd-of-chip is-red bd-of-icon" id="bd-of-disc" data-do="discard-yes" data-hold="discard changes" aria-label="Hold to discard changes" title="Hold to discard changes"' + (draft() ? "" : " disabled") + '>' + IC_DISCARD + '</button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (draft() && !U.busy ? "" : " disabled") + ">" + SVG_SHARE + "<span>Publish</span></button></span>";
 }
 function heads() {
 var he = !!U.homev && !!U.homeEdit, mp = $("bd-of-map"), hd = $("bd-of-head");
@@ -693,7 +698,7 @@ function eyeBtn(id) { var off = hidden(id); return '<button class="bd-of-eyeb' +
 /* THE DOOR (v234, one shell): the Body Dept office is another app, not a site of this office: its row in the site list leaves for its address (saved first) */
 var BD_DOOR = { name: "Body Dept", domain: "body-dept.com/admin", url: "https://body-dept.com/admin" };
 function TRX(v, nm) { return '<button class="bd-of-trx" data-do="row-del" data-v="' + v + '" data-hold="delete ' + esc(nm) + '" aria-label="Hold to delete ' + esc(nm) + '" title="Hold to delete">' + MS("close") + "</button>"; }
-function TRW(v) { return '<button class="bd-of-trw" data-do="row-dis" data-v="' + v + '" data-hold="dissolve">Dissolve</button>'; }
+function TRW(v) { return '<button class="bd-of-trw" data-do="row-dis" data-v="' + v + '" data-hold="dissolve" aria-label="Hold to dissolve" title="Hold to dissolve">' + IC_SPLIT + '</button>'; }
 function listHTML() {
 /* ONE ROW EACH: the site; a sheet (its grip moves it in the order) with its pages under it on a tree line, in the order they lie; a blog's Posts hang from the blog page; a library says how many books it holds; a card is a row of its own. The eye hides one on the map */
 var cur = curSite(), others = (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; }).concat(BD_DOOR ? [BD_DOOR] : []), h = '<div class="bd-of-trr is-site' + (U.pop ? " is-on" : "") + '" data-do="switch" role="button" tabindex="0" aria-pressed="' + !!U.pop + '" title="' + esc(cur.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(cur.name) + "</span>" + (others.length ? '<button class="bd-of-eyeb bd-of-sitearr' + (U.sites ? " is-open" : "") + '" data-do="sites" aria-expanded="' + !!U.sites + '" aria-label="Other sites" title="Other sites"><bd-icon class="bd-of-ic is-bd" name="list" aria-hidden="true"></bd-icon></button>' : "") + "</div>";
@@ -1483,7 +1488,7 @@ if (t === "corners") sub = '<div class="bd-of-gs">' + gnum("Corners", "look.radi
 if (t === "shadow") sub = seg("look.shadow", sh, [["none", "None"], ["soft", "Soft"]]) + (l.shadow !== "none" ? '<div class="bd-of-gs">' + gnum("Size", "look.shadowSize", l.shadowSize, l.card ? 50 : 28, 100) + gnum("Strength", "look.shadowA", l.shadowA, l.card ? 12 : 16, 60) + "</div>" : "");
 return FT("Edge", tag || "", '<div class="bd-of-edge">' + h + sub + "</div>");
 }
-function confirmBtn(key, label, yes) { return '<div class="bd-of-chips"><button class="bd-of-chip is-quiet is-red" data-do="' + yes + '" data-hold="' + esc(label.toLowerCase()) + '">' + label + "</button></div>"; }
+function confirmBtn(key, label, yes) { var ic = wordIcon(label); return '<div class="bd-of-chips"><button class="bd-of-chip is-quiet is-red' + (ic ? " bd-of-icon is-wi" : "") + '" data-do="' + yes + '" data-hold="' + esc(label.toLowerCase()) + '"' + (ic ? ' aria-label="Hold: ' + esc(label) + '" title="Hold: ' + esc(label) + '"' : "") + ">" + (ic || label) + "</button></div>"; }
 /* BREADCRUMBS ON EVERY PANEL (Walid's note 94, 10 Dec: "small breadcrumbs on top for every single tool panel, site, sheet, page, component … no back button next to page name"): one small line on top of the tools, each level a tap back to its tools, the last one is where the tools are */
 function levelsHTML() {
 if (toolView() === "none") return "";
@@ -1903,7 +1908,7 @@ l.href = "https://fonts.googleapis.com/css2?" + n.map(function (x) { return "fam
 document.head.appendChild(l);
 }
 function elOf(id) { var p = page(U.p); return p ? p.els.filter(function (x) { return x.id === id; })[0] : null; }
-function chip(act, v, label, cls) { return '<button class="bd-of-chip ' + (cls || "is-quiet") + '" data-do="' + act + '"' + (v != null ? ' data-v="' + esc(v) + '"' : "") + (/\bis-red\b/.test(cls || "") ? ' data-hold="' + esc(String(label).replace(/<[^>]*>/g, "").toLowerCase()) + '"' : "") + ">" + label + "</button>"; }
+function chip(act, v, label, cls) { var red = /\bis-red\b/.test(cls || ""), plain = String(label).replace(/<[^>]*>/g, ""), ic = red || plain === "Dissolve set" ? wordIcon(label) : ""; return '<button class="bd-of-chip ' + (cls || "is-quiet") + (ic ? " bd-of-icon is-wi" : "") + '" data-do="' + act + '"' + (v != null ? ' data-v="' + esc(v) + '"' : "") + (red ? ' data-hold="' + esc(plain.toLowerCase()) + '"' : "") + (ic ? ' aria-label="' + esc(plain) + '" title="' + esc(plain) + '"' : "") + ">" + (ic || label) + "</button>"; }
 /* A LONG ROW OF CHOICES (108 books) SCROLLS ON ITS OWN, SO THE TOOLS UNDER IT STAY IN VIEW */
 function rail(inner) { return '<div class="bd-of-chips is-rail">' + inner + "</div>"; }
 function chips(inner) { return '<div class="bd-of-chips">' + inner + "</div>"; }
