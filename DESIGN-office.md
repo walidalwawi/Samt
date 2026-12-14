@@ -153,3 +153,11 @@ One rule: **a line is solid, and its weight and colour say what it is.**
 - Tree rows, posts and books tags, swatches, tiles and pattern drawings are content, not controls (R6).
 - Map drawings (sheets, pages, cards, frames, guides) are drawings: R3 / R4 / R5 / R8 do not apply inside the map.
 - The page frames in Window are the real site, judged by the site, not the office.
+
+## Clean tabs and tools (14 Dec, v262)
+- **Two sizes.** Names are 15px in the ink; everything else is 13px in grey. No bold, no third size. The font readout keeps its own caption and number.
+- **No mats in the tools or the tree.** Cards, folds, groups and rows lie on the panel or the ground. The one mat is the chosen tree row (ink at 6%). This replaces "groups are separated by space and by mats": space only.
+- **One row height (40px) and one left edge** (16 from the panel's side). A level in the tree is the indent and its line.
+- **A group's name** is small grey words with 24 above them.
+- **Symbols are 16px and grey.** A state is a mark, not a button: the pin is a red mark, a count is plain grey words, Base is a 12px dot.
+- **The end row** (Remove, Delete) is a red word with its bin, no fill.

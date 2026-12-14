@@ -10346,3 +10346,233 @@ padding: 0;
 background: none;
 border: 1px dashed #9a9aa0;
 }
+/* CLEAN TABS AND TOOLS (v262, Walid on the mock-up "Cleaner tabs and tools": "lets apply all these changes you made but don't change the text numbers styling, I like the size line height etc number selector we have already"). Five rules: two sizes (names --cl-n in the ink, everything else --cl-s in grey) · no mats round rows or cards · one row height and one left edge · small quiet icons, a state is a mark not a button · space instead of lines between groups. The pickers keep their shapes; the font readout (.bd-of-rstats) and its field are not touched */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app {
+--cl-n: 15px;
+--cl-s: 13px;
+--cl-rh: 40px;
+--cl-ink: #EDEDEF;
+--cl-mute: #9F9FA1;
+--cl-line: #3A3B3E;
+}
+/* THE TREE · every row one height, every name one size in the ink; the indent and the lines carry the level */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trr {
+height: var(--cl-rh);
+min-height: var(--cl-rh);
+border-radius: 8px;
+font-size: var(--cl-n);
+font-weight: 400;
+color: var(--cl-ink);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trr > span:not(.bd-of-cs1) {
+font-size: var(--cl-n);
+font-weight: 400;
+color: var(--cl-ink);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-on {
+background: rgba(237, 237, 239, 0.06);
+}
+/* a page sits one step in from its sheet, its line under the sheet's name */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-page {
+margin-left: 20px;
+padding-left: 12px;
+border-radius: 8px;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-page::before {
+left: -9px;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trk > .bd-of-trr.is-page::after {
+left: -9px;
+width: 17px;
+}
+/* a count is plain grey words: no pill, no joining line */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trr:has(> .bd-of-trc) > span:not(.bd-of-cs1)::after {
+display: none;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trr .bd-of-trc {
+height: var(--cl-rh);
+padding: 0 4px;
+border: 0;
+border-radius: 0;
+background: none;
+font-size: var(--cl-s);
+font-weight: 400;
+color: var(--cl-mute);
+}
+/* the row's symbols: one size, grey */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trr :is(.bd-of-trx, .bd-of-eyeb) {
+color: var(--cl-mute);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trr :is(.bd-of-trx, .bd-of-eyeb, .bd-of-trpin) .bd-of-ic {
+width: 16px;
+height: 16px;
+font-size: 16px;
+}
+/* the pin is a red mark, not a button */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trr .bd-of-trpin {
+background: none;
+color: #FF4D1C;
+}
+/* Base: a name like the others, its colour a 12px dot (the picker takes taps 14px round it) */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-base > span:not(.bd-of-cs1) {
+color: var(--cl-ink);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-base .bd-of-cs1 {
+width: 12px;
+height: 12px;
+margin-right: 12px;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-base .bd-of-cs1 > input {
+inset: -14px;
+width: 40px;
+height: 40px;
+}
+/* New sheet · New page: small grey rows, 24 under the tree */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trnew {
+height: var(--cl-rh);
+gap: 8px;
+font-size: var(--cl-s);
+color: var(--cl-mute);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trnew > span {
+font-size: var(--cl-s);
+font-weight: 400;
+color: var(--cl-mute);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trnew > .bd-of-plus {
+width: 16px;
+font-size: 16px;
+text-align: center;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-under.is-end {
+height: 24px;
+}
+/* THE TOOLS · no mats: a card, a fold, a group and a plain section lie on the panel itself; one left edge, 16 from the panel's side */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar {
+padding-left: 16px;
+padding-right: 16px;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar :is(.bd-of-sec, .bd-of-card, .bd-of-fold, .bd-of-grp, .bd-of-kind, .bd-of-namerow, .bd-of-end, .bd-of-f) {
+margin-left: 0;
+margin-right: 0;
+padding-left: 0;
+padding-right: 0;
+border-radius: 0;
+background: none;
+box-shadow: none;
+}
+/* a group's name: small grey words, 24 above them */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar :is(.bd-of-card > h3, .bd-of-sec > h3, .bd-of-grp > h4) {
+margin: 0;
+padding: 0;
+height: 24px;
+background: none;
+font-size: var(--cl-s);
+font-weight: 400;
+line-height: 24px;
+color: var(--cl-mute);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar :is(.bd-of-card, .bd-of-fold, .bd-of-grp, .bd-of-sec:not(.bd-of-blk)) {
+margin-top: 24px;
+padding-top: 0;
+padding-bottom: 0;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar > :first-child,
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar > .bd-of-sec > :first-child {
+margin-top: 0;
+}
+/* a setting's name: the name size, in the ink (the font readout keeps its own caption) */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-f:not(:has(.bd-of-rstats)) > label,
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-f:not(:has(.bd-of-rstats)) > label > span:not(.bd-of-from, .bd-of-ic) {
+font-size: var(--cl-n);
+font-weight: 400;
+color: var(--cl-ink);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-f:not(:has(.bd-of-rstats)) > label {
+min-height: 32px;
+}
+/* the block's order row: its name left, two plain arrows right */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-sec.bd-of-blk > .bd-of-namerow {
+height: var(--cl-rh);
+min-height: var(--cl-rh);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-sec.bd-of-blk > .bd-of-namerow::before {
+font-size: var(--cl-n);
+color: var(--cl-ink);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-sec.bd-of-blk > .bd-of-namerow > .bd-of-seg,
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-sec.bd-of-blk > .bd-of-namerow > .bd-of-seg > button {
+background: none;
+box-shadow: none;
+}
+/* the panel's head: the name at the name size, the way back small and grey */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-pinbox {
+padding-left: 16px;
+}
+@media (min-width: 601px) {
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-pinbox {
+padding-right: 16px;
+}
+}
+/* the end: a named red row, no fill */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-end.bd-of-end {
+margin-top: 24px;
+padding-top: 0;
+padding-bottom: 8px;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-end .bd-of-chip.is-red {
+justify-content: flex-start;
+width: auto;
+height: var(--cl-rh);
+padding: 0;
+gap: 8px;
+background: none;
+box-shadow: none;
+font-size: var(--cl-n);
+font-weight: 400;
+color: #FF4D1C;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-end .bd-of-chip.is-red :is(.bd-of-wl, .bd-of-svi) {
+color: #FF4D1C;
+}
+/* the first thing in the panel stands right under its head; a fold has no inset of its own */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar > :is(.bd-of-card, .bd-of-fold, .bd-of-sec):first-child,
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar > .bd-of-sec:first-child > :is(.bd-of-card, .bd-of-fold):first-child {
+margin-top: 0;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-fold > .bd-of-foldb,
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-fold > .bd-of-foldin > div {
+padding-left: 0;
+padding-right: 0;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-pinbox :is(.bd-of-in.is-name, .bd-of-pname, b[aria-current]) {
+font-size: var(--cl-n);
+font-weight: 400;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-foldin > div > .bd-of-grp:first-child {
+margin-top: 8px;
+}
+/* the site's kinds (Pictures, Quotes …): one row each, the name at the name size, no gap between them */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-kinds > .bd-of-kind.bd-of-fold {
+margin-top: 0;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-kinds > .bd-of-kind > .bd-of-foldb {
+height: var(--cl-rh);
+min-height: var(--cl-rh);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-kinds > .bd-of-kind > .bd-of-foldb > span:first-child {
+font-size: var(--cl-n);
+font-weight: 400;
+color: var(--cl-ink);
+}
+/* with no mat round it a strip reaches the panel's edge: a master strip's own tag stays inside the strip at both ends */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-amt.is-mst > input.bd-of-anum {
+left: clamp(19px, var(--of-at), calc(100% - 19px));
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-f:not(:has(.bd-of-rstats)) > label > span:not(.bd-of-from, .bd-of-ic) {
+line-height: 20px;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-fold > .bd-of-foldb {
+height: var(--cl-rh);
+min-height: var(--cl-rh);
+}

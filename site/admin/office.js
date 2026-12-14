@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#7E57C2";
+var OF_BUILD = "#00E676";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -427,7 +427,7 @@ sayDraw();
 }
 /* THE HEAD OF THE TIMELINE (Walid, 2 Dec, option H): the site, then + page and + sheet, on one row across the three columns; the red line hangs from the site */
 /* v234: the two quiet rows at the end of the tabs */
-function theadHTML() { return '<button class="bd-of-trnew" data-do="add-sheet">' + PLUS + '<span>New sheet…</span></button><button class="bd-of-trnew" data-do="add-page">' + PLUS + "<span>New page…</span></button>"; }
+function theadHTML() { return '<button class="bd-of-trnew" data-do="add-sheet">' + PLUS + '<span>New sheet</span></button><button class="bd-of-trnew" data-do="add-page">' + PLUS + "<span>New page</span></button>"; }
 function sitePanelHTML(cur) { MST++; try { return sitePanelHTML0(cur); } finally { MST--; } }
 function sitePanelHTML0(cur) {
 /* ONE PANEL, NO TABS (Walid's note 55, 3 Dec): the name, then every site tool one under the other; each group is one card under its heading (4 Dec) */
