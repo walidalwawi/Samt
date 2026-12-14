@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#7CB342";
+var OF_BUILD = "#EF6C00";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1536,6 +1536,8 @@ return (r.name ? withName('<div class="bd-of-name">' + r.name + "</div>", groups
 var nSec = SECS.filter(function (x) { return r[x[0]]; }).length;
 SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec' + (nSec === 1 ? " is-tab" : "") + '" data-sec="' + x[0] + '">' + (nSec > 1 ? "<h3>" + ((r.heads || {})[x[0]] || x[1]) + "</h3>" : "") + r[x[0]] + "</section>"; });
 if (r.end) h += '<div class="bd-of-end">' + r.end + "</div>";
+/* EVERY PANEL HAS A NAME LINE (Walid, 14 Dec: "we need to have something for visual consistency .. number of posts like 15 posts"): posts, books and products name their count */
+if (r.head) h = '<div class="bd-of-pin"><div class="bd-of-name"><span>' + esc(r.head) + "</span></div></div><!--/pin-->" + h;
 return h;
 }
 function barRows() {
@@ -1732,6 +1734,7 @@ return r;
 function postsBar() {
 var b = page(U.blog);
 if (!b) return B();
+var pn = posts(b.id).length;
 /* POSTS ARE PAPER (Walid, 7 Dec: a post slid up over the one before with nothing behind it): every post has a ground, the site's Paper unless a colour is chosen here (site.postBox.sheetBg, all blogs) */
 var pbg = (site().postBox || {}).sheetBg || ""; if (pbg === "none") pbg = "";
 /* WHAT EVERY POST SHOWS (Walid's note 74, 9 Dec): word count, read time and the back link each on or off (every post's Post info block of this blog), and the next post link at the end of a post: on or off (site.postArrows.on + this blog's postArrows), where it sits, arrows or a word, and the word itself (a symbol will do) */
@@ -1742,7 +1745,7 @@ var itog = function (k, label) { var on = infos.length > 0 && infos.every(functi
 var ion = function (k) { return infos.length > 0 && infos.every(function (e) { return e.props[k] !== false; }); }, ichip = function (act, k, on, label) { return '<button class="bd-of-chip ' + (on ? "is-on" : "is-quiet") + '" data-do="' + act + '" data-v="' + k + "=" + (on ? 0 : 1) + '" aria-pressed="' + on + '">' + label + "</button>"; };
 var shows = F("Each post shows", chips(ichip("pinfo", "words", ion("words"), "Word count") + ichip("pinfo", "time", ion("time"), "Read time") + ichip("pinfo", "back", ion("back"), "Back link") + ichip("bflag", "postInfo", b.postInfo !== false, "Post details") + ichip("parr", "on", paOn, "Next post link")));
 if (paOn) shows += F("Next post", seg("parr", "look=" + (pa.look === "text" ? "text" : "arrows"), [["look=arrows", "Arrows"], ["look=text", "Word"]])) + F("Align", seg("parr", "align=" + (pa.align || "left"), [["align=left", "Left"], ["align=center", "Centre"], ["align=right", "Right"]])) + (pa.look === "text" ? F("Word", txt("parrows.nextLabel", pa.nextLabel == null ? "" : pa.nextLabel, "Next, or a symbol: →")) : "");
-return B({ style: F("Paper", swatches("site.postBg", pbg, [["site.postBg", "", !pbg, "def", "Site paper", (site().colors || {}).page || "#ffffff"]])), content: F("Posts", itemList("posts:" + b.id, ps.map(function (q) { return ["page", q.id, q.h1 || q.title || "Untitled", false, ""]; }), '<button class="bd-of-chip" data-do="add-post" data-v="' + b.id + '"><span class="bd-of-plus" aria-hidden="true">+</span>post</button>')) + shows });
+return B({ head: pn + (pn === 1 ? " post" : " posts"), style: F("Paper", swatches("site.postBg", pbg, [["site.postBg", "", !pbg, "def", "Site paper", (site().colors || {}).page || "#ffffff"]])), content: F("Posts", itemList("posts:" + b.id, ps.map(function (q) { return ["page", q.id, q.h1 || q.title || "Untitled", false, ""]; }), '<button class="bd-of-chip" data-do="add-post" data-v="' + b.id + '"><span class="bd-of-plus" aria-hidden="true">+</span>post</button>')) + shows });
 }
 /* ONE PRODUCT'S FIELDS: the same in the product block's tools and in the Products list (v220) */
 function prodFields(sp) {
@@ -1761,6 +1764,7 @@ return h;
 }
 function prodsBar() {
 var shp = E.shopOf(), L = shp.products, sp = U.prod ? E.shopProd(U.prod) : null, i = sp ? L.indexOf(sp) : -1, r = B();
+r.head = L.length + (L.length === 1 ? " product" : " products");
 r.content = F("Products", itemList("prods", L.map(function (x) { return ["prod", x.id, x.title || "Product", sp === x, ""]; }), chip("prod-add", null, PLUS + "product")));
 if (sp) { r.content += prodFields(sp); r.details = F("Order", updown("prod-move", i, L.length)); r.end = chips(chip("prod-del", sp.id, "Remove product", "is-quiet is-red")); }
 return r;
@@ -1769,6 +1773,7 @@ function booksBar() {
 var q = page(U.p), e = libEl(q);
 if (!e) return B();
 var bks = e.props.items || [], b = bks[U.item], r = B();
+r.head = bks.length + (bks.length === 1 ? " book" : " books");
 r.content = F("Books", itemList("books:" + e.id, bks.map(function (x, n) { return ["book", n, x.title || "Untitled", n === U.item, x.author || ""]; }), chip("item-add", null, PLUS + "book") + chip("pick", e.id, PLUS + "books from pictures")));
 if (b) {
 r.content += F("Cover", chip("cover", null, b.assetId || b.src ? "Replace" : "Choose"));
