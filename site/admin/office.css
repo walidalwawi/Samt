@@ -10613,3 +10613,18 @@ width: 100%;
 html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-fold > .bd-of-foldb > span:first-child {
 margin-right: auto;
 }
+
+/* THE WINDOW IS FILLED TO ITS LAST PIXEL (v264, Walid: "Big black bar at the bottom"): the canvas itself has the office ground, so a strip the page does not reach is never black; opened from the home screen the office is as tall as the whole window */
+html {
+background-color: #1B1C1E;
+}
+@media (display-mode: standalone) {
+html {
+min-height: calc(100% + env(safe-area-inset-top));
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app {
+top: 0;
+bottom: auto;
+height: 100lvh;
+}
+}
