@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FF7043";
+var OF_BUILD = "#26C6DA";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -567,7 +567,7 @@ return U.r < 50 ? "explode" : U.r < 200 ? "flat" : "win-edit";
 /* LOOKING (the eye, the cover as the visitor sees it): nothing is added there, so the + is off and its panel is put away (Walid, 8 Dec: "why am I able to tap plus when I'm in looking mode") */
 function looking() { var s = stNow(); return s === "win-view" || s === "cover-view"; }
 /* THE VIEW DECIDES THE TOOLS (Walid, 10 Dec): the selection decides whose tools show, the view which of them. Explode and the eye have no tools panel; Flat holds placement; Window everything that is seen */
-function toolView() { var m = mode(); if (m === "explode" || (m === "window" && U.eye) || U.homev) return "none"; return m === "flat" ? "flat" : "window"; }
+function toolView() { var m = mode(); if (m === "explode" || U.homev) return "none"; return m === "flat" ? "flat" : "window"; }
 /* THE BAR FOLLOWS THE OFFICE */
 function vbarSync(force) {
 var s = stNow(), lk = looking() || toolView() !== "window";
