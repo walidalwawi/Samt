@@ -10199,3 +10199,15 @@ padding: 0 10px;
 border: 1px solid #3A3B3E;
 border-radius: 12px;
 }
+
+/* NO ARROWS IN THE TREE (Walid, 14 Dec: "No need for the arrows anymore"): the tree lines carry the shape, so no row has a chevron; the elbows reach the names; the site switch is a list symbol that does not turn */
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr > .bd-of-trd {
+display: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr .bd-of-sitearr.is-open .bd-of-ic {
+transform: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-side .bd-of-trr .bd-of-sitearr.is-open {
+color: #EDEDEF;
+background: rgba(237, 237, 239, 0.08);
+}

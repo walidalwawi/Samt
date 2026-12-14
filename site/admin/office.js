@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#00897B";
+var OF_BUILD = "#C2185B";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -696,7 +696,7 @@ function TRX(v, nm) { return '<button class="bd-of-trx" data-do="row-del" data-v
 function TRW(v) { return '<button class="bd-of-trw" data-do="row-dis" data-v="' + v + '" data-hold="dissolve">Dissolve</button>'; }
 function listHTML() {
 /* ONE ROW EACH: the site; a sheet (its grip moves it in the order) with its pages under it on a tree line, in the order they lie; a blog's Posts hang from the blog page; a library says how many books it holds; a card is a row of its own. The eye hides one on the map */
-var cur = curSite(), others = (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; }).concat(BD_DOOR ? [BD_DOOR] : []), h = '<div class="bd-of-trr is-site' + (U.pop ? " is-on" : "") + '" data-do="switch" role="button" tabindex="0" aria-pressed="' + !!U.pop + '" title="' + esc(cur.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(cur.name) + "</span>" + (others.length ? '<button class="bd-of-eyeb bd-of-sitearr' + (U.sites ? " is-open" : "") + '" data-do="sites" aria-expanded="' + !!U.sites + '" aria-label="Other sites" title="Other sites"><bd-icon class="bd-of-ic is-bd" name="chevron-down" aria-hidden="true"></bd-icon></button>' : "") + "</div>";
+var cur = curSite(), others = (window.BD_SITES || []).filter(function (x) { return x.repo !== cur.repo; }).concat(BD_DOOR ? [BD_DOOR] : []), h = '<div class="bd-of-trr is-site' + (U.pop ? " is-on" : "") + '" data-do="switch" role="button" tabindex="0" aria-pressed="' + !!U.pop + '" title="' + esc(cur.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(cur.name) + "</span>" + (others.length ? '<button class="bd-of-eyeb bd-of-sitearr' + (U.sites ? " is-open" : "") + '" data-do="sites" aria-expanded="' + !!U.sites + '" aria-label="Other sites" title="Other sites"><bd-icon class="bd-of-ic is-bd" name="list" aria-hidden="true"></bd-icon></button>' : "") + "</div>";
 /* THE SITE SWITCH LIVES IN THE SITE TAB (Walid, 11 Dec): the arrow at its end lists the other sites under it; a tap on one opens it. Nothing at the foot */
 if (U.sites) h += others.map(function (x) { return x.url ? '<button class="bd-of-trr is-site is-other is-door" data-do="door" data-v="' + esc(x.url) + '" title="' + esc(x.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(x.name) + '</span><bd-icon class="bd-of-ic is-bd" name="arrow-up-right" aria-hidden="true"></bd-icon></button>' : '<button class="bd-of-trr is-site is-other" data-do="site-go" data-v="' + esc(x.repo) + '" title="' + esc(x.domain || "") + '"><i class="bd-of-trd"></i><span>' + esc(x.name) + "</span></button>"; }).join("");
 /* THE POSTS OPEN IN THE TREE (Walid's note 98, 10 Dec: "if I tap posts show all posts in the tree under Commentary, same all blogs"): while a blog's posts are open, or one of its posts is chosen, every post is a row under the blog's row; a tap chooses it */
