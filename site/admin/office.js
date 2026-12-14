@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#EF6C00";
+var OF_BUILD = "#3949AB";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1808,7 +1808,7 @@ var links = F("Underline", seg("lnk", "line=" + line, [["line=none", "None"], ["
 r.heads = { style: "Type" };
 /* LINKS HAVE THEIR NAME, CASE AND COLOUR (Walid's note 70, 9 Dec): the head reads Links with the letter case tags (as typed, capitals, lower case, each word capitalised: site.link.textCase), then the colour (the link swatch = as the text), then the line and the hover as before */
 var lcs = lk.textCase === "uppercase" || lk.textCase === "capitalize" ? lk.textCase : "none", LCASES = [["none", "Aa", "As typed"], ["uppercase", "AA", "Upper"], ["capitalize", "Ab", "Title"]];
-var lhead = '<div class="bd-of-rhead is-plain"><div class="bd-of-rl"><span class="bd-of-font is-label">Links</span></div></div>' + F("Letters", seg("lnk", "textCase=" + lcs, LCASES.map(function (c2) { return ["textCase=" + c2[0], c2[1], ""]; }))), lheadOld = '<div class="bd-of-rhead"><div class="bd-of-rl"><span class="bd-of-font is-label">Links</span></div><div class="bd-of-rr"><div class="bd-of-rtags">' + LCASES.map(function (c2) { return '<button class="bd-of-rtag' + (lcs === c2[0] ? " is-on" : "") + '" data-do="lnk" data-v="textCase=' + c2[0] + '" aria-label="' + c2[2] + '" title="' + c2[2] + '">' + c2[1] + "</button>"; }).join("") + '</div><span class="bd-of-rsub">' + LCASES.filter(function (c2) { return c2[0] === lcs; })[0][2] + "</span></div></div>";
+var lhead = '<div class="bd-of-rhead is-plain"><div class="bd-of-rl"><span class="bd-of-rsub">Links</span></div></div>' + F("Letters", seg("lnk", "textCase=" + lcs, LCASES.map(function (c2) { return ["textCase=" + c2[0], c2[1], ""]; }))), lheadOld = '<div class="bd-of-rhead"><div class="bd-of-rl"><span class="bd-of-font is-label">Links</span></div><div class="bd-of-rr"><div class="bd-of-rtags">' + LCASES.map(function (c2) { return '<button class="bd-of-rtag' + (lcs === c2[0] ? " is-on" : "") + '" data-do="lnk" data-v="textCase=' + c2[0] + '" aria-label="' + c2[2] + '" title="' + c2[2] + '">' + c2[1] + "</button>"; }).join("") + '</div><span class="bd-of-rsub">' + LCASES.filter(function (c2) { return c2[0] === lcs; })[0][2] + "</span></div></div>";
 r.style = typeRole("body", b, dev) + '<hr class="bd-of-rhr">' + typeRole("heading", hd, dev) + '<hr class="bd-of-rhr">' + lhead + links;
 }
 if (tab === "colours") r.heads = { style: "Colours" };
@@ -2085,13 +2085,17 @@ if (!ks.length) return '<span class="bd-of-hint">No component on this site has a
 return '<div class="bd-of-kinds">' + ks.map(function (x) { var on = U.kind === x[0]; return '<div class="bd-of-kind bd-of-fold' + (on ? " is-open" : "") + '"><button class="bd-of-foldb" data-do="kindfold" data-v="' + x[0] + '" aria-expanded="' + on + '"><span>' + esc(x[1]) + "</span>" + MS("expand_more") + '</button><div class="bd-of-foldin"' + (on ? "" : " inert") + "><div>" + masterLook(x[0]) + "</div></div></div>"; }).join("") + "</div>";
 }
 /* THE MASTER OF ONE KIND: the same pickers as a block's Own look, written to site.blockStyles.<kind> */
+/* FONT SIZES ARE NOT RULERS (Walid, 14 Dec, again): every font size, line height and spacing is the Type card's readout, icon · number · two arrows */
+var FKEYS = { size: ["format_size", 1], lh: ["format_line_spacing", 1], tracking: ["format_letter_spacing", 0.5], titleSize: ["format_size", 1], metaSize: ["format_size", 1] };
+function fstat(key, set, v, ph0, name) { var fk = FKEYS[key], stp = fk[1], n = parseFloat(v === "" || v == null ? ph0 : v) || 0, up = Math.round((n + stp) * 100) / 100, dn = Math.max(0, Math.round((n - stp) * 100) / 100); return '<div class="bd-of-rstats is-one"><div class="bd-of-rstat"><div class="bd-of-rnum">' + MS(fk[0]) + '<input type="text" inputmode="decimal" class="bd-of-in bd-of-rin" data-set="' + set + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(parseFloat(ph0) || 0) + '" aria-label="' + esc(name) + '"><span class="bd-of-rarr"><button data-do="setv" data-v="' + set + "=" + up + '" aria-label="' + esc(name) + ' up">▲</button><button data-do="setv" data-v="' + set + "=" + dn + '" aria-label="' + esc(name) + ' down">▼</button></span></div></div></div>'; }
 function masterLook(t) {
 var defs = E.BLOCK_STYLE[t] || [], ms = (site().blockStyles || {})[t] || {}, ph = phone(), dev = ph ? "phone" : "desktop", h = "";
 kindKeys(t).forEach(function (key) {
 var f = defs.filter(function (x) { return x[0] === key; })[0];
 if (!f) return;
 var dp = f[2] === "dp", k = dp && ph ? key + "M" : key, v = ms[k], lab = (BLABEL[key] || f[1]) + (dp ? " · " + dev : ""), path = "master." + t + "." + k, cur = v == null || v === "" ? (k !== key && ms[key] != null && ms[key] !== "" ? ms[key] : f[3]) : v;
-if (f[2] === "dp" || f[2] === "px") h += F(lab, amt(path, v == null ? "" : v, key === "cols" ? 1 : 0, key === "cols" ? 6 : key === "opacity" ? 100 : 60, { ph: cur == null || cur === "" ? 0 : cur, label: lab, mst: true, step: key === "cols" || key === "weight" ? 1 : 0 }));
+if ((f[2] === "dp" || f[2] === "px") && FKEYS[key]) h += F(lab, fstat(key, path, v == null ? "" : v, cur == null || cur === "" ? 0 : cur, lab));
+else if (f[2] === "dp" || f[2] === "px") h += F(lab, amt(path, v == null ? "" : v, key === "cols" ? 1 : 0, key === "cols" ? 6 : key === "opacity" ? 100 : 60, { ph: cur == null || cur === "" ? 0 : cur, label: lab, mst: true, step: key === "cols" || key === "weight" ? 1 : 0 }));
 else if (f[2] === "color") h += F(lab, swatches(path, v || "", [["mset", t + "." + k + "=", !v, "none", "None"]]));
 else if (f[2] === "bool") h += F(lab, seg("mset", t + "." + k + "=" + (cur === "1" || cur === 1 || cur === true ? 1 : 0), [[t + "." + k + "=0", "Off"], [t + "." + k + "=1", "On"]]));
 else if (f[2] === "sel") h += F(lab, seg("mset", t + "." + k + "=" + cur, (f[4] || []).slice(0, key === "ratio" ? 5 : 4).map(function (o) { return [t + "." + k + "=" + o[0], o[1]]; })));
@@ -2128,7 +2132,8 @@ var nomaster = false;
 var lab = (BLABEL[key] || f[1]), tag = nomaster ? "" : srcTag(has, fromK, "bsfollow", k), inner = "";
 if (nomaster && !has && mv != null && mv !== "") { mine = mv; has = true; }
 /* A NUMBER IS ALWAYS A GAUGE (the last plain number field is gone, 4 Dec) */
-if (f[2] === "dp" || f[2] === "px") { tag = noFrom(tag); inner = amt("bs." + e.id + "." + k, has ? mine : "", key === "cols" ? 1 : 0, key === "cols" ? 6 : 60, { ph: mv == null || mv === "" ? 0 : mv, m: nomaster || mv == null || mv === "" ? null : mv, mName: fromK, fol: !nomaster && !has && mv != null && mv !== "", label: lab }); }
+if ((f[2] === "dp" || f[2] === "px") && FKEYS[key]) inner = fstat(key, "bs." + e.id + "." + k, has ? mine : "", mv == null || mv === "" ? 0 : mv, lab);
+else if (f[2] === "dp" || f[2] === "px") { tag = noFrom(tag); inner = amt("bs." + e.id + "." + k, has ? mine : "", key === "cols" ? 1 : 0, key === "cols" ? 6 : 60, { ph: mv == null || mv === "" ? 0 : mv, m: nomaster || mv == null || mv === "" ? null : mv, mName: fromK, fol: !nomaster && !has && mv != null && mv !== "", label: lab }); }
 else if (f[2] === "color") inner = swatches("bs." + e.id + "." + k, has ? mine : (mv || ""), nomaster || !mv ? null : [["bsfollow", k, !has, "def", fromK, mv]]);
 else if (f[2] === "bool") inner = seg("bsset", k + "=" + ((has ? mine : mv) === "1" || (has ? mine : mv) === 1 || (has ? mine : mv) === true ? 1 : 0), [[k + "=0", "Off"], [k + "=1", "On"]], nomaster ? null : k + "=" + (mv === "1" || mv === 1 || mv === true ? 1 : 0));
 else if (f[2] === "sel") inner = seg("bsset", k + "=" + (has ? mine : mv), (f[4] || []).slice(0, key === "ratio" ? 5 : 4).map(function (o) { return [k + "=" + o[0], o[1]]; }), nomaster ? null : k + "=" + mv);

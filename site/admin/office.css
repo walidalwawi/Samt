@@ -10094,3 +10094,11 @@ font-size: 12px;
 line-height: 24px;
 flex: none;
 }
+
+/* FONT SIZES ARE NOT RULERS */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rstats.is-one {
+display: flex;
+margin-top: 0;
+padding-top: 0;
+border-top: 0;
+}
