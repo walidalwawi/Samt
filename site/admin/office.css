@@ -10576,3 +10576,40 @@ html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-o
 height: var(--cl-rh);
 min-height: var(--cl-rh);
 }
+/* v263 (his comments on the mock-up, 14 Dec). "Have a dotted line connecting blog and posts in tree": a count is joined to its name by a dotted line */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trr:has(> .bd-of-trc) > span:not(.bd-of-cs1)::after {
+display: block;
+height: 0;
+background: none;
+border-top: 1px dotted #55565A;
+}
+/* "the tree line doesnt go past base .. no hanging vertical tail": Base is the trunk's last branch, the trunk ends in its elbow */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-base {
+margin-left: 20px;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-base::before {
+left: -1px;
+top: -18px;
+height: calc(18px + var(--cl-rh) / 2);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trr.is-base::after {
+content: "";
+display: block;
+position: absolute;
+left: -1px;
+top: 50%;
+width: 9px;
+height: 1px;
+border: 0;
+background: var(--cl-line);
+pointer-events: none;
+}
+/* "The arrow and dot are at the end of this line not next to the lime pill": the fold's name stands left, its dot and arrow at the row's end */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-fold > .bd-of-foldb {
+display: flex;
+align-items: center;
+width: 100%;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-fold > .bd-of-foldb > span:first-child {
+margin-right: auto;
+}
