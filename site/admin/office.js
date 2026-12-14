@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#5E35B1";
+var OF_BUILD = "#00897B";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1869,7 +1869,7 @@ return r;
 /* ONE TEXT ROLE (Text or Headings): its font from a list of faces, each shown in itself; size, line height, spacing; capitals. The engine has two faces (site.sans, site.mono) and each role points at one; picking a face fills the slot this role can have to itself */
 /* COMPONENT ROWS (paper artifact: components on the 12 by 12): Fine = the site's own small row; Twelfths = every row at least a twelfth of the window. A switch, never automatic: it moves blocks on the live pages at the next publish. The line under it counts, on the pages drawn so far, the blocks that are shorter than a twelfth now (they grow) */
 function rowsField(s) { var tw = V().h / 12, n = 0, m = 0; P().order.forEach(function (id) { var w = wireOf(id); if (!w || !w.els) return; w.els.forEach(function (r) { m++; if (r.h < tw - 0.5) n++; }); });
-return F("Component rows", seg("rows12", s.rows12 ? "12" : "fine", [["fine", "Fine · " + (parseInt(s.row, 10) || 0) + " px"], ["12", "Twelfths"]]) + '<span class="bd-of-hint">' + (s.rows12 ? "Now: every row is at least a twelfth of the window" : "Now: " + (parseInt(s.row, 10) || 0) + " px rows · Twelfths: " + (m ? n + " of " + m + " blocks get taller" : "open Flat once to count the blocks that get taller")) + " · the live pages change only when you publish</span>"); }
+return F("Component rows", seg("rows12", s.rows12 ? "12" : "fine", [["fine", "Fine · " + (parseInt(s.row, 10) || 0) + " px"], ["12", "Twelfths"]])); }
 function fontOfRole(role) { var s = site(), st = s.styles[role] || {}; return (st.font === "mono" ? s.mono : s.sans) || ""; }
 function typeRole(role, st, dev) {
 var f = fontOfRole(role), ph = phone(), open = U.fontOpen === role, h = "";
