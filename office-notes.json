@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 128,
+ "next": 129,
  "items": [
   {
    "n": 1,
@@ -3702,6 +3702,34 @@
    "vh": 1160,
    "office": "280",
    "at": "2026-12-15T20:52:20.962Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 128,
+   "text": "Eye and pen should be symbols",
+   "site": "samt",
+   "view": "window",
+   "device": "desktop",
+   "path": "[Site]",
+   "area": "map bar",
+   "el": {
+    "tag": "BUTTON",
+    "text": "Pen",
+    "do": "vgo",
+    "v": "win-rend",
+    "cls": "bd-of-vb is-on",
+    "field": ""
+   },
+   "anchor": "#bd-of-head",
+   "px": 50,
+   "py": 50,
+   "where": "samt · window · desktop · [Site] · map bar · Pen",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "281",
+   "at": "2026-12-15T21:06:39.576Z",
    "status": "open",
    "reply": ""
   }
