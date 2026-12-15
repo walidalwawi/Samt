@@ -1,4 +1,4 @@
-/* PUBLISHED mxp6lec4 */
+/* PUBLISHED mxp6lskq */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=Inter:ital,wght@0,400;1,400&display=swap");
 
@@ -2814,25 +2814,6 @@ padding-right: var(--bd-wr);
 padding-bottom: var(--bd-wb);
 padding-left: calc(213.37599999999998px + max(0px, calc(var(--bd-pin-left, 0px) - 213.37599999999998px)) + var(--bd-wl));
 }
-.bd-ly-pane[data-page="fji5ongj"] {
-overflow: hidden;
-}
-.bd-ly-pane[data-page="fji5ongj"]::after {
-display: none;
-}
-.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper {
-height: calc(100% - 0px - 0px);
-overflow-y: auto;
-background-attachment: scroll;
-scrollbar-width: none;
-}
-.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper::-webkit-scrollbar {
-display: none;
-}
-.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper > .bd-panel {
-flex: none;
-height: auto;
-}
 .is-t-unfold .bd-ly-art.is-enter {
 transform-origin: 50% 0;
 animation: bd-ly-unfold var(--ly-pdur, var(--ly-dur)) var(--ly-ease) both;
@@ -3700,24 +3681,5 @@ padding-top: var(--bd-wt);
 padding-right: var(--bd-wr);
 padding-bottom: var(--bd-wb);
 padding-left: var(--bd-wl);
-}
-.bd-ly-pane[data-page="fji5ongj"] {
-overflow: hidden;
-}
-.bd-ly-pane[data-page="fji5ongj"]::after {
-display: none;
-}
-.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper {
-height: calc(100% - 0px - 0px);
-overflow-y: auto;
-background-attachment: scroll;
-scrollbar-width: none;
-}
-.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper::-webkit-scrollbar {
-display: none;
-}
-.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper > .bd-panel {
-flex: none;
-height: auto;
 }
 }
