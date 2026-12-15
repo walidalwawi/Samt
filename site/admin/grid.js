@@ -2071,7 +2071,7 @@ var hsel = sel.split(",\n").map(function (x) { return x + ":hover"; }).join(",\n
 if (L.hover === "dim") out += "\n" + hsel + " {\nopacity: 0.55;\n}";
 else if (L.hover === "line") out += "\n" + hsel + " {\n" + (line === "none" ? "text-decoration-line: underline;\ntext-decoration-thickness: " + thick + "px;\ntext-underline-offset: " + gap + "px;" : "text-decoration-line: none;") + "\n}";
 /* THE MENU'S LINKS FOLLOW THE SITE'S LINKS TOO (Walid, 4 Dec: "the link settings in the site settings don't seem to apply to the links in it"): same line, colour and hover on a links block and a link block; their own border line is left alone, so a menu's mark for the current page stays */
-var msel = ".bd-site .bd-mlist a,\n.bd-site .bd-sheetmenu a,\n.bd-site a.bd-link";
+var msel = ".bd-site .bd-mlist a,\n.bd-site .bd-sheetmenu a,\n.bd-site a.bd-link,\n.bd-site .bd-pagerbar.is-text a,\n.bd-site .bd-pagerbar a"; /* v280 (Walid: "next button in posts is a link isn't it why is it not affected by master link settings"): the posts' next and previous links take the site's Links too */
 out += "\n" + msel + " {\n" + deco + lcase + (L.color ? "\ncolor: " + L.color + ";" : "") + "\ntransition: opacity 0.15s;\n}";
 var mh = msel.split(",\n").map(function (x) { return x + ":hover"; }).join(",\n");
 if (L.hover === "dim") out += "\n" + mh + " {\nopacity: 0.55;\n}";
@@ -2080,6 +2080,39 @@ else if (L.hover === "line") out += "\n" + mh + " {\n" + (line === "none" ? "tex
 out += "\n.bd-site .bd-sheetmenu a.bd-ly-a {\ntext-decoration: none;\n}\n.bd-site .bd-sheetmenu a.bd-ly-a .bd-ly-t {\n" + deco + "\n}";
 if (L.hover === "line") out += "\n.bd-site .bd-sheetmenu a.bd-ly-a:hover .bd-ly-t {\n" + (line === "none" ? "text-decoration-line: underline;\ntext-decoration-thickness: " + thick + "px;\ntext-underline-offset: " + gap + "px;" : "text-decoration-line: none;") + "\n}";
 return out;
+}
+/* OWN LOOK REPEATS THE SITE MASTER (v280, Walid, 15 Dec: "in own look we should replicate the exact tools from SITE MASTERS colours type paper grid and spacing … until motion … all these can be override in own look"): a sheet or card (k.ov) and a page or post (p.ov) may hold their own Type role sizes, Links, Column gap and Space between components. Written after the master with the master's own selectors under :where(scope), so they beat the master and never a component's own size; a page's come after its sheet's. Nothing is written for a level that holds none */
+var OV_ROLE = { body: ".bd-site,\n.bd-ts-body,\n.bd-list.is-body ul", heading: ".bd-text.is-heading,\n.bd-text.is-large,\n.bd-ptitle.is-heading,\n.bd-ts-heading,\n.bd-list.is-heading ul", small: ".bd-text.is-small,\n.bd-ptitle.is-small,\n.bd-ts-small,\n.bd-list.is-small ul,\n.bd-text.is-caption,\n.bd-ptitle.is-caption,\n.bd-ts-caption,\n.bd-figure figcaption,\n.bd-gi figcaption,\n.bd-zoom-cap,\n.bd-list.is-caption ul,\n.bd-text.is-mono,\n.bd-ptitle.is-mono,\n.bd-ts-mono,\n.bd-notes,\n.bd-list.is-mono ul" };
+var OV_VAR = { body: ["--bd-fs", "--bd-lh"], small: ["--bd-ms", "--bd-ml"], heading: ["--bd-ls", "--bd-ll"] };
+function ovSet(v) { return v !== "" && v != null && !isNaN(parseFloat(v)); }
+function ovPv(o, k, phone) { return phone && ovSet(o[k + "M"]) ? parseFloat(o[k + "M"]) : ovSet(o[k]) ? parseFloat(o[k]) : null; }
+function ovRules(ov, sc, phone) {
+if (!ov || typeof ov !== "object") return "";
+var out = [], W = ":where(" + sc + ")", vars = [];
+["gap", "space"].forEach(function (k) { var v = ovPv(ov, k, phone); if (v != null) vars.push("--bd-" + k + ": " + Math.max(0, v) + "px;"); });
+Object.keys(OV_ROLE).forEach(function (r) {
+var o = (ov.styles || {})[r]; if (!o) return;
+var d = [], fs = ovPv(o, "size", phone), lh = ovPv(o, "lh", phone), pg = ovPv(o, "pg", phone);
+if (fs != null && fs > 0) { d.push("font-size: " + fs + "px;"); vars.push(OV_VAR[r][0] + ": " + fs + "px;"); }
+if (lh != null && lh > 0) { d.push("line-height: " + lh + "px;"); vars.push(OV_VAR[r][1] + ": " + lh + "px;"); }
+if (pg != null) d.push("--bd-pg: " + Math.max(0, pg) + "px;");
+if (!phone && ovSet(o.tracking)) d.push("letter-spacing: " + parseFloat(o.tracking) + "em;");
+if (!phone && /^(none|uppercase|capitalize)$/.test(o.textCase || "")) d.push("text-transform: " + o.textCase + ";");
+if (d.length) out.push(OV_ROLE[r].split(",\n").map(function (x) { return x === ".bd-site" ? W : W + " " + x; }).join(",\n") + " {\n" + d.join("\n") + "\n}");
+});
+if (vars.length) out.unshift(W + " {\n" + vars.join("\n") + "\n}");
+var L = ov.link;
+if (!phone && L && Object.keys(L).some(function (k) { return L[k] !== "" && L[k] != null; })) {
+var m = Object.assign({}, S.project.site.link || {}); Object.keys(L).forEach(function (k) { if (L[k] !== "" && L[k] != null) m[k] = L[k]; });
+out.push(linkCSS({ link: m }).replace(/\.bd-site /g, ".bd-site " + W + " "));
+}
+return out.join("\n");
+}
+function ovCSS(phone) {
+var out = [];
+sheetList().forEach(function (k) { if (k && k.ov) { var r = ovRules(k.ov, '.bd-ly-k[data-k="' + k.id + '"]', phone); if (r) out.push(r); } });
+S.project.order.forEach(function (id) { var q = S.project.pages[id]; if (q && q.ov) { var r = ovRules(q.ov, ".bd-pg-" + q.id, phone); if (r) out.push(r); } });
+return out.join("\n");
 }
 /* THE ROWS OF A FLOW THAT HOLDS BLOCKS SIDE BY SIDE: ONE GROUP PER PAGE COLUMN, ONLY FOR A COLUMN WHERE SOME BLOCK HAS own.beside. A BLOCK FIXED TO THE WINDOW TAKES NO ROW */
 function flowRows(page, phone) {
@@ -6669,6 +6702,8 @@ if (r) out.push("/* PAGE: " + (p.title || p.slug).toUpperCase().replace(/\*\//g,
 });
 var cs = cssSplit(s.css);
 if (layersOn()) out.push("/* LAYERS */\n" + layerCSS(false) + "\n");
+var ovd = ovCSS(false);
+if (ovd) out.push("/* OWN LOOKS */\n" + ovd + "\n");
 if (cs.desk.trim()) out.push("/* CUSTOM */\n" + cs.desk.trim() + "\n");
 var mob = [mobileRules(s, ":root"), "/* MASTER */\n" + masterRules(s, true), "/* COLUMNS */\n" + colRules(true)];
 var prm = pinRules(true);
@@ -6678,6 +6713,8 @@ var r = layoutRules(p, true);
 if (r) mob.push("/* PAGE: " + (p.title || p.slug).toUpperCase().replace(/\*\//g, "") + " */\n" + r);
 });
 if (layersOn()) mob.push("/* LAYERS */\n" + layerCSS(true));
+var ovm = ovCSS(true);
+if (ovm) mob.push("/* OWN LOOKS */\n" + ovm);
 if (cs.mob.trim()) mob.push("/* CUSTOM */\n" + cs.mob.trim());
 out.push("/* MOBILE */\n@media (max-width: 760px) {\n" + mob.join("\n") + "\n}\n");
 return out.join("\n");

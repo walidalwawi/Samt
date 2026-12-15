@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#EF5350";
+var OF_BUILD = "#FF7043";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -445,7 +445,8 @@ if (nm) h += '<div class="bd-of-pin"><div class="bd-of-name">' + nm + "</div></d
 /* ONE CHAIN (v228, Walid, 13 Dec: "rethink what goes in master and which master carries what"): the site holds what recurs everywhere, one card each: Type · Colours · Grid · Buttons · Components · Pages · Motion · Code */
 /* ONE ORDER (note 122, Walid chose "What, where, then look", 15 Dec): the look runs outside in, Colours · Type · Buttons · Grid, then the kinds, pages, motion, code */
 /* THE MASTER IS THE ELEMENTS (v277, Walid, 15 Dec: "colors, fonts and sizing of the fonts … paper styling … lastly links and buttons"): Colours · Type · Paper (with Grid and spacing) · Links · Buttons, then Pages · Motion · Code. No Components card and no Grid card: a kind's master is set from a component (Make master, then hold Apply to all) */
-["colours", "type", "paper", "links", "buttons", "pages", "motion", "code"].forEach(function (t) { var r = B(siteBar(t)); SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + t + "-" + x[0] + '">' + card("<h3>" + (r.heads && r.heads[x[0]] || x[1]) + "</h3>" + r[x[0]]) + "</section>"; }); });
+/* LINKS AND BUTTONS ARE ONE CARD (v280, Walid: "Do you think links and buttons are the same things"): both are what a visitor taps, each keeps its own settings in a group of its own */
+["colours", "type", "paper", "links", "pages", "motion", "code"].forEach(function (t) { var r = B(siteBar(t)); SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + t + "-" + x[0] + '">' + card("<h3>" + (r.heads && r.heads[x[0]] || x[1]) + "</h3>" + r[x[0]]) + "</section>"; }); });
 return h;
 }
 /* THE SITE BUTTON: FULL WIDTH AT THE TOP OF THE TOOLS; TAPPED, THE SITE'S TOOLS TAKE OVER THE TOOLS PANEL (tap it again to go back) */
@@ -1567,7 +1568,36 @@ function cardH(t, x, cls) { return x ? '<div class="bd-of-card' + (t ? " has-h" 
 function grp(t, x) { return x ? '<div class="bd-of-grp"><h4>' + t + "</h4>" + x + "</div>" : ""; }
 /* OWN LOOK REPEATS THE MASTER (v277, Walid's comment on "Master and component layers": "Own look must replicate the master's styling tools exactly, same order"): Colours · Type · Paper · Links · Buttons, each group what this level can hold. q.lk = { col, type, paper, links, btn }; Tracing is split from the Colour line by ctSplit */
 function ctSplit(h) { h = h || ""; var i = h.indexOf('<div class="bd-of-f bd-of-pk"><label class="has-src"><span>Tracing</span>'); return i < 0 ? ["", h] : [h.slice(0, i), h.slice(i)]; }
-function lookFold(q) { var L = q.lk; var b = L ? grp("Colours", L.col) + grp("Type", L.type) + grp("Paper", (L.paper || "") + q.pad + q.cols) + grp("Links", L.links) + grp("Buttons", L.btn) : q.fold ? grp("Paper", q.lookPaper) + grp("Text and buttons", q.style) + grp("Space", q.pad + q.cols) : q.lookPaper + q.style + q.pad; if (!b) return ""; if (!q.fold) return cardH("Look", b + q.cols); var on = lookOpen(); return '<div class="bd-of-card bd-of-fold' + (on ? " is-open" : "") + '"><button class="bd-of-foldb" data-do="lookfold" aria-expanded="' + on + '"><span>Own look</span>' + (q.own ? '<i class="bd-of-fdot" title="It has a look of its own" aria-label="It has a look of its own"></i>' : "") + MS("expand_more") + '</button><div class="bd-of-foldin"' + (on ? "" : " inert") + "><div>" + b + "</div></div></div>"; }
+/* OWN LOOK REPEATS THE SITE MASTER (v280, Walid, 15 Dec: "in own look we should replicate the exact tools from SITE MASTERS colours type paper grid and spacing … until motion … exact exact same … all these can be override in own look", then "I asked you to do it. Just do it"): a sheet or card holds k.ov, a page or post p.ov, with the master's own keys (styles.<role>.size …, link.*, gap, space). Blank follows: a page follows its sheet, then the site. The engine writes them under the paper or page (grid.js ovRules) */
+var OV_M = { size: 1, lh: 1, pg: 1, gap: 1, space: 1 };
+function ovObj(t) { return t === "k" ? selK() : page(U.p); }
+function ovRaw(o, path) { var a = path.split("."), x = o && o.ov; for (var i = 0; i < a.length && x != null; i++) x = x[a[i]]; return x; }
+function ovSiteRaw(path) { var s = site(), a = path.split("."); if (a[0] === "styles") return ((s.styles || {})[a[1]] || {})[a[2]]; if (a[0] === "link") return (s.link || {})[a[1]]; if (/^gapM?$/.test(a[0])) return s[a[0]]; if (/^spaceM?$/.test(a[0])) return (s.master || {})[a[0]]; return null; }
+function ovBlank(v) { return v == null || v === ""; }
+function ovDev(path) { return phone() && OV_M[path.split(".").pop()] ? path + "M" : path; }
+function ovAt(get, path) { var ph = phone() && OV_M[path.split(".").pop()]; if (ph && !ovBlank(get(path + "M"))) return get(path + "M"); return get(path); }
+function ovMaster(t, path) { if (t === "p") { var p = page(U.p), k = p ? sheetOf(p.parent || p.id) : null, v = k ? ovAt(function (x) { return ovRaw(k, x); }, path) : null; if (!ovBlank(v)) return { v: v, name: isCardK(k) ? "Card" : "Sheet" }; } var w = ovAt(ovSiteRaw, path); if (path === "link.gap" && ovBlank(w)) w = 3; if (path === "link.thick" && ovBlank(w)) w = 1; if (path === "link.line" && ovBlank(w)) w = "line"; if (path === "link.hover" && ovBlank(w)) w = "none"; if (/textCase$/.test(path) && ovBlank(w)) w = "none"; return { v: w, name: "Site" }; }
+function ovHas(o) { var x = o && o.ov; return !!x && JSON.stringify(x) !== "{}"; }
+function ovSetPath(o, path, v) { if (!o) return; var a = path.split("."), last = a.pop(), x = o.ov = o.ov || {}, ch = [x]; a.forEach(function (k) { x = x[k] = x[k] || {}; ch.push(x); }); var num = /^(size|sizeM|lh|lhM|pg|pgM|tracking|thick|gap|gapM|space|spaceM)$/.test(last); if (v === "" || v == null) delete x[last]; else x[last] = num ? (parseFloat(v) || 0) : v;
+for (var i = ch.length - 1; i > 0; i--) if (!Object.keys(ch[i]).length) delete ch[i - 1][a[i - 1]]; if (!Object.keys(o.ov).length) delete o.ov; }
+function ovAmt(t, path, name, lo, hi, step) { var key = ovDev(path), own = ovRaw(ovObj(t), key), m = ovMaster(t, path); return amtF(name, t + "ov." + key, own == null ? "" : own, parseFloat(m.v) || 0, lo, hi, { m: m.v, mName: m.name, step: step }); }
+function ovSeg(t, path, name, opts) { var o = ovObj(t), own = ovRaw(o, path), m = ovMaster(t, path); return FT(name, ovBlank(own) ? fromTag(m.name) : "", seg("setv", t + "ov." + path + "=" + (ovBlank(own) ? m.v : own), opts.map(function (x) { return [t + "ov." + path + "=" + x[0], x[1]]; }), t + "ov." + path + "=" + m.v)); }
+function ovStat(t, role, icon, name, key, stp) { var path = "styles." + role + "." + key, dk = key === "tracking" ? path : ovDev(path), o = ovObj(t), v = ovRaw(o, dk), m = ovMaster(t, path), n = parseFloat(ovBlank(v) ? m.v : v) || 0, up = Math.round((n + stp) * 100) / 100, dn = Math.max(key === "tracking" || key === "pg" ? 0 : 1, Math.round((n - stp) * 100) / 100), set = t + "ov." + dk;
+return '<div class="bd-of-rstat"><span class="bd-of-rcap">' + name + '</span><div class="bd-of-rnum">' + MS(icon) + '<input type="text" inputmode="decimal" class="bd-of-in bd-of-rin" data-set="' + set + '" value="' + esc(ovBlank(v) ? "" : v) + '" placeholder="' + esc(parseFloat(m.v) || 0) + '" aria-label="' + name + '"><span class="bd-of-rarr"><button data-do="setv" data-v="' + set + "=" + up + '" aria-label="' + name + ' up">▲</button><button data-do="setv" data-v="' + set + "=" + dn + '" aria-label="' + name + ' down">▼</button></span></div></div>'; }
+function ovType(t) { var o = ovObj(t); return ["body", "heading", "small"].map(function (r) { var own = !!ovRaw(o, "styles." + r), nm = ovMaster(t, "styles." + r + ".size").name;
+return '<div class="bd-of-f bd-of-ovr"><label class="has-src"><span>' + ROLE_NM[r] + "</span>" + (own ? '<button class="bd-of-src is-back is-ov" data-do="ovclr" data-v="' + t + "|styles." + r + '" aria-label="Back to the ' + nm.toLowerCase() + '" title="Back to the ' + nm.toLowerCase() + '">' + MS("refresh") + "</button>" : fromTag(nm)) + "</label>"
++ '<div class="bd-of-rstats">' + ovStat(t, r, "format_size", "Size", "size", 1) + ovStat(t, r, "format_line_spacing", "Line height", "lh", 1) + ovStat(t, r, "format_paragraph", "Paragraphs", "pg", 1) + ovStat(t, r, "format_letter_spacing", "Spacing", "tracking", 0.5) + "</div></div>"
++ ovSeg(t, "styles." + r + ".textCase", "Letters", [["none", "Aa"], ["uppercase", "AA"], ["capitalize", "Ab"]]); }).join(""); }
+function ovLinks(t) { var o = ovObj(t), line = ovRaw(o, "link.line") || ovMaster(t, "link.line").v;
+return ovSeg(t, "link.textCase", "Letters", [["none", "Aa"], ["uppercase", "AA"], ["capitalize", "Ab"]]) + ovSeg(t, "link.line", "Underline", [["none", "None"], ["line", "Solid"], ["dotted", "Dotted"], ["dashed", "Dashed"]]) + (line === "none" ? "" : '<div class="bd-of-amts">' + ovAmt(t, "link.thick", "Thickness", 1, 4, 1) + ovAmt(t, "link.gap", "Gap", 0, 12, 1) + "</div>") + ovSeg(t, "link.hover", "Hover", [["none", "None"], ["dim", "Fade"], ["line", "Line"]]); }
+function ovLinkCol(t) { var o = ovObj(t), own = ovRaw(o, "link.color"), m = ovMaster(t, "link.color"), mc = m.v || (site().colors || {}).ink || "#111111"; return FT("Links colour", own ? "" : fromTag(m.name), colRow(t + "ov.link.color", own || "", { m: mc, mDo: ["setv", t + "ov.link.color="], fol: !own, mName: m.name, label: "Links colour" })); }
+function ovGrid(t) { var dev = phone() ? "phone" : "desktop"; return F("Column gap · " + dev, ovAmtBare(t, "gap", "Column gap", 0, 60)) + F("Space between components · " + dev, ovAmtBare(t, "space", "Space between components", 0, 120)); }
+function ovAmtBare(t, path, name, lo, hi) { var key = ovDev(path), own = ovRaw(ovObj(t), key), m = ovMaster(t, path); return amt(t + "ov." + key, own == null ? "" : own, lo, hi, { ph: parseFloat(m.v) || 0, m: m.v, mName: m.name, label: name }); }
+/* A SHEET'S OR CARD'S MOTION (the site's Motion is the master): In and Out, each Off | Slide; Out follows the site until set */
+function ovMotion(k) { if (!k) return ""; var L = site().layers || {}, so = L.trans === "cut" ? "none" : "slide", out = k.lv ? (k.lv === "cut" ? "none" : "slide") : so;
+return '<div class="bd-of-mpair">' + '<div class="bd-of-mcell"><span class="bd-of-al">In</span>' + seg("kmo", "in=" + (k.arrive === "cut" ? "none" : "slide"), [["in=none", "Off"], ["in=slide", "Slide"]]) + "</div>" + '<div class="bd-of-mcell"><span class="bd-of-al">Out' + (k.lv ? "" : " " + fromTag("Site")) + "</span>" + seg("kmo", "out=" + out, [["out=none", "Off"], ["out=slide", "Slide"]], "out=" + so) + "</div></div>"; }
+function ovPostsIn(p) { return isBlog(p) ? F("Posts come in", seg("pset", "postIn=" + (p.postIn === "cut" ? "cut" : ""), [["postIn=cut", "Off"], ["postIn=", "Slide"]])) : ""; }
+function lookFold(q) { var L = q.lk; var b = L ? grp("Colours", L.col) + grp("Type", L.type) + grp("Paper", (L.paper || "") + q.pad + q.cols) + grp("Grid and spacing", L.grid) + grp("Links", L.links) + grp("Buttons", L.btn) + grp("Motion", L.mo) : q.fold ? grp("Paper", q.lookPaper) + grp("Text and buttons", q.style) + grp("Space", q.pad + q.cols) : q.lookPaper + q.style + q.pad; if (!b) return ""; if (!q.fold) return cardH("Look", b + q.cols); var on = lookOpen(); return '<div class="bd-of-card bd-of-fold' + (on ? " is-open" : "") + '"><button class="bd-of-foldb" data-do="lookfold" aria-expanded="' + on + '"><span>Own look</span>' + (q.own ? '<i class="bd-of-fdot" title="It has a look of its own" aria-label="It has a look of its own"></i>' : "") + MS("expand_more") + '</button><div class="bd-of-foldin"' + (on ? "" : " inert") + "><div>" + b + "</div></div></div>"; }
 function vhint(t, go, gl) { return '<div class="bd-of-pin"><div class="bd-of-name"><span class="bd-of-hint">' + esc(t) + "</span></div></div><!--/pin-->" + (go ? "" : "<!--hint-->") + (go ? '<section class="bd-of-sec is-tab">' + card(F("&nbsp;", chips(chip("st", go, gl)))) + "</section>" : ""); }
 function barHTML() {
 var tv = toolView();
@@ -1619,7 +1649,7 @@ var r = B({ name: nameField("Sheet", "sheet.name", k.name || ""), paper: styleFi
 var dev = phone() ? "phone" : "desktop";
 r.pad = padFields("kbox", k.box || {}, srcTag(padOwn(k.box || {}), "Site", "kpadfollow", "kbox"), "Sheet");
 r.fold = true; r.own = !!k.ink || !!(k.btn && k.btn.look) || padOwn(k.box || {});
-var sct = ctSplit(r.paper); r.lk = { col: sct[0] + kinkField(k), paper: sct[1], btn: btnField("kbtn", k.btn && k.btn.look, btnSite(), "Site", "Look") }; r.paper = ""; r.style = "";
+var sct = ctSplit(r.paper); r.lk = { col: sct[0] + kinkField(k) + ovLinkCol("k"), type: ovType("k"), paper: sct[1], grid: ovGrid("k"), links: ovLinks("k"), btn: btnField("kbtn", k.btn && k.btn.look, btnSite(), "Site", "Look"), mo: ovMotion(k) }; r.own = r.own || ovHas(k); r.paper = ""; r.style = "";
 r.place = placeFields(k);
 /* v177 (Walid, 9 Dec: "rest on desktop and pinned, I think they both mean pinned"): the Screen rests on row is not drawn. Switch puts the other page on the screen, Pinned keeps one there; DO.star is kept */
 /* PINNED (Walid's note 57, 3 Dec; was "Always on screen" on each page): the sheet names its two pages; the tapped one always stays on screen, a second tap lets it go. One page on the whole site */
@@ -1659,7 +1689,7 @@ r.place = F(esc(setName(k.set)), prow(chip("set", k.set, MS("layers") + "Open") 
 if (!lead && !k.own) { r.paper = ""; r.style = ""; }
 else if (!lead) r.paper = F("Look", prow(chip("own", null, MS("link") + "Take the set's look"))) + styleFields(sheetLook(k), null, sheetLook(setCards(k.set)[0]));
 }
-var cct = ctSplit(r.paper); r.lk = { col: cct[0] + (r.style ? kinkField(k) : ""), type: cTtl, paper: cct[1], btn: r.style ? btnField("kbtn", k.btn && k.btn.look, btnSite(), "Site", "Look") : "" }; r.paper = ""; r.style = "";
+var cct = ctSplit(r.paper); var pl0 = r.lk || {}; r.lk = { col: cct[0] + (r.style ? kinkField(k) : "") + ovLinkCol("p"), type: cTtl, paper: cct[1], grid: pl0.grid, links: pl0.links, btn: r.style ? btnField("kbtn", k.btn && k.btn.look, btnSite(), "Site", "Look") : "", mo: ovMotion(k) + (pl0.mo || "") }; if (ovHas(p)) r.own = true; r.paper = ""; r.style = "";
 return r;
 }
 function setBar(id) { MST++; try { return setBar0(id); } finally { MST--; } }
@@ -1708,7 +1738,7 @@ r.style = headField(p) + r.style; if (p.header === true || p.header === false) r
 /* THE BLOG CARD IS GONE (Walid, 14 Dec: "First one should in the posts tools not blog page ..second one say as site which means there's a master setting which means this should be on own look"): its posts' arrows and details are in the posts tools, the title mode follows the site so it lies in Own look */
 var ptl = headField(p);
 if (isBlog(p)) ptl += F("Its title shows", seg("pset", "titleMode=" + (p.titleMode || ""), [["titleMode=", "As the site"]].concat(HEADS.map(function (x) { return ["titleMode=" + x[0], x[1]]; }))));
-var pct = ctSplit(r.lookPaper); r.lk = { col: pct[0] + pinkField(p), type: ptl, paper: pct[1], btn: btnField("pbtn", p.box && p.box.btn && p.box.btn.look, btnOfK(k), k ? (isCardK(k) ? "Card" : "Sheet") : "Site", "Look") }; r.lookPaper = ""; r.style = "";
+var pct = ctSplit(r.lookPaper); r.lk = { col: pct[0] + pinkField(p) + ovLinkCol("p"), type: ptl + ovType("p"), paper: pct[1], grid: ovGrid("p"), links: ovLinks("p"), btn: btnField("pbtn", p.box && p.box.btn && p.box.btn.look, btnOfK(k), k ? (isCardK(k) ? "Card" : "Sheet") : "Site", "Look"), mo: ovPostsIn(p) }; if (ovHas(p)) r.own = true; r.lookPaper = ""; r.style = "";
 r.details = F("Description", txt("page.desc", p.desc || "", "For Google and link previews", true)) + addrField(p);
 var np = isBlog(p) ? posts(p.id).length : 0;
 r.end = confirmBtn("del", isBlog(p) ? (np ? "Delete blog and " + np + (np === 1 ? " post" : " posts") : "Delete blog") : "Delete page", "del-yes");
@@ -1872,7 +1902,7 @@ r.heads = { style: "Type" };
 var lcs = lk.textCase === "uppercase" || lk.textCase === "capitalize" ? lk.textCase : "none", LCASES = [["none", "Aa", "As typed"], ["uppercase", "AA", "Upper"], ["capitalize", "Ab", "Title"]];
 var lhead = '<div class="bd-of-rhead is-plain"><div class="bd-of-rl"><span class="bd-of-rsub">Links</span></div></div>' + F("Letters", seg("lnk", "textCase=" + lcs, LCASES.map(function (c2) { return ["textCase=" + c2[0], c2[1], ""]; }))), lheadOld = '<div class="bd-of-rhead"><div class="bd-of-rl"><span class="bd-of-font is-label">Links</span></div><div class="bd-of-rr"><div class="bd-of-rtags">' + LCASES.map(function (c2) { return '<button class="bd-of-rtag' + (lcs === c2[0] ? " is-on" : "") + '" data-do="lnk" data-v="textCase=' + c2[0] + '" aria-label="' + c2[2] + '" title="' + c2[2] + '">' + c2[1] + "</button>"; }).join("") + '</div><span class="bd-of-rsub">' + LCASES.filter(function (c2) { return c2[0] === lcs; })[0][2] + "</span></div></div>";
 r.style = typeRole("body", b, dev) + '<hr class="bd-of-rhr">' + typeRole("heading", hd, dev) + (st.small ? '<hr class="bd-of-rhr">' + typeRole("small", st.small, dev) : ""); /* v279 (Walid, 15 Dec: "we just need text heading and small … dont fold small"): three roles, Small as plain as the other two */
-if (tab === "links") { r.heads = { style: "Links" }; r.style = F("Letters", seg("lnk", "textCase=" + lcs, LCASES.map(function (c2) { return ["textCase=" + c2[0], c2[1], ""]; }))) + links; } /* v279: the links' colour is a swatch of Colours */
+if (tab === "links") { r.heads = { style: "Links and buttons" }; r.style = grp("Links", F("Letters", seg("lnk", "textCase=" + lcs, LCASES.map(function (c2) { return ["textCase=" + c2[0], c2[1], ""]; }))) + links) + grp("Buttons", B(siteBar("buttons")).behave); } /* v279: the links' colour is a swatch of Colours */
 }
 if (tab === "colours") r.heads = { style: "Colours" };
 /* COLOURS (Walid on the replica, 4 Dec): four swatches two to a row, Base · Paper · Lines · Text (Paper = the colour of sheets, loose pages and stacks); a tap opens the colour wheel */
@@ -3416,6 +3446,8 @@ var nkId = "";
 (function () {
 p.title = "New page";
 var k = Object.assign(JSON.parse(JSON.stringify(E.SHEET_DEFAULTS)), { id: E.uid(), name: "Sheet " + (K().length + 1), pages: [p.id], rest: "still", alpha: 0, blur: 0, color: "#ffffff" });
+/* v280: A NEW SHEET STARTS FROM THE PAPER MASTER (Tracing, Decoration, Edge) and the site's Paper colour */
+{ var pm0 = paperM(); Object.keys(pm0).forEach(function (x) { k[x] = JSON.parse(JSON.stringify(pm0[x])); }); } k.color = (site().colors || {}).page || k.color;
 site().sheets.unshift(k);
 orderTop(k);
 nkId = k.id;
@@ -3596,6 +3628,8 @@ else if (key === "looseOutDir") { var e = { up: "top", down: "bottom", left: "le
 else if (key === "stackIn") P().order.map(page).forEach(function (q) { if (q && q.blog) { if (off) q.postIn = "cut"; else delete q.postIn; } });
 }); },
 mset: function (v) { var a = v.split("="), k = a[0].split("."); change(function () { setPath("master." + k[0] + "." + k[1], a[1]); }); },
+ovclr: function (v) { var a = v.split("|"), o = ovObj(a[0]); if (!o) return; change(function () { ovSetPath(o, a[1], ""); }); if (mode() === "window") restage(); },
+kmo: function (v) { var k = selK(); if (!k) return; var a = v.split("="), off = a[1] === "none", so = (site().layers || {}).trans === "cut"; change(function () { if (a[0] === "in") { if (off) k.arrive = "cut"; else k.arrive = "slide"; } else { if (off === so) k.lv = ""; else k.lv = off ? "cut" : "slide"; } }); },
 setv: function (v) { var a = v.split("="); change(function () { setPath(a[0], a[1]); }); },
 titlecyc: function () { change(function () { var q = site(); if (!q.header) { q.header = true; q.titleAt = "top"; } else if (q.titleAt !== "bottom") q.titleAt = "bottom"; else q.header = false; }); },
 mocyc: function (v) { var a = v.split("|"), key = a[0], dirs = a[1] ? a[1].split(",") : [], mo = U.mo || (U.mo = {}), L = site().layers || {}; if (key === "sheetOut") return DO.move(L.trans === "cut" ? "slide" : "cut"); var on = (mo[key] || "slide") !== "none"; if (!dirs.length) mo[key] = on ? "none" : "slide"; else if (!on) { mo[key] = "slide"; mo[key + "Dir"] = dirs[0]; } else { var at = dirs.indexOf(mo[key + "Dir"]); if (at < 0 || at === dirs.length - 1) { if (at < 0) mo[key + "Dir"] = dirs[0]; else mo[key] = "none"; } else mo[key + "Dir"] = dirs[at + 1]; } drawBar(); },
@@ -3860,6 +3894,7 @@ document.addEventListener("mousedown", function (ev) { if (ev.target.closest("[d
 /* TYPING AND SLIDERS: SAVED QUIETLY, NOTHING IS REDRAWN UNDER THE FINGERS */
 function setPath(path, v) {
 var a = path.split("."), s = site(), p = page(U.p), k = selK();
+if (a[0] === "kov" || a[0] === "pov") { var t0 = a[0][0], rest = a.slice(1).join("."), base = rest.replace(/M$/, ""), mv = ovMaster(t0, OV_M[base.split(".").pop()] ? base : rest).v; if (String(v) === String(mv) && !/M$/.test(rest)) v = ""; ovSetPath(ovObj(t0), rest, v); return; }
 if (a[0] === "page" && p) {
 p[a[1]] = v;
 /* A LIVE ADDRESS NEVER CHANGES BY ITSELF: IT FOLLOWS THE NAME ONLY WHILE IT IS STILL THE ONE A NEW PAGE OR POST WAS GIVEN */
@@ -3950,7 +3985,7 @@ if (q && mode() === "window") render(t, q);
 document.addEventListener("change", function (ev) {
 var t = ev.target;
 /* A LOOK FIELD THAT WAS TYPED IN (corners, shadow, line) IS DRAWN AGAIN WHEN THE FINGER LEAVES IT: A PAGE MAY HAVE BECOME A CARD */
-if (t.hasAttribute("data-set") && /^look\.|^color\.|^bs\.|^pbox\.|^kbox\.|^kmar\.|^site\.backdrop|^site\.postBg|^kink|^site\.dur/.test(t.getAttribute("data-set"))) { afterTap(function () { drawBar(); if (/^site\.backdrop/.test(t.getAttribute("data-set"))) drawList(); }); return; }
+if (t.hasAttribute("data-set") && /^look\.|^color\.|^bs\.|^pbox\.|^kbox\.|^kmar\.|^site\.backdrop|^site\.postBg|^kink|^site\.dur|^[kp]ov\./.test(t.getAttribute("data-set"))) { afterTap(function () { drawBar(); if (/^site\.backdrop/.test(t.getAttribute("data-set"))) drawList(); }); return; }
 /* A CHOICE FROM A LIST IS WRITTEN AT ONCE */
 if (t.tagName === "SELECT" && t.hasAttribute("data-set")) { E.snap(); setPath(t.getAttribute("data-set"), t.value); E.changed(); if (mode() === "window") restage(); else draw(); return; }
 if (t.id === "bd-of-lpg") { if (t.value) $("bd-of-lurl").value = t.value; return; }
