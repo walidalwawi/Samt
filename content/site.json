@@ -688,8 +688,8 @@
     "covers": "all",
     "coverPages": [],
     "color": "#ffffff",
-    "alpha": 81,
-    "blur": 9.4,
+    "alpha": 71,
+    "blur": 13,
     "shadow": "none",
     "grain": 0,
     "nudge": 0,
@@ -842,7 +842,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2,
+  "pubDot": 0,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -999,13 +999,16 @@
    "box": {
     "mb": "",
     "mr": "",
-    "rim": {}
+    "rim": {},
+    "cardA": 95,
+    "blur": 1
    },
    "keepLay": {
     "mrM": "0",
     "ownLayout": true
    },
-   "pattern": "none"
+   "pattern": "none",
+   "mode": "card"
   },
   "aj2hm4y8": {
    "id": "aj2hm4y8",
