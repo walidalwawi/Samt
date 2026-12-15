@@ -933,6 +933,8 @@ it.classList.toggle("is-hidden", !!t && tags.indexOf(t) < 0);
 };
 var sel = bar.querySelector("select");
 if (sel) sel.addEventListener("change", function () { show(sel.value); });
+var on0 = sel ? sel.value : (bar.querySelector("button.is-on") || { getAttribute: function () { return ""; } }).getAttribute("data-t");
+if (on0) show(on0);
 bar.addEventListener("click", function (ev) {
 var b = ev.target.closest("button");
 if (!b) return;

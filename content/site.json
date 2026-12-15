@@ -653,7 +653,7 @@
     "axis": "x",
     "covers": "all",
     "coverPages": [],
-    "color": "#ebebeb",
+    "color": "#ffffff",
     "alpha": 76,
     "blur": 11.2,
     "shadow": "soft",
@@ -867,7 +867,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",
