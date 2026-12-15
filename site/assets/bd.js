@@ -867,7 +867,7 @@ root.addEventListener("click", function (ev) {
 var bk = ev.target.closest && ev.target.closest(".bd-lib-item");
 var bkOn = root.querySelector(".bd-lib-item.is-on");
 if (bkOn && bkOn !== bk) bkOn.classList.remove("is-on");
-if (bk && bk.querySelector(".bd-lib-trace")) {
+if (bk && bk.querySelector(".bd-lib-trace") && !bk.closest(".is-always")) {
 if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.defaultPrevented || host.classList.contains("is-editing")) return;
 if (!bk.classList.contains("is-on")) { ev.preventDefault(); bk.classList.add("is-on"); return; }
 if (ev.target.closest(".bd-lib-open") || ev.detail === 0) { setTimeout(function () { bk.classList.remove("is-on"); }, 600); return; }

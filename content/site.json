@@ -51,7 +51,8 @@
     "italic": false,
     "textCase": "none",
     "tracking": 0,
-    "color": "#000000"
+    "color": "#000000",
+    "pg": 20
    },
    "heading": {
     "font": "mono",
@@ -63,7 +64,8 @@
     "italic": false,
     "textCase": "none",
     "tracking": "",
-    "color": ""
+    "color": "",
+    "pg": 20
    },
    "small": {
     "font": "mono",
@@ -326,6 +328,14 @@
      "spaceM": ""
     },
     "closebtn": {
+     "x": 0,
+     "w": 12,
+     "xm": 0,
+     "wm": 4,
+     "space": "",
+     "spaceM": ""
+    },
+    "spacer": {
      "x": 0,
      "w": 12,
      "xm": 0,
@@ -856,7 +866,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",

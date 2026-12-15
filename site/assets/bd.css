@@ -1,4 +1,4 @@
-/* PUBLISHED mxmb2iix */
+/* PUBLISHED mxoj1jun */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=Inter:ital,wght@0,400;1,400&display=swap");
 
@@ -12,6 +12,7 @@
 --bd-bf: 1;
 --bd-bl: 1;
 --bd-bpad: 18px;
+--bd-bal: center;
 --bd-br: 0px;
 --bd-sans: "IBM Plex Sans Arabic", "Helvetica Neue", Arial, sans-serif;
 --bd-mono: "Inter", Menlo, Consolas, monospace;
@@ -26,6 +27,7 @@
 --bd-row: 8px;
 --bd-gap: 15px;
 --bd-indent: 0px;
+--bd-ipg: var(--bd-lh);
 --bd-label: 100px;
 --bd-fs: 12px;
 --bd-lh: 20px;
@@ -185,10 +187,11 @@ min-width: 0;
 
 /* TEXT */
 .bd-text p + p {
-margin-top: var(--bd-lh);
+margin-top: var(--bd-pg, var(--bd-lh));
 }
+/* AN INDENT OF 0 KEEPS THE GAP BETWEEN PARAGRAPHS (--bd-ipg); A ROLE'S PARAGRAPH SPACING (--bd-pg) WINS */
 .bd-text.has-indent p + p {
-margin-top: 0;
+margin-top: var(--bd-pg, var(--bd-ipg, 0));
 text-indent: var(--bd-indent);
 }
 .bd-text.is-mono {
@@ -305,6 +308,11 @@ height: 0;
 margin: 0;
 border: 0;
 border-top: 1px solid var(--bd-rule);
+}
+
+/* SPACE (v257): AN EMPTY BLOCK. NOTHING IS DRAWN; ITS HEIGHT IS ITS OWN (own.h) OR THE SPACE BETWEEN COMPONENTS */
+:where(.bd-site) .bd-spacer {
+height: var(--bd-space, 45px);
 }
 
 /* BURGER */
@@ -929,6 +937,7 @@ background: color-mix(in srgb, var(--bd-ink, #000) calc(var(--bd-bf, 0) * (100% 
 color: color-mix(in srgb, var(--bd-paper, #fff) calc(var(--bd-bf, 0) * 100%), currentColor);
 text-decoration-color: color-mix(in srgb, currentColor calc((1 - var(--bd-bl, 0)) * 100%), transparent);
 opacity: calc(1 - (1 - var(--bd-bf, 0)) * (1 - var(--bd-bl, 0)) * (var(--bd-bh, 0) * 0.45 + var(--bd-bp, 0) * 0.2));
+text-align: var(--bd-bal, left);
 transition: background-color 0.2s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s cubic-bezier(0.2, 0, 0, 1);
 -webkit-tap-highlight-color: transparent;
 }
@@ -1283,6 +1292,24 @@ transition: none;
 transition: none;
 }
 }
+/* THE SHEET ALWAYS ON (Walid, 14 Dec: "tracing paper on books always on just slight more transparent with a light blur and instead of blurb and open we have book title and author"; props.sheet "always", class is-always): the sheet lies on every book from the start, thinner and less blurred, the title and author at its foot; a tap opens the book */
+.bd-library.is-always .bd-lib-trace {
+visibility: visible;
+transform: none;
+transition: none;
+gap: 2px;
+background: color-mix(in srgb, var(--bd-paper, #ffffff) 55%, transparent);
+-webkit-backdrop-filter: blur(2px);
+backdrop-filter: blur(2px);
+cursor: inherit;
+}
+.bd-lib-tt,
+.bd-lib-ta {
+display: block;
+}
+.bd-lib-ta {
+font-style: italic;
+}
 .bd-library.is-book .bd-lib-item {
 perspective: 900px;
 }
@@ -1414,6 +1441,7 @@ letter-spacing: 0em;
 color: #000000;
 font-size: 12px;
 line-height: 20px;
+--bd-pg: 20px;
 }
 .bd-text.is-heading,
 .bd-text.is-large,
@@ -1427,6 +1455,7 @@ text-transform: none;
 letter-spacing: 0em;
 font-size: 20px;
 line-height: 25px;
+--bd-pg: 20px;
 }
 .bd-text.is-small,
 .bd-ptitle.is-small,
@@ -1439,6 +1468,7 @@ text-transform: none;
 letter-spacing: 0em;
 font-size: 12px;
 line-height: 18px;
+--bd-pg: initial;
 }
 .bd-text.is-caption,
 .bd-ptitle.is-caption,
@@ -1454,6 +1484,7 @@ text-transform: none;
 letter-spacing: 0em;
 font-size: 12px;
 line-height: 18px;
+--bd-pg: initial;
 }
 .bd-text.is-mono,
 .bd-ptitle.is-mono,
@@ -1467,6 +1498,7 @@ text-transform: uppercase;
 letter-spacing: 0.04em;
 font-size: 12px;
 line-height: 18px;
+--bd-pg: initial;
 }
 
 /* SCROLLBARS */
@@ -1637,6 +1669,10 @@ margin-top: 120px;
 --x: 0;
 --w: 12;
 }
+.bd-flow > .bd-spacer {
+--x: 0;
+--w: 12;
+}
 .bd-post-arrows {
 margin-top: 60px;
 }
@@ -1731,10 +1767,10 @@ column-gap: 30px;
 --x: 0;
 --w: 12;
 }
-.bd-e-el3path8 {
+.bd-site .bd-el.bd-e-el3path8 {
 max-width: 600px;
 }
-.bd-e-mwul7ncs {
+.bd-site .bd-el.bd-e-mwul7ncs {
 max-width: 600px;
 }
 .bd-e-5mxm3w9z {
@@ -1745,35 +1781,35 @@ text-align: left;
 mix-blend-mode: multiply;
 --bd-ink-img: 1;
 }
-.bd-e-oz98uehj {
+.bd-site .bd-el.bd-e-oz98uehj {
 max-width: 600px;
 }
 .bd-e-mormdgpt img {
 mix-blend-mode: multiply;
 --bd-ink-img: 1;
 }
-.bd-e-mb1xcv3m {
+.bd-site .bd-el.bd-e-mb1xcv3m {
 max-width: 600px;
 }
 .bd-e-lnhoc0om img {
 mix-blend-mode: multiply;
 --bd-ink-img: 1;
 }
-.bd-e-qsf52dpk {
+.bd-site .bd-el.bd-e-qsf52dpk {
 max-width: 600px;
 }
 .bd-e-0qzra7go img {
 mix-blend-mode: multiply;
 --bd-ink-img: 1;
 }
-.bd-e-10ul0epn {
+.bd-site .bd-el.bd-e-10ul0epn {
 max-width: 600px;
 }
 .bd-e-wa12r3y2 {
 padding: 20px 20px;
 text-align: left;
 }
-.bd-e-o7nhs46f {
+.bd-site .bd-el.bd-e-o7nhs46f {
 max-width: 600px;
 }
 .bd-e-w1w37im6 img {
@@ -1784,7 +1820,7 @@ mix-blend-mode: multiply;
 padding: 20px 20px;
 text-align: left;
 }
-.bd-e-naz9l3zo {
+.bd-site .bd-el.bd-e-naz9l3zo {
 max-width: 600px;
 }
 .bd-e-gf0pgah2 img {
@@ -1811,7 +1847,6 @@ line-height: 18px;
 .bd-e-5ygn83c2 .bd-post-m,
 .bd-e-5ygn83c2 .bd-post-d {
 font-size: 10px;
-line-height: 0px;
 }
 .bd-e-5ygn83c2.bd-posts .bd-post-img img {
 mix-blend-mode: multiply;
@@ -1834,55 +1869,55 @@ grid-template-columns: repeat(10, minmax(0, 1fr));
 --x: 0;
 --w: 12;
 }
-.bd-e-0q8ev202 {
+.bd-site .bd-el.bd-e-0q8ev202 {
 max-width: 600px;
 }
-.bd-e-4gz4lgi7 {
+.bd-site .bd-el.bd-e-4gz4lgi7 {
 max-width: 600px;
 }
 .bd-e-nqzwc44d img {
 mix-blend-mode: multiply;
 --bd-ink-img: 1;
 }
-.bd-e-0ajv5ygz {
+.bd-site .bd-el.bd-e-0ajv5ygz {
 max-width: 600px;
 }
 .bd-e-7bxmml6l {
 padding: 20px 20px;
 text-align: left;
 }
-.bd-e-992ugdjj {
+.bd-site .bd-el.bd-e-992ugdjj {
 max-width: 600px;
 }
 .bd-e-8m2pnbxi {
 padding: 20px 20px;
 text-align: left;
 }
-.bd-e-rpo20wse {
+.bd-site .bd-el.bd-e-rpo20wse {
 max-width: 600px;
 }
-.bd-e-zm8rdwwi {
+.bd-site .bd-el.bd-e-zm8rdwwi {
 max-width: 600px;
 }
 .bd-e-upcq3ppf img {
 mix-blend-mode: multiply;
 --bd-ink-img: 1;
 }
-.bd-e-ykvw1sjl {
+.bd-site .bd-el.bd-e-ykvw1sjl {
 max-width: 600px;
 }
 .bd-e-s1rse6sd img {
 mix-blend-mode: multiply;
 --bd-ink-img: 1;
 }
-.bd-e-3a9z49lr {
+.bd-site .bd-el.bd-e-3a9z49lr {
 max-width: 600px;
 }
 .bd-e-pmthshbb img {
 mix-blend-mode: multiply;
 --bd-ink-img: 1;
 }
-.bd-e-4q6ro34i {
+.bd-site .bd-el.bd-e-4q6ro34i {
 max-width: 600px;
 }
 .bd-e-mpcgkwml img {
@@ -1893,23 +1928,23 @@ mix-blend-mode: multiply;
 padding: 20px 20px;
 text-align: left;
 }
-.bd-e-d4h0llkl {
+.bd-site .bd-el.bd-e-d4h0llkl {
 max-width: 600px;
 }
 
 /* PAGE: MILITANT IMPROVISATION */
 
-.bd-e-9qwrtlea {
+.bd-site .bd-el.bd-e-9qwrtlea {
 max-width: 600px;
 }
-.bd-e-es3v42fy {
+.bd-site .bd-el.bd-e-es3v42fy {
 max-width: 600px;
 }
 .bd-e-em4apitx img {
 mix-blend-mode: multiply;
 --bd-ink-img: 1;
 }
-.bd-e-wfk9uave {
+.bd-site .bd-el.bd-e-wfk9uave {
 max-width: 600px;
 }
 .bd-e-i613ey3y img {
@@ -1920,14 +1955,14 @@ mix-blend-mode: multiply;
 padding: 20px 20px;
 text-align: left;
 }
-.bd-e-7kx0g73k {
+.bd-site .bd-el.bd-e-7kx0g73k {
 max-width: 600px;
 }
 .bd-e-q1thynvg img {
 mix-blend-mode: multiply;
 --bd-ink-img: 1;
 }
-.bd-e-aqterse7 {
+.bd-site .bd-el.bd-e-aqterse7 {
 max-width: 600px;
 }
 .bd-e-ag59ru3d img {
@@ -1938,7 +1973,7 @@ mix-blend-mode: multiply;
 padding: 20px 20px;
 text-align: left;
 }
-.bd-e-hwspn68q {
+.bd-site .bd-el.bd-e-hwspn68q {
 max-width: 600px;
 }
 .bd-e-q38oeegp img {
@@ -1949,63 +1984,63 @@ mix-blend-mode: multiply;
 padding: 20px 20px;
 text-align: left;
 }
-.bd-e-rnn7jitj {
+.bd-site .bd-el.bd-e-rnn7jitj {
 max-width: 600px;
 }
-.bd-e-xc8rkhj9 {
+.bd-site .bd-el.bd-e-xc8rkhj9 {
 max-width: 600px;
 }
 
 /* PAGE: THE BOURGEOI’RTIST */
 
-.bd-e-enog2xqs {
+.bd-site .bd-el.bd-e-enog2xqs {
 max-width: 600px;
 }
-.bd-e-jruugxlw {
+.bd-site .bd-el.bd-e-jruugxlw {
 max-width: 600px;
 }
 .bd-e-rkek5l01 img {
 mix-blend-mode: multiply;
 --bd-ink-img: 1;
 }
-.bd-e-e2mkzi9d {
+.bd-site .bd-el.bd-e-e2mkzi9d {
 max-width: 600px;
 }
 .bd-e-mgesbrg0 img {
 mix-blend-mode: multiply;
 --bd-ink-img: 1;
 }
-.bd-e-e16e5gdr {
+.bd-site .bd-el.bd-e-e16e5gdr {
 max-width: 600px;
 }
 .bd-e-cliy287r img {
 mix-blend-mode: multiply;
 --bd-ink-img: 1;
 }
-.bd-e-dulroys1 {
+.bd-site .bd-el.bd-e-dulroys1 {
 max-width: 600px;
 }
 .bd-e-gwebyrmd img {
 mix-blend-mode: multiply;
 --bd-ink-img: 1;
 }
-.bd-e-qcife4rd {
+.bd-site .bd-el.bd-e-qcife4rd {
 max-width: 600px;
 }
 
 /* PAGE: ART IN TIMES OF CRISIS */
 
-.bd-e-7e0aesin {
+.bd-site .bd-el.bd-e-7e0aesin {
 max-width: 600px;
 }
-.bd-e-x25wj0dh {
+.bd-site .bd-el.bd-e-x25wj0dh {
 max-width: 600px;
 }
 .bd-e-7ox0uwfv img {
 mix-blend-mode: multiply;
 --bd-ink-img: 1;
 }
-.bd-e-pptrshp7 {
+.bd-site .bd-el.bd-e-pptrshp7 {
 max-width: 600px;
 }
 .bd-e-twrdlimk img {
@@ -2016,21 +2051,21 @@ mix-blend-mode: multiply;
 padding: 20px 20px;
 text-align: left;
 }
-.bd-e-vtw6kydi {
+.bd-site .bd-el.bd-e-vtw6kydi {
 max-width: 600px;
 }
 .bd-e-2pcvyi4c img {
 mix-blend-mode: multiply;
 --bd-ink-img: 1;
 }
-.bd-e-w5woypq9 {
+.bd-site .bd-el.bd-e-w5woypq9 {
 max-width: 600px;
 }
 .bd-e-q5zxltfs img {
 mix-blend-mode: multiply;
 --bd-ink-img: 1;
 }
-.bd-e-4kghhpjo {
+.bd-site .bd-el.bd-e-4kghhpjo {
 max-width: 600px;
 }
 .bd-e-n957q76z {
@@ -2041,7 +2076,7 @@ text-align: left;
 mix-blend-mode: multiply;
 --bd-ink-img: 1;
 }
-.bd-e-zlftnfcb {
+.bd-site .bd-el.bd-e-zlftnfcb {
 max-width: 600px;
 }
 
@@ -2092,13 +2127,13 @@ grid-column: span 2;
 --x: 0;
 --w: 10;
 }
-.bd-e-u2gfdifq {
+.bd-site .bd-el.bd-e-u2gfdifq {
 max-width: 600px;
 }
-.bd-e-3w6oxzyq {
+.bd-site .bd-el.bd-e-3w6oxzyq {
 max-width: 600px;
 }
-.bd-e-owa05vjv {
+.bd-site .bd-el.bd-e-owa05vjv {
 max-width: 600px;
 }
 .bd-e-cjjty14h {
@@ -2742,6 +2777,7 @@ transition-duration: 1ms;
 --bd-cols: 4;
 --bd-gap: 15px;
 --bd-indent: 0px;
+--bd-ipg: var(--bd-lh);
 --bd-label: 88px;
 --bd-fs: 12px;
 --bd-lh: 20px;
@@ -2804,6 +2840,7 @@ padding: 16px;
 .bd-list.is-body ul {
 font-size: 12px;
 line-height: 20px;
+--bd-pg: 20px;
 }
 .bd-text.is-heading,
 .bd-text.is-large,
@@ -2812,6 +2849,7 @@ line-height: 20px;
 .bd-list.is-heading ul {
 font-size: 20px;
 line-height: 25px;
+--bd-pg: 20px;
 }
 .bd-text.is-small,
 .bd-ptitle.is-small,
@@ -2819,6 +2857,7 @@ line-height: 25px;
 .bd-list.is-small ul {
 font-size: 12px;
 line-height: 18px;
+--bd-pg: initial;
 }
 .bd-text.is-caption,
 .bd-ptitle.is-caption,
@@ -2829,6 +2868,7 @@ line-height: 18px;
 .bd-list.is-caption ul {
 font-size: 12px;
 line-height: 18px;
+--bd-pg: initial;
 }
 .bd-text.is-mono,
 .bd-ptitle.is-mono,
@@ -2837,6 +2877,7 @@ line-height: 18px;
 .bd-list.is-mono ul {
 font-size: 12px;
 line-height: 18px;
+--bd-pg: initial;
 }
 /* MASTER */
 .bd-flow > .bd-text {
@@ -2938,6 +2979,10 @@ margin-top: 80px;
 --x: 0;
 --w: 4;
 }
+.bd-flow > .bd-spacer {
+--x: 0;
+--w: 4;
+}
 /* COLUMNS */
 .bd-main .bd-cols {
 grid-template-columns: minmax(0, 1fr);
@@ -2993,7 +3038,6 @@ line-height: 18px;
 .bd-e-5ygn83c2 .bd-post-m,
 .bd-e-5ygn83c2 .bd-post-d {
 font-size: 10px;
-line-height: 0px;
 }
 .bd-e-5ygn83c2 {
 --pcols: 1;
