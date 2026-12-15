@@ -1,4 +1,4 @@
-/* PUBLISHED mxp4p711 */
+/* PUBLISHED mxp5h9gh */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=Inter:ital,wght@0,400;1,400&display=swap");
 
@@ -7,12 +7,12 @@
 --bd-page: #ffffff;
 --bd-panel: #ffffff;
 --bd-ink: #000000;
---bd-rule: #0a1000;
+--bd-rule: #000000;
 --bd-paper: #ffffff;
---bd-bf: 1;
---bd-bl: 1;
---bd-bpad: 18px;
---bd-bal: center;
+--bd-bf: 0;
+--bd-bl: 0;
+--bd-bpad: 0px;
+--bd-bal: left;
 --bd-br: 0px;
 --bd-sans: "IBM Plex Sans Arabic", "Helvetica Neue", Arial, sans-serif;
 --bd-mono: "Inter", Menlo, Consolas, monospace;
@@ -193,11 +193,6 @@ margin-top: var(--bd-pg, var(--bd-lh));
 .bd-text.has-indent p + p {
 margin-top: var(--bd-pg, var(--bd-ipg, 0));
 text-indent: var(--bd-indent);
-}
-.bd-text.is-mono {
-font-family: var(--bd-mono);
-font-size: var(--bd-ms);
-line-height: var(--bd-ml);
 }
 .bd-text.is-small {
 font-size: var(--bd-ms);
@@ -1531,32 +1526,14 @@ line-height: 25px;
 .bd-text.is-small,
 .bd-ptitle.is-small,
 .bd-ts-small,
-.bd-list.is-small ul {
-font-family: var(--bd-mono);
-font-weight: 400;
-font-style: normal;
-text-transform: none;
-letter-spacing: 0em;
-font-size: 12px;
-line-height: 18px;
---bd-pg: initial;
-}
+.bd-list.is-small ul,
 .bd-text.is-caption,
 .bd-ptitle.is-caption,
 .bd-ts-caption,
 .bd-figure figcaption,
 .bd-gi figcaption,
 .bd-zoom-cap,
-.bd-list.is-caption ul {
-font-family: var(--bd-mono);
-font-weight: 400;
-font-style: normal;
-text-transform: none;
-letter-spacing: 0em;
-font-size: 12px;
-line-height: 18px;
---bd-pg: initial;
-}
+.bd-list.is-caption ul,
 .bd-text.is-mono,
 .bd-ptitle.is-mono,
 .bd-ts-mono,
@@ -1565,8 +1542,8 @@ line-height: 18px;
 font-family: var(--bd-mono);
 font-weight: 400;
 font-style: normal;
-text-transform: uppercase;
-letter-spacing: 0.04em;
+text-transform: none;
+letter-spacing: 0em;
 font-size: 12px;
 line-height: 18px;
 --bd-pg: initial;
@@ -2731,8 +2708,8 @@ left: 0;
 width: 100%;
 height: 100%;
 pointer-events: none;
--webkit-backdrop-filter: blur(11.2px);
-backdrop-filter: blur(11.2px);
+-webkit-backdrop-filter: blur(13px);
+backdrop-filter: blur(13px);
 }
 .bd-ly-pane[data-page="nsye72w3"] > .bd-ly-paper {
 margin: 0px 0 0 0;
@@ -2747,7 +2724,7 @@ margin-right: 0px;
 flex-basis: calc(100% / var(--n) - calc(16.67vw + max(0px, calc(var(--k-pl, 0px) - 16.67vw - 0px))) - 0px);
 }
 .bd-ly-pane[data-page="nsye72w3"] > .bd-ly-paper {
-background: rgba(255, 255, 255, 0.24);
+background: rgba(255, 255, 255, 0.29);
 }
 .bd-ly-pane[data-page="nsye72w3"] > .bd-ly-paper > .bd-panel {
 padding-top: var(--bd-wt);
@@ -2765,7 +2742,7 @@ clip-path: inset(-60px -60px -60px 0);
 --pm-b: 0px;
 }
 .bd-ly-pane[data-page="56ud3gky"] > .bd-ly-paper {
-background: rgba(255, 255, 255, 0.24);
+background: rgba(255, 255, 255, 0.29);
 }
 .bd-ly-pane[data-page="56ud3gky"] > .bd-ly-paper > .bd-panel {
 padding-top: var(--bd-wt);
@@ -2941,22 +2918,14 @@ line-height: 25px;
 .bd-text.is-small,
 .bd-ptitle.is-small,
 .bd-ts-small,
-.bd-list.is-small ul {
-font-size: 12px;
-line-height: 18px;
---bd-pg: initial;
-}
+.bd-list.is-small ul,
 .bd-text.is-caption,
 .bd-ptitle.is-caption,
 .bd-ts-caption,
 .bd-figure figcaption,
 .bd-gi figcaption,
 .bd-zoom-cap,
-.bd-list.is-caption ul {
-font-size: 12px;
-line-height: 18px;
---bd-pg: initial;
-}
+.bd-list.is-caption ul,
 .bd-text.is-mono,
 .bd-ptitle.is-mono,
 .bd-ts-mono,

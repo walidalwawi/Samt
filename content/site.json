@@ -629,8 +629,8 @@
     "covers": "all",
     "coverPages": [],
     "color": "#ffffff",
-    "alpha": 76,
-    "blur": 11.2,
+    "alpha": 71,
+    "blur": 13,
     "shadow": "soft",
     "grain": 0,
     "nudge": 0,
@@ -645,7 +645,6 @@
      "mlM": "0",
      "mrM": "0"
     },
-    "pattern": "",
     "patColor": "#000000",
     "patSize": 28,
     "patAlpha": 14,
@@ -704,7 +703,6 @@
      "mlM": "0",
      "mrM": "0"
     },
-    "pattern": "",
     "patColor": "#000000",
     "patSize": 28,
     "patAlpha": 14,
@@ -842,7 +840,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -859,7 +857,25 @@
    "k:glg17d2m"
   ],
   "sets": {},
-  "chainV1": 1
+  "chainV1": 1,
+  "paperM": {
+   "alpha": 71,
+   "blur": 13,
+   "rim": {
+    "sides": "b",
+    "color": "#000000",
+    "at": ""
+   },
+   "radius": 0,
+   "shadow": "soft",
+   "shadowSize": 10,
+   "shadowA": 15,
+   "pattern": ""
+  },
+  "btn": {
+   "look": "plain",
+   "radius": 0
+  }
  },
  "order": [
   "56ud3gky",
