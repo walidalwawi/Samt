@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 125,
+ "next": 126,
  "items": [
   {
    "n": 1,
@@ -3618,6 +3618,34 @@
    "vh": 1160,
    "office": "280",
    "at": "2026-12-15T20:48:22.245Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 125,
+   "text": "Add similer hover state setting for buttons as well",
+   "site": "samt",
+   "view": "window",
+   "device": "desktop",
+   "path": "[Site]",
+   "area": "tools",
+   "el": {
+    "tag": "BUTTON",
+    "text": "None",
+    "do": "lnk",
+    "v": "hover=none",
+    "cls": "",
+    "field": "Hover"
+   },
+   "anchor": "#bd-of-tools",
+   "px": 22.7,
+   "py": 57.4,
+   "where": "samt · window · desktop · [Site] · tools · None",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "280",
+   "at": "2026-12-15T20:49:10.552Z",
    "status": "open",
    "reply": ""
   }
