@@ -366,7 +366,7 @@
     "metaLh": 0,
     "metaLhM": "",
     "metaGap": 10,
-    "cardBg": "#000000",
+    "cardBg": "",
     "cardPad": 0,
     "cardPadM": "",
     "minH": 80,
@@ -842,7 +842,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",
