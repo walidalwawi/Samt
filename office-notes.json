@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 115,
+ "next": 116,
  "items": [
   {
    "n": 1,
@@ -3328,6 +3328,34 @@
    "vh": 1160,
    "office": "269",
    "at": "2026-12-15T12:35:25.852Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 115,
+   "text": "Why do we have details label i feel descriptopm and adress are enough",
+   "site": "samt",
+   "view": "window",
+   "device": "desktop",
+   "path": "Cover › [Menu]",
+   "area": "tools",
+   "el": {
+    "tag": "H3",
+    "text": "Details",
+    "do": "",
+    "v": "",
+    "cls": "",
+    "field": ""
+   },
+   "anchor": "#bd-of-tools",
+   "px": 16.2,
+   "py": 77.2,
+   "where": "samt · window · desktop · Cover › [Menu] · tools · Details",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "269",
+   "at": "2026-12-15T12:37:59.658Z",
    "status": "open",
    "reply": ""
   }
