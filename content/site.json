@@ -462,7 +462,7 @@
    },
    "postinfo": {
     "style": "mono",
-    "size": "",
+    "size": "12",
     "sizeM": "",
     "lh": "",
     "lhM": "",
@@ -866,7 +866,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2,
+  "pubDot": 0,
   "home": "fji5ongj",
   "link": {
    "line": "line",

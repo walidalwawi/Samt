@@ -1,4 +1,4 @@
-/* PUBLISHED mxonm1r5 */
+/* PUBLISHED mxop6wuo */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=Inter:ital,wght@0,400;1,400&display=swap");
 
@@ -1770,6 +1770,9 @@ column-gap: 30px;
 .bd-site .bd-el.bd-e-el3path8 {
 max-width: 600px;
 }
+.bd-e-ating08e {
+font-size: 12px;
+}
 .bd-site .bd-el.bd-e-mwul7ncs {
 max-width: 600px;
 }
@@ -1872,6 +1875,9 @@ grid-template-columns: repeat(10, minmax(0, 1fr));
 .bd-site .bd-el.bd-e-0q8ev202 {
 max-width: 600px;
 }
+.bd-e-9rdic408 {
+font-size: 12px;
+}
 .bd-site .bd-el.bd-e-4gz4lgi7 {
 max-width: 600px;
 }
@@ -1937,6 +1943,9 @@ max-width: 600px;
 .bd-site .bd-el.bd-e-9qwrtlea {
 max-width: 600px;
 }
+.bd-e-fl97b2lk {
+font-size: 12px;
+}
 .bd-site .bd-el.bd-e-es3v42fy {
 max-width: 600px;
 }
@@ -1996,6 +2005,9 @@ max-width: 600px;
 .bd-site .bd-el.bd-e-enog2xqs {
 max-width: 600px;
 }
+.bd-e-tzmj17f5 {
+font-size: 12px;
+}
 .bd-site .bd-el.bd-e-jruugxlw {
 max-width: 600px;
 }
@@ -2032,6 +2044,9 @@ max-width: 600px;
 
 .bd-site .bd-el.bd-e-7e0aesin {
 max-width: 600px;
+}
+.bd-e-302epmue {
+font-size: 12px;
 }
 .bd-site .bd-el.bd-e-x25wj0dh {
 max-width: 600px;
@@ -3010,6 +3025,9 @@ column-gap: 24px;
 --x: 0;
 --w: 4;
 }
+.bd-e-ating08e {
+font-size: 12px;
+}
 .bd-e-5mxm3w9z {
 padding: 28px 22px;
 }
@@ -3051,6 +3069,9 @@ grid-template-columns: repeat(4, minmax(0, 1fr));
 --x: 0;
 --w: 4;
 }
+.bd-e-9rdic408 {
+font-size: 12px;
+}
 .bd-e-7bxmml6l {
 padding: 28px 22px;
 }
@@ -3062,6 +3083,9 @@ padding: 28px 22px;
 }
 /* PAGE: MILITANT IMPROVISATION */
 
+.bd-e-fl97b2lk {
+font-size: 12px;
+}
 .bd-e-675bn26y {
 padding: 28px 22px;
 }
@@ -3071,8 +3095,16 @@ padding: 28px 22px;
 .bd-e-lwaxrbru {
 padding: 28px 22px;
 }
+/* PAGE: THE BOURGEOI’RTIST */
+
+.bd-e-tzmj17f5 {
+font-size: 12px;
+}
 /* PAGE: ART IN TIMES OF CRISIS */
 
+.bd-e-302epmue {
+font-size: 12px;
+}
 .bd-e-sx3aj3f0 {
 padding: 28px 22px;
 }
