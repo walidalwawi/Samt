@@ -1,4 +1,4 @@
-/* PUBLISHED mxp5h9gh */
+/* PUBLISHED mxp6l51q */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=Inter:ital,wght@0,400;1,400&display=swap");
 
@@ -1763,7 +1763,9 @@ opacity: 0.55;
 }
 .bd-site .bd-mlist a,
 .bd-site .bd-sheetmenu a,
-.bd-site a.bd-link {
+.bd-site a.bd-link,
+.bd-site .bd-pagerbar.is-text a,
+.bd-site .bd-pagerbar a {
 text-decoration-line: underline;
 text-decoration-style: solid;
 text-decoration-thickness: 1px;
@@ -1773,7 +1775,9 @@ transition: opacity 0.15s;
 }
 .bd-site .bd-mlist a:hover,
 .bd-site .bd-sheetmenu a:hover,
-.bd-site a.bd-link:hover {
+.bd-site a.bd-link:hover,
+.bd-site .bd-pagerbar.is-text a:hover,
+.bd-site .bd-pagerbar a:hover {
 opacity: 0.55;
 }
 .bd-site .bd-sheetmenu a.bd-ly-a {
@@ -1912,6 +1916,7 @@ grid-template-columns: repeat(10, minmax(0, 1fr));
 --pminh: 80px;
 --pimg-gap: 50px;
 --pmgap: 10px;
+--pbg: #000000;
 --pratio: 3 / 4;
 }
 
@@ -2810,6 +2815,25 @@ padding-right: var(--bd-wr);
 padding-bottom: var(--bd-wb);
 padding-left: calc(213.37599999999998px + max(0px, calc(var(--bd-pin-left, 0px) - 213.37599999999998px)) + var(--bd-wl));
 }
+.bd-ly-pane[data-page="fji5ongj"] {
+overflow: hidden;
+}
+.bd-ly-pane[data-page="fji5ongj"]::after {
+display: none;
+}
+.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper {
+height: calc(100% - 0px - 0px);
+overflow-y: auto;
+background-attachment: scroll;
+scrollbar-width: none;
+}
+.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper::-webkit-scrollbar {
+display: none;
+}
+.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper > .bd-panel {
+flex: none;
+height: auto;
+}
 .is-t-unfold .bd-ly-art.is-enter {
 transform-origin: 50% 0;
 animation: bd-ly-unfold var(--ly-pdur, var(--ly-dur)) var(--ly-ease) both;
@@ -3677,5 +3701,24 @@ padding-top: var(--bd-wt);
 padding-right: var(--bd-wr);
 padding-bottom: var(--bd-wb);
 padding-left: var(--bd-wl);
+}
+.bd-ly-pane[data-page="fji5ongj"] {
+overflow: hidden;
+}
+.bd-ly-pane[data-page="fji5ongj"]::after {
+display: none;
+}
+.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper {
+height: calc(100% - 0px - 0px);
+overflow-y: auto;
+background-attachment: scroll;
+scrollbar-width: none;
+}
+.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper::-webkit-scrollbar {
+display: none;
+}
+.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper > .bd-panel {
+flex: none;
+height: auto;
 }
 }

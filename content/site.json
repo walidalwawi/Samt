@@ -366,20 +366,20 @@
     "metaLh": 0,
     "metaLhM": "",
     "metaGap": 10,
-    "cardBg": "",
+    "cardBg": "#000000",
     "cardPad": 0,
     "cardPadM": "",
     "minH": 80,
-    "imgGap": 0,
+    "imgGap": "50",
     "imagePos": "top",
-    "ratio": "1",
-    "hover": "none",
+    "ratio": "3/4",
+    "hover": "dim",
     "fTitleStyle": "heading",
     "zine": "0",
     "staple": "",
     "pageBg": "",
     "look": "plain",
-    "paperBg": "",
+    "paperBg": "#e3e4ec",
     "paperInk": "",
     "paperAlpha": 72,
     "paperFrost": 8,
@@ -388,7 +388,7 @@
     "paperInset": 0,
     "paperLine": "",
     "paperTilt": 0,
-    "textPos": "bottom",
+    "textPos": "top",
     "slideDir": "down",
     "slideHover": 12,
     "slideTap": 62,
@@ -645,6 +645,7 @@
      "mlM": "0",
      "mrM": "0"
     },
+    "pattern": "",
     "patColor": "#000000",
     "patSize": 28,
     "patAlpha": 14,
@@ -703,6 +704,7 @@
      "mlM": "0",
      "mrM": "0"
     },
+    "pattern": "",
     "patColor": "#000000",
     "patSize": 28,
     "patAlpha": 14,
@@ -840,7 +842,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2,
+  "pubDot": 0,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -875,6 +877,9 @@
   "btn": {
    "look": "plain",
    "radius": 0
+  },
+  "blockMasters": {
+   "posts": "5ygn83c2"
   }
  },
  "order": [
@@ -927,9 +932,6 @@
       "showDate": false,
       "showMeta": true,
       "showExcerpt": false,
-      "imagePos": "top",
-      "ratio": "3/4",
-      "imgGap": "50",
       "cardPad": "",
       "cardPadM": "",
       "minH": "",
@@ -939,14 +941,12 @@
       "metaSize": "",
       "metaLh": "",
       "metaGap": "",
-      "hover": "dim",
       "titleLhM": "",
       "metaLhM": "",
       "zine": "",
       "staple": "",
       "pageBg": "",
       "look": "",
-      "paperBg": "#e3e4ec",
       "paperInk": "",
       "paperAlpha": "",
       "paperFrost": "",
@@ -955,13 +955,10 @@
       "paperInset": "",
       "paperLine": "",
       "paperTilt": "",
-      "textPos": "top",
-      "slideDir": "down",
       "slideHover": "",
       "slideTap": "",
       "imgBlur": "",
       "imgTone": "",
-      "imgBlend": "ink",
       "imgBackdrop": "",
       "cardBg": "",
       "titleSize": "",
@@ -1001,12 +998,15 @@
    "blog": true,
    "box": {
     "mb": "",
-    "mr": ""
+    "mr": "",
+    "rim": {}
    },
    "keepLay": {
     "mrM": "0",
     "ownLayout": true
-   }
+   },
+   "pattern": "none",
+   "mode": "card"
   },
   "aj2hm4y8": {
    "id": "aj2hm4y8",
