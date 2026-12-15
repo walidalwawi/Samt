@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#4FC3F7";
+var OF_BUILD = "#BA68C8";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -64,7 +64,7 @@ function libTopicsField(e) {
 var p = e.props, on = p.filters == null || p.filters === "" ? true : !!p.filters && p.filters !== "0", tops = libTops(p);
 if (!on || !tops.length) return "";
 var hid = (p.fhide || []).map(function (x) { return String(x).toLowerCase(); });
-return F("Topics shown", chips(chip("ftopic", e.id + "|*|1", "Show all") + chip("ftopic", e.id + "|*|0", "Hide all")) + chips(tops.map(function (t) { var shown = hid.indexOf(t.toLowerCase()) < 0; return '<button class="bd-of-chip ' + (shown ? "is-on" : "is-quiet") + '" aria-pressed="' + shown + '" data-do="ftopic" data-v="' + esc(e.id + "|" + t.toLowerCase() + "|" + (shown ? 0 : 1)) + '">' + esc(t) + "</button>"; }).join("")));
+return F("All in the filter", onoff("fall", p.fall, true)) + F("Topics shown", chips(chip("ftopic", e.id + "|*|1", "Show all") + chip("ftopic", e.id + "|*|0", "Hide all")) + chips(tops.map(function (t) { var shown = hid.indexOf(t.toLowerCase()) < 0; return '<button class="bd-of-chip ' + (shown ? "is-on" : "is-quiet") + '" aria-pressed="' + shown + '" data-do="ftopic" data-v="' + esc(e.id + "|" + t.toLowerCase() + "|" + (shown ? 0 : 1)) + '">' + esc(t) + "</button>"; }).join("")));
 }
 function libEl(p) { return p && !p.parent ? (p.els || []).filter(function (e) { return e.type === "library"; })[0] || null : null; }
 function isBlog(p) { return !!p && !p.parent && (!!p.blog || (p.els || []).some(function (e) { return e.type === "posts"; })); }

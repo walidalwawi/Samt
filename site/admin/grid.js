@@ -4074,7 +4074,9 @@ var lmst = (S.project.site.blockStyles || {}).library || {}, lyes = function (v)
 var lFil = p.filters != null ? p.filters !== false : !lno(lmst.filters), lTit = p.titles != null ? !!p.titles : lyes(lmst.titles);
 /* THE FILTER'S TOPICS AND LOOK (v270, Walid: "enable all or disable and hide tags or show tags … just like we do with products list drop styling we should treat the filters"): p.fhide = topics left out of the filter (lower case); Filter = Words (underlined, as before) · Tags (the size tags' grey box) · Menu (the size menu) */
 var fhid = (p.fhide || []).map(function (x) { return String(x).toLowerCase(); }), ftops = topics.filter(function (t) { return fhid.indexOf(t.toLowerCase()) < 0; }), flook = E(e, "filter") || "words";
-var bar = !lFil || !ftops.length ? "" : flook === "menu" ? '<div class="bd-lib-filter is-menu"><select class="bd-lib-fsel" aria-label="Topics">\n<option value="">' + esc(p.allLabel || "All") + "</option>\n" + ftops.map(function (t) { return '<option value="' + esc(slugify(t)) + '">' + esc(t) + "</option>"; }).join("\n") + "\n</select></div>\n" : '<nav class="bd-lib-filter' + (flook === "tags" ? " is-tags" : "") + '" aria-label="Topics">\n<button type="button" class="is-on" data-t="" aria-pressed="true">' + esc(p.allLabel || "All") + "</button>\n" + ftops.map(function (t) { return '<button type="button" data-t="' + esc(slugify(t)) + '" aria-pressed="false">' + esc(t) + "</button>"; }).join("\n") + "\n</nav>\n";
+/* "ALL" IS A SWITCH (v273, Walid: "remove all from the filters … i dont want all books to show at one go or make it something i can toggle on and off"): p.fall off = no All in the filter, the first topic is the chosen one from the start */
+var fall = !(p.fall === false || p.fall === 0 || p.fall === "0");
+var bar = !lFil || !ftops.length ? "" : flook === "menu" ? '<div class="bd-lib-filter is-menu"><select class="bd-lib-fsel" aria-label="Topics">\n' + (fall ? '<option value="">' + esc(p.allLabel || "All") + "</option>\n" : "") + ftops.map(function (t) { return '<option value="' + esc(slugify(t)) + '">' + esc(t) + "</option>"; }).join("\n") + "\n</select></div>\n" : '<nav class="bd-lib-filter' + (flook === "tags" ? " is-tags" : "") + '" aria-label="Topics">\n' + (fall ? '<button type="button" class="is-on" data-t="" aria-pressed="true">' + esc(p.allLabel || "All") + "</button>\n" : "") + ftops.map(function (t, i) { var on1 = !fall && !i; return '<button type="button"' + (on1 ? ' class="is-on"' : "") + ' data-t="' + esc(slugify(t)) + '" aria-pressed="' + (on1 ? "true" : "false") + '">' + esc(t) + "</button>"; }).join("\n") + "\n</nav>\n";
 var cells = books.map(function (b) {
 var src = libCover(b, ctx);
 var tags = (b.topics || []).map(slugify).join(" ");
@@ -4082,7 +4084,8 @@ var trace = lAlw ? (b.title || b.author ? '<span class="bd-lib-trace"><span clas
 var cover = '<span class="bd-lib-cover">' + (src ? '<img src="' + esc(src) + '" alt="' + esc(b.title || "") + '"' + (ctx === "export" ? ' loading="lazy"' : ' draggable="false"') + ">" : '<span class="bd-lib-blank">' + esc(b.title || "Untitled") + "</span>") + trace + "</span>";
 var inner = cover + (lTit ? '<span class="bd-lib-t">' + esc(b.title || "") + (b.author ? '<br><i>' + esc(b.author) + "</i>" : "") + "</span>" : "");
 var attrs = ' data-t="' + esc(tags) + '" data-k="' + esc(b.id) + '"';
-return b.href ? '<a class="bd-lib-item" href="' + esc(b.href) + '" target="_blank" rel="noopener"' + attrs + ' title="' + esc(b.title || "") + '">' + inner + "</a>" : '<div class="bd-lib-item"' + attrs + ">" + inner + "</div>";
+var hid0 = bar && !fall && (b.topics || []).map(function (t) { return slugify(t); }).indexOf(slugify(ftops[0])) < 0 ? " is-hidden" : "";
+return b.href ? '<a class="bd-lib-item' + hid0 + '" href="' + esc(b.href) + '" target="_blank" rel="noopener"' + attrs + ' title="' + esc(b.title || "") + '">' + inner + "</a>" : '<div class="bd-lib-item' + hid0 + '"' + attrs + ">" + inner + "</div>";
 }).join("\n");
 return '<div class="' + base + lcls + '">\n' + bar + '<div class="bd-lib-grid">\n' + cells + "\n</div>\n</div>";
 }
@@ -6510,6 +6513,8 @@ it.classList.toggle("is-hidden", !!t && tags.indexOf(t) < 0);
 };
 var sel = bar.querySelector("select");
 if (sel) sel.addEventListener("change", function () { show(sel.value); });
+var on0 = sel ? sel.value : (bar.querySelector("button.is-on") || { getAttribute: function () { return ""; } }).getAttribute("data-t");
+if (on0) show(on0);
 bar.addEventListener("click", function (ev) {
 var b = ev.target.closest("button");
 if (!b) return;
