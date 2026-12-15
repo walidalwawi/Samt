@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 127,
+ "next": 128,
  "items": [
   {
    "n": 1,
@@ -3674,6 +3674,34 @@
    "vh": 1160,
    "office": "280",
    "at": "2026-12-15T20:49:58.081Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 127,
+   "text": "No need for links and buttons label",
+   "site": "samt",
+   "view": "window",
+   "device": "desktop",
+   "path": "[Site]",
+   "area": "tools",
+   "el": {
+    "tag": "H3",
+    "text": "Links and buttons",
+    "do": "",
+    "v": "",
+    "cls": "",
+    "field": ""
+   },
+   "anchor": "#bd-of-tools",
+   "px": 18.1,
+   "py": 67.5,
+   "where": "samt · window · desktop · [Site] · tools · Links and buttons",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "280",
+   "at": "2026-12-15T20:52:20.962Z",
    "status": "open",
    "reply": ""
   }
