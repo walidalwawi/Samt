@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#AED581";
+var OF_BUILD = "#4FC3F7";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1664,8 +1664,8 @@ if (!k) r.marg += looseSpace(p);
 r.add = addHTML(p);
 r.addable = true; r.fold = true; r.own = ["thick", "color", "edge", "deco"].some(function (x) { return pageOwn(p, x); }) || padOwn(p.box || {}) || !!(p.box && (p.box.ink || p.box.btn)) || !!(isBlog(p) && p.titleMode);
 /* NO TYPE SWITCH (Walid on the replica, 4 Dec): a page becomes a blog or a library by adding the Blog or Library block from Content */
-/* note 102: the title sits right under the page name */
-r.ttl = headField(p);
+/* note 117 (15 Dec, Walid: "Goes inside own look"): the title follows the site, so it is one of the page's own looks, first in Text and buttons; a title of its own marks the fold */
+r.style = headField(p) + r.style; if (p.header === true || p.header === false) r.own = true;
 /* "Its posts come in" is gone (4 Dec): Motion · Stacks on the site sets it */
 /* THE BLOG CARD IS GONE (Walid, 14 Dec: "First one should in the posts tools not blog page ..second one say as site which means there's a master setting which means this should be on own look"): its posts' arrows and details are in the posts tools, the title mode follows the site so it lies in Own look */
 if (isBlog(p)) r.style += F("Its title shows", seg("pset", "titleMode=" + (p.titleMode || ""), [["titleMode=", "As the site"]].concat(HEADS.map(function (x) { return ["titleMode=" + x[0], x[1]]; }))));
@@ -1742,7 +1742,7 @@ r.addable = true; r.fold = true; r.own = ["thick", "color", "edge", "deco"].some
 r.cols = pageCols(p);
 r.layout = looseSpace(p);
 r.add = addHTML(p);
-r.ttl = headField(p);
+r.style = headField(p) + r.style; if (p.header === true || p.header === false) r.own = true;
 r.details = F("Heading", txt("page.h1", p.h1 || "", p.title || "", true));
 r.details += F("Date", '<input type="date" class="bd-of-in" data-set="page.date" value="' + esc(p.date || "") + '">');
 r.details += F("Short text", txt("page.excerpt", p.excerpt || "", "On the card", true));
@@ -1989,6 +1989,8 @@ return SHOP_LIVE[pid] || null;
 }
 function blockTools(e, p) {
 var t = e.type, pp = e.props, r = { layout: "", behave: "", content: "", details: "" };
+/* note 120 (15 Dec, Walid: "Text and heading one component"): one Text tile; its role, Text or Heading, is chosen here (and in the text bar) */
+if (t === "text") { var tr = E.textStyle ? E.textStyle(pp) : pp.style || "body"; r.content += F("Role", seg("prop", "style=" + (tr === "heading" ? "heading" : tr === "body" || !tr ? "body" : tr), [["style=body", "Text"], ["style=heading", "Heading"]].concat(tr && tr !== "body" && tr !== "heading" ? [["style=" + tr, tr.charAt(0).toUpperCase() + tr.slice(1)]] : []))); }
 if (t === "text") r.behave += F("Indent", onoff("indent", pp.indent, false));
 if (t === "text" || t === "quote") {
 if (U.linking) {
@@ -2174,7 +2176,7 @@ if (anyOwn) h += F("&nbsp;", chips(chip("bs-all", e.id, "Use this look for " + f
 return h;
 }
 /* ADD (Walid, 1 Dec): A PALETTE OF PICTURES. PICK ONE, THEN TAP A BLUE LINE ON THE PAGE WHERE IT GOES */
-var ADD_GROUPS = [["Write", [["text", "Text", "Paragraphs, typed on the page"], ["heading", "Heading", "A big line of words"], ["quote", "Quote", "Set apart"], ["list", "List", "Rows; can fold out"]]], ["Pictures", [["image", "Image", "One picture, a caption"], ["gallery", "Images", "A grid, columns or slides"]]], ["Media", [["embed", "Video", "A Vimeo or YouTube link"]]], ["Shape", [["rule", "Line", "A rule across"], ["closebtn", "Close button", "Sends this page back where it slid in from"], ["spacer", "Space", "Empty room; set its width and height"]]], ["Collections", [["posts", "Blog", "Turns the page into a blog: its posts as cards"], ["library", "Library", "Turns the page into a library: its books"]]], ["Shop", [["prod", "Product", "Pictures, words, price, sizes, stock"], ["cartbtn", "Cart button", "The word Cart and how many are in it"], ["cart", "Cart", "The receipt; lay it on a card that slides in"]]], ["Advanced", [["html", "Code", "HTML, an embed, <style>, <script>"]]]];
+var ADD_GROUPS = [["Write", [["text", "Text", "Paragraphs, typed on the page"], ["quote", "Quote", "Set apart"], ["list", "List", "Rows; can fold out"]]], ["Pictures", [["image", "Image", "One picture, a caption"], ["gallery", "Images", "A grid, columns or slides"]]], ["Media", [["embed", "Video", "A Vimeo or YouTube link"]]], ["Shape", [["rule", "Line", "A rule across"], ["closebtn", "Close button", "Sends this page back where it slid in from"], ["spacer", "Space", "Empty room; set its width and height"]]], ["Collections", [["posts", "Blog", "Turns the page into a blog: its posts as cards"], ["library", "Library", "Turns the page into a library: its books"]]], ["Shop", [["prod", "Product", "Pictures, words, price, sizes, stock"], ["cartbtn", "Cart button", "The word Cart and how many are in it"], ["cart", "Cart", "The receipt; lay it on a card that slides in"]]], ["Advanced", [["html", "Code", "HTML, an embed, <style>, <script>"]]]];
 function tilePic(k) {
 var L = function (t, r) { return '<i class="is-l" style="top:' + t + "px;right:" + (r || 8) + 'px"></i>'; };
 if (k === "text") return L(9) + L(16) + L(23, 18) + L(30, 30);
