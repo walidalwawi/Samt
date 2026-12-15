@@ -866,7 +866,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -4451,7 +4451,8 @@
     "mb": "",
     "ml": ""
    },
-   "blog": false
+   "blog": false,
+   "header": false
   },
   "nsye72w3": {
    "id": "nsye72w3",
