@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#29B6F6";
+var OF_BUILD = "#FF8A65";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -410,6 +410,7 @@ if (db) db.disabled = !draft() || !!U.busy;
 function draw() {
 if (!U.ready) return;
 try { paperAll(); } catch (err) {}
+if (TOOLSONLY && $("bd-of-map")) { $("bd-of-app").className = appCls(); drawBar(); try { mark(); } catch (err) {} return; }
 var app = $("bd-of-app");
 /* LIVE · UNDO · PUBLISH SIT AT THE FOOT OF THE TOOLS, ABOVE THE SITE SWITCH; THE TIMELINE STANDS ON ITS OWN */
 if (!$("bd-of-map")) { app.setAttribute("data-th", "draw"); app.innerHTML = '<header class="bd-of-top" id="bd-of-top"><button class="bd-of-tabsb" id="bd-of-tabsb" data-do="tabs" aria-controls="bd-of-side" aria-expanded="true"><span>Tabs</span>' + CHEV_DOWN + '</button><div class="bd-of-acts" id="bd-of-acts"></div></header><section class="bd-of-main"><div class="bd-of-addp" id="bd-of-addp" hidden></div><div class="bd-of-map" id="bd-of-map"></div><span class="bd-of-say" id="bd-of-say"></span></section><div class="bd-of-tools" id="bd-of-tools"><aside class="bd-of-side" id="bd-of-side" aria-label="Tabs"></aside><div class="bd-of-panel" id="bd-of-panel" role="region" aria-label="Tools"><div class="bd-of-pinbox" id="bd-of-pinbox"></div><button class="bd-of-px" id="bd-of-px" data-do="tools-x" aria-label="Close the tools" title="Close">' + MS("close") + '</button><div class="bd-of-bar" id="bd-of-bar"></div></div></div><div class="bd-of-head" id="bd-of-head">' + vbarHTML() + '<div class="bd-of-vmenu" id="bd-of-vmenu" role="menu" aria-label="Views"></div><button class="bd-of-vbtn" id="bd-of-vbtn" data-do="vmenu" aria-haspopup="menu" aria-expanded="false" aria-controls="bd-of-vmenu"><span class="bd-of-vname" id="bd-of-vname"></span>' + CHEV_DOWN + '</button></div>'; }
@@ -1495,18 +1496,23 @@ function confirmBtn(key, label, yes) { var ic = wordIcon(label); return '<div cl
 /* BREADCRUMBS ON EVERY PANEL (Walid's note 94, 10 Dec: "small breadcrumbs on top for every single tool panel, site, sheet, page, component … no back button next to page name"): one small line on top of the tools, each level a tap back to its tools, the last one is where the tools are */
 function levelsHTML() {
 if (toolView() === "none") return "";
+/* THE CRUMBS ABOVE THE NAME (Walid, 15 Dec: "Breadcrumbs should always start with site then current sheet, page, component … if the sheet then its site sheet then the two pages in the sheet"): Site › sheet › page › component; a chosen sheet ends in its pages, each a tap to its tools. A tap on a crumb changes the tools only, never the preview (crumb, TOOLSONLY) */
 var onK = !U.pop && U.sk && !U.el && selK() && !isCardK(selK()), p = !U.pop && !onK ? page(U.p) : null, par = p && p.parent ? page(p.parent) : null, k = !U.pop ? (U.set && !U.p ? null : onK ? selK() : (par ? sheetOf(par.id) : p ? sheetOf(p.id) : selK())) : null, L = [];
 var e = !U.pop && U.el && p ? elOf(U.el) : null, posts = !U.pop && U.tab === "posts" && p, books = !U.pop && U.tab === "books" && p, prods = !U.pop && U.tab === "prods" && p;
 L.push(["site", "Site"]);
 if (!U.pop && U.set) L.push(["set:" + U.set, setName(U.set)]);
 if (k && !isCardK(k)) L.push(["sheet:" + k.id, k.name || "Sheet"]);
+var cur = L.length - 1, sub = [];
+if (onK && k) (k.pages || []).forEach(function (id) { var q = page(id); if (q) sub.push(["page:" + id, nameOf(q)]); });
 if (par) L.push(["page:" + par.id, nameOf(par)]);
 if (p) L.push(["page:" + p.id, nameOf(p)]);
 if (posts) L.push(["posts:" + p.id, "Posts"]);
 if (books) L.push(["books:" + p.id, "Books"]);
 if (prods) L.push(["prods:" + p.id, "Products"]);
 if (e && !books && !prods) L.push(["", NAMES[e.type] || "Block"]);
-return '<nav class="bd-of-crumbs" aria-label="Where the tools are">' + L.map(function (x, i) { var last = i === L.length - 1; return (i ? '<i aria-hidden="true">›</i>' : "") + (last ? '<b aria-current="true">' + esc(x[1]) + "</b>" : '<button data-do="crumb" data-v="' + esc(x[0]) + '">' + esc(x[1]) + "</button>"); }).join("") + "</nav>";
+if (!onK) cur = L.length - 1;
+var one = function (x, on) { return on ? '<b aria-current="true">' + esc(x[1]) + "</b>" : '<button data-do="crumb" data-v="' + esc(x[0]) + '">' + esc(x[1]) + "</button>"; };
+return '<nav class="bd-of-crumbs" aria-label="Where the tools are">' + L.map(function (x, i) { return (i ? '<i aria-hidden="true">›</i>' : "") + one(x, i === cur); }).join("") + (sub.length ? '<i aria-hidden="true">›</i>' + sub.map(function (x, i) { return (i ? '<i class="is-and" aria-hidden="true">·</i>' : "") + one(x, false); }).join("") : "") + "</nav>" + (e && !books && !prods ? '<div class="bd-of-bname">' + esc(NAMES[e.type] || "Block") + "</div>" : "");
 }
 /* THE TOOLS OF EACH LEVEL (Walid's notes 55–61, 3 Dec): THE SITE AND A SHEET ARE ONE LIST. A PAGE OR POST HAS TWO TABS BESIDE ITS NAME — STYLE (its look, its space, its title, description, address, and delete) AND CONTENT (everything that can be added; a block chosen on the page shows its tools under them). No headings inside a list: it is one set of tools */
 var PTABS = [["look", "Style", "palette"], ["content", "Content", "widgets"]];
@@ -2975,6 +2981,17 @@ var OPENNEXT = "";
 function openK() { var q = U.open && page(U.open); return q ? sheetOf(q.id) : null; }
 function openPlan(k, i) { var ok = openK(); if (!ok) return "rest"; var oi = kIndex(ok); if (k === ok || (ok.set && k.set === ok.set)) return "open"; return i > oi ? "rest" : E.sheetPin(k) ? "aside" : "out"; }
 function openSet(pid) { var q = page(pid), k = q && sheetOf(pid); U.open = !q || !k || E.sheetPin(k) === pid || U.open === pid ? "" : pid; U.openAnim = true; if (U.open) { var n = K().filter(function (x, i) { return openPlan(x, i) === "out"; }).length; say(nameOf(q) + " opens" + (n ? " · " + n + (n === 1 ? " sheet above steps away" : " above step away") : "")); } }
+/* A CRUMB CHANGES THE TOOLS ONLY (Walid, 15 Dec: "tabs tree change preview and tool bar .. breadcrumb … only changes tool bar"): the selection moves, the panel is drawn again, the preview, the map and the tree stay as they are (draw() under TOOLSONLY) */
+var TOOLSONLY = 0;
+function crumbGo(v) { var a = v.split(":"), id = a.slice(1).join(":"); U.confirm = ""; U.linking = false; U.item = -1;
+if (a[0] === "site") { U.el = ""; U.tab = ""; U.set = ""; U.pop = true; return draw(); }
+if (a[0] === "set") return DO.set ? DO.set(id) : draw();
+if (a[0] === "sheet") { if (!sheet(id)) return; U.el = ""; U.tab = ""; U.set = ""; U.pop = false; U.k = id; U.sk = true; say(""); return draw(); }
+if (a[0] === "posts") return DO.posts(id);
+if (a[0] === "books") return DO.books(id);
+if (a[0] === "prods") return DO.prods(id);
+U.el = ""; U.tab = ""; U.pop = false; U.set = ""; pick(id); say(""); draw();
+}
 function pick(pid) {
 var q = page(pid);
 if (!q) return;
@@ -3137,14 +3154,7 @@ tabs: function () { if (PHONEQ.matches) U.tl = !U.tl; else { U.tabsOff = !U.tabs
 tl: function () { DO.tabs(); },
 hide: function (v) { U.hid = U.hid || {}; if (U.hid[v]) delete U.hid[v]; else U.hid[v] = 1; keepUI(); drawList(); drawMap(); viewApply(); },
 solid: function () { U.solid = U.solid ? 0 : 100; keepUI(); heads(); drawMap(); },
-crumb: function (v) { var a = v.split(":"), id = a.slice(1).join(":"); U.confirm = ""; U.linking = false; U.item = -1;
-if (a[0] === "site") { U.el = ""; U.tab = ""; U.set = ""; if (U.pop) return draw(); return DO["switch"](); }
-if (a[0] === "set") return DO.set ? DO.set(id) : draw();
-if (a[0] === "sheet") return DO.sheet(id);
-if (a[0] === "posts") return DO.posts(id);
-if (a[0] === "books") return DO.books(id);
-if (a[0] === "prods") return DO.prods(id);
-U.el = ""; U.tab = ""; U.pop = false; U.set = ""; pick(id); say(""); draw(); },
+crumb: function (v) { TOOLSONLY++; try { crumbGo(v); } finally { TOOLSONLY--; } },
 "blk-back": function () { U.el = ""; U.item = -1; U.confirm = ""; U.linking = false; drawBar(); mark(); },
 wel: function (v) { var a = v.split("|"); if (a[0] !== U.p || skOn()) pick(a[0]); U.pop = false; U.tab = ""; U.el = a[1]; U.item = -1; U.confirm = ""; U.linking = false; draw(); },
 "sites": function () { U.sites = !U.sites; drawList(); },
