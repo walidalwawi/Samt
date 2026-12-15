@@ -18,8 +18,7 @@
   "colors": {
    "page": "#ffffff",
    "panel": "#ffffff",
-   "ink": "#000000",
-   "rule": "#0a1000"
+   "ink": "#000000"
   },
   "sans": "IBM Plex Sans Arabic",
   "mono": "Inter",
@@ -77,30 +76,6 @@
     "italic": false,
     "textCase": "none",
     "tracking": 0,
-    "color": ""
-   },
-   "caption": {
-    "font": "mono",
-    "size": 12,
-    "lh": 18,
-    "sizeM": 12,
-    "lhM": 18,
-    "weight": 400,
-    "italic": false,
-    "textCase": "none",
-    "tracking": 0,
-    "color": ""
-   },
-   "mono": {
-    "font": "mono",
-    "size": 12,
-    "lh": 18,
-    "sizeM": 12,
-    "lhM": 18,
-    "weight": 400,
-    "italic": false,
-    "textCase": "uppercase",
-    "tracking": 0.04,
     "color": ""
    }
   },
@@ -385,7 +360,7 @@
     "titleSizeM": 15,
     "titleLh": 18,
     "titleLhM": "",
-    "metaStyle": "mono",
+    "metaStyle": "small",
     "metaSize": 10,
     "metaSizeM": 10,
     "metaLh": 0,
@@ -462,7 +437,7 @@
     "align": "center"
    },
    "postinfo": {
-    "style": "mono",
+    "style": "small",
     "size": "12",
     "sizeM": "",
     "lh": "",
@@ -482,7 +457,7 @@
     "backDim": ""
    },
    "menubtn": {
-    "style": "mono",
+    "style": "small",
     "size": 15,
     "sizeM": "",
     "lh": 22,
@@ -611,7 +586,7 @@
    "menuAlign": "left",
    "marker": ">",
    "menuEdge": false,
-   "menuStyle": "mono",
+   "menuStyle": "small",
    "aboutW": 600,
    "aboutPad": 40,
    "aboutPadM": 24,
@@ -4705,7 +4680,7 @@
       "menu": "main",
       "marker": ">",
       "align": "left",
-      "style": "mono",
+      "style": "small",
       "gap": 40,
       "gapM": 14,
       "pad": 40,

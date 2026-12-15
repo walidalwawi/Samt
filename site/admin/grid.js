@@ -440,20 +440,16 @@ function stylesFrom(fs, lh, ms, ml, fsM, lhM, msM, mlM) {
 return {
 body: styleDef("sans", fs, lh, fsM, lhM),
 heading: styleDef("sans", fs === 12 ? 20 : Math.round(fs * 1.45 * 10) / 10, fs === 12 ? 25 : Math.round(lh * 1.3 * 10) / 10, fsM === 12 ? 20 : Math.round(fsM * 1.45 * 10) / 10, fsM === 12 ? 25 : Math.round(lhM * 1.3 * 10) / 10),
-small: styleDef("sans", ms, ml, msM, mlM),
-caption: styleDef("mono", ms, ml, msM, mlM),
-mono: styleDef("mono", ms, ml, msM, mlM)
+small: styleDef("sans", ms, ml, msM, mlM)
 };
 }
-var BD_STYLES = [["body", "Body"], ["heading", "Heading"], ["small", "Small"], ["caption", "Caption"], ["mono", "Mono"]];
+var BD_STYLES = [["body", "Body"], ["heading", "Heading"], ["small", "Small"]]; /* v279: three roles only (Walid, 15 Dec: "we just need text heading and small"); caption and mono texts follow Small */
 function styleCSS(s, phone) {
 var st = s.styles;
 var map = [
 ["body", ".bd-site,\n.bd-ts-body,\n.bd-list.is-body ul"],
 ["heading", ".bd-text.is-heading,\n.bd-text.is-large,\n.bd-ptitle.is-heading,\n.bd-ts-heading,\n.bd-list.is-heading ul"],
-["small", ".bd-text.is-small,\n.bd-ptitle.is-small,\n.bd-ts-small,\n.bd-list.is-small ul"],
-["caption", ".bd-text.is-caption,\n.bd-ptitle.is-caption,\n.bd-ts-caption,\n.bd-figure figcaption,\n.bd-gi figcaption,\n.bd-zoom-cap,\n.bd-list.is-caption ul"],
-["mono", ".bd-text.is-mono,\n.bd-ptitle.is-mono,\n.bd-ts-mono,\n.bd-notes,\n.bd-list.is-mono ul"]
+["small", ".bd-text.is-small,\n.bd-ptitle.is-small,\n.bd-ts-small,\n.bd-list.is-small ul,\n.bd-text.is-caption,\n.bd-ptitle.is-caption,\n.bd-ts-caption,\n.bd-figure figcaption,\n.bd-gi figcaption,\n.bd-zoom-cap,\n.bd-list.is-caption ul,\n.bd-text.is-mono,\n.bd-ptitle.is-mono,\n.bd-ts-mono,\n.bd-notes,\n.bd-list.is-mono ul"]
 ];
 return map.map(function (m) {
 var x = st[m[0]];
@@ -978,7 +974,7 @@ out.push("/* TOKENS */", R + " {",
 "--bd-page: " + s.colors.page + ";",
 "--bd-panel: " + s.colors.panel + ";",
 "--bd-ink: " + s.colors.ink + ";",
-"--bd-rule: " + s.colors.rule + ";",
+"--bd-rule: " + s.colors.ink + ";", /* v279: lines are the text colour (Walid: "in colours remove lines") */
 "--bd-paper: " + s.colors.page + ";",
 btnVars(Object.assign({ look: "fill", radius: 0 }, s.btn || {})).join("\n"),
 "--bd-sans: " + fontStack(s.sans) + ";",
@@ -999,8 +995,8 @@ btnVars(Object.assign({ look: "fill", radius: 0 }, s.btn || {})).join("\n"),
 "--bd-label: " + s.labelW + "px;",
 "--bd-fs: " + s.styles.body.size + "px;",
 "--bd-lh: " + s.styles.body.lh + "px;",
-"--bd-ms: " + s.styles.mono.size + "px;",
-"--bd-ml: " + s.styles.mono.lh + "px;",
+"--bd-ms: " + s.styles.small.size + "px;",
+"--bd-ml: " + s.styles.small.lh + "px;",
 "--bd-ls: " + s.styles.heading.size + "px;",
 "--bd-ll: " + s.styles.heading.lh + "px;",
 "--bd-space: " + s.master.space + "px;",
@@ -1160,11 +1156,6 @@ margin-top: var(--bd-pg, var(--bd-lh));
 .bd-text.has-indent p + p {
 margin-top: var(--bd-pg, var(--bd-ipg, 0));
 text-indent: var(--bd-indent);
-}
-.bd-text.is-mono {
-font-family: var(--bd-mono);
-font-size: var(--bd-ms);
-line-height: var(--bd-ml);
 }
 .bd-text.is-small {
 font-size: var(--bd-ms);
@@ -3186,8 +3177,8 @@ return [R + " {",
 "--bd-label: " + pv(s.labelWM, s.labelW) + "px;",
 "--bd-fs: " + pv(s.styles.body.sizeM, s.styles.body.size) + "px;",
 "--bd-lh: " + pv(s.styles.body.lhM, s.styles.body.lh) + "px;",
-"--bd-ms: " + pv(s.styles.mono.sizeM, s.styles.mono.size) + "px;",
-"--bd-ml: " + pv(s.styles.mono.lhM, s.styles.mono.lh) + "px;",
+"--bd-ms: " + pv(s.styles.small.sizeM, s.styles.small.size) + "px;",
+"--bd-ml: " + pv(s.styles.small.lhM, s.styles.small.lh) + "px;",
 "--bd-ls: " + pv(s.styles.heading.sizeM, s.styles.heading.size) + "px;",
 "--bd-ll: " + pv(s.styles.heading.lhM, s.styles.heading.lh) + "px;",
 "--bd-space: " + pv(s.master.spaceM, s.master.space) + "px;",
@@ -3845,7 +3836,7 @@ return "";
 }
 function textStyle(p) {
 if (p.style) return p.style;
-if (p.font === "mono") return "mono";
+if (p.font === "mono") return "small";
 if (p.size === "small") return "small";
 if (p.size === "large") return "heading";
 return "body";
@@ -8591,9 +8582,24 @@ k.box[key] = String(sv + n);
 }
 s.chainV1 = 1;
 }
+/* v279: THREE TYPE ROLES — every Caption or Mono choice (a block's style, a posts block's metaStyle, a menu's style …) becomes Small; the two roles leave the site */
+function threeRoles(p) {
+var walk = function (o) {
+if (Array.isArray(o)) { o.forEach(walk); return; }
+if (!o || typeof o !== "object") return;
+Object.keys(o).forEach(function (k) {
+var v = o[k];
+if ((v === "caption" || v === "mono") && /(^s|S)tyle$/.test(k)) o[k] = "small";
+else if (v && typeof v === "object") walk(v);
+});
+};
+walk(p.pages);
+if (p.site) { walk(p.site.blockStyles); walk(p.site.layers); walk(p.site.master); if (p.site.styles) { delete p.site.styles.caption; delete p.site.styles.mono; } }
+}
 function killBlocks(p) {
 var gone = { notes: 1, product: 1, ptitle: 1 };
 chainFix(p);
+threeRoles(p);
 /* v221: A CARD HAS NO BACKDROP (it coloured the whole window behind the card) */
 if (p.site && Array.isArray(p.site.sheets)) p.site.sheets.forEach(function (k) { delete k.under; });
 /* v215: A PRODUCT HAS NO GAP OF ITS OWN (its pictures use the site's column gap) */

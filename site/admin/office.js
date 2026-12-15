@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#26A69A";
+var OF_BUILD = "#EF5350";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1615,7 +1615,7 @@ return B();
 function sheetBar(k) { MST++; try { return sheetBar0(k); } finally { MST--; } }
 function sheetBar0(k) {
 /* ONE CHAIN (v228): a sheet's Paper (Colour, Tracing, Decoration, Edge) is its own; what it only passes on from the site (Text colour, Buttons, Padding) is its folded Own look */
-var r = B({ name: nameField("Sheet", "sheet.name", k.name || ""), paper: styleFields(sheetLook(k)), style: kinkField(k) + btnField("kbtn", k.btn && k.btn.look, btnSite(), "Site"), tabs: true });
+var r = B({ name: nameField("Sheet", "sheet.name", k.name || ""), paper: styleFields(sheetLook(k), kSrc(k)), style: kinkField(k) + btnField("kbtn", k.btn && k.btn.look, btnSite(), "Site"), tabs: true });
 var dev = phone() ? "phone" : "desktop";
 r.pad = padFields("kbox", k.box || {}, srcTag(padOwn(k.box || {}), "Site", "kpadfollow", "kbox"), "Sheet");
 r.fold = true; r.own = !!k.ink || !!(k.btn && k.btn.look) || padOwn(k.box || {});
@@ -1645,7 +1645,7 @@ function btnField(act, own, mv, from, label) { return FT(label || "Buttons", own
 function cardBar(k) {
 var p = page(k.pages[0]), r = pageBar(p);
 r.lookPaper = "";
-r.paper = styleFields(sheetLook(k));
+r.paper = styleFields(sheetLook(k), kSrc(k));
 r.style = kinkField(k) + btnField("kbtn", k.btn && k.btn.look, btnSite(), "Site");
 r.own = !!k.ink || !!(k.btn && k.btn.look) || padOwn(p.box || {});
 r.place = placeFields(k);
@@ -1871,17 +1871,17 @@ r.heads = { style: "Type" };
 /* LINKS HAVE THEIR NAME, CASE AND COLOUR (Walid's note 70, 9 Dec): the head reads Links with the letter case tags (as typed, capitals, lower case, each word capitalised: site.link.textCase), then the colour (the link swatch = as the text), then the line and the hover as before */
 var lcs = lk.textCase === "uppercase" || lk.textCase === "capitalize" ? lk.textCase : "none", LCASES = [["none", "Aa", "As typed"], ["uppercase", "AA", "Upper"], ["capitalize", "Ab", "Title"]];
 var lhead = '<div class="bd-of-rhead is-plain"><div class="bd-of-rl"><span class="bd-of-rsub">Links</span></div></div>' + F("Letters", seg("lnk", "textCase=" + lcs, LCASES.map(function (c2) { return ["textCase=" + c2[0], c2[1], ""]; }))), lheadOld = '<div class="bd-of-rhead"><div class="bd-of-rl"><span class="bd-of-font is-label">Links</span></div><div class="bd-of-rr"><div class="bd-of-rtags">' + LCASES.map(function (c2) { return '<button class="bd-of-rtag' + (lcs === c2[0] ? " is-on" : "") + '" data-do="lnk" data-v="textCase=' + c2[0] + '" aria-label="' + c2[2] + '" title="' + c2[2] + '">' + c2[1] + "</button>"; }).join("") + '</div><span class="bd-of-rsub">' + LCASES.filter(function (c2) { return c2[0] === lcs; })[0][2] + "</span></div></div>";
-r.style = typeRole("body", b, dev) + '<hr class="bd-of-rhr">' + typeRole("heading", hd, dev) + smallRoles(dev);
-if (tab === "links") { r.heads = { style: "Links" }; r.style = F("Letters", seg("lnk", "textCase=" + lcs, LCASES.map(function (c2) { return ["textCase=" + c2[0], c2[1], ""]; }))) + links + FT("Colour", lk.color ? "" : fromTag("Text"), swatches("link.color", lk.color || "", [["cset", "link.color|", !lk.color, "def", "Text", (s.colors || {}).ink || "#111111"]])); }
+r.style = typeRole("body", b, dev) + '<hr class="bd-of-rhr">' + typeRole("heading", hd, dev) + (st.small ? '<hr class="bd-of-rhr">' + typeRole("small", st.small, dev) : ""); /* v279 (Walid, 15 Dec: "we just need text heading and small … dont fold small"): three roles, Small as plain as the other two */
+if (tab === "links") { r.heads = { style: "Links" }; r.style = F("Letters", seg("lnk", "textCase=" + lcs, LCASES.map(function (c2) { return ["textCase=" + c2[0], c2[1], ""]; }))) + links; } /* v279: the links' colour is a swatch of Colours */
 }
 if (tab === "colours") r.heads = { style: "Colours" };
 /* COLOURS (Walid on the replica, 4 Dec): four swatches two to a row, Base · Paper · Lines · Text (Paper = the colour of sheets, loose pages and stacks); a tap opens the colour wheel */
-if (tab === "colours") r.style = '<div class="bd-of-c4b is-2x2">' + [["Paper", "color.page", c.page || "#ffffff"], ["Text", "color.ink", c.ink || "#111111"], ["Base", "site.backdrop", s.backdrop || "#ffffff"], ["Lines", "color.rule", c.rule || c.ink || "#111111"]].map(function (x) { return '<div class="bd-of-c1"><span class="bd-of-al">' + x[0] + "</span>" + colOne(x[1], x[2], x[0] + " colour") + "</div>"; }).join("") + "</div>";
+if (tab === "colours") r.style = '<div class="bd-of-c4b is-2x2">' + [["Paper", "color.page", c.page || "#ffffff"], ["Text", "color.ink", c.ink || "#111111"], ["Base", "site.backdrop", s.backdrop || "#ffffff"], ["Links", "link.color", (s.link || {}).color || c.ink || "#111111"]].map(function (x) { return '<div class="bd-of-c1"><span class="bd-of-al">' + x[0] + "</span>" + colOne(x[1], x[2], x[0] + " colour") + "</div>"; }).join("") + "</div>" + '<div class="bd-of-f bd-of-pk"><label class="has-src"><span>Tracing</span></label>' + amt("look.thick", sheetLook(paperM()).thick, 0, 100, { clear: c.page || "#ffffff", label: "Tracing" }) + "</div>"; /* v279 (Walid, 15 Dec: "right under add master tracing ruler for sheets"): the paper master's tracing; every sheet and card that has the same follows it */
 if (tab === "paper") {
 r.heads = { layout: "Paper" };
 /* FOUR SIDES, EACH ITS OWN (wired 7 Dec): site.mt / mr / mb / ml, and on a phone the phone's own (mtM …), which is what the sites read */
 var fm = phone() ? "M" : "";
-r.layout = '<div class="bd-of-grp"><h4>Grid and spacing</h4>' + colsCtl("site", s.layout) + '<div class="bd-of-f bd-of-padf"><label class="has-src"><span>Padding</span><button class="bd-of-glock' + (U.plock ? " is-on" : "") + '" data-do="plock" aria-pressed="' + !!U.plock + '" aria-label="Move them all together" title="Move them all together">' + MS(U.plock ? "lock" : "lock_open") + '</button></label><div class="bd-of-pads' + (U.plock ? " is-lock" : "") + '">' + [["Top", "mt"], ["Right", "mr"], ["Bottom", "mb"], ["Left", "ml"]].map(function (x) { return amtF(x[0], "site." + x[1] + fm, s[x[1] + fm], fm && s[x[1]] != null && s[x[1]] !== "" ? s[x[1]] : 0, 0, 120); }).join("") + "</div></div>" + rowsField(s)
+var pml = sheetLook(paperM()); r.layout = FT("Decoration", "", decoPick(pml.deco, c.page || "#ffffff")) + edgeFields(pml) /* v279 (Walid, 15 Dec: "decoration edge and padding should be placed in the site master as well") */ + '<div class="bd-of-grp"><h4>Grid and spacing</h4>' + colsCtl("site", s.layout) + '<div class="bd-of-f bd-of-padf"><label class="has-src"><span>Padding</span><button class="bd-of-glock' + (U.plock ? " is-on" : "") + '" data-do="plock" aria-pressed="' + !!U.plock + '" aria-label="Move them all together" title="Move them all together">' + MS(U.plock ? "lock" : "lock_open") + '</button></label><div class="bd-of-pads' + (U.plock ? " is-lock" : "") + '">' + [["Top", "mt"], ["Right", "mr"], ["Bottom", "mb"], ["Left", "ml"]].map(function (x) { return amtF(x[0], "site." + x[1] + fm, s[x[1] + fm], fm && s[x[1]] != null && s[x[1]] !== "" ? s[x[1]] : 0, 0, 120); }).join("") + "</div></div>" + rowsField(s)
 /* THE GRID'S OWN NUMBERS (v215, Walid: "how do we know the size of margins between items"): the gap between two columns and the space between two components were stored on the site with no tool; they are two strips here, per device */
 + F("Column gap · " + dev, amt("site.gap" + fm, s["gap" + fm], 0, 60, { ph: fm && s.gap != null && s.gap !== "" ? s.gap : 0, label: "Column gap", mst: true }))
 + F("Space between components · " + dev, amt("mspace." + (fm ? "spaceM" : "space"), s.master["space" + fm], 0, 120, { ph: fm && s.master.space != null && s.master.space !== "" ? s.master.space : 0, label: "Space between components", mst: true })) + "</div>";
@@ -1960,7 +1960,7 @@ return h;
 }
 /* THE SMALL ROLES FOLD UNDER TYPE (v277; the mock-up "Master and component layers"): Small · Caption · Mono, the same readout as Text and Headings, folded shut */
 function smallRoles(dev) { var st = site().styles || {}, rs = ["small", "caption", "mono"].filter(function (r) { return st[r]; }); if (!rs.length) return ""; var on = U.kind === "tsmall"; return '<div class="bd-of-kinds is-roles"><div class="bd-of-kind bd-of-fold' + (on ? " is-open" : "") + '"><button class="bd-of-foldb" data-do="kindfold" data-v="tsmall" aria-expanded="' + on + '"><span>' + rs.map(function (r) { return ROLE_NM[r]; }).join(" · ") + "</span>" + MS("expand_more") + '</button><div class="bd-of-foldin"' + (on ? "" : " inert") + "><div>" + rs.map(function (r) { return typeRole(r, st[r], dev); }).join('<hr class="bd-of-rhr">') + "</div></div></div></div>"; }
-var ROLE_NM = { body: "Text", heading: "Headings", small: "Small", caption: "Caption", mono: "Mono" };
+var ROLE_NM = { body: "Text", heading: "Headings", small: "Small" };
 var fontsLoaded = false;
 function loadFonts() {
 if (fontsLoaded) return;
@@ -2034,7 +2034,7 @@ return SHOP_LIVE[pid] || null;
 function blockTools(e, p) {
 var t = e.type, pp = e.props, r = { layout: "", behave: "", content: "", details: "" };
 /* note 120 (15 Dec, Walid: "Text and heading one component"): one Text tile; its role, Text or Heading, is chosen here (and in the text bar) */
-if (t === "text") { var tr = E.textStyle ? E.textStyle(pp) : pp.style || "body"; r.content += F("Role", seg("prop", "style=" + (tr === "heading" ? "heading" : tr === "body" || !tr ? "body" : tr), [["style=body", "Text"], ["style=heading", "Heading"]].concat(tr && tr !== "body" && tr !== "heading" ? [["style=" + tr, tr.charAt(0).toUpperCase() + tr.slice(1)]] : []))); }
+if (t === "text") { var tr = E.textStyle ? E.textStyle(pp) : pp.style || "body"; r.content += F("Role", seg("prop", "style=" + (tr === "heading" || tr === "small" ? tr : "body"), [["style=body", "Text"], ["style=heading", "Heading"], ["style=small", "Small"]])); }
 if (t === "text") r.behave += F("Indent", onoff("indent", pp.indent, false));
 if (t === "text" || t === "quote") {
 if (U.linking) {
@@ -2190,7 +2190,7 @@ return h;
 /* WHERE A COMPONENT'S TEXT COLOUR COMES FROM: its page, else its paper, else the site */
 function inkFrom(p) { var b = p && p.box || {}, k = p ? sheetOf(p.parent || p.id) : null; if (b.ink) return { name: "Page", color: b.ink }; if (k && k.ink) return { name: isCardK(k) ? "Card" : "Sheet", color: k.ink }; return { name: "Site", color: (site().colors || {}).ink || "#111111" }; }
 function allOf(t) { var kd = kindOf(t); if (kd && kd[2]) return "All " + kd[1].toLowerCase(); var n = (NAMES[t] || t).toLowerCase(); return "All " + (/s$/.test(n) ? n : /[^aeiou]y$/.test(n) ? n.slice(0, -1) + "ies" : n + "s"); }
-function roleKey(e) { var r = e.type === "text" ? (E.textStyle ? E.textStyle(e.props) : e.props.style || "body") : e.type === "notes" ? "mono" : e.type === "list" ? e.props.style || "body" : "body"; return (site().styles || {})[r] ? r : "body"; }
+function roleKey(e) { var r = e.type === "text" ? (E.textStyle ? E.textStyle(e.props) : e.props.style || "body") : e.type === "notes" ? "small" : e.type === "list" ? e.props.style || "body" : "body"; return (site().styles || {})[r] ? r : "body"; }
 function roleStyle(e) { return (site().styles || {})[roleKey(e)] || {}; }
 function roleName(e) { var r = roleKey(e); return r === "body" ? "Text" : r === "heading" ? "Headings" : r.charAt(0).toUpperCase() + r.slice(1); }
 function elFold(e, b) { if (!b) return ""; var on = U.elFold === e.id, own = ((e.type === "prod" || e.type === "cart") && !!e.props.btn) || (BLOOK[e.type] || []).some(function (k) { return ["", "M"].some(function (m) { var v = e.props[k + m]; return v !== "" && v != null; }); }); return '<div class="bd-of-fold' + (on ? " is-open" : "") + '"><button class="bd-of-foldb" data-do="elfold" aria-expanded="' + on + '"><span>Own look</span>' + (own ? '<i class="bd-of-fdot" title="It has a look of its own" aria-label="It has a look of its own"></i>' : "") + MS("expand_more") + '</button><div class="bd-of-foldin"' + (on ? "" : " inert") + "><div>" + b + "</div></div></div>"; }
@@ -3132,7 +3132,32 @@ if (key === "radius" || key === "shadowSize" || key === "shadowA") { var nv = nu
 if (key === "shadow") o.shadow = val;
 }
 var EDGE_KEYS = ["side", "edge", "line", "lineColor", "lineSize", "gap", "radius", "shadow", "shadowSize", "shadowA"];
+/* THE PAPER MASTER (v279): site.paperM holds the tracing (alpha, blur), decoration (pattern) and edge (rim, radius, shadow …) that sheets and cards follow. Until it is first changed it is read from what most sheets hold. A sheet follows a setting while its value is the master's; a change to the master goes to every sheet that followed it, so no sheet that was given a look of its own moves */
+var PM_F = { thick: ["alpha", "blur"], deco: ["pattern"], side: ["rim"], edge: ["rim"], line: ["rim"], lineColor: ["rim"], lineSize: ["rim"], gap: ["rim"], radius: ["radius"], shadow: ["shadow"], shadowSize: ["shadowSize"], shadowA: ["shadowA"] };
+function pmJ(v) { return v == null || v === "" || (typeof v === "object" && !Object.keys(v).length) ? "" : JSON.stringify(v); }
+function pmEq(a, b, f) { return f.every(function (x) { return pmJ(a[x]) === pmJ(b[x]); }); }
+function paperM() {
+var s = site(); if (s.paperM) return s.paperM;
+var ks = (s.sheets || []), m = {};
+[["alpha", "blur"], ["pattern"], ["rim"], ["radius"], ["shadow"], ["shadowSize"], ["shadowA"]].forEach(function (f) { var n = {}, best = null; ks.forEach(function (k) { var j = f.map(function (x) { return pmJ(k[x]); }).join("|"); n[j] = (n[j] || 0) + 1; if (best == null || n[j] > n[best[0]]) best = [j, k]; }); if (best) f.forEach(function (x) { var v = best[1][x]; if (pmJ(v) !== "") m[x] = JSON.parse(JSON.stringify(v)); }); });
+return m;
+}
+function kFollows(k, key) { var f = key === "edge" ? ["rim", "radius", "shadow", "shadowSize", "shadowA"] : PM_F[key]; return !!f && pmEq(k, paperM(), f); }
+function kLook(k, key, val) {
+if (key === "thick") { var m = E.paperNums(val); k.alpha = m.see; k.blur = m.blur; }
+if (key === "color") k.color = val;
+if (key === "deco") k.pattern = val;
+if (EDGE_KEYS.indexOf(key) > -1) edgeSet(k, key, val);
+}
+function setMaster(key, val) {
+var s = site(), m = paperM(), f = PM_F[key]; if (!f) return;
+var fol = (s.sheets || []).filter(function (k) { return pmEq(k, m, f); });
+s.paperM = m; kLook(m, key, val); fol.forEach(function (k) { f.forEach(function (x) { if (pmJ(m[x]) === "") delete k[x]; else k[x] = JSON.parse(JSON.stringify(m[x])); }); });
+}
+/* A SHEET'S TAGS: "Site" while it follows the paper master; the refresh circle gives the master's value back (DO.kpm) */
+function kSrc(k) { var f = function (x) { return srcTag(!kFollows(k, x), "Site", "kpm", x); }; f.master = function () { var pc = (site().colors || {}).page || "#ffffff", mt = sheetLook(paperM()).thick; return { name: "Site", color: pc, thick: mt, deco: paperM().pattern || "", ownC: String(k.color || pc).toLowerCase() !== String(pc).toLowerCase(), ownT: !kFollows(k, "thick"), back: ["ptake", pc + "|" + mt] }; }; return f; }
 function setLook(key, val) {
+if (U.pop && !U.el) return setMaster(key, val);
 /* WHEN THE SHEET ITSELF IS CHOSEN (its first page is up too), THE LOOK GOES ON THE SHEET, NOT THAT PAGE */
 var p = skOn() && selK() ? null : page(U.p), k = p ? sheetOf(p.id) : selK();
 if (p) {
@@ -3144,10 +3169,7 @@ if (key === "thick") { var n = E.paperNums(val); b.cardA = n.see; b.blur = n.blu
 if (key === "color") b.card = val;
 if (EDGE_KEYS.indexOf(key) > -1) edgeSet(b, key, val);
 } else if (k) {
-if (key === "thick") { var m = E.paperNums(val); k.alpha = m.see; k.blur = m.blur; }
-if (key === "color") k.color = val;
-if (key === "deco") k.pattern = val;
-if (EDGE_KEYS.indexOf(key) > -1) edgeSet(k, key, val);
+kLook(k, key, val);
 }
 }
 
@@ -3593,6 +3615,7 @@ if (sheetOf(p.id) && !pageOwn(p, "thick") && !pageOwn(p, "color") && !pageOwn(p,
 });
 say(nameOf(p) + " follows " + (sheetOf(p.id) ? "its sheet" : "the site") + " again");
 },
+kpm: function (key) { var k = selK(), m = paperM(), f = key === "edge" ? ["rim", "radius", "shadow", "shadowSize", "shadowA"] : PM_F[key]; if (!k || !f) return; change(function () { f.forEach(function (x) { if (pmJ(m[x]) === "") delete k[x]; else k[x] = JSON.parse(JSON.stringify(m[x])); }); }); say((k.name || "The sheet") + " follows the site again"); },
 ptake: function (v) { var a = String(v).split("|"); change(function () { setLook("color", a[0]); setLook("thick", parseFloat(a[1]) || 0); }); },
 padfollow: function () { var p = page(U.p); if (!p) return; change(function () { var b = p.box || {}; PADK.forEach(function (x) { delete b[x]; }); }); say("Space inside follows the site again"); },
 bsfollow: function (k) { var e = elOf(U.el); if (!e) return; change(function () { delete e.props[k]; }); say("Follows its master again"); },
