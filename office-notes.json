@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 114,
+ "next": 115,
  "items": [
   {
    "n": 1,
@@ -3302,6 +3302,34 @@
    "status": "done",
    "reply": "Done in office v236. Refresh is in the top bar before undo, with the build dot; it left the view bar. On a phone it is also still in the views menu.",
    "doneAt": "2026-12-13T20:05:15.000Z"
+  },
+  {
+   "n": 114,
+   "text": "Add bottom border for the titles that are editable… also the title and tab text should be the same exact.",
+   "site": "samt",
+   "view": "window",
+   "device": "desktop",
+   "path": "Cover › [Menu]",
+   "area": "tools",
+   "el": {
+    "tag": "INPUT",
+    "text": "Page name",
+    "do": "page.title",
+    "v": "",
+    "cls": "bd-of-in is-name",
+    "field": ""
+   },
+   "anchor": "#bd-of-tools",
+   "px": 18.5,
+   "py": 32.8,
+   "where": "samt · window · desktop · Cover › [Menu] · tools · Page name",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "269",
+   "at": "2026-12-15T12:35:25.852Z",
+   "status": "open",
+   "reply": ""
   }
  ]
 }
