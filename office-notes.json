@@ -3445,8 +3445,9 @@
    "vh": 1160,
    "office": "271",
    "at": "2026-12-15T13:13:12.391Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done in v276: the Line tile is gone. A Space now holds a line: Line None · Solid · Dotted · Dashed, then Direction, Thickness 1–4 and Colour. Width and height as before.",
+   "doneAt": "2026-12-15T13:46:59.908686Z"
   },
   {
    "n": 119,
@@ -3473,8 +3474,9 @@
    "vh": 1160,
    "office": "271",
    "at": "2026-12-15T13:14:27.785Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done in v276: one Image tile. Pick one picture for an Image, several for a gallery. An Image's tools have Add pictures, which turns it into a gallery.",
+   "doneAt": "2026-12-15T13:46:59.908686Z"
   },
   {
    "n": 120,
@@ -3559,8 +3561,9 @@
    "vh": 1160,
    "office": "271",
    "at": "2026-12-15T13:29:13.759Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done in v275: every panel reads Content → Layout → Paper / Own look → Details → Delete. Site tools: Colours → Type → Buttons → Grid → Components → Pages → Motion → Code.",
+   "doneAt": "2026-12-15T13:46:59.908686Z"
   }
  ]
 }
