@@ -10904,3 +10904,13 @@ text-overflow: ellipsis;
 html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-f > .bd-of-chips + .bd-of-chips {
 margin-top: 0;
 }
+/* PRESS, SLIDE, RELEASE ON THE VIEWS PILL: the row under the finger is lit while it slides; the pill takes the whole gesture */
+html body #bd-of-app#bd-of-app #bd-of-vbtn {
+touch-action: none;
+-webkit-user-select: none;
+user-select: none;
+-webkit-touch-callout: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-vmenu > .bd-of-mi.is-slide {
+background: #303034;
+}

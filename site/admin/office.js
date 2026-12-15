@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#4FC3F7";
+var OF_BUILD = "#FF8A80";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -443,7 +443,8 @@ function sitePanelHTML0(cur) {
 var h = "", nm = B(siteBar("")).name;
 if (nm) h += '<div class="bd-of-pin"><div class="bd-of-name">' + nm + "</div></div><!--/pin-->";
 /* ONE CHAIN (v228, Walid, 13 Dec: "rethink what goes in master and which master carries what"): the site holds what recurs everywhere, one card each: Type · Colours · Grid · Buttons · Components · Pages · Motion · Code */
-["type", "colours", "frame", "buttons", "components", "pages", "motion", "code"].forEach(function (t) { var r = B(siteBar(t)); SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + t + "-" + x[0] + '">' + card("<h3>" + (r.heads && r.heads[x[0]] || x[1]) + "</h3>" + r[x[0]]) + "</section>"; }); });
+/* ONE ORDER (note 122, Walid chose "What, where, then look", 15 Dec): the look runs outside in, Colours · Type · Buttons · Grid, then the kinds, pages, motion, code */
+["colours", "type", "buttons", "frame", "components", "pages", "motion", "code"].forEach(function (t) { var r = B(siteBar(t)); SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + t + "-" + x[0] + '">' + card("<h3>" + (r.heads && r.heads[x[0]] || x[1]) + "</h3>" + r[x[0]]) + "</section>"; }); });
 return h;
 }
 /* THE SITE BUTTON: FULL WIDTH AT THE TOP OF THE TOOLS; TAPPED, THE SITE'S TOOLS TAKE OVER THE TOOLS PANEL (tap it again to go back) */
@@ -486,7 +487,7 @@ function vNow() { if (U.homev) return stNow(); var R = ANIMATING && VTO != null 
 function vName(v) { var n = "Window"; VIEWS.forEach(function (x) { if (x[0] === v) n = x[1]; }); return n; }
 function vmenuHTML() {
 var v = vNow(), row = function (act, val, on, name, sub, extra) { return '<button class="bd-of-mi' + (on ? " is-on" : "") + '" role="menuitemradio" aria-checked="' + !!on + '" data-do="' + act + '" data-v="' + val + '"><span>' + name + (sub ? " <em>" + sub + "</em>" : "") + "</span>" + (extra || "") + SVG_TICK + "</button>"; };
-return VIEWS.map(function (x) { return row("vgo", x[0], v === x[0], x[1], x[2]); }).join("") + '<i class="bd-of-mr" role="separator"></i>' + row("device", "desk", !phone(), "Desktop") + row("device", "phone", phone(), "Phone") + '<i class="bd-of-mr" role="separator"></i><button class="bd-of-mi" role="menuitem" data-do="reload" title="Refresh · load the newest office"><span>Refresh</span><i class="bd-of-bdot" aria-hidden="true"></i></button>';
+return VIEWS.map(function (x) { return row("vgo", x[0], v === x[0], x[1], x[2]); }).join("") + '<i class="bd-of-mr" role="separator"></i>' + row("device", "desk", !phone(), "Desktop") + row("device", "phone", phone(), "Phone") + '';
 }
 /* THE VIEW BAR IS BACK ON A DESKTOP OR IPAD (Walid's note 106, 13 Dec: "Expand pen on desktop to be a horizontal bar with all the view and the arrow roller line we had before"): from 601px, where it fits beside the tabs, the pill opens out into a bar: the five views side by side (the chosen one filled), then Desktop · Phone · Refresh; under the five, the ruler of v233 with its arrow at the view the office is on. A tap on a view goes there; the arrow, or any point of the ruler, is dragged along it and the map glides live between Explode, Flat and Window (past Window the view is taken on release). A phone, or a window too narrow for the bar, keeps the pill and its menu */
 function vbarHTML() {
@@ -569,6 +570,37 @@ var VRO = window.ResizeObserver ? new ResizeObserver(function () { if (VDRAG && 
 function vmenuSync() { var b = $("bd-of-vbtn"), ap = $("bd-of-app"); if (b) b.setAttribute("aria-expanded", !!U.vm); if (ap) ap.classList.toggle("is-vm", !!U.vm); }
 function vmenuOff() { if (!U.vm) return; U.vm = false; vmenuSync(); }
 document.addEventListener("pointerdown", function (ev) { if (!U.vm || (ev.target.closest && ev.target.closest("#bd-of-head"))) return; vmenuOff(); }, true);
+/* PRESS, SLIDE, RELEASE (Walid, 15 Dec: "the views switcher at the bottom should be something i can tap with my finger or mouse and hold then slide up and down on the list revealed and release to choose"): a press on the pill opens the menu at once; while the finger or mouse stays down the row under it is lit; letting go on a row chooses it; letting go on the pill leaves the menu open, as a tap did; letting go anywhere else closes it. Refresh is never in this menu: it stands beside undo and redo */
+var VSL = null;
+function vslRow(x, y) { var t = document.elementFromPoint(x, y), r = t && t.closest && t.closest("#bd-of-vmenu .bd-of-mi"); return r || null; }
+function vslLit(r) { var m = $("bd-of-vmenu"); if (!m) return; [].forEach.call(m.querySelectorAll(".bd-of-mi.is-slide"), function (x) { if (x !== r) x.classList.remove("is-slide"); }); if (r) r.classList.add("is-slide"); }
+document.addEventListener("pointerdown", function (ev) {
+var b = ev.target.closest && ev.target.closest("#bd-of-vbtn");
+if (!b || ev.button > 0) return;
+ev.preventDefault();
+var was = !!U.vm;
+if (!was) { U.vm = true; vbarSync(true); vmenuSync(); }
+VSL = { id: ev.pointerId, was: was, x: ev.clientX, y: ev.clientY, moved: false };
+try { b.setPointerCapture(ev.pointerId); } catch (e) {}
+}, true);
+document.addEventListener("pointermove", function (ev) {
+if (!VSL || ev.pointerId !== VSL.id) return;
+if (Math.abs(ev.clientY - VSL.y) + Math.abs(ev.clientX - VSL.x) > 6) VSL.moved = true;
+vslLit(vslRow(ev.clientX, ev.clientY));
+}, true);
+function vslEnd(ev) {
+if (!VSL || ev.pointerId !== VSL.id) return;
+var sl = VSL; VSL = null; vslLit(null);
+EAT = true; setTimeout(function () { EAT = false; }, 0);
+if (ev.type === "pointercancel") return;
+var r = vslRow(ev.clientX, ev.clientY);
+if (r) { var act = r.getAttribute("data-do"), v = r.getAttribute("data-v"); if (DO[act]) DO[act](v); vmenuOff(); return; }
+var onB = document.elementFromPoint(ev.clientX, ev.clientY), inB = onB && onB.closest && onB.closest("#bd-of-vbtn");
+if (inB) { if (sl.was && !sl.moved) vmenuOff(); return; }
+vmenuOff();
+}
+document.addEventListener("pointerup", vslEnd, true);
+document.addEventListener("pointercancel", vslEnd, true);
 document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && U.vm) { vmenuOff(); var b = $("bd-of-vbtn"); if (b) b.focus(); } });
 /* THE TABS BUTTON: from 601px it shows and hides the left column (kept with the office's own settings); on a phone it opens the tabs as a list over the page, which closes when a row is picked */
 function tabsSync() { var b = $("bd-of-tabsb"); if (b) b.setAttribute("aria-expanded", PHONEQ.matches ? !!U.tl : !U.tabsOff); }
@@ -1545,7 +1577,7 @@ else { r.place = ""; r.marg = ""; if (U.set && !U.p || U.sk && selK() && !isCard
 /* RELATED TOOLS SHARE ONE CARD (Walid, 4 Dec: "grouped smartly, relevant to each other"): the look with its padding · where it sits and how it behaves · a blog's own settings · what it holds · its details */
 /* THE NAME IS PINNED (Walid, 4 Dec: one window-high panel; the tools between the name and Live scroll): it sits in .bd-of-pin, sticky at the top of the scroller, flush with the first card so the two still read as one */
 var withName = function (nm, body) { return '<div class="bd-of-pin">' + nm + "</div><!--/pin-->" + body; };
-var list = function (x) { return x ? '<section class="bd-of-sec is-tab">' + x + "</section>" : ""; }, groups = function (q) { return list(addBox(q) + (q.ttl ? '<div class="bd-of-card bd-of-ttlc">' + q.ttl + "</div>" : "") + (q.place + q.marg ? '<div class="bd-of-card is-place has-h"><h3>Place</h3>' + q.place + q.marg + "</div>" : "") + cardH("Paper", q.paper) + lookFold(q) + cardH("Layout", q.layout + q.behave) + cardH("Blog", q.blog) + cardH("Content", q.content) + cardH("", q.details)); }, end = function (x) { return x ? '<div class="bd-of-end">' + x + "</div>" : ""; };
+var list = function (x) { return x ? '<section class="bd-of-sec is-tab">' + x + "</section>" : ""; }, groups = function (q) { return list(addBox(q) + (q.ttl ? '<div class="bd-of-card bd-of-ttlc">' + q.ttl + "</div>" : "") + (q.place + q.marg ? '<div class="bd-of-card is-place has-h"><h3>Place</h3>' + q.place + q.marg + "</div>" : "") + cardH("Content", q.content) + cardH("Layout", q.layout + q.behave) + cardH("Blog", q.blog) + cardH("Paper", q.paper) + lookFold(q) + cardH("", q.details)); }, end = function (x) { return x ? '<div class="bd-of-end">' + x + "</div>" : ""; };
 if (r.tabs) {
 var paged = !(skOn() && selK()), b = r.blk;
 /* A CHOSEN BLOCK COMES FIRST (Walid, 4 Dec: "I can't get into the settings of the links item"): the menu page has no Content tab, so its block's tools were never reached */
