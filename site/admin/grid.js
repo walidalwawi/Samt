@@ -1926,7 +1926,7 @@ transition: background-color 0.2s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s cubic
 .bd-site .bd-cart-pay:hover:not([disabled]),
 .bd-site .bd-cartbtn:hover,
 .bd-site .bd-closebtn:hover {
---bd-bh: 1;
+--bd-bh: var(--bd-hv, 1);
 }
 }
 .bd-site .bd-prod-add:active:not([disabled]),
@@ -2038,6 +2038,7 @@ margin-left: 2em;
 `);
 out.push(EXTRA_BASE);
 if (hasShop()) out.push(SHOP_CSS);
+if ((s.btn || {}).hover === "line") out.push("/* BUTTON HOVER: LINE (note 125) */\n@media (hover: hover) and (pointer: fine) {\n.bd-site .bd-prod-add:hover:not([disabled]),\n.bd-site .bd-cart-pay:hover:not([disabled]),\n.bd-site .bd-cartbtn:hover,\n.bd-site .bd-closebtn:hover {\ntext-decoration-line: underline;\ntext-decoration-color: currentColor;\ntext-underline-offset: 3px;\n}\n}\n");
 out.push("/* TYPE STYLES */\n" + styleCSS(s, false) + "\n");
 return out.join("\n").replace("@@BTNCASE@@", s.nav.btnCase || "none").replace("@@NAVCASE@@", s.nav.navCase || "none").replace("@@TRACKING@@", (s.nav.tracking || 0) + "em");
 }
@@ -2205,6 +2206,8 @@ var L = BTN_LOOKS[b.look];
 /* A PLAIN BUTTON IS A WORD ON ITS COLUMN LINE: left in every state (Added, Sold out, the payment circle); a filled or outlined one keeps its word in the middle (Walid, 14 Dec) */
 if (L) d.push("--bd-bf: " + L[0] + ";", "--bd-bl: " + L[1] + ";", "--bd-bpad: " + L[2] + "px;", "--bd-bal: " + (L[0] || L[1] ? "center" : "left") + ";");
 if (b.radius != null && b.radius !== "" && !isNaN(parseFloat(b.radius))) d.push("--bd-br: " + parseFloat(b.radius) + "px;");
+/* BUTTON HOVER (note 125, Walid, 15 Dec: "Add similar hover state setting for buttons as well"): Fade is the tone of v231 (the default, nothing written); None keeps the button as it rests; Line draws a line under the word instead of the tone */
+if (b.hover === "none" || b.hover === "line") d.push("--bd-hv: 0;");
 return d;
 }
 function shopOf(pr) {

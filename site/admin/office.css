@@ -11033,3 +11033,98 @@ html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-rhead.is-plain .bd-of-rsub {
 height: 14px;
 overflow: visible;
 }
+
+/* OFFICE NOTES 123–130 (v282, Walid, 15 Dec) */
+/* note 129: where a value comes from stands beside its name: a lime link and the master's name while it follows; a white reset arrow and the name once it is its own (a tap gives it back) */
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-c4b.is-2x2 > .bd-of-c1 > .bd-of-al {
+flex-direction: row;
+align-items: center;
+flex-wrap: wrap;
+gap: 8px;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-from {
+display: inline-flex;
+align-items: center;
+gap: 4px;
+margin: 0;
+color: var(--of-mst, #D7FF2E);
+font-size: 13px;
+line-height: 16px;
+white-space: nowrap;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-from b {
+font-weight: inherit;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools button.bd-of-from.is-own {
+appearance: none;
+min-width: 0;
+height: auto;
+padding: 0;
+border: 0;
+border-radius: 0;
+background: none;
+box-shadow: none;
+color: #EDEDEF;
+font: inherit;
+font-size: 13px;
+line-height: 16px;
+cursor: pointer;
+-webkit-tap-highlight-color: transparent;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools button.bd-of-from.is-own:hover {
+color: #FFFFFF;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-from .bd-of-ic {
+width: 14px;
+height: 14px;
+font-size: 14px;
+line-height: 14px;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools button.bd-of-from.is-own .bd-of-ic {
+width: 16px;
+height: 16px;
+font-size: 16px;
+line-height: 16px;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-f > label:has(.bd-of-from.is-own) {
+justify-content: flex-start;
+gap: 8px;
+}
+/* note 130: the type readout stands 16 under its face, with no padding of its own, in the master and in Own look alike */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-rhead + .bd-of-rstats {
+margin-top: var(--vr-2, 16px);
+padding-top: 0;
+}
+/* in Own look the roles stand as in the master: 40 apart, no line between */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-grp > .bd-of-rhr {
+display: none;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-grp > .bd-of-rhr + .bd-of-rhead {
+margin-top: var(--vr-4, 40px);
+}
+/* note 123: Motion is one row, a name over one Slide toggle each */
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-mpair.is-row {
+display: grid;
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: 8px;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-mpair.is-row > .bd-of-mcell {
+display: flex;
+flex-direction: column;
+gap: 8px;
+min-width: 0;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-mpair.is-row .bd-of-chip {
+width: 100%;
+}
+/* note 128: Pen and Eye are symbols on the view bar */
+html body #bd-of-app#bd-of-app #bd-of-vbar .bd-of-vb.is-ic {
+min-width: 40px;
+padding-left: 0;
+padding-right: 0;
+}
+html body #bd-of-app#bd-of-app #bd-of-vbar .bd-of-vb.is-ic .bd-of-ic {
+width: 18px;
+height: 18px;
+font-size: 18px;
+}
