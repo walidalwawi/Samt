@@ -3416,8 +3416,9 @@
    "vh": 1160,
    "office": "271",
    "at": "2026-12-15T13:11:46.520Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done in v273: Title (Off · Top · Bottom) is now inside the page's Own look, first in Text and buttons.",
+   "doneAt": "2026-12-15T13:34:35.000Z"
   },
   {
    "n": 118,
@@ -3500,8 +3501,9 @@
    "vh": 1160,
    "office": "271",
    "at": "2026-12-15T13:14:58.708Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done in v273: one Text tile; a text's Content has Role: Text | Heading (the text bar's Text · Heading sets the same).",
+   "doneAt": "2026-12-15T13:34:35.000Z"
   },
   {
    "n": 121,
@@ -3528,8 +3530,9 @@
    "vh": 1160,
    "office": "271",
    "at": "2026-12-15T13:17:05.209Z",
-   "status": "open",
-   "reply": ""
+   "status": "done",
+   "reply": "Done in v272: one rhythm everywhere: 8 name to control, 16 group name to first setting, 24 setting to setting, 40 group to group.",
+   "doneAt": "2026-12-15T13:34:35.000Z"
   },
   {
    "n": 122,
