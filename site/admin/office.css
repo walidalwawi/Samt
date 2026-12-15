@@ -10914,3 +10914,89 @@ user-select: none;
 html body #bd-of-app#bd-of-app #bd-of-vmenu > .bd-of-mi.is-slide {
 background: #303034;
 }
+
+/* MASTER AND COMPONENT LAYERS (v277, Walid, 15 Dec; mock-up "Master and component layers"). Site Colours are two to a row, a swatch and its name on one line, no wheel symbol. A component's Master card: Make master, the lime "Master <kind>" pill, the held Apply to all, Reset · Unlink, Link to master, and a quiet "Make this the master instead" row */
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-c4b.is-2x2 {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 16px 24px;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-c4b.is-2x2 > .bd-of-c1 {
+display: flex;
+flex-direction: row-reverse;
+justify-content: flex-end;
+align-items: center;
+gap: 12px;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-c4b.is-2x2 > .bd-of-c1 > .bd-of-al {
+font: 400 var(--cl-n, 15px)/20px inherit;
+font-family: inherit;
+letter-spacing: 0;
+text-transform: none;
+color: #EDEDEF;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-tools .bd-of-kmc .bd-of-chip.is-wide {
+display: flex;
+width: 100%;
+justify-content: center;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-tools .bd-of-kmc .bd-of-chip.is-lime {
+background: var(--of-mst);
+color: #3D4A00;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-tools .bd-of-kmc .bd-of-chips.is-2 {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 8px;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-tools .bd-of-kmc .bd-of-hint {
+display: block;
+margin: 8px 0 0;
+font-size: var(--cl-s, 13px);
+line-height: 18px;
+color: #9F9FA1;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-tools .bd-of-kmc .bd-of-hint.is-state {
+margin: 0 0 8px;
+color: #EDEDEF;
+font-size: var(--cl-n, 15px);
+line-height: 20px;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-tools .bd-of-kmc .bd-of-kmst {
+display: flex;
+align-items: center;
+min-height: 24px;
+margin: 0 0 8px;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-tools .bd-of-kmc .bd-of-kpill {
+display: inline-flex;
+align-items: center;
+height: 24px;
+padding: 0 10px;
+border-radius: 12px;
+background: var(--of-mst);
+color: #3D4A00;
+font-size: 12px;
+line-height: 24px;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-tools .bd-of-kmc .bd-of-kmst > .bd-of-from {
+color: var(--of-mst);
+font-size: var(--cl-n, 15px);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-tools .bd-of-kmc .bd-of-kmalt {
+display: flex;
+align-items: center;
+width: 100%;
+height: 40px;
+margin: 8px 0 0;
+padding: 0;
+border: 0;
+background: none;
+color: #9F9FA1;
+font: inherit;
+font-size: var(--cl-s, 13px);
+text-align: left;
+cursor: pointer;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-kinds.is-roles {
+margin-top: 24px;
+}
