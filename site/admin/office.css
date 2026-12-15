@@ -10773,3 +10773,134 @@ grid-template-columns: repeat(2, minmax(0, 1fr));
 row-gap: 16px;
 column-gap: 16px;
 }
+/* ONE VERTICAL RHYTHM (Walid, 15 Dec: "tidy the vertical spacing in the tools panel, it's such a weird eye sore"). Four steps and nothing else: 8 a name to its control and the lines of one setting · 16 a group's name to its first setting · 24 one setting to the next · 40 one group, card or fold to the next. Every gap is a margin set here; the containers' own row gaps are 0 */
+#bd-of-app {
+--vr-1: 8px;
+--vr-2: 16px;
+--vr-3: 24px;
+--vr-4: 40px;
+}
+/* the containers lay their children with no gap of their own */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar :is(.bd-of-sec, .bd-of-card, .bd-of-grp, .bd-of-foldin > div) {
+row-gap: 0;
+padding-top: 0;
+padding-bottom: 0;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar :is(.bd-of-card, .bd-of-grp, .bd-of-foldin > div) > * {
+margin-top: 0;
+margin-bottom: 0;
+}
+/* one setting to the next: 24 */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar :is(.bd-of-card, .bd-of-grp, .bd-of-sec, .bd-of-foldin > div) > * + * {
+margin-top: var(--vr-3);
+}
+/* a group's name to its first setting: 16 */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar :is(.bd-of-card > h3, .bd-of-sec > h3, .bd-of-grp > h4) {
+margin-top: 0;
+margin-bottom: 0;
+height: 20px;
+line-height: 20px;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar :is(.bd-of-card > h3, .bd-of-sec > h3, .bd-of-grp > h4) + * {
+margin-top: var(--vr-2);
+}
+/* one group, card or fold to the next: 40 (the site's kinds stay one row after another) */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar :is(.bd-of-sec, .bd-of-card, .bd-of-fold, .bd-of-grp, .bd-of-end) + :is(.bd-of-sec, .bd-of-card, .bd-of-fold, .bd-of-grp, .bd-of-end):not(.bd-of-kind) {
+margin-top: var(--vr-4);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar :is(.bd-of-sec, .bd-of-card, .bd-of-fold, .bd-of-grp) {
+margin-bottom: 0;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar > :first-child,
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar > .bd-of-sec:first-child > :first-child {
+margin-top: 0;
+}
+/* the name's line to the first group: 24 (the name keeps 8 under its line, the panel 16 more); the end: 40 above, 24 under */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar {
+padding-top: var(--vr-2);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-end.bd-of-end {
+margin-bottom: 0;
+padding-bottom: var(--vr-3);
+}
+/* inside a fold: the row, 16, its first group; the fold's last setting, 8, then the next */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-fold.is-open > .bd-of-foldin > div {
+padding-top: var(--vr-2);
+padding-bottom: 0;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-foldin > div > .bd-of-grp:first-child {
+margin-top: 0;
+}
+/* a setting: its name, 8, its control; the lines of one setting 8 apart */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-f {
+row-gap: var(--vr-1);
+margin-bottom: 0;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-f > label {
+margin-bottom: 0;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-f:not(:has(.bd-of-rstats)) > label {
+min-height: 24px;
+height: auto;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-f > * {
+margin-top: 0;
+margin-bottom: 0;
+}
+/* a colour row lies 8 under its name like every control: the row carries no padding of its own */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-f.bd-of-pk {
+display: flex;
+flex-direction: column;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-f > .bd-of-cr {
+padding-top: 0;
+padding-bottom: 0;
+}
+/* THE TYPE CARD ON THE SAME STEPS: a role's caption, 8, its face; the face, 24, its numbers; one role to the next 40 with no line between them; Links, 16, its first setting */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-rhead .bd-of-rl {
+row-gap: var(--vr-1);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-card > .bd-of-rstats {
+padding-top: 0;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-card > .bd-of-rhr {
+display: none;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-card > .bd-of-rhr + .bd-of-rhead {
+margin-top: var(--vr-4);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-card > .bd-of-rhead.is-plain:not(:has(.bd-of-font)) + * {
+margin-top: var(--vr-2);
+}
+/* a Motion cell: In / Out, 8, its button */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-mcell {
+row-gap: var(--vr-1);
+}
+/* a fold's inside starts at its row: shut, nothing stands under the row */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-fold > .bd-of-foldin {
+margin-top: 0;
+}
+/* TOGGLES SIT SIDE BY SIDE (Walid, 15 Dec: "a list of toggles … takes crazy vertical space … minimum one full width or maximum 3 toggles per row, according to how many toggles are in the setting"): one toggle takes the width; two or four, two to a row; three or more, three to a row; 8 between them */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-chips:not(.bd-of-end *):has(> .bd-of-chip:nth-child(2)) {
+display: grid;
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: var(--vr-1);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-chips:not(.bd-of-end *):has(> .bd-of-chip:nth-child(2):last-child),
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-chips:not(.bd-of-end *):has(> .bd-of-chip:nth-child(4):last-child) {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-chips:not(.bd-of-end *):has(> .bd-of-chip:nth-child(2)) > .bd-of-chip {
+width: auto;
+min-width: 0;
+margin: 0;
+padding-left: 8px;
+padding-right: 8px;
+overflow: hidden;
+white-space: nowrap;
+text-overflow: ellipsis;
+}
+/* the rows of one setting stand 8 apart (Show all · Hide all over the topics) */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-f > .bd-of-chips + .bd-of-chips {
+margin-top: 0;
+}
