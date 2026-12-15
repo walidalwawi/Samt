@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 116,
+ "next": 117,
  "items": [
   {
    "n": 1,
@@ -3359,6 +3359,34 @@
    "status": "open",
    "reply": "",
    "edited": "2026-12-15T12:39:35.299Z"
+  },
+  {
+   "n": 116,
+   "text": "When i tab the posts or books that should be highlighted not the whole page tab",
+   "site": "samt",
+   "view": "window",
+   "device": "desktop",
+   "path": "Cover › [Menu]",
+   "area": "pages",
+   "el": {
+    "tag": "BUTTON",
+    "text": "108 books",
+    "do": "books",
+    "v": "b2lr3tkr",
+    "cls": "bd-of-trc",
+    "field": ""
+   },
+   "anchor": "#bd-of-side",
+   "px": 61,
+   "py": 65.4,
+   "where": "samt · window · desktop · Cover › [Menu] · pages · 108 books",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "269",
+   "at": "2026-12-15T12:40:08.614Z",
+   "status": "open",
+   "reply": ""
   }
  ]
 }
