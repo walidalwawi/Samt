@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FF8A80";
+var OF_BUILD = "#B39DDB";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -2036,7 +2036,7 @@ return r;
 /* A CODE SNIPPET (like Squarespace's): whatever is typed here is put on the page as it is, HTML, CSS in a <style> or a script */
 r.content += F("Code", '<textarea class="bd-of-in is-wide is-code" data-set="el.' + e.id + '.code" rows="12" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="<p>Paste HTML, an embed or a <style> here</p>">' + esc(pp.code || "") + "</textarea>");
 } else if (t === "image") {
-r.content += F("Picture", chip("pick", e.id, "Replace"));
+r.content += F("Picture", chips(chip("pick", e.id, "Replace") + chip("img-more", e.id, "Add pictures")));
 r.details += F("Caption", txt("el." + e.id + ".caption", pp.caption || "", "")) + F("Description", txt("el." + e.id + ".alt", pp.alt || "", "For people who cannot see it", true));
 } else if (t === "gallery") {
 var gl = pp.layout || "grid", dv = phone() ? "phone" : "desktop", gM = phone() ? "M" : "";
@@ -2064,6 +2064,15 @@ r.details += F("This block", chips(chip("prod-swap", e.id, "Show another product
 var so = e.own || {}, sph = phone(), sm = site().master || {}, sgap = sph ? (sm.spaceM !== "" && sm.spaceM != null ? sm.spaceM : sm.space) : sm.space;
 var sown = sph ? so.hm : so.h, smv = sph && so.h != null && so.h !== "" ? +so.h : +sgap || 0;
 r.content += F("Height · " + (sph ? "phone" : "desktop"), amt("ownh." + e.id + "." + (sph ? "hm" : "h"), sown == null ? "" : Math.round(+sown), 0, 480, { ph: smv, m: smv, mName: sph && so.h != null && so.h !== "" ? "Desktop" : "Site", fol: sown == null || sown === "", label: "Height" }));
+/* note 118 (15 Dec, Walid: "Line and space are the same component i can select its dimensions as well as its border line style and direction"): the Space holds a line; width and height are its own bars and strip */
+var sln = /^(solid|dotted|dashed)$/.test(pp.line || "") ? pp.line : "";
+r.content += F("Line", seg("prop", "line=" + sln, [["line=", "None"], ["line=solid", "Solid"], ["line=dotted", "Dotted"], ["line=dashed", "Dashed"]]));
+if (sln) {
+r.content += F("Direction", seg("prop", "dir=" + (pp.dir === "v" ? "v" : "h"), [["dir=h", "Across"], ["dir=v", "Down"]]));
+r.content += F("Thickness", seg("prop", "lw=" + (+pp.lw > 0 ? +pp.lw : 1), [1, 2, 3, 4].map(function (n) { return ["lw=" + n, n + " px"]; })));
+var lc = (site().colors || {}).rule || "#dddddd";
+r.content += F("Colour", colRow("el." + e.id + ".ink", pp.ink || lc, { m: lc, mDo: ["prop", "ink="], fol: !pp.ink, mName: "Site", label: "Colour" }));
+}
 } else if (t === "closebtn") {
 r.content += F("Word", txt("el." + e.id + ".label", pp.label || "", "Close")) + F("Button", seg("ebtn", pp.btn || "plain", BTNS));
 } else if (t === "cartbtn") {
@@ -2208,7 +2217,7 @@ if (anyOwn) h += F("&nbsp;", chips(chip("bs-all", e.id, "Use this look for " + f
 return h;
 }
 /* ADD (Walid, 1 Dec): A PALETTE OF PICTURES. PICK ONE, THEN TAP A BLUE LINE ON THE PAGE WHERE IT GOES */
-var ADD_GROUPS = [["Write", [["text", "Text", "Paragraphs, typed on the page"], ["quote", "Quote", "Set apart"], ["list", "List", "Rows; can fold out"]]], ["Pictures", [["image", "Image", "One picture, a caption"], ["gallery", "Images", "A grid, columns or slides"]]], ["Media", [["embed", "Video", "A Vimeo or YouTube link"]]], ["Shape", [["rule", "Line", "A rule across"], ["closebtn", "Close button", "Sends this page back where it slid in from"], ["spacer", "Space", "Empty room; set its width and height"]]], ["Collections", [["posts", "Blog", "Turns the page into a blog: its posts as cards"], ["library", "Library", "Turns the page into a library: its books"]]], ["Shop", [["prod", "Product", "Pictures, words, price, sizes, stock"], ["cartbtn", "Cart button", "The word Cart and how many are in it"], ["cart", "Cart", "The receipt; lay it on a card that slides in"]]], ["Advanced", [["html", "Code", "HTML, an embed, <style>, <script>"]]]];
+var ADD_GROUPS = [["Write", [["text", "Text", "Paragraphs, typed on the page"], ["quote", "Quote", "Set apart"], ["list", "List", "Rows; can fold out"]]], ["Pictures", [["image", "Image", "One picture or many: choose several to lay them out"]]], ["Media", [["embed", "Video", "A Vimeo or YouTube link"]]], ["Shape", [["closebtn", "Close button", "Sends this page back where it slid in from"], ["spacer", "Space", "Empty room, or a line; set its width and height"]]], ["Collections", [["posts", "Blog", "Turns the page into a blog: its posts as cards"], ["library", "Library", "Turns the page into a library: its books"]]], ["Shop", [["prod", "Product", "Pictures, words, price, sizes, stock"], ["cartbtn", "Cart button", "The word Cart and how many are in it"], ["cart", "Cart", "The receipt; lay it on a card that slides in"]]], ["Advanced", [["html", "Code", "HTML, an embed, <style>, <script>"]]]];
 function tilePic(k) {
 var L = function (t, r) { return '<i class="is-l" style="top:' + t + "px;right:" + (r || 8) + 'px"></i>'; };
 if (k === "text") return L(9) + L(16) + L(23, 18) + L(30, 30);
@@ -3565,13 +3574,14 @@ if (U.placing) say("Tap a blue line on the page");
 "add-at": function (v) {
 var p = page(U.p), t = U.placing;
 if (!p || !t) return;
-if (t === "image" || t === "gallery") { var f = $("bd-of-file"); f.multiple = t === "gallery"; f.bdEl = ""; f.bdNew = t; f.bdAt = v; f.bdCover = ""; f.click(); return; }
+if (t === "image" || t === "gallery") { var f = $("bd-of-file"); f.multiple = true; f.bdEl = ""; f.bdNew = t; f.bdAt = v; f.bdCover = ""; f.click(); return; }
 DO["add-el"](t, null, v);
 },
 "add-el": function (v, files, at) {
 var p = page(U.p);
 if (!p) return;
-if ((v === "image" || v === "gallery") && !files) { var f = $("bd-of-file"); f.multiple = v === "gallery"; f.bdEl = ""; f.bdNew = v; f.bdAt = at || ""; f.bdCover = ""; f.click(); return; }
+/* note 119 (15 Dec, Walid: "image and gallery as one component"): one Image tile; one picture makes an Image, several make a gallery */
+if ((v === "image" || v === "gallery") && !files) { var f = $("bd-of-file"); f.multiple = true; f.bdEl = ""; f.bdNew = v; f.bdAt = at || ""; f.bdCover = ""; f.click(); return; }
 if (v === "posts" && isBlog(p)) return say("This page is a blog already");
 if (v === "library" && libEl(p)) return say("This page is a library already");
 U.placing = "";
@@ -3586,6 +3596,18 @@ U.el = el.id;
 U.focusNew = el.id;
 if (files) return addImages(el.id, files);
 restage();
+},
+/* ONE PICTURE BECOMES MANY (note 119): the Image block turns into a gallery that holds its picture first, then the picker adds the rest; its place on the page is kept */
+"img-more": function (v) {
+var e = elOf(v); if (!e || e.type !== "image") return;
+var pp = e.props || {}, g = typeof galleryDefaults === "function" ? galleryDefaults() : { layout: "grid", items: [], cols: 3, colsM: 2 };
+E.snap();
+if (pp.assetId || pp.file) g.items = [{ id: E.uid(), assetId: pp.assetId || "", file: pp.file || "", alt: pp.alt || "", caption: pp.caption || "", w: pp.w, h: pp.h, fx: 0, fy: 0, fw: 32 }];
+e.type = "gallery"; e.props = g;
+if (e.own) { delete e.own.h; delete e.own.hm; }
+E.changed();
+restage();
+var f = $("bd-of-file"); f.multiple = true; f.bdEl = e.id; f.bdNew = ""; f.bdCover = ""; U.replaceItem = ""; f.click();
 },
 "el-move": function (v) { E.S.pageId = U.p; E.S.sel = U.el; E.moveEl(+v); E.S.sel = null; restage(); },
 "el-del-yes": function () { var p = page(U.p); var id = U.el; U.confirm = ""; U.el = ""; E.snap(); p.els = p.els.filter(function (x) { return x.id !== id; }); E.changed(); restage(); },
@@ -3860,7 +3882,7 @@ t.value = "";
 t.bdNew = "";
 if (!files.length) return;
 if (t.bdCover) { var cv = t.bdCover; t.bdCover = ""; return coverImage(cv, files[0]); }
-if (make) { var at0 = t.bdAt; t.bdAt = ""; DO["add-el"](make, files, at0); }
+if (make) { var at0 = t.bdAt; t.bdAt = ""; DO["add-el"](make === "image" && files.length > 1 ? "gallery" : make, files, at0); }
 else addImages(el, files);
 });
 document.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && ev.target.id === "bd-of-key") DO.key(); });

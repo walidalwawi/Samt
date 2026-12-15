@@ -1281,6 +1281,27 @@ border-top: 1px solid var(--bd-rule);
 :where(.bd-site) .bd-spacer {
 height: var(--bd-space, 45px);
 }
+.bd-spacer.has-line {
+position: relative;
+}
+.bd-spacer.has-line::before {
+content: "";
+position: absolute;
+top: 50%;
+right: 0;
+left: 0;
+border-top: var(--bd-ln-w, 1px) var(--bd-ln-s, solid) var(--bd-ln-c, var(--bd-rule));
+transform: translateY(-50%);
+}
+.bd-spacer.has-line.is-v::before {
+top: 0;
+bottom: 0;
+right: auto;
+left: 50%;
+border-top: 0;
+border-left: var(--bd-ln-w, 1px) var(--bd-ln-s, solid) var(--bd-ln-c, var(--bd-rule));
+transform: translateX(-50%);
+}
 
 /* BURGER */
 .bd-burger {
@@ -3555,6 +3576,11 @@ var bk = E(e, e.type === "posts" ? "imgBackdrop" : "backdrop");
 if (bl && bl !== "normal" && bl !== "ink" && bk) out.push((e.type === "image" ? sel : e.type === "gallery" ? sel + " figure" : e.type === "library" ? sel + " .bd-lib-cover" : sel + " .bd-post-cover,\n" + sel + " .bd-post-img") + " {\nbackground-color: " + bk + ";\n}");
 }
 if (e.type === "embed" && !phone && N(e, "radius", false)) out.push(sel + " {\nborder-radius: " + N(e, "radius", false) + "px;\noverflow: hidden;\n}");
+if (e.type === "spacer" && !phone && /^(solid|dotted|dashed)$/.test(e.props.line || "")) {
+d.push("--bd-ln-s: " + e.props.line + ";");
+if (+e.props.lw > 0) d.push("--bd-ln-w: " + (+e.props.lw) + "px;");
+if (/^#[0-9a-f]{3,8}$/i.test(e.props.ink || "")) d.push("--bd-ln-c: " + e.props.ink + ";");
+}
 if (e.type === "rule" && !phone) {
 if (E(e, "ink")) d.push("border-color: " + E(e, "ink") + ";");
 if (N(e, "weight", false) != null) d.push("border-top-width: " + N(e, "weight", false) + "px;");
@@ -4142,7 +4168,8 @@ return '<div class="' + base + ' bd-html">\n' + (p.code || "") + "\n</div>";
 if (e.type === "rule") {
 return '<hr class="' + base + ' bd-rule">';
 }
-if (e.type === "spacer") return '<div class="' + base + ' bd-spacer" aria-hidden="true"></div>';
+/* A SPACE MAY HOLD A LINE (note 118, 15 Dec, Walid: "Line and space are the same component"): props.line solid | dotted | dashed, across its middle, or down it with props.dir "v" */
+if (e.type === "spacer") { var sl = /^(solid|dotted|dashed)$/.test(p.line || "") ? p.line : ""; return '<div class="' + base + ' bd-spacer' + (sl ? " has-line" + (p.dir === "v" ? " is-v" : "") : "") + '" aria-hidden="true"></div>'; }
 return "";
 }
 function sortedEls(page, key) {
