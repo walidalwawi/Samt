@@ -925,15 +925,19 @@ document.querySelectorAll(".bd-unfold").forEach(function (x) { x.remove(); });
 root.querySelectorAll(".bd-library").forEach(function (lib) {
 var bar = lib.querySelector(".bd-lib-filter");
 if (!bar) return;
-bar.addEventListener("click", function (ev) {
-var b = ev.target.closest("button");
-if (!b) return;
-var t = b.getAttribute("data-t");
-bar.querySelectorAll("button").forEach(function (x) { x.classList.toggle("is-on", x === b); });
+var show = function (t) {
 lib.querySelectorAll(".bd-lib-item").forEach(function (it) {
 var tags = (it.getAttribute("data-t") || "").split(" ");
 it.classList.toggle("is-hidden", !!t && tags.indexOf(t) < 0);
 });
+};
+var sel = bar.querySelector("select");
+if (sel) sel.addEventListener("change", function () { show(sel.value); });
+bar.addEventListener("click", function (ev) {
+var b = ev.target.closest("button");
+if (!b) return;
+bar.querySelectorAll("button").forEach(function (x) { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+show(b.getAttribute("data-t"));
 });
 });
 root.querySelectorAll(".bd-gallery.is-slides").forEach(function (g) {
