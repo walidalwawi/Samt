@@ -87,7 +87,7 @@ embed: [["radius", "Corners", "px", 0]],
 rule: [["ink", "Colour", "color", ""], ["weight", "Thickness", "px", 1]],
 quote: [["style", "Text style", "style", "body"], ["size", "Size", "dp", ""], ["lh", "Line", "dp", ""], ["align", "Align", "sel", "center", BS_ALIGN], ["pad", "Padding top/bottom", "dp", 40, null, 28], ["padX", "Padding sides", "dp", 46, null, 22], ["bg", "Background", "color", ""], ["ink", "Text colour", "color", ""], ["shadow", "Soft shadow", "bool", "1"], ["line", "Line on the left", "bool", "0"]],
 posts: [["titleStyle", "Title style", "style", "body"], ["titleSize", "Title size", "dp", ""], ["titleLh", "Title line", "dp", ""], ["metaStyle", "Info style", "style", "small"], ["metaSize", "Info size", "dp", ""], ["metaLh", "Info line", "dp", ""], ["metaGap", "Gap above info", "px", 8], ["cardBg", "Card colour", "color", ""], ["cardPad", "Card padding", "dp", 0], ["minH", "Text min height", "px", ""], ["imgGap", "Image gap", "px", 12], ["imagePos", "Image", "sel", "top", [["top", "Above text"], ["bottom", "Below text"]]], ["ratio", "Crop", "sel", "auto", [["auto", "Original"], ["1", "Square"], ["4/3", "4 : 3"], ["3/2", "3 : 2"], ["16/9", "16 : 9"], ["3/4", "3 : 4"]]], ["hover", "Hover", "sel", "dim", [["none", "None"], ["dim", "Dim"], ["lift", "Lift"]]], ["look", "Card look", "sel", "plain", [["plain", "Plain"], ["zine", "Zine · cover swings open"], ["trace", "Tracing paper · sheet slides off"]]], ["fTitleStyle", "Featured title", "style", "heading"], ["zine", "Staples", "bool", "0"], ["staple", "Staple colour", "color", ""], ["pageBg", "Inside page colour", "color", ""], ["paperBg", "Paper colour", "color", ""], ["paperInk", "Paper text colour", "color", ""], ["paperAlpha", "Paper colour strength %", "px", 72], ["paperFrost", "Paper frost (blurs the image)", "px", 8], ["paperPad", "Paper padding", "dp", 16], ["paperInset", "Paper inset", "px", 0], ["paperLine", "Paper edge line", "color", ""], ["paperTilt", "Paper tilt (deg)", "px", 0], ["textPos", "Text on paper", "sel", "bottom", [["top", "Top"], ["center", "Middle"], ["bottom", "Bottom"]]], ["slideDir", "Paper slides", "sel", "up", [["up", "Up"], ["down", "Down"], ["left", "Left"], ["right", "Right"]]], ["slideHover", "Slide on hover %", "px", 12], ["slideTap", "Slide on tap %", "px", 62], ["imgBlur", "Extra image blur", "px", 0], ["imgTone", "Tone", "sel", "color", [["color", "Colour"], ["grey", "Greyscale"], ["dark", "Darker"], ["light", "Lighter"]]], ["imgBlend", "Blend mode", "sel", "normal", BS_BLEND], ["imgBackdrop", "Blend against colour", "color", ""]],
-library: [["blend", "Cover blend mode", "sel", "normal", BS_BLEND], ["backdrop", "Blend against colour", "color", ""], ["book", "Book look", "bool", "1"], ["spine", "Spine colour", "color", "#8a8a8a"], ["spineW", "Spine width", "px", 10], ["shadow", "Shadow", "bool", "1"], ["radius", "Page corner", "px", 2], ["hover", "Hover", "sel", "tilt", [["none", "None"], ["tilt", "Open (perspective)"], ["lift", "Lift"]]]],
+library: [["filter", "Filter", "sel", "words", [["words", "Words"], ["tags", "Tags"], ["menu", "Menu"]]], ["blend", "Cover blend mode", "sel", "normal", BS_BLEND], ["backdrop", "Blend against colour", "color", ""], ["book", "Book look", "bool", "1"], ["spine", "Spine colour", "color", "#8a8a8a"], ["spineW", "Spine width", "px", 10], ["shadow", "Shadow", "bool", "1"], ["radius", "Page corner", "px", 2], ["hover", "Hover", "sel", "tilt", [["none", "None"], ["tilt", "Open (perspective)"], ["lift", "Lift"]]]],
 toggle: [["style", "Text style", "style", "body"], ["size", "Size", "dp", ""], ["lh", "Line", "dp", ""], ["marker", "Marker", "sel", "plus", [["plus", "+ / —"], ["arrow", "→ / ↓"], ["none", "None"]]], ["itemGap", "Between items", "px", 0], ["indent", "Indent items", "px", 0]],
 product: [["style", "Text style", "style", "body"], ["size", "Size", "dp", ""], ["lh", "Line", "dp", ""], ["align", "Align", "sel", "left", BS_ALIGN]],
 pager: [["style", "Text style (words)", "style", "body"], ["size", "Size", "dp", ""], ["lh", "Line", "dp", ""], ["align", "Align (words)", "sel", "left", BS_ALIGN]],
@@ -123,7 +123,7 @@ BS_WHEN["image.tone"] = function (v) { return v("blend") !== "ink"; };
 BS_WHEN["gallery.tone"] = function (v) { return v("blend") !== "ink"; };
 var BS_GROUPS = {
 posts: [["Text", ["titleStyle", "titleSize", "titleLh", "metaStyle", "metaSize", "metaLh", "metaGap", "fTitleStyle"]], ["Card", ["cardBg", "cardPad", "minH", "imgGap", "imagePos", "ratio"]], ["Card image", ["imgBlend", "imgBackdrop", "imgTone", "imgBlur"]], ["Tracing paper", ["paperBg", "paperInk", "paperAlpha", "paperFrost", "paperPad", "paperInset", "paperLine", "paperTilt", "textPos"]], ["Zine", ["zine", "staple", "pageBg"]], ["Motion", ["look", "hover", "slideDir", "slideHover", "slideTap"]]],
-library: [["Covers", ["blend", "backdrop"]], ["Book", ["book", "spine", "spineW", "shadow", "radius"]], ["Motion", ["hover"]]],
+library: [["Filter", ["filter"]], ["Covers", ["blend", "backdrop"]], ["Book", ["book", "spine", "spineW", "shadow", "radius"]], ["Motion", ["hover"]]],
 quote: [["Text", ["style", "size", "lh", "align", "ink"]], ["Box", ["pad", "padX", "bg", "shadow", "line"]]],
 postinfo: [["Text", ["style", "size", "lh", "upper", "tracking", "ink"]], ["Place", ["align", "padT", "padB", "line"]], ["Back link", ["backGap", "backSize", "backInk", "backDim"]]],
 menubtn: [["Links", ["style", "size", "lh", "textCase", "tracking", "itemGap", "groupGap", "headGap", "current", "hover"]], ["Name", ["brandStyle", "brandSize", "brandLh", "brandGap"]]]
@@ -2855,6 +2855,56 @@ cursor: pointer;
 .bd-lib-filter button:hover {
 border-bottom-color: currentColor;
 }
+/* FILTER AS TAGS OR A MENU (v270): the size tags and size menu of a product, the chosen one in the grey box */
+.bd-lib-filter.is-tags {
+gap: 4px;
+}
+.bd-lib-filter.is-tags button {
+min-width: 46px;
+height: 46px;
+padding: 0 14px;
+border-bottom: 0;
+transition: background-color 0.2s cubic-bezier(0.2, 0, 0, 1);
+-webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+.bd-lib-filter.is-tags button:hover {
+background: color-mix(in srgb, currentColor 4%, transparent);
+}
+}
+.bd-lib-filter.is-tags button.is-on {
+background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.bd-lib-filter.is-tags button:active {
+background: color-mix(in srgb, currentColor 16%, transparent);
+transition-duration: 0s;
+}
+.bd-lib-filter.is-tags button:focus-visible {
+outline: 1px solid currentColor;
+outline-offset: 2px;
+}
+.bd-lib-filter.is-menu {
+display: block;
+}
+.bd-lib-fsel {
+appearance: none;
+-webkit-appearance: none;
+display: block;
+width: calc((100% + var(--bd-gap, 0px)) * 2 / var(--w, var(--bd-cols, 12)) - var(--bd-gap, 0px));
+min-width: 0;
+height: 46px;
+padding: 0 14px;
+border: 0;
+border-radius: 0;
+background: color-mix(in srgb, currentColor 8%, transparent);
+color: inherit;
+font: inherit;
+cursor: pointer;
+}
+.bd-lib-fsel:focus-visible {
+outline: 1px solid currentColor;
+outline-offset: 2px;
+}
 .bd-lib-grid {
 display: grid;
 grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
@@ -3312,7 +3362,8 @@ else if (!onSh && M == null && I) d.push("padding-" + sd[1] + ": calc(" + I + "p
 });
 var w = boxLen(boxVal(b, "maxW", phone), "l");
 if (loose && (lm.t != null || lm.b != null) && !b.fit) d.push("box-sizing: border-box;", "min-height: calc(" + (BOX_VIEW ? BOX_VIEW.h + "px" : "var(--bd-vh, 1vh) * 100") + " - " + (lm.t || "0px") + " - " + (lm.b || "0px") + ");");
-if (sideM) d.push("width: auto;");
+/* A SIDE WITH NO MARGIN OF ITS OWN IS 0 (v270): with one side margin set and width auto, the other side kept the panel's auto margin and the page shrank to its content (Samt Library: its width followed the length of its topic filter) */
+if (sideM) { if (!d.some(function (x) { return /^margin-left:/.test(x); })) d.push("margin-left: 0;"); if (!d.some(function (x) { return /^margin-right:/.test(x); })) d.push("margin-right: 0;"); d.push("width: auto;"); }
 if (w) d.push("max-width: " + w + ";");
 if (w && onSh && !anyM) d.push("margin: 0;");
 if (!phone) {
@@ -4021,7 +4072,9 @@ var topics = libTopics(p);
 /* THE LIBRARIES MASTER (wired 7 Dec): a library with no Filter / Titles choice of its own follows site.blockStyles.library */
 var lmst = (S.project.site.blockStyles || {}).library || {}, lyes = function (v) { return v === true || v === 1 || v === "1"; }, lno = function (v) { return v === false || v === 0 || v === "0"; };
 var lFil = p.filters != null ? p.filters !== false : !lno(lmst.filters), lTit = p.titles != null ? !!p.titles : lyes(lmst.titles);
-var bar = lFil && topics.length ? '<nav class="bd-lib-filter" aria-label="Topics">\n<button type="button" class="is-on" data-t="">' + esc(p.allLabel || "All") + "</button>\n" + topics.map(function (t) { return '<button type="button" data-t="' + esc(slugify(t)) + '">' + esc(t) + "</button>"; }).join("\n") + "\n</nav>\n" : "";
+/* THE FILTER'S TOPICS AND LOOK (v270, Walid: "enable all or disable and hide tags or show tags … just like we do with products list drop styling we should treat the filters"): p.fhide = topics left out of the filter (lower case); Filter = Words (underlined, as before) · Tags (the size tags' grey box) · Menu (the size menu) */
+var fhid = (p.fhide || []).map(function (x) { return String(x).toLowerCase(); }), ftops = topics.filter(function (t) { return fhid.indexOf(t.toLowerCase()) < 0; }), flook = E(e, "filter") || "words";
+var bar = !lFil || !ftops.length ? "" : flook === "menu" ? '<div class="bd-lib-filter is-menu"><select class="bd-lib-fsel" aria-label="Topics">\n<option value="">' + esc(p.allLabel || "All") + "</option>\n" + ftops.map(function (t) { return '<option value="' + esc(slugify(t)) + '">' + esc(t) + "</option>"; }).join("\n") + "\n</select></div>\n" : '<nav class="bd-lib-filter' + (flook === "tags" ? " is-tags" : "") + '" aria-label="Topics">\n<button type="button" class="is-on" data-t="" aria-pressed="true">' + esc(p.allLabel || "All") + "</button>\n" + ftops.map(function (t) { return '<button type="button" data-t="' + esc(slugify(t)) + '" aria-pressed="false">' + esc(t) + "</button>"; }).join("\n") + "\n</nav>\n";
 var cells = books.map(function (b) {
 var src = libCover(b, ctx);
 var tags = (b.topics || []).map(slugify).join(" ");
@@ -6449,15 +6502,19 @@ document.querySelectorAll(".bd-unfold").forEach(function (x) { x.remove(); });
 root.querySelectorAll(".bd-library").forEach(function (lib) {
 var bar = lib.querySelector(".bd-lib-filter");
 if (!bar) return;
-bar.addEventListener("click", function (ev) {
-var b = ev.target.closest("button");
-if (!b) return;
-var t = b.getAttribute("data-t");
-bar.querySelectorAll("button").forEach(function (x) { x.classList.toggle("is-on", x === b); });
+var show = function (t) {
 lib.querySelectorAll(".bd-lib-item").forEach(function (it) {
 var tags = (it.getAttribute("data-t") || "").split(" ");
 it.classList.toggle("is-hidden", !!t && tags.indexOf(t) < 0);
 });
+};
+var sel = bar.querySelector("select");
+if (sel) sel.addEventListener("change", function () { show(sel.value); });
+bar.addEventListener("click", function (ev) {
+var b = ev.target.closest("button");
+if (!b) return;
+bar.querySelectorAll("button").forEach(function (x) { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+show(b.getAttribute("data-t"));
 });
 });
 root.querySelectorAll(".bd-gallery.is-slides").forEach(function (g) {

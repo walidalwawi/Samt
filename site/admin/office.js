@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FF8A65";
+var OF_BUILD = "#FFB74D";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -58,6 +58,14 @@ function posts(id) { return E.postsOf(id) || []; }
 /* A PAGE THAT HOLDS A PRODUCT BLOCK SHOWS THE SITE'S PRODUCTS (v220) */
 function prodPg(p) { return !!p && !p.parent && (p.els || []).some(function (e) { return e.type === "prod"; }); }
 function prodN() { return ((site().shop || {}).products || []).length; }
+/* THE FILTER'S TOPICS (v270, Walid: "enable all or disable and hide tags or show tags"): one toggle per topic, Show all · Hide all; a hidden topic leaves the filter, its books stay under All (props.fhide, lower case) */
+function libTops(p) { var seen = {}, out = []; (p.items || []).forEach(function (b) { (b.topics || []).forEach(function (t) { t = String(t).trim(); if (t && !seen[t.toLowerCase()]) { seen[t.toLowerCase()] = 1; out.push(t); } }); }); return out; }
+function libTopicsField(e) {
+var p = e.props, on = p.filters == null || p.filters === "" ? true : !!p.filters && p.filters !== "0", tops = libTops(p);
+if (!on || !tops.length) return "";
+var hid = (p.fhide || []).map(function (x) { return String(x).toLowerCase(); });
+return F("Topics shown", chips(chip("ftopic", e.id + "|*|1", "Show all") + chip("ftopic", e.id + "|*|0", "Hide all")) + chips(tops.map(function (t) { var shown = hid.indexOf(t.toLowerCase()) < 0; return '<button class="bd-of-chip ' + (shown ? "is-on" : "is-quiet") + '" aria-pressed="' + shown + '" data-do="ftopic" data-v="' + esc(e.id + "|" + t.toLowerCase() + "|" + (shown ? 0 : 1)) + '">' + esc(t) + "</button>"; }).join("")));
+}
 function libEl(p) { return p && !p.parent ? (p.els || []).filter(function (e) { return e.type === "library"; })[0] || null : null; }
 function isBlog(p) { return !!p && !p.parent && (!!p.blog || (p.els || []).some(function (e) { return e.type === "posts"; })); }
 function isFrame(p) { return !!p && p.els.length > 0 && p.els.every(function (e) { return e.type === "sheetmenu" || e.type === "indexlink" || e.type === "menubtn"; }); }
@@ -1794,7 +1802,7 @@ r.content += F("Cover", chip("cover", null, b.assetId || b.src ? "Replace" : "Ch
 r.details = F("Title", txt("item.title", b.title || "", "Title")) + F("Author", txt("item.author", b.author || "", "Author")) + F("Few words", txt("item.note", b.note || "", "A line shown on the tracing sheet")) + F("Link", txt("item.href", b.href || "", "https://", true)) + F("Topics", txt("item.topics", (b.topics || []).join(", "), "Art, Poetry")) + F("Order", updown("item-move", U.item, bks.length));
 r.end = chips(chip("item-del", null, "Remove book", "is-quiet is-red"));
 }
-r.behave = F("Titles under covers", onoff("titles", e.props.titles, false)) + F("Topic filter", onoff("filters", e.props.filters, true));
+r.behave = F("Titles under covers", onoff("titles", e.props.titles, false)) + F("Topic filter", onoff("filters", e.props.filters, true)) + libTopicsField(e);
 /* THE TRACING SHEET IS SWITCHED HERE TOO (Walid, 14 Dec): the same switch as in the library block's tools */
 r.behave += F("Tracing sheet", seg("prop", "sheet=" + (e.props.sheet === "always" ? "always" : e.props.sheet && e.props.sheet !== "0" ? "1" : "0"), [["sheet=0", "Off"], ["sheet=1", "On tap"], ["sheet=always", "Always"]]));
 return r;
@@ -1841,7 +1849,10 @@ r.layout = '<div class="bd-of-f bd-of-padf"><label class="has-src"><span>Padding
 }
 if (tab === "pages") {
 r.heads = { behave: "Pages" };
-r.behave = '<div class="bd-of-f bd-of-ttl"><label class="has-src"><span>Title</span></label><div class="bd-of-tpair">' + seg("flag.header", s.header ? "on" : "", [["", "Off"], ["on", "On"]]) + seg("flag.titleAt", s.titleAt === "bottom" ? "bottom" : "top", [["top", "Top"], ["bottom", "Bottom"]]) + "</div></div>" + F("Image zoom", seg("flag.zoom", s.zoom ? "on" : "", [["", "Off"], ["on", "On"]]));
+r.behave = '<div class="bd-of-f bd-of-ttl"><label class="has-src"><span>Title</span></label><div class="bd-of-tpair">' + seg("flag.header", s.header ? "on" : "", [["", "Off"], ["on", "On"]]) + seg("flag.titleAt", s.titleAt === "bottom" ? "bottom" : "top", [["top", "Top"], ["bottom", "Bottom"]]) + "</div></div>"
+/* THE TITLE'S INDENT HAS A TOOL (v270, Walid: "page title styling … in the master site settings so how many columns indentation and up or down"): site.master.headX / headXM, columns from the left of each page, counted in the site's columns (a narrow paper scales it) */
++ (function () { var pm = phone() ? "M" : "", cols = Number(pm ? s.colsM || 4 : s.cols || 12) || 12, v = s.master["headX" + pm]; return F("Title indent · " + (pm ? "phone" : "desktop") + " · columns", amt("mspace.headX" + pm, v, 0, cols - 1, { step: 1, ph: pm && s.master.headX != null && s.master.headX !== "" ? s.master.headX : 0, label: "Title indent", mst: true })); })()
++ F("Image zoom", seg("flag.zoom", s.zoom ? "on" : "", [["", "Off"], ["on", "On"]]));
 }
 /* v185: THE SITE'S OWN CSS IS A CARD OF THE SITE'S TOOLS (site.css, written into assets/bd.css after the engine's rules): what was hand-written lives in the office */
 if (tab === "code") {
@@ -2049,7 +2060,7 @@ r.details += F("Title", txt("item.title", b.title || "", "Title")) + F("Author",
 r.content += F("&nbsp;", updown("item-move", U.item, bks.length)) + F("&nbsp;", chip("item-del", null, "Remove book", "is-quiet is-red"));
 }
 r.content += F("&nbsp;", chips(chip("item-add", null, PLUS + "book") + chip("pick", e.id, PLUS + "books from pictures")));
-r.behave += F("Titles under covers", onoff("titles", pp.titles, false)) + F("Topic filter", onoff("filters", pp.filters, true));
+r.behave += F("Titles under covers", onoff("titles", pp.titles, false)) + F("Topic filter", onoff("filters", pp.filters, true)) + libTopicsField(e);
 } else if (t === "sheetmenu") {
 /* THE OPEN PAGE'S MARK (note 69): what stands before the link of the page that is open */
 /* THE MARK UNDER THE LINKS IS A FIELD (Walid, 9 Dec: "the site name in Arabic is hard coded under the link in the menu"): blank = nothing is drawn; it no longer falls back to the site's name */
@@ -2089,8 +2100,8 @@ return r;
 }
 /* WINDOW: THE PAGE'S OWN PANEL WITH ITS ADD TOOLS UNDER CONTENT; A TAPPED BLOCK GETS A PANEL OF ITS OWN (its name, layout, behaviour, content, details, Remove at the bottom) */
 /* A BLOCK'S LOOK: A FEW FIELDS PER KIND FROM THE ENGINE'S BLOCK MASTERS (site.blockStyles); A BLANK FOLLOWS "ALL <KIND>S", A VALUE IS THE BLOCK'S OWN */
-var BLOOK = { prod: ["cols", "ratio", "sizes"], text: ["size", "lh", "ink", "tracking"], quote: ["size", "ink", "align", "line", "bg"], list: ["size", "lh", "ink"], toggle: ["size", "lh", "marker"], image: ["radius", "tone", "opacity"], gallery: ["radius", "tone", "opacity"], embed: ["radius"], rule: ["ink", "weight"], posts: ["cardBg", "titleSize", "metaSize"], postinfo: ["size", "ink", "align", "upper"], library: ["radius", "shadow"] };
-var BLABEL = { cols: "Across", gutter: "Gap", ratio: "Crop", sizes: "Sizes", size: "Size", lh: "Line height", ink: "Text colour", tracking: "Spacing", align: "Align", line: "Line on the left", bg: "Background", marker: "Marker", radius: "Corners", tone: "Tone", opacity: "Opacity %", weight: "Thickness", cardBg: "Card colour", titleSize: "Title size", metaSize: "Details size", upper: "Capitals", shadow: "Shadow" };
+var BLOOK = { prod: ["cols", "ratio", "sizes"], text: ["size", "lh", "ink", "tracking"], quote: ["size", "ink", "align", "line", "bg"], list: ["size", "lh", "ink"], toggle: ["size", "lh", "marker"], image: ["radius", "tone", "opacity"], gallery: ["radius", "tone", "opacity"], embed: ["radius"], rule: ["ink", "weight"], posts: ["cardBg", "titleSize", "metaSize"], postinfo: ["size", "ink", "align", "upper"], library: ["filter", "radius", "shadow"] };
+var BLABEL = { filter: "Filter", cols: "Across", gutter: "Gap", ratio: "Crop", sizes: "Sizes", size: "Size", lh: "Line height", ink: "Text colour", tracking: "Spacing", align: "Align", line: "Line on the left", bg: "Background", marker: "Marker", radius: "Corners", tone: "Tone", opacity: "Opacity %", weight: "Thickness", cardBg: "Card colour", titleSize: "Title size", metaSize: "Details size", upper: "Capitals", shadow: "Shadow" };
 /* THE KINDS THAT HAVE A LOOK OF THEIR KIND (v228). Pictures = image + gallery, kept on the image master. A text, list or link has none: its size is its Type role's, its colour its paper's */
 var KINDS = [["image", "Pictures", ["image", "gallery"]], ["embed", "Videos"], ["quote", "Quotes"], ["toggle", "Lists"], ["rule", "Lines"], ["posts", "Post cards"], ["postinfo", "Post details"], ["library", "Library"], ["prod", "Products"]];
 function kindOf(t) { return KINDS.filter(function (x) { return (x[2] || [x[0]]).indexOf(t) > -1; })[0] || null; }
@@ -3581,6 +3592,7 @@ restage();
 /* ONE PROP OF THE TAPPED BLOCK: "key=value" (1 / 0 = on / off); propflip turns a switch over ("key!" = on when blank) */
 own: function (v) { var e = elOf(U.el); if (!e) return; var k = v.slice(0, v.indexOf("=")), x = v.slice(v.indexOf("=") + 1); E.snap(); e.own = e.own || {}; if (x === "") delete e.own[k]; else e.own[k] = x; if (k === "pos" && x !== "fix") delete e.own.corner; if (k === "pos" && x === "fix") delete e.own.beside; E.changed(); restage(); },
 prop: function (v) { var e = elOf(U.el); if (!e) return; var k = v.slice(0, v.indexOf("=")), x = v.slice(v.indexOf("=") + 1); E.snap(); e.props[k] = x === "1" ? true : x === "0" ? false : x; E.changed(); restage(); },
+ftopic: function (v) { var a = v.split("|"), e = elOf(a[0]) || libEl(page(U.p)); if (!e) return; var tops = libTops(e.props).map(function (t) { return t.toLowerCase(); }), hid = (e.props.fhide || []).map(function (x) { return String(x).toLowerCase(); }).filter(function (x) { return tops.indexOf(x) > -1; }); E.snap(); if (a[1] === "*") hid = a[2] === "1" ? [] : tops; else if (a[2] === "1") hid = hid.filter(function (x) { return x !== a[1]; }); else if (hid.indexOf(a[1]) < 0) hid.push(a[1]); if (hid.length) e.props.fhide = hid; else delete e.props.fhide; E.changed(); restage(); },
 propflip: function (v) { var e = elOf(U.el); if (!e) return; var dflt = /!$/.test(v), k = v.replace(/!$/, ""), on = e.props[k] == null ? dflt : !!e.props[k]; E.snap(); e.props[k] = !on; E.changed(); restage(); },
 /* THE ROWS OF A LIST, THE ITEMS OF A FOLD-OUT LIST, THE BOOKS OF A LIBRARY */
 "item-move": function (v) { var e = elOf(U.el), a = itemsOf(e), i = U.item, j = i + (+v); if (!a || i < 0 || j < 0 || j >= a.length) return; E.snap(); var x = a[i]; a[i] = a[j]; a[j] = x; U.item = j; E.changed(); restage(); },
