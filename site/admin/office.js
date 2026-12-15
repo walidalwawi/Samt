@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FF7043";
+var OF_BUILD = "#FFCA28";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1584,10 +1584,10 @@ function ovAmt(t, path, name, lo, hi, step) { var key = ovDev(path), own = ovRaw
 function ovSeg(t, path, name, opts) { var o = ovObj(t), own = ovRaw(o, path), m = ovMaster(t, path); return FT(name, ovBlank(own) ? fromTag(m.name) : "", seg("setv", t + "ov." + path + "=" + (ovBlank(own) ? m.v : own), opts.map(function (x) { return [t + "ov." + path + "=" + x[0], x[1]]; }), t + "ov." + path + "=" + m.v)); }
 function ovStat(t, role, icon, name, key, stp) { var path = "styles." + role + "." + key, dk = key === "tracking" ? path : ovDev(path), o = ovObj(t), v = ovRaw(o, dk), m = ovMaster(t, path), n = parseFloat(ovBlank(v) ? m.v : v) || 0, up = Math.round((n + stp) * 100) / 100, dn = Math.max(key === "tracking" || key === "pg" ? 0 : 1, Math.round((n - stp) * 100) / 100), set = t + "ov." + dk;
 return '<div class="bd-of-rstat"><span class="bd-of-rcap">' + name + '</span><div class="bd-of-rnum">' + MS(icon) + '<input type="text" inputmode="decimal" class="bd-of-in bd-of-rin" data-set="' + set + '" value="' + esc(ovBlank(v) ? "" : v) + '" placeholder="' + esc(parseFloat(m.v) || 0) + '" aria-label="' + name + '"><span class="bd-of-rarr"><button data-do="setv" data-v="' + set + "=" + up + '" aria-label="' + name + ' up">▲</button><button data-do="setv" data-v="' + set + "=" + dn + '" aria-label="' + name + ' down">▼</button></span></div></div>'; }
-function ovType(t) { var o = ovObj(t); return ["body", "heading", "small"].map(function (r) { var own = !!ovRaw(o, "styles." + r), nm = ovMaster(t, "styles." + r + ".size").name;
-return '<div class="bd-of-f bd-of-ovr"><label class="has-src"><span>' + ROLE_NM[r] + "</span>" + (own ? '<button class="bd-of-src is-back is-ov" data-do="ovclr" data-v="' + t + "|styles." + r + '" aria-label="Back to the ' + nm.toLowerCase() + '" title="Back to the ' + nm.toLowerCase() + '">' + MS("refresh") + "</button>" : fromTag(nm)) + "</label>"
-+ '<div class="bd-of-rstats">' + ovStat(t, r, "format_size", "Size", "size", 1) + ovStat(t, r, "format_line_spacing", "Line height", "lh", 1) + ovStat(t, r, "format_paragraph", "Paragraphs", "pg", 1) + ovStat(t, r, "format_letter_spacing", "Spacing", "tracking", 0.5) + "</div></div>"
-+ ovSeg(t, "styles." + r + ".textCase", "Letters", [["none", "Aa"], ["uppercase", "AA"], ["capitalize", "Ab"]]); }).join(""); }
+function ovType(t) { var o = ovObj(t), S = site(); return ["body", "heading", "small"].filter(function (r) { return (S.styles || {})[r]; }).map(function (r) { var own = !!ovRaw(o, "styles." + r), nm = ovMaster(t, "styles." + r + ".size").name, f = fontOfRole(r), path = "styles." + r + ".textCase", oc = ovRaw(o, path), mc = ovMaster(t, path).v || "none";
+return '<div class="bd-of-rhead is-plain"><div class="bd-of-rl"><span class="bd-of-rsub">' + ROLE_NM[r] + (own ? '<button class="bd-of-src is-back is-ov" data-do="ovclr" data-v="' + t + "|styles." + r + '" aria-label="Back to the ' + nm.toLowerCase() + '" title="Back to the ' + nm.toLowerCase() + '">' + MS("refresh") + "</button>" : fromTag(nm)) + '</span><button type="button" class="bd-of-font is-ovf" tabindex="-1" aria-hidden="true" style="font-family:\'' + esc(f) + '\', Inter, sans-serif">' + esc(f || "") + "</button></div></div>"
++ '<div class="bd-of-rstats">' + ovStat(t, r, "format_size", "Size", "size", 1) + ovStat(t, r, "format_line_spacing", "Line height", "lh", 1) + ovStat(t, r, "format_paragraph", "Paragraphs", "pg", 1) + ovStat(t, r, "format_letter_spacing", "Spacing", "tracking", 0.5) + "</div>"
++ '<div class="bd-of-f bd-of-rcase"><label><span>Letters</span></label>' + seg("setv", t + "ov." + path + "=" + (ovBlank(oc) ? mc : oc), [["none", "Aa"], ["uppercase", "AA"], ["capitalize", "Ab"]].map(function (x) { return [t + "ov." + path + "=" + x[0], x[1]]; }), t + "ov." + path + "=" + mc) + "</div>"; }).join('<hr class="bd-of-rhr">'); }
 function ovLinks(t) { var o = ovObj(t), line = ovRaw(o, "link.line") || ovMaster(t, "link.line").v;
 return ovSeg(t, "link.textCase", "Letters", [["none", "Aa"], ["uppercase", "AA"], ["capitalize", "Ab"]]) + ovSeg(t, "link.line", "Underline", [["none", "None"], ["line", "Solid"], ["dotted", "Dotted"], ["dashed", "Dashed"]]) + (line === "none" ? "" : '<div class="bd-of-amts">' + ovAmt(t, "link.thick", "Thickness", 1, 4, 1) + ovAmt(t, "link.gap", "Gap", 0, 12, 1) + "</div>") + ovSeg(t, "link.hover", "Hover", [["none", "None"], ["dim", "Fade"], ["line", "Line"]]); }
 function ovLinkCol(t) { var o = ovObj(t), own = ovRaw(o, "link.color"), m = ovMaster(t, "link.color"), mc = m.v || (site().colors || {}).ink || "#111111"; return FT("Links colour", own ? "" : fromTag(m.name), colRow(t + "ov.link.color", own || "", { m: mc, mDo: ["setv", t + "ov.link.color="], fol: !own, mName: m.name, label: "Links colour" })); }
@@ -1597,7 +1597,15 @@ function ovAmtBare(t, path, name, lo, hi) { var key = ovDev(path), own = ovRaw(o
 function ovMotion(k) { if (!k) return ""; var L = site().layers || {}, so = L.trans === "cut" ? "none" : "slide", out = k.lv ? (k.lv === "cut" ? "none" : "slide") : so;
 return '<div class="bd-of-mpair">' + '<div class="bd-of-mcell"><span class="bd-of-al">In</span>' + seg("kmo", "in=" + (k.arrive === "cut" ? "none" : "slide"), [["in=none", "Off"], ["in=slide", "Slide"]]) + "</div>" + '<div class="bd-of-mcell"><span class="bd-of-al">Out' + (k.lv ? "" : " " + fromTag("Site")) + "</span>" + seg("kmo", "out=" + out, [["out=none", "Off"], ["out=slide", "Slide"]], "out=" + so) + "</div></div>"; }
 function ovPostsIn(p) { return isBlog(p) ? F("Posts come in", seg("pset", "postIn=" + (p.postIn === "cut" ? "cut" : ""), [["postIn=cut", "Off"], ["postIn=", "Slide"]])) : ""; }
-function lookFold(q) { var L = q.lk; var b = L ? grp("Colours", L.col) + grp("Type", L.type) + grp("Paper", (L.paper || "") + q.pad + q.cols) + grp("Grid and spacing", L.grid) + grp("Links", L.links) + grp("Buttons", L.btn) + grp("Motion", L.mo) : q.fold ? grp("Paper", q.lookPaper) + grp("Text and buttons", q.style) + grp("Space", q.pad + q.cols) : q.lookPaper + q.style + q.pad; if (!b) return ""; if (!q.fold) return cardH("Look", b + q.cols); var on = lookOpen(); return '<div class="bd-of-card bd-of-fold' + (on ? " is-open" : "") + '"><button class="bd-of-foldb" data-do="lookfold" aria-expanded="' + on + '"><span>Own look</span>' + (q.own ? '<i class="bd-of-fdot" title="It has a look of its own" aria-label="It has a look of its own"></i>' : "") + MS("expand_more") + '</button><div class="bd-of-foldin"' + (on ? "" : " inert") + "><div>" + b + "</div></div></div>"; }
+/* OWN LOOK LOOKS LIKE THE MASTER (v281, Walid, 15 Dec, the site master and Journal's Own look side by side: "How the hell do these look alike to you"): the same controls, in the same places, as the site's own cards. Colours are the 2 x 2 swatch-and-name grid with Tracing under it; Type is the master's readout per role, a hairline between; Paper holds Decoration, Edge and its Grid and spacing; Links and buttons is one group; Pages holds the title; then Motion. A colour that follows names its master under its name (lime); one of its own has the refresh circle */
+function ovCell(name, path, val, mName, back) { return '<div class="bd-of-c1"><span class="bd-of-al">' + name + (back ? '<button class="bd-of-src is-back is-ov" data-do="' + back[0] + '" data-v="' + esc(back[1]) + '" aria-label="Back to the ' + esc(String(mName).toLowerCase()) + '" title="Back to the ' + esc(String(mName).toLowerCase()) + '">' + MS("refresh") + "</button>" : fromTag(mName)) + "</span>" + colOne(path, val, name + " colour") + "</div>"; }
+function ctMst(look, src, master) { return src && src.master ? src.master() : master ? { name: "Set", color: master.color, thick: master.thick, ownC: String(master.color).toLowerCase() !== String(look.color).toLowerCase(), ownT: Math.round(+master.thick || 0) !== Math.round(+look.thick || 0), back: ["ptake", master.color + "|" + master.thick] } : null; }
+function ovPaperCell(look, mst) { var paper = (site().colors || {}).page || "#ffffff", hx = function (c) { return /^#[0-9a-f]{6}$/i.test(String(c)); }, col = hx(look.color) ? look.color : paper, mcol = mst && hx(mst.color) ? mst.color : paper; if (!mst) return ovCell("Paper", "look.color", col, "", null); return ovCell("Paper", "look.color", mst.ownC ? col : mcol, mst.name, mst.ownC ? (mst.back[0] === "ptake" ? ["cset", "look.color|" + mcol] : ["follow", "color"]) : null); }
+function ovInkCell(path, own, mc, mn) { return ovCell("Text", path, own || mc, mn, own ? [path, ""] : null); }
+function ovLinkCell(t) { var o = ovObj(t), own = ovRaw(o, "link.color"), m = ovMaster(t, "link.color"), mc = m.v || (site().colors || {}).ink || "#111111"; return ovCell("Links", t + "ov.link.color", own || mc, m.name, own ? ["ovclr", t + "|link.color"] : null); }
+function ovTrace(h) { h = h || ""; var i = h.indexOf("</div></div>"); return i < 0 ? ["", h] : [h.slice(0, i + 12), h.slice(i + 12)]; }
+function ovCols(cells, paperRest) { var tr = ovTrace(paperRest); return { col: '<div class="bd-of-c4b is-2x2">' + cells + "</div>" + tr[0], paper: tr[1] }; }
+function lookFold(q) { var L = q.lk; var b = L ? grp("Colours", L.col) + grp("Type", L.type) + grp("Paper", (L.paper || "") + grp("Grid and spacing", (q.cols || "") + (q.pad || "") + (L.grid || ""))) + grp("Links and buttons", grp("Links", L.links) + grp("Buttons", L.btn)) + grp("Pages", L.pages) + grp("Motion", L.mo) : q.fold ? grp("Paper", q.lookPaper) + grp("Text and buttons", q.style) + grp("Space", q.pad + q.cols) : q.lookPaper + q.style + q.pad; if (!b) return ""; if (!q.fold) return cardH("Look", b + q.cols); var on = lookOpen(); return '<div class="bd-of-card bd-of-fold' + (on ? " is-open" : "") + '"><button class="bd-of-foldb" data-do="lookfold" aria-expanded="' + on + '"><span>Own look</span>' + (q.own ? '<i class="bd-of-fdot" title="It has a look of its own" aria-label="It has a look of its own"></i>' : "") + MS("expand_more") + '</button><div class="bd-of-foldin"' + (on ? "" : " inert") + "><div>" + b + "</div></div></div>"; }
 function vhint(t, go, gl) { return '<div class="bd-of-pin"><div class="bd-of-name"><span class="bd-of-hint">' + esc(t) + "</span></div></div><!--/pin-->" + (go ? "" : "<!--hint-->") + (go ? '<section class="bd-of-sec is-tab">' + card(F("&nbsp;", chips(chip("st", go, gl)))) + "</section>" : ""); }
 function barHTML() {
 var tv = toolView();
@@ -1649,7 +1657,7 @@ var r = B({ name: nameField("Sheet", "sheet.name", k.name || ""), paper: styleFi
 var dev = phone() ? "phone" : "desktop";
 r.pad = padFields("kbox", k.box || {}, srcTag(padOwn(k.box || {}), "Site", "kpadfollow", "kbox"), "Sheet");
 r.fold = true; r.own = !!k.ink || !!(k.btn && k.btn.look) || padOwn(k.box || {});
-var sct = ctSplit(r.paper); r.lk = { col: sct[0] + kinkField(k) + ovLinkCol("k"), type: ovType("k"), paper: sct[1], grid: ovGrid("k"), links: ovLinks("k"), btn: btnField("kbtn", k.btn && k.btn.look, btnSite(), "Site", "Look"), mo: ovMotion(k) }; r.own = r.own || ovHas(k); r.paper = ""; r.style = "";
+var sct = ctSplit(r.paper), sg = ovCols(ovPaperCell(sheetLook(k), ctMst(sheetLook(k), kSrc(k))) + ovInkCell("kink", k.ink, (site().colors || {}).ink || "#111111", "Site") + ovLinkCell("k"), sct[1]); r.lk = { col: sg.col, type: ovType("k"), paper: sg.paper, grid: ovGrid("k"), links: ovLinks("k"), btn: btnField("kbtn", k.btn && k.btn.look, btnSite(), "Site", "Look"), mo: ovMotion(k) }; r.own = r.own || ovHas(k); r.paper = ""; r.style = "";
 r.place = placeFields(k);
 /* v177 (Walid, 9 Dec: "rest on desktop and pinned, I think they both mean pinned"): the Screen rests on row is not drawn. Switch puts the other page on the screen, Pinned keeps one there; DO.star is kept */
 /* PINNED (Walid's note 57, 3 Dec; was "Always on screen" on each page): the sheet names its two pages; the tapped one always stays on screen, a second tap lets it go. One page on the whole site */
@@ -1680,7 +1688,6 @@ r.style = kinkField(k) + btnField("kbtn", k.btn && k.btn.look, btnSite(), "Site"
 r.own = !!k.ink || !!(k.btn && k.btn.look) || padOwn(p.box || {});
 r.place = placeFields(k);
 r.cols = pageCols(p);
-var cTtl = r.lk ? r.lk.type : "";
 r.marg = padFields("kmar", k.box || {}, "", "Card", "m");
 /* IN A SET: the set owns In | Out; the look follows the set until the card breaks out */
 if (k.set) {
@@ -1689,7 +1696,7 @@ r.place = F(esc(setName(k.set)), prow(chip("set", k.set, MS("layers") + "Open") 
 if (!lead && !k.own) { r.paper = ""; r.style = ""; }
 else if (!lead) r.paper = F("Look", prow(chip("own", null, MS("link") + "Take the set's look"))) + styleFields(sheetLook(k), null, sheetLook(setCards(k.set)[0]));
 }
-var cct = ctSplit(r.paper); var pl0 = r.lk || {}; r.lk = { col: cct[0] + (r.style ? kinkField(k) : "") + ovLinkCol("p"), type: cTtl, paper: cct[1], grid: pl0.grid, links: pl0.links, btn: r.style ? btnField("kbtn", k.btn && k.btn.look, btnSite(), "Site", "Look") : "", mo: ovMotion(k) + (pl0.mo || "") }; if (ovHas(p)) r.own = true; r.paper = ""; r.style = "";
+var cct = ctSplit(r.paper); var pl0 = r.lk || {}, cm = k.set && !(setCards(k.set)[0] === k) ? ctMst(sheetLook(k), null, sheetLook(setCards(k.set)[0])) : ctMst(sheetLook(k), kSrc(k)), cg = ovCols((cct[1] ? ovPaperCell(sheetLook(k), cm) : "") + (r.style ? ovInkCell("kink", k.ink, (site().colors || {}).ink || "#111111", "Site") : "") + ovLinkCell("p"), cct[1]); r.lk = { col: cg.col, type: pl0.type, pages: pl0.pages, paper: cg.paper, grid: pl0.grid, links: pl0.links, btn: r.style ? btnField("kbtn", k.btn && k.btn.look, btnSite(), "Site", "Look") : "", mo: ovMotion(k) + (pl0.mo || "") }; if (ovHas(p)) r.own = true; r.paper = ""; r.style = "";
 return r;
 }
 function setBar(id) { MST++; try { return setBar0(id); } finally { MST--; } }
@@ -1738,7 +1745,7 @@ r.style = headField(p) + r.style; if (p.header === true || p.header === false) r
 /* THE BLOG CARD IS GONE (Walid, 14 Dec: "First one should in the posts tools not blog page ..second one say as site which means there's a master setting which means this should be on own look"): its posts' arrows and details are in the posts tools, the title mode follows the site so it lies in Own look */
 var ptl = headField(p);
 if (isBlog(p)) ptl += F("Its title shows", seg("pset", "titleMode=" + (p.titleMode || ""), [["titleMode=", "As the site"]].concat(HEADS.map(function (x) { return ["titleMode=" + x[0], x[1]]; }))));
-var pct = ctSplit(r.lookPaper); r.lk = { col: pct[0] + pinkField(p) + ovLinkCol("p"), type: ptl + ovType("p"), paper: pct[1], grid: ovGrid("p"), links: ovLinks("p"), btn: btnField("pbtn", p.box && p.box.btn && p.box.btn.look, btnOfK(k), k ? (isCardK(k) ? "Card" : "Sheet") : "Site", "Look"), mo: ovPostsIn(p) }; if (ovHas(p)) r.own = true; r.lookPaper = ""; r.style = "";
+var pct = ctSplit(r.lookPaper), pk0 = sheetOf(p.parent || p.id), pmn = pk0 && pk0.ink ? (isCardK(pk0) ? "Card" : "Sheet") : "Site", pmc = pk0 && pk0.ink || (site().colors || {}).ink || "#111111", pg0 = ovCols((pct[1] ? ovPaperCell(pageLook(p, sheetOf(p.id)), pageSrc(p).master()) : "") + ovInkCell("pink", (p.box || {}).ink, pmc, pmn) + ovLinkCell("p"), pct[1]); r.lk = { col: pg0.col, type: ovType("p"), pages: ptl, paper: pg0.paper, grid: ovGrid("p"), links: ovLinks("p"), btn: btnField("pbtn", p.box && p.box.btn && p.box.btn.look, btnOfK(k), k ? (isCardK(k) ? "Card" : "Sheet") : "Site", "Look"), mo: ovPostsIn(p) }; if (ovHas(p)) r.own = true; r.lookPaper = ""; r.style = "";
 r.details = F("Description", txt("page.desc", p.desc || "", "For Google and link previews", true)) + addrField(p);
 var np = isBlog(p) ? posts(p.id).length : 0;
 r.end = confirmBtn("del", isBlog(p) ? (np ? "Delete blog and " + np + (np === 1 ? " post" : " posts") : "Delete blog") : "Delete page", "del-yes");
@@ -1812,7 +1819,7 @@ r.addable = true; r.fold = true; r.own = ["thick", "color", "edge", "deco"].some
 r.cols = pageCols(p);
 r.layout = looseSpace(p);
 r.add = addHTML(p);
-var qct = ctSplit(r.style); r.lk = { col: qct[0], type: headField(p), paper: qct[1] }; r.style = ""; if (p.header === true || p.header === false) r.own = true;
+var qct = ctSplit(r.style); var qg = ovCols(qct[1] ? ovPaperCell(pageLook(p, sheetOf(p.id)), pageSrc(p).master()) : "", qct[1]); r.lk = { col: qg.col, pages: headField(p), paper: qg.paper }; r.style = ""; if (p.header === true || p.header === false) r.own = true;
 r.details = F("Heading", txt("page.h1", p.h1 || "", p.title || "", true));
 r.details += F("Date", '<input type="date" class="bd-of-in" data-set="page.date" value="' + esc(p.date || "") + '">');
 r.details += F("Short text", txt("page.excerpt", p.excerpt || "", "On the card", true));
@@ -3918,6 +3925,7 @@ else if (a[0] === "bs") { var be = elOf(a[1]); if (be) { var bv = String(v).trim
 else if (a[0] === "shop") { var shp1 = E.shopProd(a[1]); if (shp1) shp1[a[2]] = a[2] === "price" ? String(v).replace(/[^0-9.]/g, "") : v; }
 else if (a[0] === "sbtn") { s.btn = s.btn || {}; var bn = parseFloat(v); if (isNaN(bn)) delete s.btn[a[1]]; else s.btn[a[1]] = Math.max(0, Math.min(24, bn)); }
 else if (a[0] === "kink" && k) { if (v) k.ink = v; else delete k.ink; }
+else if (a[0] === "pink" && p) { p.box = p.box || {}; if (v) p.box.ink = v; else delete p.box.ink; }
 else if (a[0] === "shopstock") { var shp2 = E.shopProd(a[1]), sz2 = a.slice(2).join("."); if (shp2) { shp2.stock = shp2.stock || {}; shp2.stockAt = shp2.stockAt || {}; var sn = String(v).replace(/[^0-9]/g, ""); if (sn === "") delete shp2.stock[sz2]; else shp2.stock[sz2] = parseInt(sn, 10); shp2.stockAt[sz2] = Date.now().toString(36); } }
 else if (a[0] === "shopset") { var shs = E.shopOf(); shs[a[1]] = a[1] === "abroad" ? (parseFloat(v) || 0) : String(v).trim().toUpperCase(); }
 else if (a[0] === "item") { var ie = elOf(U.el), it = ie && itemsOf(ie)[U.item]; if (it) it[a[1]] = a[1] === "topics" ? v.split(",").map(function (x) { return x.trim(); }).filter(Boolean) : v; }

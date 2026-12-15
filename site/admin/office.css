@@ -11000,3 +11000,36 @@ cursor: pointer;
 html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-kinds.is-roles {
 margin-top: 24px;
 }
+
+/* OWN LOOK LOOKS LIKE THE MASTER (v281, Walid, 15 Dec: "How the hell do these look alike to you"). The same 2 x 2 colours, the same type readout. Under a colour's name, where it follows, the master's name in lime; where it is its own, the refresh circle. The face of a role is named, not chosen: the font stays the site's */
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-c4b.is-2x2 > .bd-of-c1 > .bd-of-al {
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+gap: 2px;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-c4b.is-2x2 > .bd-of-c1 > .bd-of-al > .bd-of-from {
+margin: 0;
+font-size: 13px;
+line-height: 16px;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-c4b.is-2x2 > .bd-of-c1 > .bd-of-al > .bd-of-src.is-back,
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-rhead.is-plain .bd-of-rsub > .bd-of-src.is-back {
+display: inline-flex;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-rhead.is-plain .bd-of-rsub {
+display: flex;
+align-items: center;
+gap: 8px;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-font.is-ovf {
+pointer-events: none;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-font.is-ovf {
+align-self: flex-start;
+width: auto;
+}
+html body #bd-of-app#bd-of-app #bd-of-tools .bd-of-rhead.is-plain .bd-of-rsub {
+height: 14px;
+overflow: visible;
+}
