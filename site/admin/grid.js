@@ -468,6 +468,9 @@ if (x.color) out.push("color: " + x.color + ";");
 }
 out.push("font-size: " + (phone ? pv(x.sizeM, x.size) : x.size) + "px;");
 out.push("line-height: " + (phone ? pv(x.lhM, x.lh) : x.lh) + "px;");
+/* PARAGRAPH SPACING (Walid, 15 Dec): the gap between a role's paragraphs, with or without Indent; blank = as before (the line height, none under an indent) */
+var pg = phone ? pv(x.pgM, x.pg) : x.pg;
+out.push("--bd-pg: " + (pg === "" || pg == null || isNaN(+pg) ? "initial" : Math.max(0, +pg) + "px") + ";");
 out.push("}");
 return out.join("\n");
 }).join("\n");
@@ -1151,11 +1154,11 @@ min-width: 0;
 
 /* TEXT */
 .bd-text p + p {
-margin-top: var(--bd-lh);
+margin-top: var(--bd-pg, var(--bd-lh));
 }
-/* AN INDENT OF 0 KEEPS THE GAP BETWEEN PARAGRAPHS (--bd-ipg) */
+/* AN INDENT OF 0 KEEPS THE GAP BETWEEN PARAGRAPHS (--bd-ipg); A ROLE'S PARAGRAPH SPACING (--bd-pg) WINS */
 .bd-text.has-indent p + p {
-margin-top: var(--bd-ipg, 0);
+margin-top: var(--bd-pg, var(--bd-ipg, 0));
 text-indent: var(--bd-indent);
 }
 .bd-text.is-mono {

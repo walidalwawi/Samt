@@ -10657,3 +10657,8 @@ margin: 0 2px;
 display: block;
 margin: 0 auto;
 }
+
+/* PARAGRAPH SPACING (Walid, 15 Dec: "add paragraph spacing setting … next to line height"): the Type card's readout holds four numbers in one row, Size · Line height · Paragraphs · Spacing */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rstats:not(.is-one):has(> :nth-child(4)) {
+grid-template-columns: repeat(4, auto);
+}
