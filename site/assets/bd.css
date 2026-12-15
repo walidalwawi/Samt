@@ -1,4 +1,4 @@
-/* PUBLISHED mxopa1i1 */
+/* PUBLISHED mxopaqo8 */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=Inter:ital,wght@0,400;1,400&display=swap");
 
@@ -1862,7 +1862,7 @@ grid-template-columns: repeat(10, minmax(0, 1fr));
 --prow: 50px;
 --ppad: 0px;
 --pminh: 80px;
---pimg-gap: 25px;
+--pimg-gap: 50px;
 --pmgap: 10px;
 --pratio: 3 / 4;
 }
