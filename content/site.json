@@ -432,7 +432,8 @@
     "blend": "",
     "backdrop": "",
     "titles": "1",
-    "filters": "1"
+    "filters": "1",
+    "filter": "words"
    },
    "toggle": {
     "style": "body",
@@ -519,7 +520,7 @@
    "image": {
     "blend": "ink",
     "tone": "color",
-    "opacity": 100,
+    "opacity": "100",
     "radius": 0,
     "hard": "0",
     "backdrop": ""
@@ -866,7 +867,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2,
+  "pubDot": 0,
   "home": "fji5ongj",
   "link": {
    "line": "line",
