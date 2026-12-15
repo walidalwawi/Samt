@@ -9947,7 +9947,7 @@ html body #bd-of-app#bd-of-app #bd-of-tools #bd-of-bar .bd-of-rstat {
 align-items: flex-start;
 gap: 6px;
 }
-/* the letter case sits under the sizes, with no name */
+/* the letter case sits under the sizes, named Letters (v278) */
 html body #bd-of-app#bd-of-app #bd-of-tools #bd-of-bar .bd-of-f.bd-of-rcase {
 margin-top: 16px;
 padding-bottom: 0;

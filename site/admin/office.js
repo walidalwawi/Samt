@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#9575CD";
+var OF_BUILD = "#26A69A";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1719,18 +1719,18 @@ function colsOf(who) { if (who === "site") return site().layout; var p = page(U.
 function colsCtl(who, L) {
 var h = "", ph = phone();
 if (!ph) {
-h += F("Columns", seg("cols-n", who + "|" + L.cols, [1, 2, 3].map(function (n) { return [who + "|" + n, String(n)]; })));
+h += F("Text columns", seg("cols-n", who + "|" + L.cols, [1, 2, 3].map(function (n) { return [who + "|" + n, String(n)]; })));
 /* "Sits" is gone (4 Dec): the four padding gauges decide it */
 if (L.cols !== 1) h += F("Widths", seg("colspans", who + "|" + L.spans.join("-"), E.SPAN_PRESETS[L.cols].map(function (sp) { return [who + "|" + sp.join("-"), sp.join(" · ")]; }))) + F("Gap", num("col." + who + ".gutter", L.gutter, 0, 120));
-} else if (L.cols < 2) h += F("Columns · phone", '<span class="bd-of-tag is-ink">1</span>');
-else h += F("Columns · phone", seg("cols-m", who + "|" + (L.colsM || 1), [[who + "|1", "1"], [who + "|2", "2"]])) + (L.colsM === 2 ? F("Gap · phone", num("col." + who + ".gutterM", L.gutterM, 0, 120)) : "");
+} else if (L.cols < 2) h += "";
+else h += F("Text columns · phone", seg("cols-m", who + "|" + (L.colsM || 1), [[who + "|1", "1"], [who + "|2", "2"]])) + (L.colsM === 2 ? F("Gap · phone", num("col." + who + ".gutterM", L.gutterM, 0, 120)) : "");
 return h;
 }
 function pageCols(p) {
 if (isFrame(p) || !E.isMaster(p)) return "";
 var own = !!p.ownLayout, L = E.lay(p), n = phone() ? (L.cols > 1 ? L.colsM || 1 : 1) : L.cols;
 var by = p.parent && site().postLayout ? "Posts" : "Site";
-var h = F("Columns", seg("cols-own", own ? "own" : "site", [["site", by + " · " + n], ["own", "Own"]]));
+var h = F("Text columns", seg("cols-own", own ? "own" : "site", [["site", by + " · " + n], ["own", "Own"]]));
 return h + (own && p.colset ? colsCtl("page", p.colset) : "");
 }
 /* PADDING: SPACE INSIDE THE PAGE (page.box pt/pr/pb/pl: a number = px, 10% = of the window) OR INSIDE THE SHEET'S PAPER (sheet box p*, px); ON A PHONE A BLANK FOLLOWS THE DESKTOP */
@@ -1954,7 +1954,7 @@ var head = '<div class="bd-of-rhead"><div class="bd-of-rl">' + fbtn.replace(/<i 
 var dS = ph ? String(st.size || "") : "", dL = ph ? String(st.lh || "") : "";
 /* NOTES 108 TO 110 (Walid, 13 Dec): the role's name above its face, each number's name above it, the letter case under the sizes with no label */
 h = '<div class="bd-of-rhead is-plain"><div class="bd-of-rl"><span class="bd-of-rsub">' + (ROLE_NM[role] || role) + "</span>" + fbtn.replace(/<i aria-hidden="true">[^<]*<\/i>/, "") + "</div></div>" + h /* FONT SIZES KEEP THEIR OLD READOUT (Walid, 10 Dec: "font sizes should maintain the old selector"): icon · number · two arrows, not a strip */
-+ '<div class="bd-of-rstats">' + stat("format_size", "Size", ph ? "style." + role + ".sizeM" : "style." + role + ".size", ph ? st.sizeM : st.size, ph ? String(st.size || "") : "0", 1) + stat("format_line_spacing", "Line height", ph ? "style." + role + ".lhM" : "style." + role + ".lh", ph ? st.lhM : st.lh, ph ? String(st.lh || "") : "0", 1) + stat("format_paragraph", "Paragraphs", ph ? "style." + role + ".pgM" : "style." + role + ".pg", ph ? st.pgM : st.pg, ph ? String(st.pg != null && st.pg !== "" ? st.pg : (site().styles.body.lhM || site().styles.body.lh || "")) : String(site().styles.body.lh || ""), 1) + stat("format_letter_spacing", "Spacing", "style." + role + ".tracking", st.tracking || "", "0", 0.5) + "</div>" + '<div class="bd-of-f bd-of-rcase">' + seg("tcase", role + "|" + cs, CASES.map(function (c2) { return [role + "|" + c2[0], c2[1]]; })) + "</div>";
++ '<div class="bd-of-rstats">' + stat("format_size", "Size", ph ? "style." + role + ".sizeM" : "style." + role + ".size", ph ? st.sizeM : st.size, ph ? String(st.size || "") : "0", 1) + stat("format_line_spacing", "Line height", ph ? "style." + role + ".lhM" : "style." + role + ".lh", ph ? st.lhM : st.lh, ph ? String(st.lh || "") : "0", 1) + stat("format_paragraph", "Paragraphs", ph ? "style." + role + ".pgM" : "style." + role + ".pg", ph ? st.pgM : st.pg, ph ? String(st.pg != null && st.pg !== "" ? st.pg : (site().styles.body.lhM || site().styles.body.lh || "")) : String(site().styles.body.lh || ""), 1) + stat("format_letter_spacing", "Spacing", "style." + role + ".tracking", st.tracking || "", "0", 0.5) + "</div>" + '<div class="bd-of-f bd-of-rcase"><label><span>Letters</span></label>' + seg("tcase", role + "|" + cs, CASES.map(function (c2) { return [role + "|" + c2[0], c2[1]]; })) + "</div>";
 var hOld = head + h + '<div class="bd-of-rstats">' + stat("format_size", "Size", ph ? "style." + role + ".sizeM" : "style." + role + ".size", ph ? st.sizeM : st.size, ph ? String(st.size || "") : "0", 1) + stat("format_line_spacing", "Line height", ph ? "style." + role + ".lhM" : "style." + role + ".lh", ph ? st.lhM : st.lh, ph ? String(st.lh || "") : "0", 1) + stat("format_letter_spacing", "Spacing", "style." + role + ".tracking", st.tracking || "", "0", 0.5) + "</div>";
 return h;
 }
