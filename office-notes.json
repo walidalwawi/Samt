@@ -1,6 +1,6 @@
 {
  "v": 1,
- "next": 119,
+ "next": 120,
  "items": [
   {
    "n": 1,
@@ -3444,6 +3444,34 @@
    "vh": 1160,
    "office": "271",
    "at": "2026-12-15T13:13:12.391Z",
+   "status": "open",
+   "reply": ""
+  },
+  {
+   "n": 119,
+   "text": "Can we not have image and gallery as one component as well",
+   "site": "samt",
+   "view": "window",
+   "device": "desktop",
+   "path": "Reading › [Journal]",
+   "area": "tools",
+   "el": {
+    "tag": "BUTTON",
+    "text": "Image",
+    "do": "add-pick",
+    "v": "image",
+    "cls": "bd-of-tile",
+    "field": ""
+   },
+   "anchor": "#bd-of-tools",
+   "px": 50.6,
+   "py": 45.7,
+   "where": "samt · window · desktop · Reading › [Journal] · tools · Image",
+   "dev": "ipad",
+   "vw": 1590,
+   "vh": 1160,
+   "office": "271",
+   "at": "2026-12-15T13:14:27.785Z",
    "status": "open",
    "reply": ""
   }
