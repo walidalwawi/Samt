@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#9CCC65";
+var OF_BUILD = "#29B6F6";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -572,7 +572,8 @@ return U.r < 50 ? "explode" : U.r < 200 ? "flat" : "win-edit";
 /* LOOKING (the eye, the cover as the visitor sees it): nothing is added there, so the + is off and its panel is put away (Walid, 8 Dec: "why am I able to tap plus when I'm in looking mode") */
 function looking() { var s = stNow(); return s === "win-view" || s === "cover-view"; }
 /* THE VIEW DECIDES THE TOOLS (Walid, 10 Dec): the selection decides whose tools show, the view which of them. Explode and the eye have no tools panel; Flat holds placement; Window everything that is seen */
-function toolView() { var m = mode(); if (m === "explode" || U.homev) return "none"; return m === "flat" ? "flat" : "window"; }
+/* THE SITE ROW ALWAYS OPENS THE SITE'S TOOLS (Walid, 15 Dec: "I can't go to site tab tool settings"): from Flat or Explode the tap glides to Window, and the panel was drawn for the view it left (Flat's hint, Explode's nothing) and never again when the glide ended; while the site's tools are asked for they are the window's */
+function toolView() { var m = mode(); if (U.pop && !U.homev) return "window"; if (m === "explode" || U.homev) return "none"; return m === "flat" ? "flat" : "window"; }
 /* THE BAR FOLLOWS THE OFFICE */
 function vbarSync(force) {
 var s = stNow(), lk = looking() || toolView() !== "window";
@@ -600,7 +601,7 @@ return;
 }
 if (U.homev) { U.homev = false; U.homeEdit = false; heads(); var fr0 = $("bd-of-prev"); if (fr0) fr0.bdFor = ""; }
 /* WINDOW IS THE PAGE: the tools leave the site for the page it opens on */
-if (s === "win-view" || s === "win-edit" || s === "win-rend") U.pop = false;
+if (s === "win-view" || s === "win-edit" || s === "win-rend" || s === "explode" || s === "flat") U.pop = false;
 /* THE EYE OPENS ON THE COVER (the page the site opens on), then follows what is tapped */
 if (s === "win-view") { var hp = homeId(); if (hp && page(hp) && hp !== U.p) pick(hp); if (U.r < 300) { if (live) setR(300); else animTo(300); } DO.eye(); return; }
 if (s === "win-edit" || s === "win-rend") {
