@@ -10742,3 +10742,34 @@ html body #bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox > .bd-of-crumbs {
 padding-right: 40px;
 }
 }
+/* NOTES 114 TO 116 (Walid, 15 Dec, v271): an editable name has a line under it and reads as its tab does; group names are white at the name size; the chosen count is the chosen row */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-pinbox .bd-of-in.is-name {
+border: 0;
+border-bottom: 1px solid rgba(237, 237, 239, 0.24);
+border-radius: 0;
+padding-bottom: 4px;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-pinbox .bd-of-in.is-name:focus {
+border-bottom-color: #EDEDEF;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-pinbox .bd-of-in.is-name.is-asname::placeholder {
+color: #EDEDEF;
+opacity: 1;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar :is(.bd-of-card > h3, .bd-of-sec > h3, .bd-of-grp > h4, h3, h4):is(h3, h4) {
+font-size: var(--cl-n);
+color: #EDEDEF;
+font-weight: 400;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-side .bd-of-trr .bd-of-trc.is-on {
+padding: 0 10px;
+border-radius: 8px;
+background: rgba(237, 237, 239, 0.06);
+color: #EDEDEF;
+}
+/* THE TYPE READOUT TWO BY TWO (Walid, 15 Dec: "Grid of 2x2, they are very cramped next to each other"): Size · Line height, then Paragraphs · Spacing */
+html.is-th-draw body .bd-of-app .bd-of-tools .bd-of-rstats.bd-of-rstats:not(.is-one):has(> :nth-child(4)) {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+row-gap: 16px;
+column-gap: 16px;
+}
