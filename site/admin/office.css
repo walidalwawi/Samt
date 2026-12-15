@@ -11128,3 +11128,23 @@ width: 18px;
 height: 18px;
 font-size: 18px;
 }
+
+/* THE FEEL (v283, Walid on the DialKit board: "Ok why not let's add these and some more"): every button in the tree and the tools answers a pointer with a quiet wash and a press with a slightly darker one, on the one curve; nothing grows or moves. A finger gets only the press. The sliding marks, fades and rolling numbers are drawn by office.js (feelPlay) */
+:is(#bd-of-tools, #bd-of-side, #bd-of-top) button {
+transition-property: background-color, color, filter, opacity;
+transition-duration: 200ms;
+transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+:is(#bd-of-tools, #bd-of-side, #bd-of-top) button:hover {
+filter: brightness(1.12);
+}
+}
+:is(#bd-of-tools, #bd-of-side, #bd-of-top) button:active {
+filter: brightness(0.86);
+transition-duration: 0ms;
+}
+#bd-of-app .bd-of-fold .bd-of-foldb svg,
+#bd-of-app .bd-of-fold .bd-of-foldb .ms {
+transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
