@@ -11148,3 +11148,83 @@ transition-duration: 0ms;
 #bd-of-app .bd-of-fold .bd-of-foldb .ms {
 transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
+
+/* MORE FEEL (v284, Walid on the Muse UI Lab grid: "Ok do what you think you can"): a tooltip names an icon button on hover; a toast with Undo follows what a hold took away; the keyboard's focus is one ring in the editing blue, 2px outside the control, that eases in. Nothing bounces */
+#bd-of-tip {
+position: fixed;
+z-index: 2147483000;
+max-width: 240px;
+padding: 6px 10px;
+border-radius: 8px;
+background: #EDEDEF;
+color: #2A2B30;
+font: 400 13px / 18px var(--of-sans, Inter, system-ui, sans-serif);
+pointer-events: none;
+opacity: 0;
+transform: translateY(4px);
+transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+#bd-of-tip.is-on {
+opacity: 1;
+transform: none;
+}
+#bd-of-toasts {
+position: fixed;
+z-index: 2147482000;
+left: 50%;
+bottom: 24px;
+transform: translateX(-50%);
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 8px;
+pointer-events: none;
+}
+.bd-of-toast {
+display: flex;
+align-items: center;
+gap: 16px;
+min-height: 40px;
+padding: 0 8px 0 16px;
+border-radius: 12px;
+background: #292A2C;
+color: #EDEDEF;
+font: 400 13px / 18px var(--of-sans, Inter, system-ui, sans-serif);
+box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+pointer-events: auto;
+}
+.bd-of-tst {
+max-width: 260px;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+.bd-of-tsu {
+height: 32px;
+padding: 0 12px;
+border: 0;
+border-radius: 8px;
+background: #EDEDEF;
+color: #2A2B30;
+font: inherit;
+cursor: pointer;
+}
+#bd-of-app button:focus-visible,
+#bd-of-app input:focus-visible,
+#bd-of-app [tabindex]:focus-visible,
+.bd-of-tsu:focus-visible {
+outline: 2px solid #2B4BFF;
+outline-offset: 2px;
+transition: outline-offset 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (max-width: 600px) {
+#bd-of-toasts {
+top: 64px;
+bottom: auto;
+}
+}
+@media (prefers-reduced-motion: reduce) {
+#bd-of-tip {
+transform: none;
+}
+}
