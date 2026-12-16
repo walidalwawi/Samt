@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FFAB40";
+var OF_BUILD = "#8D6E63";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -38,7 +38,7 @@ function draft() { rev(); var now = Date.now(); if (DRAFT.c !== CHG || DRAFT.pub
 var NAMES = { text: "Text", image: "Image", gallery: "Images", embed: "Video", quote: "Quote", list: "List", library: "Library", posts: "Post cards", postinfo: "Post details", pager: "Arrows", sheetmenu: "Menu", indexlink: "Back to menu", menubtn: "Menu button", html: "Code", rule: "Line", link: "Link", toggle: "List", prod: "Product", cartbtn: "Cart button", cart: "Cart", closebtn: "Close button", spacer: "Space" };
 var DECOS = [["", "None"], ["lined", "Lines"], ["grid", "Math"], ["dots", "Dots"], ["ruled", "Ruled"]];
 var COLORS = ["#ffffff", "#f6f3ec", "#ecebe8", "#f6d9dc", "#f6e9a8", "#dbe6f3", "#16140f"];
-var FONT_GROUPS = [["Sans", ["Inter", "Instrument Sans", "Hanken Grotesk", "IBM Plex Sans", "DM Sans", "Space Grotesk", "Work Sans", "Helvetica Neue", "Arial"]], ["Serif", ["EB Garamond", "Cormorant Garamond", "Libre Caslon Text", "Newsreader", "Instrument Serif", "Fraunces", "Playfair Display"]], ["Mono", ["IBM Plex Mono", "Courier Prime", "Space Mono", "DM Mono", "JetBrains Mono"]], ["Arabic", ["Noto Naskh Arabic", "IBM Plex Sans Arabic"]]];
+var FONT_GROUPS = [["Yours", ["Wawi Clinic", "Wawi Press", "Wawi Press Mix"]], ["Sans", ["Inter", "Instrument Sans", "Hanken Grotesk", "IBM Plex Sans", "DM Sans", "Space Grotesk", "Work Sans", "Helvetica Neue", "Arial"]], ["Serif", ["EB Garamond", "Cormorant Garamond", "Libre Caslon Text", "Newsreader", "Instrument Serif", "Fraunces", "Playfair Display"]], ["Mono", ["IBM Plex Mono", "Courier Prime", "Space Mono", "DM Mono", "JetBrains Mono"]], ["Arabic", ["Noto Naskh Arabic", "IBM Plex Sans Arabic"]]];
 var FONTS = [].concat.apply([], FONT_GROUPS.map(function (g) { return g[1]; }));
 var MOVES = [["slide", "Slide"], ["push", "Push"], ["drop", "Drop"], ["rise", "Rise"], ["cut", "Cut"]];
 var SIDES = [["left", "Left"], ["right", "Right"], ["top", "Up"], ["bottom", "Down"]];
@@ -2005,7 +2005,10 @@ var fontsLoaded = false;
 function loadFonts() {
 if (fontsLoaded) return;
 fontsLoaded = true;
-var n = FONTS.filter(function (x) { return ["Arial", "Helvetica Neue"].indexOf(x) < 0; });
+var n = FONTS.filter(function (x) { return ["Arial", "Helvetica Neue", "Wawi Clinic", "Wawi Press", "Wawi Press Mix"].indexOf(x) < 0; });
+var own = document.createElement("style"); /* v285: his own faces live on the site, not on Google */
+own.textContent = ["wawi-clinic|Wawi Clinic", "wawi-press|Wawi Press", "wawi-press-mix|Wawi Press Mix"].map(function (x) { var a = x.split("|"); return '@font-face { font-family: "' + a[1] + '"; src: url("/assets/fonts/' + a[0] + '.woff2") format("woff2"); font-display: swap; }'; }).join("\n");
+document.head.appendChild(own);
 var l = document.createElement("link");
 l.rel = "stylesheet";
 l.href = "https://fonts.googleapis.com/css2?" + n.map(function (x) { return "family=" + x.replace(/ /g, "+"); }).join("&") + "&display=swap";

@@ -4,6 +4,8 @@ AND PUBLISHES PAGES + CSS + JS + IMAGES AS ONE COMMIT. CLOUDFLARE DEPLOYS EVERY 
 
 /* FONT OPTIONS */
 var BD_SYSTEM_FONTS = ["Helvetica Neue", "Arial", "Georgia", "Times New Roman"];
+/* WALID'S OWN FACES (v285): drawn for him, served from the site itself (site/assets/fonts), never from Google */
+var BD_OWN_FONTS = { "Wawi Clinic": "wawi-clinic", "Wawi Press": "wawi-press", "Wawi Press Mix": "wawi-press-mix" };
 var BD_FONTS_SANS = ["Helvetica Neue", "Arial", "Hanken Grotesk", "Instrument Sans", "Schibsted Grotesk", "Work Sans", "Archivo", "IBM Plex Sans", "Newsreader", "EB Garamond", "Instrument Serif", "Fraunces"];
 var BD_FONTS_MONO = ["IBM Plex Mono", "JetBrains Mono", "Space Mono", "DM Mono", "Courier Prime"];
 var BD_SERIFS = ["Newsreader", "EB Garamond", "Instrument Serif", "Fraunces"];
@@ -358,12 +360,15 @@ o = o[keys[i]];
 o[keys[keys.length - 1]] = val;
 }
 function fontStack(name, mono) {
-if (mono) return '"' + name + '", Menlo, Consolas, monospace';
+if (mono && !BD_OWN_FONTS[name]) return '"' + name + '", Menlo, Consolas, monospace';
 if (BD_SERIFS.indexOf(name) > -1) return '"' + name + '", Georgia, "Times New Roman", serif';
 return '"' + name + '", "Helvetica Neue", Arial, sans-serif';
 }
+function ownFontCSS(names) {
+return names.filter(function (n, i) { return BD_OWN_FONTS[n] && names.indexOf(n) === i; }).map(function (n) { return '@font-face { font-family: "' + n + '"; src: url("/assets/fonts/' + BD_OWN_FONTS[n] + '.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }'; }).join("\n");
+}
 function fontQuery(names) {
-names = names.filter(function (n) { return BD_SYSTEM_FONTS.indexOf(n) < 0; });
+names = names.filter(function (n) { return BD_SYSTEM_FONTS.indexOf(n) < 0 && !BD_OWN_FONTS[n]; });
 if (!names.length) return "";
 return "https://fonts.googleapis.com/css2?" + names.map(function (n) { return "family=" + n.replace(/ /g, "+") + ":ital,wght@0,400;1,400"; }).join("&") + "&display=swap";
 }
@@ -371,6 +376,7 @@ function ensureFont(name) {
 if (BD_SYSTEM_FONTS.indexOf(name) > -1) return;
 var id = "bd-font-" + slugify(name);
 if (document.getElementById(id)) return;
+if (BD_OWN_FONTS[name]) { var st = document.createElement("style"); st.id = id; st.textContent = ownFontCSS([name]); document.head.appendChild(st); return; }
 var l = document.createElement("link");
 l.id = id;
 l.rel = "stylesheet";
@@ -968,6 +974,8 @@ if (ctx === "export") {
 out.push("/* FONTS */");
 var fq = fontQuery(s.sans === s.mono ? [s.sans] : [s.sans, s.mono]);
 if (fq) out.push('@import url("' + fq + '");');
+var of = ownFontCSS([s.sans, s.mono]);
+if (of) out.push(of);
 out.push("");
 }
 out.push("/* TOKENS */", R + " {",
