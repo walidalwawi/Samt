@@ -5226,6 +5226,8 @@ var took = {};
 if (!pa[x[1]] || !psd[x[0]]) return;
 /* A CARD (A ONE-PAGE SHEET MADE FROM A LOOSE PAGE): A MARGIN IT HAS IS MEASURED FROM THE WINDOW'S EDGE, NEVER ADDED TO A PINNED STRIP */
 /* …BUT NEVER UNDER IT (Walid, 10 Dec: "Commentary is not respecting the pinned index page, its content is falling behind it"): a card whose margin on that side is smaller than the pin starts where the pin ends */
+/* v289 (Walid, 16 Dec: "when its journal posts card page the transparency of the menu page is not applying"): a card-like page that scrolls inside its own paper keeps its paper under the pin and takes the pin as padding instead, so at rest its content starts below the pin and, scrolled, passes under the see-through pinned page */
+if (!k.card && pageMode(q) === "card") { under[x[1]] = pinEdgeLen(x[1], pa[x[1]]); took[x[1]] = pa[x[1]]; (took.pad = took.pad || {})[x[1]] = under[x[1]]; return; }
 if (k.card && boxLen(boxVal(k.box || {}, "m" + x[0], phone), x[0]) != null) { pm[x[0]] = "max(" + pinEdgeLen(x[1], pa[x[1]]) + ", " + pm[x[0]] + ")"; took[x[1]] = pa[x[1]]; return; }
 pm[x[0]] = "calc(" + pinEdgeLen(x[1], pa[x[1]]) + " + " + pm[x[0]] + ")";
 took[x[1]] = pa[x[1]];
@@ -5258,7 +5260,7 @@ if (!phone && q.sheetBg) out.push(sel + " {\nbackground: " + bgVal(q.sheetBg) + 
 var qIns = padIns;
 if (!st && typeof took === "object" && Object.keys(took).length) {
 qIns = Object.assign({}, padIns);
-Object.keys(took).forEach(function (sd) { qIns[sd] = Math.max(0, (qIns[sd] || 0) - took[sd]); });
+Object.keys(took).forEach(function (sd) { if (sd === "pad") return; qIns[sd] = Math.max(0, (qIns[sd] || 0) - took[sd]); });
 }
 var bx = pageBoxCSS(q, phone, sel + " > .bd-panel", st && st.id === q.id ? null : qIns, true);
 if (bx) out.push(bx);
@@ -5268,7 +5270,8 @@ if (!st && pageMode(q) === "card") {
 var cpm = pm;
 out.push('.bd-ly-pane[data-page="' + q.id + '"] {\noverflow: hidden;\n}');
 out.push('.bd-ly-pane[data-page="' + q.id + '"]::after {\ndisplay: none;\n}');
-out.push(sel + " {\nheight: calc(100% - " + cpm.t + " - " + cpm.b + ");\noverflow-y: auto;\nbackground-attachment: scroll;\nscrollbar-width: none;\n}");
+var cpad = took && took.pad ? Object.keys(took.pad).map(function (sd) { return "padding-" + sd + ": " + took.pad[sd] + ";\n"; }).join("") : "";
+out.push(sel + " {\nheight: calc(100% - " + cpm.t + " - " + cpm.b + ");\nbox-sizing: border-box;\n" + cpad + "overflow-y: auto;\nbackground-attachment: scroll;\nscrollbar-width: none;\n}");
 out.push(sel + "::-webkit-scrollbar {\ndisplay: none;\n}");
 out.push(sel + " > .bd-panel {\nflex: none;\nheight: auto;\n}");
 }
