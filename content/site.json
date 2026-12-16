@@ -68,7 +68,7 @@
     "color": "",
     "pg": 25,
     "pgM": 28,
-    "face": "Wawi Clinic"
+    "face": "Wawi Lines"
    },
    "small": {
     "font": "mono",
@@ -362,10 +362,10 @@
     "line": "0"
    },
    "posts": {
-    "titleStyle": "body",
-    "titleSize": 15,
-    "titleSizeM": 15,
-    "titleLh": 18,
+    "titleStyle": "heading",
+    "titleSize": "",
+    "titleSizeM": "",
+    "titleLh": "",
     "titleLhM": "",
     "metaStyle": "small",
     "metaSize": 10,
@@ -1055,7 +1055,7 @@
      "m": null,
      "props": {
       "html": "<p>How To Deseed A Watermelon For Safe Consumption: On the domestication of danger</p>",
-      "style": "body",
+      "style": "heading",
       "indent": false,
       "align": "left"
      },
@@ -1507,7 +1507,7 @@
      "m": null,
      "props": {
       "html": "<p>Handala And The Freeze Point: How To Disable A Militant Icon</p>",
-      "style": "body",
+      "style": "heading",
       "indent": false,
       "align": "left"
      },
@@ -1963,7 +1963,7 @@
      "m": null,
      "props": {
       "html": "<p>Militant Improvisation: Urgency and Refusal In the Militant Cultural Front</p>",
-      "style": "body",
+      "style": "heading",
       "indent": false,
       "align": "left"
      }
@@ -2390,7 +2390,7 @@
      "m": null,
      "props": {
       "html": "<p>The Bourgeoi’rtist</p>",
-      "style": "body",
+      "style": "heading",
       "indent": false,
       "align": "left"
      }
@@ -2660,7 +2660,7 @@
      "m": null,
      "props": {
       "html": "<p>Art In Times Of Crisis: The Culture Of Suffering.</p>",
-      "style": "body",
+      "style": "heading",
       "indent": false,
       "align": "left"
      }
