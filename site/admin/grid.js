@@ -372,6 +372,8 @@ names = names.filter(function (n) { return BD_SYSTEM_FONTS.indexOf(n) < 0 && !BD
 if (!names.length) return "";
 return "https://fonts.googleapis.com/css2?" + names.map(function (n) { return "family=" + n.replace(/ /g, "+") + ":ital,wght@0,400;1,400"; }).join("&") + "&display=swap";
 }
+/* v286: EVERY FACE THE SITE USES: the two slots and any face a role holds of its own */
+function roleFaces(s) { var out = []; [s.sans, s.mono].concat(["body", "heading", "small"].map(function (k) { return ((s.styles || {})[k] || {}).face; })).forEach(function (f) { if (f && out.indexOf(f) < 0) out.push(f); }); return out; }
 function ensureFont(name) {
 if (BD_SYSTEM_FONTS.indexOf(name) > -1) return;
 var id = "bd-font-" + slugify(name);
@@ -461,7 +463,7 @@ return map.map(function (m) {
 var x = st[m[0]];
 var out = [m[1] + " {"];
 if (!phone) {
-out.push("font-family: var(--bd-" + (x.font === "mono" ? "mono" : "sans") + ");");
+out.push("font-family: " + (x.face ? fontStack(x.face, x.font === "mono") : "var(--bd-" + (x.font === "mono" ? "mono" : "sans") + ")") + ";"); /* v286: a role may hold a face of its own (Text, Headings, Small each their own) */
 out.push("font-weight: " + x.weight + ";");
 out.push("font-style: " + (x.italic ? "italic" : "normal") + ";");
 out.push("text-transform: " + x.textCase + ";");
@@ -972,9 +974,10 @@ var t = sizeTokens(s, false);
 var out = [];
 if (ctx === "export") {
 out.push("/* FONTS */");
-var fq = fontQuery(s.sans === s.mono ? [s.sans] : [s.sans, s.mono]);
+var faces = roleFaces(s);
+var fq = fontQuery(faces);
 if (fq) out.push('@import url("' + fq + '");');
-var of = ownFontCSS([s.sans, s.mono]);
+var of = ownFontCSS(faces);
 if (of) out.push(of);
 out.push("");
 }
@@ -5531,6 +5534,9 @@ if (getComputedStyle(m.track).flexDirection !== "row") return;
 var kids = Array.prototype.slice.call(m.track.children);
 var stay = false;
 var pp = kids.filter(function (pn, ix) { return !(stay && ix === m.pin); }).map(function (pn) { return pn.querySelector(".bd-ly-paper"); }).filter(Boolean);
+/* v286 (Walid: "the journal posts page doesn't scroll"): a card-like page scrolls inside its own paper; a lined-up height made that paper as long as the longest page beside it, so it had nothing left to scroll */
+pp.forEach(function (x) { if (getComputedStyle(x).overflowY !== "visible") x.style.minHeight = ""; });
+pp = pp.filter(function (x) { return getComputedStyle(x).overflowY === "visible"; });
 if (stay && kids[m.pin] && kids[m.pin].querySelector(".bd-ly-paper")) kids[m.pin].querySelector(".bd-ly-paper").style.minHeight = "";
 if (pp.length < 2) return;
 pp.forEach(function (x) { x.style.minHeight = ""; });
