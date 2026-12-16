@@ -5,7 +5,7 @@ AND PUBLISHES PAGES + CSS + JS + IMAGES AS ONE COMMIT. CLOUDFLARE DEPLOYS EVERY 
 /* FONT OPTIONS */
 var BD_SYSTEM_FONTS = ["Helvetica Neue", "Arial", "Georgia", "Times New Roman"];
 /* WALID'S OWN FACES (v285): drawn for him, served from the site itself (site/assets/fonts), never from Google */
-var BD_OWN_FONTS = { "Wawi Clinic": "wawi-clinic", "Wawi Press": "wawi-press", "Wawi Press Mix": "wawi-press-mix", "Wawi Lines": "wawi-lines" };
+var BD_OWN_FONTS = { "Wawi Clinic": "wawi-clinic", "Wawi Press": "wawi-press", "Wawi Press Mix": "wawi-press-mix", "Wawi Lines": "wawi-lines", "Wawi Label": "wawi-label", "Wawi Label Serif": "wawi-label-serif" };
 var BD_FONTS_SANS = ["Helvetica Neue", "Arial", "Hanken Grotesk", "Instrument Sans", "Schibsted Grotesk", "Work Sans", "Archivo", "IBM Plex Sans", "Newsreader", "EB Garamond", "Instrument Serif", "Fraunces"];
 var BD_FONTS_MONO = ["IBM Plex Mono", "JetBrains Mono", "Space Mono", "DM Mono", "Courier Prime"];
 var BD_SERIFS = ["Newsreader", "EB Garamond", "Instrument Serif", "Fraunces"];
