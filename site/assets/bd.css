@@ -1,6 +1,7 @@
-/* PUBLISHED mxp6m704 */
+/* PUBLISHED mxpti347 */
 /* FONTS */
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:ital,wght@0,400;1,400&family=Inter:ital,wght@0,400;1,400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&display=swap");
+@font-face { font-family: "Wawi Press"; src: url("/assets/fonts/wawi-press.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 
 /* TOKENS */
 :root {
@@ -14,7 +15,7 @@
 --bd-bpad: 0px;
 --bd-bal: left;
 --bd-br: 0px;
---bd-sans: "IBM Plex Sans Arabic", "Helvetica Neue", Arial, sans-serif;
+--bd-sans: "Wawi Press", "Helvetica Neue", Arial, sans-serif;
 --bd-mono: "Inter", Menlo, Consolas, monospace;
 --bd-w: 100%;
 --bd-wt: 50px;
@@ -963,7 +964,7 @@ transition: background-color 0.2s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s cubic
 .bd-site .bd-cart-pay:hover:not([disabled]),
 .bd-site .bd-cartbtn:hover,
 .bd-site .bd-closebtn:hover {
---bd-bh: 1;
+--bd-bh: var(--bd-hv, 1);
 }
 }
 .bd-site .bd-prod-add:active:not([disabled]),
@@ -1499,7 +1500,7 @@ margin-top: calc(var(--bd-space) * 2);
 .bd-site,
 .bd-ts-body,
 .bd-list.is-body ul {
-font-family: var(--bd-mono);
+font-family: var(--bd-sans);
 font-weight: 400;
 font-style: normal;
 text-transform: none;

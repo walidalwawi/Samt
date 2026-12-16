@@ -20,7 +20,7 @@
    "panel": "#ffffff",
    "ink": "#000000"
   },
-  "sans": "IBM Plex Sans Arabic",
+  "sans": "Wawi Press",
   "mono": "Inter",
   "fs": 23.5,
   "lh": 29.6,
@@ -41,7 +41,7 @@
   "zoom": true,
   "styles": {
    "body": {
-    "font": "mono",
+    "font": "sans",
     "size": 12,
     "lh": 20,
     "sizeM": 12,
@@ -842,7 +842,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -963,7 +963,15 @@
       "cardBg": "",
       "titleSize": "",
       "titleSizeM": "",
-      "metaSizeM": ""
+      "metaSizeM": "",
+      "imagePos": "",
+      "ratio": "",
+      "imgGap": "",
+      "hover": "",
+      "paperBg": "",
+      "textPos": "",
+      "slideDir": "",
+      "imgBlend": ""
      },
      "own": {
       "x": 0,
