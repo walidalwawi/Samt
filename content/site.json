@@ -68,7 +68,7 @@
     "color": "",
     "pg": 25,
     "pgM": 31,
-    "face": "JetBrains Mono"
+    "face": "Wawi Press"
    },
    "small": {
     "font": "mono",
@@ -849,7 +849,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "none",
