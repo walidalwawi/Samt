@@ -11228,3 +11228,66 @@ bottom: auto;
 transform: none;
 }
 }
+/* HALF A WINDOW ON A PHONE (v290, Walid, 16 Dec: "Tab settings panel should be from very bottom of window to middle of it and view bar is always on top .. taps and settings panels look the same as in mobile the only difference is tapes slide away when a tap is selected and settings panel stay"). The tools and the tabs are one kind of sheet: the grey rounded panel, from the window's bottom edge to its middle. The tabs lie over the tools and slide down out of the window when a row is picked; the tools stay. The views pill always stands just above whichever sheet is up */
+@media (max-width: 600px) {
+html body #bd-of-app#bd-of-app {
+--ph-sheet: 50dvh;
+}
+html body #bd-of-app#bd-of-app > #bd-of-tools > #bd-of-panel,
+html body #bd-of-app#bd-of-app.has-tools > #bd-of-tools > #bd-of-panel {
+left: 0;
+right: 0;
+top: auto;
+bottom: 0;
+width: auto;
+height: var(--ph-sheet);
+max-height: none;
+padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+border-radius: 16px 16px 0 0;
+box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.4);
+transform: translateY(100%);
+opacity: 1;
+transition: transform 300ms var(--ed-ease), visibility 0s linear 300ms;
+}
+html body #bd-of-app#bd-of-app.has-tools > #bd-of-tools > #bd-of-panel {
+transform: none;
+transition: transform 300ms var(--ed-ease), visibility 0s linear 0s;
+}
+/* the tabs: the same sheet, over the tools; down and out of the window when a row is picked */
+html body #bd-of-app#bd-of-app > #bd-of-tools > #bd-of-side,
+html body #bd-of-app#bd-of-app.has-tools > #bd-of-tools > #bd-of-side {
+top: auto;
+left: 0;
+right: 0;
+bottom: 0;
+width: auto;
+height: var(--ph-sheet);
+max-height: none;
+padding: 8px calc(8px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+border-radius: 16px 16px 0 0;
+background: var(--ed-pane);
+box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.4);
+overflow-y: auto;
+transform: translateY(100%);
+visibility: hidden;
+transition: transform 300ms var(--ed-ease), visibility 0s linear 300ms;
+}
+html body #bd-of-app#bd-of-app.is-tl > #bd-of-tools > #bd-of-side {
+transform: none;
+visibility: visible;
+transition: transform 300ms var(--ed-ease), visibility 0s linear 0s;
+}
+/* the views stand above the sheet that is up, never under it */
+html body #bd-of-app#bd-of-app > #bd-of-head {
+z-index: 90;
+transition: bottom 300ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app.has-tools > #bd-of-head,
+html body #bd-of-app#bd-of-app.is-tl > #bd-of-head {
+bottom: calc(var(--ph-sheet) + 12px);
+}
+html body #bd-of-app#bd-of-app.has-tools > .bd-of-main > #bd-of-say,
+html body #bd-of-app#bd-of-app.is-tl > .bd-of-main > #bd-of-say {
+bottom: calc(var(--ph-sheet) + 24px);
+}
+}
