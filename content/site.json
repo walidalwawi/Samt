@@ -44,39 +44,43 @@
     "font": "sans",
     "size": 12,
     "lh": 20,
-    "sizeM": 12,
-    "lhM": 20,
+    "sizeM": "",
+    "lhM": "",
     "weight": 400,
     "italic": false,
     "textCase": "none",
     "tracking": 0,
     "color": "#000000",
-    "pg": 20
+    "pg": 20,
+    "pgM": ""
    },
    "heading": {
     "font": "mono",
     "size": 20,
     "lh": 25,
-    "sizeM": 20,
-    "lhM": 25,
+    "sizeM": "",
+    "lhM": "",
     "weight": "400",
     "italic": false,
     "textCase": "none",
     "tracking": "",
     "color": "",
-    "pg": 20
+    "pg": 25,
+    "pgM": ""
    },
    "small": {
     "font": "mono",
-    "size": 12,
-    "lh": 18,
-    "sizeM": 12,
-    "lhM": 18,
+    "size": 11,
+    "lh": 17,
+    "sizeM": "",
+    "lhM": "",
     "weight": "400",
     "italic": false,
     "textCase": "none",
     "tracking": 0,
-    "color": ""
+    "color": "",
+    "pg": 17,
+    "pgM": ""
    }
   },
   "nav": {
@@ -880,6 +884,12 @@
   },
   "blockMasters": {
    "posts": "5ygn83c2"
+  },
+  "typeScale": {
+   "base": 12,
+   "baseM": "",
+   "ratio": 1.667,
+   "lhr": 1.667
   }
  },
  "order": [

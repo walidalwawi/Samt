@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#26A69A";
+var OF_BUILD = "#5C6BC0";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1911,7 +1911,7 @@ r.heads = { style: "Type" };
 /* LINKS HAVE THEIR NAME, CASE AND COLOUR (Walid's note 70, 9 Dec): the head reads Links with the letter case tags (as typed, capitals, lower case, each word capitalised: site.link.textCase), then the colour (the link swatch = as the text), then the line and the hover as before */
 var lcs = lk.textCase === "uppercase" || lk.textCase === "capitalize" ? lk.textCase : "none", LCASES = [["none", "Aa", "As typed"], ["uppercase", "AA", "Upper"], ["capitalize", "Ab", "Title"]];
 var lhead = '<div class="bd-of-rhead is-plain"><div class="bd-of-rl"><span class="bd-of-rsub">Links</span></div></div>' + F("Letters", seg("lnk", "textCase=" + lcs, LCASES.map(function (c2) { return ["textCase=" + c2[0], c2[1], ""]; }))), lheadOld = '<div class="bd-of-rhead"><div class="bd-of-rl"><span class="bd-of-font is-label">Links</span></div><div class="bd-of-rr"><div class="bd-of-rtags">' + LCASES.map(function (c2) { return '<button class="bd-of-rtag' + (lcs === c2[0] ? " is-on" : "") + '" data-do="lnk" data-v="textCase=' + c2[0] + '" aria-label="' + c2[2] + '" title="' + c2[2] + '">' + c2[1] + "</button>"; }).join("") + '</div><span class="bd-of-rsub">' + LCASES.filter(function (c2) { return c2[0] === lcs; })[0][2] + "</span></div></div>";
-r.style = typeRole("body", b, dev) + '<hr class="bd-of-rhr">' + typeRole("heading", hd, dev) + (st.small ? '<hr class="bd-of-rhr">' + typeRole("small", st.small, dev) : ""); /* v279 (Walid, 15 Dec: "we just need text heading and small … dont fold small"): three roles, Small as plain as the other two */
+r.style = typeGlobal(dev); /* v287: one global size, colour and scale; the three roles fold under it */ /* v279 (Walid, 15 Dec: "we just need text heading and small … dont fold small"): three roles, Small as plain as the other two */
 if (tab === "links") { r.heads = { style: "" }; /* note 127 (Walid, 15 Dec: "No need for links and buttons label"): Links and Buttons are the card's two names */ r.style = grp("Links", F("Letters", seg("lnk", "textCase=" + lcs, LCASES.map(function (c2) { return ["textCase=" + c2[0], c2[1], ""]; }))) + links) + grp("Buttons", B(siteBar("buttons")).behave); } /* v279: the links' colour is a swatch of Colours */
 }
 if (tab === "colours") r.heads = { style: "Colours" };
@@ -1982,6 +1982,25 @@ return r;
 function rowsField(s) { var tw = V().h / 12, n = 0, m = 0; P().order.forEach(function (id) { var w = wireOf(id); if (!w || !w.els) return; w.els.forEach(function (r) { m++; if (r.h < tw - 0.5) n++; }); });
 return F("Component rows", seg("rows12", s.rows12 ? "12" : "fine", [["fine", "Fine · " + (parseInt(s.row, 10) || 0) + " px"], ["12", "Twelfths"]])); }
 function fontOfRole(role) { var s = site(), st = s.styles[role] || {}; return st.face || (st.font === "mono" ? s.mono : s.sans) || ""; }
+/* ONE GLOBAL TYPE SIZE (Walid, 16 Dec: "a global text size and color that then automatically decides header and small sized plus all paragraph and line hight sizes .. this global then can unfold for more precise control"; he chose "Yes, keep today's numbers"): site.typeScale { base, baseM, ratio, lhr }. Each role's size and line height follow the scale while they hold the value it gives; a role that differs is its own (a reset tag gives it back). Paragraphs = the line height. Office only: the values are written into site.styles, the engine reads them as before */
+var TS_R = [[1.2, "1.2"], [1.25, "1.25"], [1.333, "1.33"], [1.5, "1.5"], [1.667, "1.67"]], TS_L = [[1.3, "Tight"], [1.5, "Normal"], [1.667, "Airy"]];
+function tsNear(list, x) { var b = list[0][0]; list.forEach(function (r) { if (Math.abs(r[0] - x) < Math.abs(b - x)) b = r[0]; }); return b; }
+function tsBlank(v) { return v === "" || v == null || isNaN(parseFloat(v)); }
+function tScale() { var s = site(); if (s.typeScale) return s.typeScale; var st = s.styles || {}, b = st.body || {}, h = st.heading || {}, bs = parseFloat(b.size) || 12; return { base: bs, baseM: tsBlank(b.sizeM) ? "" : parseFloat(b.sizeM), ratio: tsNear(TS_R, (parseFloat(h.size) || bs * 1.25) / bs), lhr: tsNear(TS_L, (parseFloat(b.lh) || bs * 1.5) / bs) }; }
+function tDerive(t, ph) { if (ph && tsBlank(t.baseM)) return { body: { size: "", lh: "", pg: "" }, heading: { size: "", lh: "", pg: "" }, small: { size: "", lh: "", pg: "" } }; var b = ph ? +t.baseM : +t.base, R = +t.ratio, L = +t.lhr, hs = Math.round(b * R), ss = Math.max(11, Math.round(b * 0.85)); var bl = Math.round(b * L), hl = Math.round(hs * 1.25), sl = Math.round(ss * Math.max(1.4, L - 0.15)); return { body: { size: b, lh: bl, pg: bl }, heading: { size: hs, lh: hl, pg: hl }, small: { size: ss, lh: sl, pg: sl } }; }
+function tsSame(a, b) { return String(a == null ? "" : a) === String(b == null ? "" : b); }
+function tFollows(r) { var t = tScale(), x = (site().styles || {})[r]; if (!x) return true; return [false, true].every(function (ph) { var d = tDerive(t, ph)[r]; return tsSame(x[ph ? "sizeM" : "size"], d.size) && tsSame(x[ph ? "lhM" : "lh"], d.lh) && tsSame(x[ph ? "pgM" : "pg"], d.pg); }); }
+function tApply(o, n) { var st = site().styles || {}; ["body", "heading", "small"].forEach(function (r) { var x = st[r]; if (!x) return; [false, true].forEach(function (ph) { var a = tDerive(o, ph)[r], b = tDerive(n, ph)[r]; [["size", "sizeM"], ["lh", "lhM"], ["pg", "pgM"]].forEach(function (k) { var key = ph ? k[1] : k[0]; if (tsSame(x[key], a[k[0]])) x[key] = b[k[0]]; }); }); }); }
+function tSet(k, v) { var o = JSON.parse(JSON.stringify(tScale())), n = JSON.parse(JSON.stringify(o)), f = parseFloat(v); if (k === "baseM") n.baseM = tsBlank(v) ? "" : Math.max(6, Math.round(f)); else if (k === "base") { if (isNaN(f)) return; n.base = Math.max(6, Math.round(f)); } else if (k === "ratio" || k === "lhr") { if (isNaN(f)) return; n[k] = f; } else return; tApply(o, n); site().typeScale = n; }
+function tReset(r) { var t = tScale(), x = (site().styles || {})[r]; if (!x) return; site().typeScale = JSON.parse(JSON.stringify(t)); [false, true].forEach(function (ph) { var d = tDerive(t, ph)[r]; x[ph ? "sizeM" : "size"] = d.size; x[ph ? "lhM" : "lh"] = d.lh; x[ph ? "pgM" : "pg"] = d.pg; }); }
+function typeGlobal(dev) {
+var s = site(), t = tScale(), ph = phone(), c = s.colors || {}, set = ph ? "tscale.baseM" : "tscale.base", v = ph ? t.baseM : t.base, n = parseFloat(tsBlank(v) ? t.base : v) || 12;
+var base = '<div class="bd-of-rstats is-one"><div class="bd-of-rstat"><span class="bd-of-rcap">Text size</span><div class="bd-of-rnum">' + MS("format_size") + '<input type="text" inputmode="decimal" class="bd-of-in bd-of-rin" data-set="' + set + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(t.base) + '" aria-label="Text size"><span class="bd-of-rarr"><button data-do="tscale" data-v="' + (ph ? "baseM" : "base") + "=" + (n + 1) + '" aria-label="Text size up">▲</button><button data-do="tscale" data-v="' + (ph ? "baseM" : "base") + "=" + Math.max(6, n - 1) + '" aria-label="Text size down">▼</button></span></div></div></div>';
+var d = tDerive(t, ph && !tsBlank(t.baseM)), st = s.styles || {}, show = function (r) { var x = st[r] || {}, sz = ph ? (tsBlank(x.sizeM) ? x.size : x.sizeM) : x.size, lh = ph ? (tsBlank(x.lhM) ? x.lh : x.lhM) : x.lh; return ROLE_NM[r] + " " + sz + " / " + lh; };
+var kids = ["body", "heading", "small"].filter(function (r) { return st[r]; }), own = kids.some(function (r) { return !tFollows(r); }), on = U.kind === "troles";
+var roles = kids.map(function (r) { var tag = tFollows(r) ? fromTag("Scale") : ownTag("tsreset", r, "Scale"); return typeRole(r, st[r], dev).replace("</span>", tag + "</span>"); }).join('<hr class="bd-of-rhr">');
+return base + F("Colour", colOne("color.ink", c.ink || "#111111", "Text colour")) + F("Scale", seg("tscale", "ratio=" + t.ratio, TS_R.map(function (r) { return ["ratio=" + r[0], r[1]]; }))) + F("Line height", seg("tscale", "lhr=" + t.lhr, TS_L.map(function (r) { return ["lhr=" + r[0], r[1]]; }))) + '<p class="bd-of-hint">' + kids.map(show).join(" · ") + "</p>" + '<div class="bd-of-kinds is-roles"><div class="bd-of-kind bd-of-fold' + (on ? " is-open" : "") + '"><button class="bd-of-foldb" data-do="kindfold" data-v="troles" aria-expanded="' + on + '"><span>Each role</span>' + (own ? '<i class="bd-of-fdot" aria-label="Some roles have their own values"></i>' : "") + MS("expand_more") + '</button><div class="bd-of-foldin"' + (on ? "" : " inert") + "><div>" + roles + "</div></div></div></div>";
+}
 function typeRole(role, st, dev) {
 var f = fontOfRole(role), ph = phone(), open = U.fontOpen === role, h = "";
 var fbtn = '<button class="bd-of-font' + (open ? " is-on" : "") + '" data-do="fontopen" data-v="' + role + '" style="font-family:\'' + esc(f) + '\', Inter, sans-serif">' + esc(f || "Choose") + '<i aria-hidden="true">' + (open ? "⌃" : "⌄") + "</i></button>";
@@ -3379,6 +3398,8 @@ if (role === "body") s.sans = name;
 if (E.ensureFont) try { E.ensureFont(name); } catch (err) {}
 });
 },
+tscale: function (v) { var a = v.split("="); change(function () { tSet(a[0], a[1]); }); },
+tsreset: function (v) { change(function () { tReset(v); }); },
 tcase: function (v) { var a = v.split("|"); change(function () { var st = site().styles[a[0]]; if (st) st.textCase = a[1]; }); },
 lnk: function (v) { var a = v.split("="); change(function () { var s = site(); s.link = s.link || {}; s.link[a[0]] = a[1]; }); },
 "link.color": function (v) { change(function () { var s = site(); s.link = s.link || {}; s.link.color = v; }); },
@@ -3951,6 +3972,7 @@ else if (a[0] === "site") {
 if (a[1] === "dur") s.layers.dur = parseInt(v, 10) || 700;
 else s[a[1]] = /^(pad|m[trbl]M?)$/.test(a[1]) ? parseFloat(v) || 0 : /^gapM?$/.test(a[1]) ? (v === "" ? (a[1] === "gap" ? 0 : "") : parseFloat(v) || 0) : v;
 }
+else if (a[0] === "tscale") tSet(a[1], v);
 else if (a[0] === "style") { var st = s.styles[a[1]]; if (st) st[a[2]] = v === "" ? "" : parseFloat(v) || 0; if (st && a[2] === "lh" && st.lh) st.lh = st.lh; }
 else if (a[0] === "color") { s.colors = s.colors || {};
 /* PAPER IS THE COLOUR OF SHEETS, CARDS AND STACKS (wired 7 Dec): every sheet and card that had the old Paper takes the new one; one given its own colour keeps it. Posts read the page colour themselves */
