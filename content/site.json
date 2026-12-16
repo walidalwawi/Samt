@@ -20,7 +20,7 @@
    "panel": "#ffffff",
    "ink": "#000000"
   },
-  "sans": "Wawi Clinic",
+  "sans": "Inter",
   "mono": "Inter",
   "fs": 23.5,
   "lh": 29.6,
@@ -53,7 +53,7 @@
     "color": "#000000",
     "pg": 18,
     "pgM": 23,
-    "face": "Wawi Clinic"
+    "face": "Inter"
    },
    "heading": {
     "font": "mono",
@@ -83,7 +83,7 @@
     "color": "",
     "pg": 15,
     "pgM": 18,
-    "face": "Wawi Clinic"
+    "face": "Inter"
    }
   },
   "nav": {
@@ -849,7 +849,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",

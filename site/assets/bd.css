@@ -1,7 +1,6 @@
-/* PUBLISHED mxqg905d */
+/* PUBLISHED mxqk0lfe */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&display=swap");
-@font-face { font-family: "Wawi Clinic"; src: url("/assets/fonts/wawi-clinic.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Wawi Lines"; src: url("/assets/fonts/wawi-lines.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 
 /* TOKENS */
@@ -16,7 +15,7 @@
 --bd-bpad: 0px;
 --bd-bal: left;
 --bd-br: 0px;
---bd-sans: "Wawi Clinic", "Helvetica Neue", Arial, sans-serif;
+--bd-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
 --bd-mono: "Inter", Menlo, Consolas, monospace;
 --bd-w: 100%;
 --bd-wt: 50px;
@@ -1501,7 +1500,7 @@ margin-top: calc(var(--bd-space) * 2);
 .bd-site,
 .bd-ts-body,
 .bd-list.is-body ul {
-font-family: "Wawi Clinic", "Helvetica Neue", Arial, sans-serif;
+font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
 font-weight: 400;
 font-style: normal;
 text-transform: none;
@@ -1542,7 +1541,7 @@ line-height: 25px;
 .bd-ts-mono,
 .bd-notes,
 .bd-list.is-mono ul {
-font-family: "Wawi Clinic", "Helvetica Neue", Arial, sans-serif;
+font-family: "Inter", Menlo, Consolas, monospace;
 font-weight: 400;
 font-style: normal;
 text-transform: none;
