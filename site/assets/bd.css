@@ -1,4 +1,4 @@
-/* PUBLISHED mxqkkm0t */
+/* PUBLISHED mxqkl2un */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&display=swap");
 @font-face { font-family: "Wawi Lines"; src: url("/assets/fonts/wawi-lines.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
@@ -1749,10 +1749,7 @@ height: 22px;
 .bd-site .bd-tog a,
 .bd-site .bd-notes a {
 border-bottom: 0;
-text-decoration-line: underline;
-text-decoration-style: solid;
-text-decoration-thickness: 1px;
-text-underline-offset: 2px;
+text-decoration: none;
 text-transform: capitalize;
 transition: opacity 0.15s;
 }
@@ -1761,17 +1758,16 @@ transition: opacity 0.15s;
 .bd-site .bd-list a:hover,
 .bd-site .bd-tog a:hover,
 .bd-site .bd-notes a:hover {
-opacity: 0.55;
+text-decoration-line: underline;
+text-decoration-thickness: 1px;
+text-underline-offset: 2px;
 }
 .bd-site .bd-mlist a,
 .bd-site .bd-sheetmenu a,
 .bd-site a.bd-link,
 .bd-site .bd-pagerbar.is-text a,
 .bd-site .bd-pagerbar a {
-text-decoration-line: underline;
-text-decoration-style: solid;
-text-decoration-thickness: 1px;
-text-underline-offset: 2px;
+text-decoration: none;
 text-transform: capitalize;
 transition: opacity 0.15s;
 }
@@ -1780,14 +1776,18 @@ transition: opacity 0.15s;
 .bd-site a.bd-link:hover,
 .bd-site .bd-pagerbar.is-text a:hover,
 .bd-site .bd-pagerbar a:hover {
-opacity: 0.55;
+text-decoration-line: underline;
+text-decoration-thickness: 1px;
+text-underline-offset: 2px;
 }
 .bd-site .bd-sheetmenu a.bd-ly-a {
 text-decoration: none;
 }
 .bd-site .bd-sheetmenu a.bd-ly-a .bd-ly-t {
+text-decoration: none;
+}
+.bd-site .bd-sheetmenu a.bd-ly-a:hover .bd-ly-t {
 text-decoration-line: underline;
-text-decoration-style: solid;
 text-decoration-thickness: 1px;
 text-underline-offset: 2px;
 }
