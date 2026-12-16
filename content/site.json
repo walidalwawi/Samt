@@ -420,9 +420,9 @@
    "toggle": {
     "style": "body",
     "size": "",
-    "sizeM": "",
+    "sizeM": "14",
     "lh": 9,
-    "lhM": "",
+    "lhM": "12",
     "marker": "plus",
     "itemGap": 9,
     "indent": 6
@@ -4647,7 +4647,9 @@
       "indent": "",
       "size": "",
       "sizeM": "",
-      "lhM": ""
+      "lhM": "",
+      "marker": "",
+      "lh": ""
      },
      "own": {
       "x": 0,
@@ -4749,8 +4751,7 @@
    "box": {
     "mbM": "0",
     "mr": "",
-    "mrM": "0",
-    "shadowSize": 20
+    "mrM": "0"
    },
    "ownLayout": false,
    "colset": {
@@ -4772,7 +4773,7 @@
    },
    "header": true,
    "titleAt": "bottom",
-   "mode": "card"
+   "pattern": "none"
   }
  }
 }
