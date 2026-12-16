@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#5C6BC0";
+var OF_BUILD = "#26C6DA";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1617,7 +1617,8 @@ if (tv === "none") return "";
 if (tv === "flat" && (U.tab === "posts" || U.tab === "blog" || U.tab === "books" || U.tab === "prods")) return vhint("Posts, books and products are set in Window", "win-edit", "Window");
 var r = B(barRows()), h = "";
 if (tv === "flat") { var fk = !r.place && !r.marg && U.p && sheetOf(U.p); if (fk) r = B(sheetBar(fk)); if (!r.place && !r.marg) return vhint("Choose a sheet or card"); r = B({ name: r.name, place: r.place, marg: r.marg, tabs: true }); }
-else { r.place = ""; r.marg = ""; if (U.set && !U.p || U.sk && selK() && !isCardK(selK())) r.end = ""; }
+/* v288 (Walid: "you had removed the pinning a sheet at a page tool"): since the office opens on the eye, Window keeps a sheet's and a card's Place card (Rotate, Switch, Starts In | Out, Pinned); margins stay Flat's */
+else { r.marg = ""; if (U.set && !U.p || U.sk && selK() && !isCardK(selK())) r.end = ""; }
 /* RELATED TOOLS SHARE ONE CARD (Walid, 4 Dec: "grouped smartly, relevant to each other"): the look with its padding · where it sits and how it behaves · a blog's own settings · what it holds · its details */
 /* THE NAME IS PINNED (Walid, 4 Dec: one window-high panel; the tools between the name and Live scroll): it sits in .bd-of-pin, sticky at the top of the scroller, flush with the first card so the two still read as one */
 var withName = function (nm, body) { return '<div class="bd-of-pin">' + nm + "</div><!--/pin-->" + body; };

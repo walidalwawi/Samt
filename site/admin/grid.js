@@ -5264,7 +5264,8 @@ var bx = pageBoxCSS(q, phone, sel + " > .bd-panel", st && st.id === q.id ? null 
 if (bx) out.push(bx);
 if (!st) { var cp = cardPatternCSS(k, q, sel + " > .bd-panel", phone); if (cp) out.push(cp); }
 if (!st && pageMode(q) === "card") {
-var cpm = sheetPaperMargins(k, q, phone);
+/* v288 (Walid: "the scroll is so broken"): the paper ends at the window's edge, so its height takes off the margins as drawn, pin included (it took off the bare margins: under Samt's phone menu the last 175 px of the Journal were never reachable) */
+var cpm = pm;
 out.push('.bd-ly-pane[data-page="' + q.id + '"] {\noverflow: hidden;\n}');
 out.push('.bd-ly-pane[data-page="' + q.id + '"]::after {\ndisplay: none;\n}');
 out.push(sel + " {\nheight: calc(100% - " + cpm.t + " - " + cpm.b + ");\noverflow-y: auto;\nbackground-attachment: scroll;\nscrollbar-width: none;\n}");
@@ -5354,6 +5355,8 @@ var out = [
 ".bd-ly-paper > .bd-panel {\nflex: 1 0 auto;\nbox-sizing: border-box;\n}",
 ".bd-ly-pane::after {\ncontent: \"\";\ndisplay: block;\nflex: none;\nheight: var(--pm-b, 0px);\n}",
 ".bd-ly-content {\ninset: 0;\nz-index: 1;\noverflow-y: auto;\n-webkit-overflow-scrolling: touch;\noverscroll-behavior: none;\nbackground: var(--bd-page);\n}",
+/* v288: the posts stack lying under a sheet (a blog's post seen through its tracing paper) takes no finger and does not scroll; only an open post does (on an iPhone a swipe on the see-through Journal scrolled the post under it) */
+".bd-ly:not(.is-v-post) .bd-ly-content {\noverflow: hidden;\npointer-events: none;\n}",
 Ls.reveal === "rise" ? ".bd-ly:not(.is-v-post) .bd-ly-content {\n--ly: 18px;\n}" : "",
 ".bd-ly-art {\ndisplay: none;\n}",
 ".bd-ly-art.is-shown {\ndisplay: block;\n}",
