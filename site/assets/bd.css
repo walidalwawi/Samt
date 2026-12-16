@@ -1,7 +1,7 @@
-/* PUBLISHED mxqndavc */
+/* PUBLISHED mxqneopa */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&display=swap");
-@font-face { font-family: "Wawi Press"; src: url("/assets/fonts/wawi-press.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Wawi Lines"; src: url("/assets/fonts/wawi-lines.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 
 /* TOKENS */
 :root {
@@ -1516,7 +1516,7 @@ line-height: 18px;
 .bd-head.is-post,
 .bd-ts-heading,
 .bd-list.is-heading ul {
-font-family: "Wawi Press", "Helvetica Neue", Arial, sans-serif;
+font-family: "Wawi Lines", "Helvetica Neue", Arial, sans-serif;
 font-weight: 400;
 font-style: normal;
 text-transform: none;
