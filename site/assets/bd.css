@@ -1,4 +1,4 @@
-/* PUBLISHED mxqkmtoy */
+/* PUBLISHED mxqkonw9 */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&display=swap");
 @font-face { font-family: "Wawi Lines"; src: url("/assets/fonts/wawi-lines.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
@@ -2747,6 +2747,26 @@ padding-right: var(--bd-wr);
 padding-bottom: var(--bd-wb);
 padding-left: var(--bd-wl);
 }
+.bd-ly-pane[data-page="56ud3gky"] {
+overflow: hidden;
+}
+.bd-ly-pane[data-page="56ud3gky"]::after {
+display: none;
+}
+.bd-ly-pane[data-page="56ud3gky"] > .bd-ly-paper {
+height: calc(100% - 0px - 0px);
+box-sizing: border-box;
+overflow-y: auto;
+background-attachment: scroll;
+scrollbar-width: none;
+}
+.bd-ly-pane[data-page="56ud3gky"] > .bd-ly-paper::-webkit-scrollbar {
+display: none;
+}
+.bd-ly-pane[data-page="56ud3gky"] > .bd-ly-paper > .bd-panel {
+flex: none;
+height: auto;
+}
 .bd-ly-k[data-k="glg17d2m"] {
 --bd-paper: #ffffff;
 }
@@ -3651,6 +3671,26 @@ padding-bottom: var(--bd-wb);
 padding-left: var(--bd-wl);
 margin-left: 0;
 width: auto;
+}
+.bd-ly-pane[data-page="56ud3gky"] {
+overflow: hidden;
+}
+.bd-ly-pane[data-page="56ud3gky"]::after {
+display: none;
+}
+.bd-ly-pane[data-page="56ud3gky"] > .bd-ly-paper {
+height: calc(100% - 0px - calc(var(--bd-vh, 1vh) * 83.33));
+box-sizing: border-box;
+overflow-y: auto;
+background-attachment: scroll;
+scrollbar-width: none;
+}
+.bd-ly-pane[data-page="56ud3gky"] > .bd-ly-paper::-webkit-scrollbar {
+display: none;
+}
+.bd-ly-pane[data-page="56ud3gky"] > .bd-ly-paper > .bd-panel {
+flex: none;
+height: auto;
 }
 .bd-ly-k[data-k="glg17d2m"]::before {
 content: "";

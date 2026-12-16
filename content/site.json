@@ -849,7 +849,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2,
+  "pubDot": 0,
   "home": "fji5ongj",
   "link": {
    "line": "none",
@@ -4749,7 +4749,8 @@
    "box": {
     "mbM": "0",
     "mr": "",
-    "mrM": "0"
+    "mrM": "0",
+    "shadowSize": 20
    },
    "ownLayout": false,
    "colset": {
@@ -4770,7 +4771,8 @@
     "mlM": "0"
    },
    "header": true,
-   "titleAt": "bottom"
+   "titleAt": "bottom",
+   "mode": "card"
   }
  }
 }
