@@ -1,7 +1,7 @@
-/* PUBLISHED mxpti347 */
+/* PUBLISHED mxptjvp1 */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&display=swap");
-@font-face { font-family: "Wawi Press"; src: url("/assets/fonts/wawi-press.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Wawi Clinic"; src: url("/assets/fonts/wawi-clinic.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 
 /* TOKENS */
 :root {
@@ -15,7 +15,7 @@
 --bd-bpad: 0px;
 --bd-bal: left;
 --bd-br: 0px;
---bd-sans: "Wawi Press", "Helvetica Neue", Arial, sans-serif;
+--bd-sans: "Wawi Clinic", "Helvetica Neue", Arial, sans-serif;
 --bd-mono: "Inter", Menlo, Consolas, monospace;
 --bd-w: 100%;
 --bd-wt: 50px;

@@ -20,7 +20,7 @@
    "panel": "#ffffff",
    "ink": "#000000"
   },
-  "sans": "Wawi Press",
+  "sans": "Wawi Clinic",
   "mono": "Inter",
   "fs": 23.5,
   "lh": 29.6,
@@ -842,7 +842,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "line",
