@@ -161,6 +161,9 @@ if (getComputedStyle(m.track).flexDirection !== "row") return;
 var kids = Array.prototype.slice.call(m.track.children);
 var stay = false;
 var pp = kids.filter(function (pn, ix) { return !(stay && ix === m.pin); }).map(function (pn) { return pn.querySelector(".bd-ly-paper"); }).filter(Boolean);
+/* v286 (Walid: "the journal posts page doesn't scroll"): a card-like page scrolls inside its own paper; a lined-up height made that paper as long as the longest page beside it, so it had nothing left to scroll */
+pp.forEach(function (x) { if (getComputedStyle(x).overflowY !== "visible") x.style.minHeight = ""; });
+pp = pp.filter(function (x) { return getComputedStyle(x).overflowY === "visible"; });
 if (stay && kids[m.pin] && kids[m.pin].querySelector(".bd-ly-paper")) kids[m.pin].querySelector(".bd-ly-paper").style.minHeight = "";
 if (pp.length < 2) return;
 pp.forEach(function (x) { x.style.minHeight = ""; });

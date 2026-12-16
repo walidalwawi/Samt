@@ -1,4 +1,4 @@
-/* PUBLISHED mxptjvp1 */
+/* PUBLISHED mxpw6791 */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&display=swap");
 @font-face { font-family: "Wawi Clinic"; src: url("/assets/fonts/wawi-clinic.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
@@ -31,9 +31,9 @@
 --bd-ipg: var(--bd-lh);
 --bd-label: 100px;
 --bd-fs: 12px;
---bd-lh: 20px;
---bd-ms: 12px;
---bd-ml: 18px;
+--bd-lh: 18px;
+--bd-ms: 11px;
+--bd-ml: 15px;
 --bd-ls: 20px;
 --bd-ll: 25px;
 --bd-space: 45px;
@@ -1500,29 +1500,29 @@ margin-top: calc(var(--bd-space) * 2);
 .bd-site,
 .bd-ts-body,
 .bd-list.is-body ul {
-font-family: var(--bd-sans);
+font-family: "Wawi Clinic", "Helvetica Neue", Arial, sans-serif;
 font-weight: 400;
 font-style: normal;
 text-transform: none;
 letter-spacing: 0em;
 color: #000000;
 font-size: 12px;
-line-height: 20px;
---bd-pg: 20px;
+line-height: 18px;
+--bd-pg: 18px;
 }
 .bd-text.is-heading,
 .bd-text.is-large,
 .bd-ptitle.is-heading,
 .bd-ts-heading,
 .bd-list.is-heading ul {
-font-family: var(--bd-mono);
+font-family: "Wawi Clinic", "Helvetica Neue", Arial, sans-serif;
 font-weight: 400;
 font-style: normal;
 text-transform: none;
 letter-spacing: 0em;
 font-size: 20px;
 line-height: 25px;
---bd-pg: 20px;
+--bd-pg: 25px;
 }
 .bd-text.is-small,
 .bd-ptitle.is-small,
@@ -1540,14 +1540,14 @@ line-height: 25px;
 .bd-ts-mono,
 .bd-notes,
 .bd-list.is-mono ul {
-font-family: var(--bd-mono);
+font-family: "Wawi Clinic", "Helvetica Neue", Arial, sans-serif;
 font-weight: 400;
 font-style: normal;
 text-transform: none;
 letter-spacing: 0em;
-font-size: 12px;
-line-height: 18px;
---bd-pg: initial;
+font-size: 11px;
+line-height: 15px;
+--bd-pg: 15px;
 }
 
 /* SCROLLBARS */
@@ -2869,12 +2869,12 @@ transition-duration: 1ms;
 --bd-indent: 0px;
 --bd-ipg: var(--bd-lh);
 --bd-label: 88px;
---bd-fs: 12px;
+--bd-fs: 13px;
 --bd-lh: 20px;
---bd-ms: 12px;
---bd-ml: 18px;
---bd-ls: 20px;
---bd-ll: 25px;
+--bd-ms: 11px;
+--bd-ml: 15px;
+--bd-ls: 22px;
+--bd-ll: 28px;
 --bd-space: 45px;
 --bd-head-x: 1;
 --bd-head-space: 0px;
@@ -2928,7 +2928,7 @@ padding: 16px;
 .bd-site,
 .bd-ts-body,
 .bd-list.is-body ul {
-font-size: 12px;
+font-size: 13px;
 line-height: 20px;
 --bd-pg: 20px;
 }
@@ -2937,9 +2937,9 @@ line-height: 20px;
 .bd-ptitle.is-heading,
 .bd-ts-heading,
 .bd-list.is-heading ul {
-font-size: 20px;
-line-height: 25px;
---bd-pg: 20px;
+font-size: 22px;
+line-height: 28px;
+--bd-pg: 28px;
 }
 .bd-text.is-small,
 .bd-ptitle.is-small,
@@ -2957,9 +2957,9 @@ line-height: 25px;
 .bd-ts-mono,
 .bd-notes,
 .bd-list.is-mono ul {
-font-size: 12px;
-line-height: 18px;
---bd-pg: initial;
+font-size: 11px;
+line-height: 15px;
+--bd-pg: 15px;
 }
 /* MASTER */
 .bd-flow > .bd-text {

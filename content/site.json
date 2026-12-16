@@ -43,44 +43,47 @@
    "body": {
     "font": "sans",
     "size": 12,
-    "lh": 20,
-    "sizeM": "",
-    "lhM": "",
+    "lh": 18,
+    "sizeM": 13,
+    "lhM": 20,
     "weight": 400,
     "italic": false,
     "textCase": "none",
     "tracking": 0,
     "color": "#000000",
-    "pg": 20,
-    "pgM": ""
+    "pg": 18,
+    "pgM": 20,
+    "face": "Wawi Clinic"
    },
    "heading": {
     "font": "mono",
     "size": 20,
     "lh": 25,
-    "sizeM": "",
-    "lhM": "",
+    "sizeM": 22,
+    "lhM": 28,
     "weight": "400",
     "italic": false,
     "textCase": "none",
     "tracking": "",
     "color": "",
     "pg": 25,
-    "pgM": ""
+    "pgM": 28,
+    "face": "Wawi Clinic"
    },
    "small": {
     "font": "mono",
     "size": 11,
-    "lh": 17,
-    "sizeM": "",
-    "lhM": "",
+    "lh": 15,
+    "sizeM": 11,
+    "lhM": 15,
     "weight": "400",
     "italic": false,
     "textCase": "none",
     "tracking": 0,
     "color": "",
-    "pg": 17,
-    "pgM": ""
+    "pg": 15,
+    "pgM": 15,
+    "face": "Wawi Clinic"
    }
   },
   "nav": {
@@ -846,7 +849,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 2,
+  "pubDot": 0,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -887,9 +890,9 @@
   },
   "typeScale": {
    "base": 12,
-   "baseM": "",
+   "baseM": 13,
    "ratio": 1.667,
-   "lhr": 1.667
+   "lhr": 1.5
   }
  },
  "order": [
