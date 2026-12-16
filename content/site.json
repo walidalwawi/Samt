@@ -849,7 +849,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "line",
@@ -4431,7 +4431,8 @@
       "filters": true,
       "allLabel": "All",
       "spine": "#d6d6d6",
-      "sheet": "always"
+      "sheet": "always",
+      "fall": false
      },
      "own": {}
     }

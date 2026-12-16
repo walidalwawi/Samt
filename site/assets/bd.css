@@ -1,4 +1,4 @@
-/* PUBLISHED mxpw6791 */
+/* PUBLISHED mxq8aplq */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&display=swap");
 @font-face { font-family: "Wawi Clinic"; src: url("/assets/fonts/wawi-clinic.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
@@ -2274,6 +2274,10 @@ overflow-y: auto;
 overscroll-behavior: none;
 background: var(--bd-page);
 }
+.bd-ly:not(.is-v-post) .bd-ly-content {
+overflow: hidden;
+pointer-events: none;
+}
 .bd-ly-art {
 display: none;
 }
@@ -3711,7 +3715,7 @@ overflow: hidden;
 display: none;
 }
 .bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper {
-height: calc(100% - 0px - 0px);
+height: calc(100% - calc(max(130.02599999999995px, var(--bd-pin-top, 0px)) + 0px) - 0px);
 overflow-y: auto;
 background-attachment: scroll;
 scrollbar-width: none;
