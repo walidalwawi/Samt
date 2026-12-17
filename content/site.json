@@ -849,7 +849,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "none",
@@ -1474,15 +1474,12 @@
      7
     ],
     "colsM": 1,
-    "gutter": 40,
+    "gutter": 100,
     "gutterM": 24
    },
    "box": {
-    "card": "none",
-    "shadow": "soft",
     "plM": "30"
-   },
-   "header": false
+   }
   },
   "ipk7ns57": {
    "id": "ipk7ns57",
