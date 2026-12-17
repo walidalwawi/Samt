@@ -11466,3 +11466,65 @@ html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-pa
 transition-property: background-color, color, opacity;
 }
 }
+
+/* THE AUDIT (v298, Walid, 17 Dec: "go through all tool bars and all interactions and settings … no repetitions of tools or left overs … visual consistency everywhere") */
+/* the look box's icons always fit their bar: the site's seven ran past its right edge. The chosen one keeps its name, the rest share what is left */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel .bd-of-lbb {
+flex: 1 1 0;
+min-width: 0;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel .bd-of-lbb.is-on {
+flex: 0 0 auto;
+}
+/* a colour's master stands under its name in every cell (Paper wrapped under, Text and Links stood beside) */
+html body #bd-of-app#bd-of-app#bd-of-app #bd-of-tools .bd-of-c4b.is-2x2 > .bd-of-c1 > .bd-of-al {
+flex-direction: column;
+align-items: flex-start;
+flex-wrap: nowrap;
+gap: 2px;
+}
+/* the site's Title is one toggle: full width while off, beside Top | Bottom while on */
+html body #bd-of-app#bd-of-app#bd-of-app #bd-of-tools .bd-of-tpair > :only-child {
+grid-column: 1 / -1;
+width: 100%;
+}
+/* the crumbs: the levels above keep their names, the long name of where he is gives way */
+html body #bd-of-app#bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox > .bd-of-crumbs > button {
+flex: none;
+}
+html body #bd-of-app#bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox > .bd-of-crumbs > b,
+html body #bd-of-app#bd-of-app#bd-of-app #bd-of-panel > #bd-of-pinbox.is-blk > .bd-of-crumbs > b {
+flex: 0 1 auto;
+min-width: 0;
+overflow: hidden;
+white-space: nowrap;
+text-overflow: ellipsis;
+}
+/* stock: the sizes two to a row */
+html body #bd-of-app#bd-of-app#bd-of-app #bd-of-tools .bd-of-stock {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 24px 8px;
+margin-top: 24px;
+}
+html body #bd-of-app#bd-of-app#bd-of-app #bd-of-tools .bd-of-stock > .bd-of-f {
+margin: 0;
+min-width: 0;
+}
+/* Remove book in the library block is the red word with its bin, as every Remove (it was a filled red button) */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-book > .bd-of-chip.is-red {
+justify-content: flex-start;
+width: auto;
+height: var(--cl-rh);
+margin-top: 24px;
+padding: 0;
+gap: 8px;
+background: none;
+box-shadow: none;
+font-size: var(--cl-n);
+font-weight: 400;
+color: #FF4D1C;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-book > .bd-of-chip.is-red :is(.bd-of-wl, .bd-of-svi) {
+color: #FF4D1C;
+}

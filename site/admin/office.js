@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#69F0AE";
+var OF_BUILD = "#B39DDB";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -240,7 +240,7 @@ function say(m) { U.say = m || ""; clearTimeout(U.sayT); if (U.say && !DRAG) U.s
 function note(m, warn) { U.note = String(m || ""); U.noteWarn = warn !== false; clearTimeout(U.noteT); sayDraw(); U.noteT = setTimeout(function () { U.note = ""; sayDraw(); }, 7000); }
 /* OFFICE LOOK: Drawing is the only look (Walid, 3 Dec: Clean and Instrument retired). html.is-th-draw is always on. */
 function themeOn() { document.documentElement.classList.add("is-th-draw"); document.documentElement.style.setProperty("--of-build", OF_BUILD); }
-function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye, pen: U.pen, wire: wireOn(), theme: "draw", hid: U.hid || {}, solid: U.solid || 0, tabsOff: !!U.tabsOff })); } catch (err) {} }
+function keepUI() { try { localStorage.setItem(UIKEY, JSON.stringify({ r: U.r, device: U.device, back: U.back, eye: U.eye, pen: U.pen, wire: wireOn(), theme: "draw", hid: U.hid || {}, solid: U.solid || 0, tabsOff: !!U.tabsOff, addShut: U.addShut == null ? null : !!U.addShut })); } catch (err) {} }
 
 /* THE RULER: 0 EXPLODE · 100 FLAT · 200 ISOLATE · 300 WINDOW */
 /* THE APP'S CLASS: THE VIEW, AND (PHONE) THE TIMELINE SHOWN AS ITS OWN VIEW */
@@ -341,7 +341,7 @@ return a.join(" › ");
 function boot() {
 var key = "";
 try { key = localStorage.getItem(KEY) || ""; } catch (err) {}
-try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); if (u.device) U.device = u.device; if (u.back) U.back = u.back; U.wire = u.wire !== false; U.theme = "draw"; U.hid = u.hid || {}; U.solid = 0; /* note 100: no Solid paper button */ U.tabsOff = !!u.tabsOff; } catch (err) {}
+try { var u = JSON.parse(localStorage.getItem(UIKEY) || "{}"); if (u.device) U.device = u.device; if (u.back) U.back = u.back; U.wire = u.wire !== false; U.theme = "draw"; U.hid = u.hid || {}; U.solid = 0; /* note 100: no Solid paper button */ U.tabsOff = !!u.tabsOff; if (u.addShut != null) U.addShut = !!u.addShut; } catch (err) {}
 themeOn();
 if (!key) return gate("");
 $("bd-of-app").innerHTML = '<p class="bd-of-wait">Opening your site…</p>';
@@ -1403,7 +1403,8 @@ var PLUS = '<span class="bd-of-plus" aria-hidden="true">+</span>';
 /* THE TOOLS PANEL: THE SAME ORDER FOR A SHEET, A PAGE, A POST, A BLOCK AND THE SITE.
 NAME · STYLE (the paper: thickness, colour, decoration, edge) · LAYOUT (padding, columns, margins) · BEHAVIOUR (what it does: type, switches, motion) · CONTENT (what is on it: add, the tapped block) · DETAILS (words about it: description, address, date…) · AT THE BOTTOM WHAT DELETES.
 A SECTION WITH NOTHING IN IT FOR THE SELECTION IS LEFT OUT. */
-var SECS = [["style", "Style"], ["layout", "Layout"], ["behave", "Behaviour"], ["content", "Content"], ["details", "Details"]];
+/* v298: one order everywhere (note 122): what, where, how it behaves, then the look */
+var SECS = [["content", "Content"], ["layout", "Layout"], ["behave", "Behaviour"], ["style", "Style"], ["details", "Details"]];
 function B(o) { return Object.assign({ lk: null, name: "", style: "", layout: "", behave: "", content: "", details: "", end: "", add: "", pad: "", paper: "", lookPaper: "", blog: "", place: "", marg: "", ttl: "", cols: "", addable: false, fold: false, own: false, tabs: false, blk: null }, o || {}); }
 /* AN OFF / ON PAIR IS ONE TOGGLE (Walid, 4 Dec: "labels like this eat space … the toggle text is what it does, with an on / off indicator"): its name is the button, a tap sends the other value */
 var TOGRE = /^<div class="bd-of-seg"><button data-do="([^"]+)" data-v="([^"]*)"( class="is-on")?>Off<\/button><button data-do="\1" data-v="([^"]*)"( class="is-on")?>On<\/button><\/div>$/;
@@ -1420,7 +1421,7 @@ if (opts.length === 2 && !opts[0][2] && !opts[1][2]) { var zi = /^(off|none|no)$
 /* A CHOICE THAT IS A LOOK IS DRAWN, NOT NAMED (Walid on the replica, 4 Dec: "a button with a line in it, not the word line"): o = [value, name for aria-label, what i.bd-of-ls draws] */
 function drawSeg(act, cur, opts) { return '<div class="bd-of-seg is-drawn">' + opts.map(function (o) { return '<button data-do="' + act + '" data-v="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) ? ' class="is-on"' : "") + ' aria-label="' + esc(o[1]) + '" title="' + esc(o[1]) + '"><i class="bd-of-ls is-' + o[2] + '" aria-hidden="true"></i></button>'; }).join("") + "</div>"; }
 function txt(set, v, ph, wide) { return '<input type="text" class="bd-of-in' + (wide ? " is-wide" : "") + '" data-set="' + set + '" value="' + esc(v) + '" placeholder="' + esc(ph || "") + '">'; }
-function num(set, v, ph, hi, lo) { return amt(set, v, lo || 0, hi || 120, { ph: parseFloat(ph) || lo || 0, label: set }); }
+function num(set, v, ph, hi, lo, name) { return amt(set, v, lo || 0, hi || 120, { ph: parseFloat(ph) || lo || 0, label: name || set }); }
 /* THE THREE PICKERS (Walid approved the artifact "Office pickers, unified", 10 Dec: "apply to office exactly identical the same"). COLOUR = one row of round swatches (colRow) · AMOUNT = one strip (amt) · OPTION = one pill track (seg). Red marks only the master's value inside each picker: the ring round its swatch, the tag under the strip, the outline round its option */
 var MST = 0;
 function fmtN(x) { return String(Math.round(x * 100) / 100); }
@@ -1545,6 +1546,7 @@ function levelsHTML() {
 if (toolView() === "none") return "";
 /* THE CRUMBS ABOVE THE NAME (Walid, 15 Dec: "Breadcrumbs should always start with site then current sheet, page, component … if the sheet then its site sheet then the two pages in the sheet"): Site › sheet › page › component; a chosen sheet ends in its pages, each a tap to its tools. A tap on a crumb changes the tools only, never the preview (crumb, TOOLSONLY) */
 var onK = !U.pop && U.sk && !U.el && selK() && !isCardK(selK()), p = !U.pop && !onK ? page(U.p) : null, par = p && p.parent ? page(p.parent) : null, k = !U.pop ? (U.set && !U.p ? null : onK ? selK() : (par ? sheetOf(par.id) : p ? sheetOf(p.id) : selK())) : null, L = [];
+var fk0 = toolView() === "flat" && !U.pop && !onK && p ? sheetOf((par || p).id) : null; if (fk0 && !isCardK(fk0)) { onK = true; k = fk0; p = null; par = null; }
 var e = !U.pop && U.el && p ? elOf(U.el) : null, posts = !U.pop && U.tab === "posts" && p, books = !U.pop && U.tab === "books" && p, prods = !U.pop && U.tab === "prods" && p;
 L.push(["site", "Site"]);
 if (!U.pop && U.set) L.push(["set:" + U.set, setName(U.set)]);
@@ -1565,7 +1567,8 @@ return '<nav class="bd-of-crumbs" aria-label="Where the tools are">' + L.map(fun
 var PTABS = [["look", "Style", "palette"], ["content", "Content", "widgets"]];
 function card(x) { return x ? '<div class="bd-of-card">' + x + "</div>" : ""; }
 /* COMPONENTS UNDER THE NAME (Walid, 10 Dec: "no more plus and tools bar separated"): in Window, a page, post or card shows the components it can take first, right under its name; a sheet or the site has none */
-function addBox(q) { if (!q.addable || toolView() !== "window") return ""; var p = page(U.p); return p ? '<div class="bd-of-card bd-of-addin has-h"><h3>Add</h3>' + addHTML(p) + "</div>" : ""; }
+function addBox(q) { if (!q.addable || toolView() !== "window") return ""; var p = page(U.p); /* v298: Add folds (kept in the office's own settings; it starts shut on a phone, where its tiles filled the whole sheet); open while a tile is being placed */ var on = addOpen(); return p ? '<div class="bd-of-card bd-of-addin bd-of-fold bd-of-kind is-addf' + (on ? " is-open" : "") + '"><button class="bd-of-foldb" data-do="addfold" aria-expanded="' + on + '"><span>Add</span>' + MS("expand_more") + '</button><div class="bd-of-foldin"' + (on ? "" : " inert") + "><div>" + addHTML(p) + "</div></div></div>" : ""; }
+function addOpen() { return !!U.placing || (U.addShut == null ? !PHONEQ.matches : !U.addShut); }
 /* THE LOOK IS FOLDED (Walid, 10 Dec): a page or card follows the master look; its own look opens only when he unfolds it. A dot marks one that already has its own values */
 /* v294 (Walid, 17 Dec: "make own look initially always unfolded"): Own look is open unless it was folded for this very page / sheet / set (U.lookShut) */
 function lookOpen() { return U.lookShut !== [U.p, U.k, U.set].join("|"); }
@@ -1771,7 +1774,7 @@ if (ph) k.edgeM = side; else k.edge = side; }
 function comesIn(k) { return F("Comes in", seg("comes", (phone() ? k.edgeM : k.edge) || "bottom", [["right", "Comes in moving left", "arrow_back"], ["left", "Comes in moving right", "arrow_forward"], ["bottom", "Comes in moving up", "arrow_upward"], ["top", "Comes in moving down", "arrow_downward"]])); }
 function placeFields(k, p) { if (isCardK(k)) return F("Starts", seg("rest", k.rest === "hidden" ? "out" : "in", [["in", "In"], ["out", "Out"]])) + comesIn(k);
 var two = (k.pages || []).length > 1, dev = phone() ? "phone" : "desktop", side = hangOf(k), W = { right: "to the right", left: "to the left", bottom: "below", top: "above" }[side];
-var h = F((p ? "Sheet · " : "Place · ") + dev, prow(chip("turn", null, MS("rotate_right") + "Rotate") + (two ? chip("flip", null, MS("swap_horiz") + "Switch") : "") ) + '<span class="bd-of-hint">' + (two ? "Its other page hangs " + W : "It leaves " + ({ right: "to the right", left: "to the left", bottom: "downwards", top: "upwards" }[side])) + "</span>");
+var h = F((p ? "Sheet · " : two ? "Pages · " : "Leaves · ") + dev, prow(chip("turn", null, MS("rotate_right") + "Rotate") + (two ? chip("flip", null, MS("swap_horiz") + "Switch") : "") ) + '<span class="bd-of-hint">' + (two ? "Its other page hangs " + W : "It leaves " + ({ right: "to the right", left: "to the left", bottom: "downwards", top: "upwards" }[side])) + "</span>");
 if (!p) h += F("Starts", seg("rest", k.rest === "hidden" ? "out" : "in", [["in", "In"], ["out", "Out"]]));
 return h; }
 var PADK = ["pt", "pr", "pb", "pl", "ptM", "prM", "pbM", "plM"], MARK = ["mt", "mr", "mb", "ml", "mtM", "mrM", "mbM", "mlM"];
@@ -1874,7 +1877,7 @@ var qct = ctSplit(r.style); var qg = ovCols(qct[1] ? ovPaperCell(pageLook(p, she
 r.details = F("Heading", txt("page.h1", p.h1 || "", p.title || "", true));
 r.details += F("Date", '<input type="date" class="bd-of-in" data-set="page.date" value="' + esc(p.date || "") + '">');
 r.details += F("Short text", txt("page.excerpt", p.excerpt || "", "On the card", true));
-r.details += F("Featured", seg("feat", p.featured ? "1" : "0", [["0", "No"], ["1", "★ Yes"]]));
+r.details += F("★ Featured", seg("feat", p.featured ? "1" : "0", [["0", "Off"], ["1", "On"]]));
 r.details += F("Card image", chips(p.cover && (p.cover.assetId || p.cover.file) ? '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(p.cover, "edit")) + '" alt=""><button data-do="cover-del" data-hold="remove the card image" aria-label="Remove the card image">✕</button></span>' : chip("cover-pick", null, "Own image")));
 r.details += addrField(p);
 r.details += F("Order", '<div class="bd-of-seg"><button data-do="post-move" data-v="-1"' + (i > 0 ? "" : " disabled") + ' aria-label="Move up" title="Move up">' + MS("arrow_upward") + '</button><button data-do="post-move" data-v="1"' + (i < sib.length - 1 ? "" : " disabled") + ' aria-label="Move down" title="Move down">' + MS("arrow_downward") + "</button></div>");
@@ -1895,7 +1898,7 @@ var itog = function (k, label) { var on = infos.length > 0 && infos.every(functi
 var ion = function (k) { return infos.length > 0 && infos.every(function (e) { return e.props[k] !== false; }); }, ichip = function (act, k, on, label) { return '<button class="bd-of-chip ' + (on ? "is-on" : "is-quiet") + '" data-do="' + act + '" data-v="' + k + "=" + (on ? 0 : 1) + '" aria-pressed="' + on + '">' + label + "</button>"; };
 var shows = F("Each post shows", chips(ichip("pinfo", "words", ion("words"), "Word count") + ichip("pinfo", "time", ion("time"), "Read time") + ichip("pinfo", "back", ion("back"), "Back link") + ichip("bflag", "postInfo", b.postInfo !== false, "Post details") + ichip("parr", "on", paOn, "Next post link")));
 if (paOn) shows += F("Next post", seg("parr", "look=" + (pa.look === "text" ? "text" : "arrows"), [["look=arrows", "Arrows"], ["look=text", "Word"]])) + F("Align", seg("parr", "align=" + (pa.align || "left"), [["align=left", "Left"], ["align=center", "Centre"], ["align=right", "Right"]])) + (pa.look === "text" ? F("Word", txt("parrows.nextLabel", pa.nextLabel == null ? "" : pa.nextLabel, "Next, or a symbol: →")) : "");
-return B({ head: pn + (pn === 1 ? " post" : " posts"), style: F("Paper", swatches("site.postBg", pbg, [["site.postBg", "", !pbg, "def", "Site paper", (site().colors || {}).page || "#ffffff"]])), content: F("Posts", itemList("posts:" + b.id, ps.map(function (q) { return ["page", q.id, q.h1 || q.title || "Untitled", false, ""]; }), '<button class="bd-of-chip" data-do="add-post" data-v="' + b.id + '"><span class="bd-of-plus" aria-hidden="true">+</span>post</button>')) + shows });
+return B({ head: pn + (pn === 1 ? " post" : " posts"), heads: { style: "Paper" }, style: F("Colour", swatches("site.postBg", pbg, [["site.postBg", "", !pbg, "def", "Site paper", (site().colors || {}).page || "#ffffff"]])), content: F("Posts", itemList("posts:" + b.id, ps.map(function (q) { return ["page", q.id, q.h1 || q.title || "Untitled", false, ""]; }), '<button class="bd-of-chip" data-do="add-post" data-v="' + b.id + '"><span class="bd-of-plus" aria-hidden="true">+</span>post</button>')) + shows });
 }
 /* ONE PRODUCT'S FIELDS: the same in the product block's tools and in the Products list (v220) */
 function prodFields(sp) {
@@ -1905,10 +1908,10 @@ h += F("Name", txt(pk + "title", sp.title || "", "Product name", true));
 h += F("Price · " + esc(shp.currency), txt(pk + "price", sp.price == null ? "" : sp.price, "0"));
 h += F("Words", '<textarea class="bd-of-in is-wide" data-set="' + pk + 'text" rows="5" placeholder="What it is, what it is made of">' + esc(sp.text || "") + "</textarea>");
 h += F("Sizes", txt(pk + "sizes", sp.sizes || "", "S, M, L, XL · blank = one size", true));
-(pszs.length ? pszs : ["-"]).forEach(function (z) {
+h += '<div class="bd-of-stock">'; (pszs.length ? pszs : ["-"]).forEach(function (z) {
 var lv = live && live.left && live.left[z] != null && String((live.stockAt || {})[z] || "") === String((sp.stockAt || {})[z] || "0") ? live.left[z] : null;
 h += F("In stock" + (z === "-" ? "" : " · " + esc(z)), txt("shopstock." + sp.id + "." + z, (sp.stock || {})[z] == null ? "" : (sp.stock || {})[z], "not counted") + (lv != null ? '<span class="bd-of-left">' + lv + " left now</span>" : ""));
-});
+}); h += "</div>";
 h += F("Pictures", chip("pick", "shop:" + sp.id, "Add images")) + F("&nbsp;", '<span class="bd-of-strip">' + (sp.items || []).map(function (it) { return '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(it, "edit")) + '" alt=""><button data-do="prod-img-del" data-v="' + sp.id + "|" + it.id + '" data-hold="remove this image" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>");
 return h;
 }
@@ -1978,7 +1981,7 @@ var pml = sheetLook(paperM()); r.layout = FT("Decoration", "", decoPick(pml.deco
 }
 if (tab === "pages") {
 r.heads = { behave: "Pages" };
-r.behave = '<div class="bd-of-f bd-of-ttl"><label class="has-src"><span>Title</span></label><div class="bd-of-tpair">' + seg("flag.header", s.header ? "on" : "", [["", "Off"], ["on", "On"]]) + (s.header ? seg("flag.titleAt", s.titleAt === "bottom" ? "bottom" : "top", [["top", "Top"], ["bottom", "Bottom"]]) : "") /* note 124: Top | Bottom only while the title is on */ + "</div></div>"
+r.behave = '<div class="bd-of-f bd-of-ttl"><div class="bd-of-tpair">' + sw("flag.header", s.header ? "on" : "", "", "on", null, "Title") + (s.header ? seg("flag.titleAt", s.titleAt === "bottom" ? "bottom" : "top", [["top", "Top"], ["bottom", "Bottom"]]) : "") /* note 124: Top | Bottom only while the title is on */ + "</div></div>"
 /* THE TITLE'S INDENT HAS A TOOL (v270, Walid: "page title styling … in the master site settings so how many columns indentation and up or down"): site.master.headX / headXM, columns from the left of each page, counted in the site's columns (a narrow paper scales it) */
 + (function () { var pm = phone() ? "M" : "", cols = Number(pm ? s.colsM || 4 : s.cols || 12) || 12, v = s.master["headX" + pm]; return F("Title indent · " + (pm ? "phone" : "desktop") + " · columns", amt("mspace.headX" + pm, v, 0, cols - 1, { step: 1, ph: pm && s.master.headX != null && s.master.headX !== "" ? s.master.headX : 0, label: "Title indent", mst: true })); })()
 + F("Image zoom", seg("flag.zoom", s.zoom ? "on" : "", [["", "Off"], ["on", "On"]]));
@@ -2047,7 +2050,7 @@ var base = '<div class="bd-of-rstats is-one"><div class="bd-of-rstat"><span clas
 var d = tDerive(t, ph && !tsBlank(t.baseM)), st = s.styles || {}, show = function (r) { var x = st[r] || {}, sz = ph ? (tsBlank(x.sizeM) ? x.size : x.sizeM) : x.size, lh = ph ? (tsBlank(x.lhM) ? x.lh : x.lhM) : x.lh; return ROLE_NM[r] + " " + sz + " / " + lh; };
 var kids = ["body", "heading", "small"].filter(function (r) { return st[r]; }), own = kids.some(function (r) { return !tFollows(r); }), on = U.kind === "troles";
 var roles = kids.map(function (r) { var tag = tFollows(r) ? fromTag("Scale") : ownTag("tsreset", r, "Scale"); return typeRole(r, st[r], dev).replace("</span>", tag + "</span>"); }).join('<hr class="bd-of-rhr">');
-return base + F("Colour", colOne("color.ink", c.ink || "#111111", "Text colour")) + F("Scale", seg("tscale", "ratio=" + t.ratio, TS_R.map(function (r) { return ["ratio=" + r[0], r[1]]; }))) + F("Line height", seg("tscale", "lhr=" + t.lhr, TS_L.map(function (r) { return ["lhr=" + r[0], r[1]]; }))) + '<p class="bd-of-hint">' + kids.map(show).join(" · ") + "</p>" + '<div class="bd-of-kinds is-roles"><div class="bd-of-kind bd-of-fold' + (on ? " is-open" : "") + '"><button class="bd-of-foldb" data-do="kindfold" data-v="troles" aria-expanded="' + on + '"><span>Each role</span>' + (own ? '<i class="bd-of-fdot" aria-label="Some roles have their own values"></i>' : "") + MS("expand_more") + '</button><div class="bd-of-foldin"' + (on ? "" : " inert") + "><div>" + roles + "</div></div></div></div>";
+return base + F("Scale", seg("tscale", "ratio=" + t.ratio, TS_R.map(function (r) { return ["ratio=" + r[0], r[1]]; }))) + F("Line height", seg("tscale", "lhr=" + t.lhr, TS_L.map(function (r) { return ["lhr=" + r[0], r[1]]; }))) + '<p class="bd-of-hint">' + kids.map(show).join(" · ") + "</p>" + '<div class="bd-of-kinds is-roles"><div class="bd-of-kind bd-of-fold' + (on ? " is-open" : "") + '"><button class="bd-of-foldb" data-do="kindfold" data-v="troles" aria-expanded="' + on + '"><span>Each role</span>' + (own ? '<i class="bd-of-fdot" aria-label="Some roles have their own values"></i>' : "") + MS("expand_more") + '</button><div class="bd-of-foldin"' + (on ? "" : " inert") + "><div>" + roles + "</div></div></div></div>";
 }
 function typeRole(role, st, dev) {
 var f = fontOfRole(role), ph = phone(), open = U.fontOpen === role, h = "";
@@ -2162,7 +2165,7 @@ r.content += F("Picture", chips(chip("pick", e.id, "Replace") + chip("img-more",
 r.details += F("Caption", txt("el." + e.id + ".caption", pp.caption || "", "")) + F("Description", txt("el." + e.id + ".alt", pp.alt || "", "For people who cannot see it", true));
 } else if (t === "gallery") {
 var gl = pp.layout || "grid", dv = phone() ? "phone" : "desktop", gM = phone() ? "M" : "";
-var gn = function (lab, key) { return F(lab + " · " + dv, num("el." + e.id + "." + key + gM, pp[key + gM], gM ? String(pp[key] == null ? "" : pp[key]) : "")); };
+var gn = function (lab, key) { return F(lab + " · " + dv, num("el." + e.id + "." + key + gM, pp[key + gM], gM ? String(pp[key] == null ? "" : pp[key]) : "", key === "cols" ? 6 : key === "rowH" ? 600 : 0, key === "cols" ? 1 : 0, lab)); };
 r.layout += F("Layout", seg("prop", "layout=" + gl, [["layout=grid", "Grid"], ["layout=columns", "Columns"], ["layout=justify", "Rows"], ["layout=free", "Free"], ["layout=slides", "Slides"]]));
 if (gl === "grid" || gl === "columns") r.layout += gn("Across", "cols");
 if (gl === "justify") r.layout += gn("Row height", "rowH");
@@ -2196,9 +2199,9 @@ var lc = (site().colors || {}).rule || "#dddddd";
 r.content += F("Colour", colRow("el." + e.id + ".ink", pp.ink || lc, { m: lc, mDo: ["prop", "ink="], fol: !pp.ink, mName: "Site", label: "Colour" }));
 }
 } else if (t === "closebtn") {
-r.content += F("Word", txt("el." + e.id + ".label", pp.label || "", "Close")) + F("Button", seg("ebtn", pp.btn || "plain", BTNS));
+r.content += F("Word", txt("el." + e.id + ".label", pp.label || "", "Close")); r.look = F("Button", seg("ebtn", pp.btn || "plain", BTNS));
 } else if (t === "cartbtn") {
-r.content += F("Word", txt("el." + e.id + ".label", pp.label || "", "Cart")) + F("Button", seg("ebtn", pp.btn || "plain", BTNS));
+r.content += F("Word", txt("el." + e.id + ".label", pp.label || "", "Cart")); r.look = F("Button", seg("ebtn", pp.btn || "plain", BTNS));
 if (E.shopCartSlug() == null) r.content += '<div class="bd-of-hint">It opens the page that holds the Cart. Add a Cart to a page or a card first.</div>';
 } else if (t === "cart") {
 var shc = E.shopOf();
@@ -2229,11 +2232,11 @@ r.behave += F("Titles under covers", onoff("titles", pp.titles, false)) + F("Top
 } else if (t === "sheetmenu") {
 /* THE OPEN PAGE'S MARK (note 69): what stands before the link of the page that is open */
 /* THE MARK UNDER THE LINKS IS A FIELD (Walid, 9 Dec: "the site name in Arabic is hard coded under the link in the menu"): blank = nothing is drawn; it no longer falls back to the site's name */
-r.behave += F("Mark", txt("el." + e.id + ".mark", pp.mark || "", "None"));
+r.details += F("Words under the links", txt("el." + e.id + ".mark", pp.mark || "", "None"));
 /* v297 (Walid: "add underline as one of the links menu active markers … maybe one empty field where i can pick my own text symbol or text"): Line underlines the open page's words (marker "underline"); a mark typed in the field under the track is the mark itself, the track then shows none chosen */
 var MK_PRE = ["", "\u2013\u2013\u2013", ">", "\u2192", "\u25cf", "underline"], mkOwn = MK_PRE.indexOf(pp.marker || "") < 0;
-r.behave += F("Open page", seg("prop", "marker=" + (mkOwn ? "own" : pp.marker || ""), [["marker=", "None"], ["marker=underline", "Line"], ["marker=\u2013\u2013\u2013", "\u2013\u2013\u2013"], ["marker=>", ">"], ["marker=\u2192", "\u2192"], ["marker=\u25cf", "\u25cf"]]));
-r.behave += F("Own mark", txt("el." + e.id + ".marker", mkOwn ? pp.marker : "", "Type a symbol or word"));
+r.details += F("Open page mark", seg("prop", "marker=" + (mkOwn ? "own" : pp.marker || ""), [["marker=", "None"], ["marker=underline", "Line"], ["marker=\u2013\u2013\u2013", "\u2013\u2013\u2013"], ["marker=>", ">"], ["marker=\u2192", "\u2192"], ["marker=\u25cf", "\u25cf"]]));
+r.details += F("Own mark", txt("el." + e.id + ".marker", mkOwn ? pp.marker : "", "Type a symbol or word"));
 r.content += menuFields();
 } else if (t === "indexlink") {
 var mp = P().order.map(page).filter(function (q) { return q && (q.els || []).some(function (x) { return x.type === "sheetmenu"; }); })[0];
@@ -2241,15 +2244,15 @@ r.behave += F("Goes to", '<span class="bd-of-tag is-ink">' + esc(mp ? nameOf(mp)
 r.content += F("Words", txt("el." + e.id + ".label", pp.label || "", "Index;"));
 } else if (t === "posts") {
 r.layout += F("Cards", seg("prop", "layout=" + (pp.layout || "grid"), [["layout=grid", "Grid"], ["layout=masonry", "Columns"], ["layout=list", "List"]]));
-if (pp.layout !== "list") r.layout += F("Across · " + (phone() ? "phone" : "desktop"), num("el." + e.id + "." + (phone() ? "colsM" : "cols"), phone() ? pp.colsM : pp.cols, phone() ? String(pp.cols || "") : ""));
+if (pp.layout !== "list") r.layout += F("Across · " + (phone() ? "phone" : "desktop"), num("el." + e.id + "." + (phone() ? "colsM" : "cols"), phone() ? pp.colsM : pp.cols, phone() ? String(pp.cols || "") : "", 6, 1, "Across"));
 /* IMAGE GAP (note 68): the step between a card's picture and its title */
-r.layout += F("Image gap", num("el." + e.id + ".imgGap", pp.imgGap, "12"));
+r.layout += F("Image gap", num("el." + e.id + ".imgGap", pp.imgGap, "12", 0, 0, "Image gap"));
 /* v185: the old editor's Gap down, Crop and Blend */
-r.layout += F("Row gap · " + (phone() ? "phone" : "desktop"), num("el." + e.id + "." + (phone() ? "rowGapM" : "rowGap"), phone() ? pp.rowGapM : pp.rowGap, phone() ? String(pp.rowGap == null ? "" : pp.rowGap) : "40"));
+r.layout += F("Row gap · " + (phone() ? "phone" : "desktop"), num("el." + e.id + "." + (phone() ? "rowGapM" : "rowGap"), phone() ? pp.rowGapM : pp.rowGap, phone() ? String(pp.rowGap == null ? "" : pp.rowGap) : "40", 0, 0, "Row gap"));
 r.layout += F("Crop", seg("prop", "ratio=" + (pp.ratio || "auto"), CROPS.map(function (x) { return ["ratio=" + x[0], x[1]]; })));
-r.behave += F("Picture", seg("prop", "imgBlend=" + (pp.imgBlend || "normal"), [["imgBlend=normal", "As is"], ["imgBlend=ink", "Lines only"], ["imgBlend=multiply", "Multiply"], ["imgBlend=darken", "Darken"]]));
-r.behave += F("Featured on top", seg("prop", "featured=" + (pp.featured || "none"), [["featured=none", "None"], ["featured=first", "First"], ["featured=marked", "★ post"]]));
-r.behave += F("Order", seg("prop", "sort=" + (pp.sort || "order"), [["sort=order", "As listed"], ["sort=newest", "Newest first"]]));
+r.layout += F("Picture", seg("prop", "imgBlend=" + (pp.imgBlend || "normal"), [["imgBlend=normal", "As is"], ["imgBlend=ink", "Lines only"], ["imgBlend=multiply", "Multiply"], ["imgBlend=darken", "Darken"]]));
+r.details += F("Featured on top", seg("prop", "featured=" + (pp.featured || "none"), [["featured=none", "None"], ["featured=first", "First"], ["featured=marked", "★ post"]]));
+r.details += F("Order", seg("prop", "sort=" + (pp.sort || "order"), [["sort=order", "As listed"], ["sort=newest", "Newest first"]]));
 r.content += F("Each card shows", chips([["showImage", "Image"], ["showTitle", "Title"], ["showDate", "Date"], ["showMeta", "Words"], ["showExcerpt", "Short text"]].map(function (x) { return '<button class="bd-of-chip ' + (pp[x[0]] ? "is-on" : "is-quiet") + '" data-do="propflip" data-v="' + x[0] + '">' + x[1] + "</button>"; }).join("")));
 } else if (t === "postinfo") {
 r.behave += F("Back link", onoff("back", pp.back, true));
@@ -2286,13 +2289,14 @@ return '<div class="bd-of-kinds">' + ks.map(function (x) { var on = U.kind === x
 /* FONT SIZES ARE NOT RULERS (Walid, 14 Dec, again): every font size, line height and spacing is the Type card's readout, icon · number · two arrows */
 var FKEYS = { size: ["format_size", 1], lh: ["format_line_spacing", 1], tracking: ["format_letter_spacing", 0.5], titleSize: ["format_size", 1], metaSize: ["format_size", 1] };
 function fstat(key, set, v, ph0, name) { var fk = FKEYS[key], stp = fk[1], n = parseFloat(v === "" || v == null ? ph0 : v) || 0, up = Math.round((n + stp) * 100) / 100, dn = Math.max(key === "tracking" ? 0 : 1, Math.round((n - stp) * 100) / 100); return '<div class="bd-of-rstats is-one"><div class="bd-of-rstat"><div class="bd-of-rnum">' + MS(fk[0]) + '<input type="text" inputmode="decimal" class="bd-of-in bd-of-rin" data-set="' + set + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(parseFloat(ph0) || 0) + '" aria-label="' + esc(name) + '"><span class="bd-of-rarr"><button data-do="setv" data-v="' + set + "=" + up + '" aria-label="' + esc(name) + ' up">▲</button><button data-do="setv" data-v="' + set + "=" + dn + '" aria-label="' + esc(name) + ' down">▼</button></span></div></div></div>'; }
+function fRole(key, ms, ph) { ms = ms || {}; var rst = (site().styles || {})[key === "titleSize" ? ms.titleStyle || "heading" : key === "metaSize" ? ms.metaStyle || "small" : ms.style || "body"] || {}, rk = key === "lh" ? "lh" : key === "tracking" ? "ls" : "size", rv = ph && rst[rk + "M"] != null && rst[rk + "M"] !== "" ? rst[rk + "M"] : rst[rk]; return rv == null || rv === "" ? 0 : rv; }
 function masterLook(t) {
 var defs = E.BLOCK_STYLE[t] || [], ms = (site().blockStyles || {})[t] || {}, ph = phone(), dev = ph ? "phone" : "desktop", h = "";
 kindKeys(t).forEach(function (key) {
 var f = defs.filter(function (x) { return x[0] === key; })[0];
 if (!f) return;
 var dp = f[2] === "dp", k = dp && ph ? key + "M" : key, v = ms[k], lab = (BLABEL[key] || f[1]) + (dp ? " · " + dev : ""), path = "master." + t + "." + k, cur = v == null || v === "" ? (k !== key && ms[key] != null && ms[key] !== "" ? ms[key] : f[3]) : v;
-if ((f[2] === "dp" || f[2] === "px") && FKEYS[key]) h += lbp(key, F(lab, fstat(key, path, v == null ? "" : v, cur == null || cur === "" ? 0 : cur, lab)));
+if ((f[2] === "dp" || f[2] === "px") && FKEYS[key]) { /* v298: a blank size reads its type role's (it read 0, so the first arrow press wrote 1) */ var rv = fRole(key, ms, ph); h += lbp(key, F(lab, fstat(key, path, v == null ? "" : v, cur == null || cur === "" ? (rv == null || rv === "" ? 0 : rv) : cur, lab))); }
 else if (f[2] === "dp" || f[2] === "px") h += lbp(key, F(lab, amt(path, v == null ? "" : v, key === "cols" ? 1 : 0, key === "cols" ? 6 : key === "opacity" ? 100 : 60, { ph: cur == null || cur === "" ? 0 : cur, label: lab, mst: true, step: key === "cols" || key === "weight" ? 1 : 0 })));
 else if (f[2] === "color") h += lbp(key, F(lab, swatches(path, v || "", [["mset", t + "." + k + "=", !v, "none", "None"]])));
 else if (f[2] === "bool") h += lbp(key, F(lab, seg("mset", t + "." + k + "=" + (cur === "1" || cur === 1 || cur === true ? 1 : 0), [[t + "." + k + "=0", "Off"], [t + "." + k + "=1", "On"]])));
@@ -2332,7 +2336,7 @@ var nomaster = unl && !inkK && !roled && !trk;
 var lab = (BLABEL[key] || f[1]), tag = nomaster ? "" : srcTag(has, fromK, "bsfollow", k), inner = "";
 if (nomaster && !has && mv != null && mv !== "") { mine = mv; has = true; }
 /* A NUMBER IS ALWAYS A GAUGE (the last plain number field is gone, 4 Dec) */
-if ((f[2] === "dp" || f[2] === "px") && FKEYS[key]) inner = fstat(key, "bs." + e.id + "." + k, has ? mine : "", mv == null || mv === "" ? 0 : mv, lab);
+if ((f[2] === "dp" || f[2] === "px") && FKEYS[key]) inner = fstat(key, "bs." + e.id + "." + k, has ? mine : "", mv == null || mv === "" ? fRole(key, (site().blockStyles || {})[e.type], phone()) : mv, lab);
 else if (f[2] === "dp" || f[2] === "px") { tag = noFrom(tag); inner = amt("bs." + e.id + "." + k, has ? mine : "", key === "cols" ? 1 : 0, key === "cols" ? 6 : 60, { ph: mv == null || mv === "" ? 0 : mv, m: nomaster || mv == null || mv === "" ? null : mv, mName: fromK, fol: !nomaster && !has && mv != null && mv !== "", label: lab }); }
 else if (f[2] === "color") inner = swatches("bs." + e.id + "." + k, has ? mine : (mv || ""), nomaster || !mv ? null : [["bsfollow", k, !has, "def", fromK, mv]]);
 else if (f[2] === "bool") inner = seg("bsset", k + "=" + ((has ? mine : mv) === "1" || (has ? mine : mv) === 1 || (has ? mine : mv) === true ? 1 : 0), [[k + "=0", "Off"], [k + "=1", "On"]], nomaster ? null : k + "=" + (mv === "1" || mv === 1 || mv === true ? 1 : 0));
@@ -2423,9 +2427,11 @@ var bks = e.props.items || [], bk = bks[U.item];
 var csrc = bk && (bk.assetId || bk.file || bk.src) ? E.imgSrc(bk, "edit") : "";
 if (bk && bk.file && (!csrc || /^data:image\/(gif|svg)/.test(csrc))) csrc = "/images/" + bk.file;
 /* FILTER | TITLES FOLLOW THE LIBRARIES MASTER TOO (Walid on the replica, 4 Dec): they sit in the look card, with the master icon */
-custom = elBox(e) + card(F("Filter", onOff("prop", "filters=0", "filters=1", e.props.filters == null || e.props.filters === "" ? true : !!e.props.filters && e.props.filters !== "0")) + F("Titles", onOff("prop", "titles=0", "titles=1", e.props.titles == null || e.props.titles === "" ? false : !!e.props.titles && e.props.titles !== "0")) + F("Tracing sheet", seg("prop", "sheet=" + (e.props.sheet === "always" ? "always" : e.props.sheet && e.props.sheet !== "0" ? "1" : "0"), [["sheet=0", "Off"], ["sheet=1", "On tap"], ["sheet=always", "Always"]])));
+var lbx = elBox(e); custom = card(F("Filter", onOff("prop", "filters=0", "filters=1", e.props.filters == null || e.props.filters === "" ? true : !!e.props.filters && e.props.filters !== "0")) + F("Titles", onOff("prop", "titles=0", "titles=1", e.props.titles == null || e.props.titles === "" ? false : !!e.props.titles && e.props.titles !== "0")) + F("Tracing sheet", seg("prop", "sheet=" + (e.props.sheet === "always" ? "always" : e.props.sheet && e.props.sheet !== "0" ? "1" : "0"), [["sheet=0", "Off"], ["sheet=1", "On tap"], ["sheet=always", "Always"]])));
 custom += card(bk ? '<div class="bd-of-bhead"><div class="bd-of-bstack">' + count(U.item, bks.length, "books") + updown("item-move", U.item, bks.length) + '</div><button class="bd-of-bcover" data-do="cover" aria-label="Replace the cover" title="Replace the cover">' + (csrc ? '<img src="' + esc(csrc) + '" alt="">' : MS("add_photo_alternate")) + "</button></div>" + F("Title", txt("item.title", bk.title || "", "Title")) + F("Author", txt("item.author", bk.author || "", "Author")) + F("Few words", txt("item.note", bk.note || "", "A line shown on the tracing sheet")) + F("Link", txt("item.href", bk.href || "", "https://", true)) + F("Filter", txt("item.topics", (bk.topics || []).join(", "), "Art, Poetry")) + chip("item-del", null, "Remove book", "is-quiet is-red") : '<div class="bd-of-brow">' + count(-1, bks.length, "books") + "</div>", "bd-of-book");
 custom += card(chips(chip("item-add", null, PLUS + "book") + chip("pick", e.id, PLUS + "books from pictures")));
+/* v298: one order (note 122): the books, how the library behaves, then its look */
+var lcs = custom.split('<div class="bd-of-card'); custom = lcs.slice(2).map(function (x) { return '<div class="bd-of-card' + x; }).join("") + '<div class="bd-of-card' + lcs[1] + lbx;
 }
 base.blk = {
 custom: custom,
@@ -3376,7 +3382,7 @@ var DO = {
 /* REFRESH: what is not saved yet is saved first, then the page loads again (the newest office, the dot in its new colour) */
 reload: function () { try { if (E && E.saveNow) E.saveNow(); } catch (err) {} location.reload(); },
 key: function () { var v = ($("bd-of-key").value || "").trim(); if (!v) return; try { localStorage.setItem(KEY, v); } catch (err) {} location.reload(); },
-"switch": function () { U.set = ""; if (mode() !== "window" || U.eye) { U.pop = true; U.el = ""; if (U.eye) DO.pen(); stGo(winSt()); U.pop = true; heads(); return draw(); } U.pop = !U.pop; draw(); },
+"switch": function () { U.set = ""; /* v298: in the eye the site row brings the site's tools and the eye stays (it sent the view to Window) */ if (mode() === "window" && U.eye) { U.pop = !U.pop; U.el = ""; U.tab = ""; return draw(); } if (mode() !== "window") { U.pop = true; U.el = ""; stGo(winSt()); U.pop = true; heads(); return draw(); } U.pop = !U.pop; draw(); },
 /* A SET'S ROW: its tools are the set's own (name, In | Out, its cards, the look all its cards follow) */
 set: function (v) { var c = setCards(v); if (!c.length) return; U.set = v; U.pop = false; U.p = ""; U.el = ""; U.tab = ""; U.confirm = ""; U.k = c[0].id; U.sk = true; say(""); draw(); },
 setcard: function (v) { pick(v); draw(); },
@@ -3743,6 +3749,7 @@ ptake: function (v) { var a = String(v).split("|"); change(function () { setLook
 padfollow: function () { var p = page(U.p); if (!p) return; change(function () { var b = p.box || {}; PADK.forEach(function (x) { delete b[x]; }); }); say("Space inside follows the site again"); },
 bsfollow: function (k) { var e = elOf(U.el); if (!e) return; change(function () { delete e.props[k]; }); say("Follows its master again"); },
 /* A FOLD OPENS IN PLACE (the motion rule): the classes change on the nodes that are there, nothing is drawn again */
+addfold: function () { U.addShut = addOpen(); keepUI(); drawBar(); },
 kindfold: function (v, el) { U.kind = U.kind === v ? "" : v; var box = el && el.closest && el.closest(".bd-of-kinds"); if (!box) return drawBar(); [].forEach.call(box.children, function (n) { var b = n.querySelector(".bd-of-foldb"), on = b && b.getAttribute("data-v") === U.kind, inn = n.querySelector(".bd-of-foldin"); n.classList.toggle("is-open", !!on); if (b) b.setAttribute("aria-expanded", !!on); if (inn) { if (on) inn.removeAttribute("inert"); else inn.setAttribute("inert", ""); } }); },
 pink: function (v) { var p = page(U.p); if (!p) return; change(function () { p.box = p.box || {}; if (v) p.box.ink = v; else delete p.box.ink; }); if (mode() === "window") restage(); },
 kpadfollow: function () { var k = selK(); if (!k || !k.box) return; change(function () { PADK.forEach(function (x) { delete k.box[x]; }); }); say("Padding follows the site again"); },
