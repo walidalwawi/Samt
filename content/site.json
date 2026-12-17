@@ -849,7 +849,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 0,
+  "pubDot": 1,
   "home": "fji5ongj",
   "link": {
    "line": "none",
@@ -4713,7 +4713,7 @@
      "m": null,
      "props": {
       "menu": "main",
-      "marker": "–––",
+      "marker": "underline",
       "align": "left",
       "style": "small",
       "gap": 40,
