@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FFEA00";
+var OF_BUILD = "#69F0AE";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -2230,7 +2230,10 @@ r.behave += F("Titles under covers", onoff("titles", pp.titles, false)) + F("Top
 /* THE OPEN PAGE'S MARK (note 69): what stands before the link of the page that is open */
 /* THE MARK UNDER THE LINKS IS A FIELD (Walid, 9 Dec: "the site name in Arabic is hard coded under the link in the menu"): blank = nothing is drawn; it no longer falls back to the site's name */
 r.behave += F("Mark", txt("el." + e.id + ".mark", pp.mark || "", "None"));
-r.behave += F("Open page", seg("prop", "marker=" + (pp.marker || ""), [["marker=", "None"], ["marker=\u2013\u2013\u2013", "\u2013\u2013\u2013"], ["marker=>", ">"], ["marker=\u2192", "\u2192"], ["marker=\u25cf", "\u25cf"]]));
+/* v297 (Walid: "add underline as one of the links menu active markers … maybe one empty field where i can pick my own text symbol or text"): Line underlines the open page's words (marker "underline"); a mark typed in the field under the track is the mark itself, the track then shows none chosen */
+var MK_PRE = ["", "\u2013\u2013\u2013", ">", "\u2192", "\u25cf", "underline"], mkOwn = MK_PRE.indexOf(pp.marker || "") < 0;
+r.behave += F("Open page", seg("prop", "marker=" + (mkOwn ? "own" : pp.marker || ""), [["marker=", "None"], ["marker=underline", "Line"], ["marker=\u2013\u2013\u2013", "\u2013\u2013\u2013"], ["marker=>", ">"], ["marker=\u2192", "\u2192"], ["marker=\u25cf", "\u25cf"]]));
+r.behave += F("Own mark", txt("el." + e.id + ".marker", mkOwn ? pp.marker : "", "Type a symbol or word"));
 r.content += menuFields();
 } else if (t === "indexlink") {
 var mp = P().order.map(page).filter(function (q) { return q && (q.els || []).some(function (x) { return x.type === "sheetmenu"; }); })[0];
