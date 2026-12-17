@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#F48FB1";
+var OF_BUILD = "#B2FF59";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1565,7 +1565,8 @@ function card(x) { return x ? '<div class="bd-of-card">' + x + "</div>" : ""; }
 /* COMPONENTS UNDER THE NAME (Walid, 10 Dec: "no more plus and tools bar separated"): in Window, a page, post or card shows the components it can take first, right under its name; a sheet or the site has none */
 function addBox(q) { if (!q.addable || toolView() !== "window") return ""; var p = page(U.p); return p ? '<div class="bd-of-card bd-of-addin has-h"><h3>Add</h3>' + addHTML(p) + "</div>" : ""; }
 /* THE LOOK IS FOLDED (Walid, 10 Dec): a page or card follows the master look; its own look opens only when he unfolds it. A dot marks one that already has its own values */
-function lookOpen() { return U.lookFor === [U.p, U.k, U.set].join("|"); }
+/* v294 (Walid, 17 Dec: "make own look initially always unfolded"): Own look is open unless it was folded for this very page / sheet / set (U.lookShut) */
+function lookOpen() { return U.lookShut !== [U.p, U.k, U.set].join("|"); }
 /* COMPARTMENTS (v228, Walid, 13 Dec: "tidy the way these look so they are not all bleeding into each other … clear compartmentalising and hierarchy"): a card carries its name on top (cardH); inside a fold the settings stand in named groups (grp) */
 function cardH(t, x, cls) { return x ? '<div class="bd-of-card' + (t ? " has-h" : "") + (cls ? " " + cls : "") + '">' + (t ? "<h3>" + t + "</h3>" : "") + x + "</div>" : ""; }
 function grp(t, x) { return x ? '<div class="bd-of-grp"><h4>' + t + "</h4>" + x + "</div>" : ""; }
@@ -1805,9 +1806,9 @@ return '<div class="bd-of-f bd-of-padf' + off + '"><label class="has-src"><span>
 var MARK4 = ["mt", "mr", "mb", "ml", "mtM", "mrM", "mbM", "mlM"];
 function looseSpace(p) {
 var b = p.box || {}, own = MARK4.some(function (x) { return b[x] != null && b[x] !== ""; });
-return padFields("pbox", b, own ? srcTag(true, "Window", "mfollow", "") : "", "Backdrop", "m") + FT("Backdrop", srcTag(false, "Site"), backdropPick());
+/* v294 (Walid, 17 Dec: "remove the back drop picker i dont get why its there"): it was the site's Base colour again (site.backdrop), which the tree's Base row and the site Colours already set */
+return padFields("pbox", b, own ? srcTag(true, "Window", "mfollow", "") : "", "Backdrop", "m");
 }
-function backdropPick() { var v = site().backdrop || ""; return swatches("site.backdrop", v, [["site.backdrop", "", !v, "none", "None"]]); }
 function padOwn(b) { return PADK.some(function (x) { return b[x] != null && b[x] !== ""; }); }
 /* ADDRESS (details) AND TITLE AT THE TOP (behaviour): THE SAME FOR EVERY PAGE AND POST */
 function addrField(p) { return p.slug !== "" ? F("Address", '<div class="bd-of-addr"><span>/</span>' + txt("page.slug", p.slug || "", "address") + "</div>") : ""; }
@@ -1821,9 +1822,8 @@ r.style = styleFields(pageLook(p, null), pageSrc(p));
 r.pad = padFields("pbox", p.box || {}, srcTag(padOwn(p.box || {}), "All posts", "padfollow", "pbox"), "Post");
 r.addable = true; r.fold = true; r.own = ["thick", "color", "edge", "deco"].some(function (x) { return pageOwn(p, x); }) || padOwn(p.box || {});
 r.cols = pageCols(p);
-r.layout = looseSpace(p);
 r.add = addHTML(p);
-var qct = ctSplit(r.style); var qg = ovCols(qct[1] ? ovPaperCell(pageLook(p, sheetOf(p.id)), pageSrc(p).master()) : "", qct[1]); r.lk = { col: qg.col, pages: headField(p), paper: qg.paper }; r.style = ""; if (p.header === true || p.header === false) r.own = true;
+var qct = ctSplit(r.style); var qg = ovCols(qct[1] ? ovPaperCell(pageLook(p, sheetOf(p.id)), pageSrc(p).master()) : "", qct[1]); r.lk = { col: qg.col, pages: headField(p), paper: qg.paper, grid: looseSpace(p) }; /* v294 (Walid, 17 Dec: "place the margin inside own look"): a post's margins are in Own look › Paper › Grid and spacing, after its padding */ if (MARK4.some(function (x) { var b = p.box || {}; return b[x] != null && b[x] !== ""; })) r.own = true; r.style = ""; if (p.header === true || p.header === false) r.own = true;
 r.details = F("Heading", txt("page.h1", p.h1 || "", p.title || "", true));
 r.details += F("Date", '<input type="date" class="bd-of-in" data-set="page.date" value="' + esc(p.date || "") + '">');
 r.details += F("Short text", txt("page.excerpt", p.excerpt || "", "On the card", true));
@@ -2256,7 +2256,7 @@ function allOf(t) { var kd = kindOf(t); if (kd && kd[2]) return "All " + kd[1].t
 function roleKey(e) { var r = e.type === "text" ? (E.textStyle ? E.textStyle(e.props) : e.props.style || "body") : e.type === "notes" ? "small" : e.type === "list" ? e.props.style || "body" : "body"; return (site().styles || {})[r] ? r : "body"; }
 function roleStyle(e) { return (site().styles || {})[roleKey(e)] || {}; }
 function roleName(e) { var r = roleKey(e); return r === "body" ? "Text" : r === "heading" ? "Headings" : r.charAt(0).toUpperCase() + r.slice(1); }
-function elFold(e, b) { if (!b) return ""; var on = U.elFold === e.id, own = ((e.type === "prod" || e.type === "cart") && !!e.props.btn) || (BLOOK[e.type] || []).some(function (k) { return ["", "M"].some(function (m) { var v = e.props[k + m]; return v !== "" && v != null; }); }); return '<div class="bd-of-fold' + (on ? " is-open" : "") + '"><button class="bd-of-foldb" data-do="elfold" aria-expanded="' + on + '"><span>Own look</span>' + (own ? '<i class="bd-of-fdot" title="It has a look of its own" aria-label="It has a look of its own"></i>' : "") + MS("expand_more") + '</button><div class="bd-of-foldin"' + (on ? "" : " inert") + "><div>" + b + "</div></div></div>"; }
+function elFold(e, b) { if (!b) return ""; var on = U.elShut !== e.id, own = ((e.type === "prod" || e.type === "cart") && !!e.props.btn) || (BLOOK[e.type] || []).some(function (k) { return ["", "M"].some(function (m) { var v = e.props[k + m]; return v !== "" && v != null; }); }); return '<div class="bd-of-fold' + (on ? " is-open" : "") + '"><button class="bd-of-foldb" data-do="elfold" aria-expanded="' + on + '"><span>Own look</span>' + (own ? '<i class="bd-of-fdot" title="It has a look of its own" aria-label="It has a look of its own"></i>' : "") + MS("expand_more") + '</button><div class="bd-of-foldin"' + (on ? "" : " inert") + "><div>" + b + "</div></div></div>"; }
 function blockLook(e) {
 var defs = E.BLOCK_STYLE && E.BLOCK_STYLE[e.type], keys = BLOOK[e.type];
 if (!defs || !keys) return "";
@@ -3711,8 +3711,8 @@ change(function () { var s = site(); s.blockStyles = s.blockStyles || {}; var ms
 say(allOf(e.type) + " on the site now start from this look");
 },
 /* ADD: PICK A TILE; THE WINDOW OPENS WITH THE PEN ON AND BLUE LINES SHOW WHERE IT CAN GO */
-elfold: function (v, el) { U.elFold = U.elFold === U.el ? "" : U.el; var f = el && el.closest && el.closest(".bd-of-fold"), on = !!U.elFold; if (!f) return drawBar(); f.classList.toggle("is-open", on); el.setAttribute("aria-expanded", on); var inn = f.querySelector(".bd-of-foldin"); if (inn) { if (on) inn.removeAttribute("inert"); else inn.setAttribute("inert", ""); } },
-lookfold: function (v, el) { var k = [U.p, U.k, U.set].join("|"); U.lookFor = U.lookFor === k ? "" : k; var f = el && el.closest && el.closest(".bd-of-fold"), on = !!U.lookFor; if (!f) return drawBar();
+elfold: function (v, el) { U.elShut = U.elShut === U.el ? "" : U.el; var f = el && el.closest && el.closest(".bd-of-fold"), on = U.elShut !== U.el; if (!f) return drawBar(); f.classList.toggle("is-open", on); el.setAttribute("aria-expanded", on); var inn = f.querySelector(".bd-of-foldin"); if (inn) { if (on) inn.removeAttribute("inert"); else inn.setAttribute("inert", ""); } },
+lookfold: function (v, el) { var k = [U.p, U.k, U.set].join("|"); U.lookShut = U.lookShut === k ? "" : k; var f = el && el.closest && el.closest(".bd-of-fold"), on = U.lookShut !== k; if (!f) return drawBar();
 /* THE MAT EXPANDS DOWN (Walid's note 102): no redraw, the fold opens in place */
 f.classList.toggle("is-open", on); el.setAttribute("aria-expanded", on); var fi = f.querySelector(".bd-of-foldin"); if (fi) fi.inert = !on; },
 "add-pick": function (v) {
