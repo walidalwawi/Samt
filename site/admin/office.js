@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#B2FF59";
+var OF_BUILD = "#FF80AB";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -446,7 +446,9 @@ if (nm) h += '<div class="bd-of-pin"><div class="bd-of-name">' + nm + "</div></d
 /* ONE ORDER (note 122, Walid chose "What, where, then look", 15 Dec): the look runs outside in, Colours · Type · Buttons · Grid, then the kinds, pages, motion, code */
 /* THE MASTER IS THE ELEMENTS (v277, Walid, 15 Dec: "colors, fonts and sizing of the fonts … paper styling … lastly links and buttons"): Colours · Type · Paper (with Grid and spacing) · Links · Buttons, then Pages · Motion · Code. No Components card and no Grid card: a kind's master is set from a component (Make master, then hold Apply to all) */
 /* LINKS AND BUTTONS ARE ONE CARD (v280, Walid: "Do you think links and buttons are the same things"): both are what a visitor taps, each keeps its own settings in a group of its own */
-["colours", "type", "paper", "links", "pages", "motion", "code"].forEach(function (t) { var r = B(siteBar(t)); SECS.forEach(function (x) { if (r[x[0]]) h += '<section class="bd-of-sec" data-sec="' + t + "-" + x[0] + '">' + card((function (hh) { return hh ? "<h3>" + hh + "</h3>" : ""; })(r.heads && x[0] in r.heads ? r.heads[x[0]] : x[1]) + r[x[0]]) + "</section>"; }); });
+/* v295 ONE LOOK BOX: the master is the same box as every level, with Code at its end; a lime number on an icon counts the sheets and pages that override that group */
+var TB = { colours: "col", type: "type", paper: "frame", links: "link", pages: "pages", motion: "mo", code: "code" }, OV = lbOver();
+h += '<section class="bd-of-sec is-tab" data-sec="site-look">' + lookBox(["colours", "type", "paper", "links", "pages", "motion", "code"].map(function (t) { var r = B(siteBar(t)), on = SECS.filter(function (x) { return r[x[0]]; }), x = on.map(function (s) { var hd = r.heads && s[0] in r.heads ? r.heads[s[0]] : s[1]; return on.length > 1 ? grp(hd, r[s[0]]) : r[s[0]]; }).join(""), g = TB[t]; return [g, x, OV[g] ? OV[g].length : null, OV[g] ? lbFoot(OV[g]) : ""]; })) + "</section>";
 return h;
 }
 /* THE SITE BUTTON: FULL WIDTH AT THE TOP OF THE TOOLS; TAPPED, THE SITE'S TOOLS TAKE OVER THE TOOLS PANEL (tap it again to go back) */
@@ -1557,7 +1559,7 @@ if (prods) L.push(["prods:" + p.id, "Products"]);
 if (e && !books && !prods) L.push(["", NAMES[e.type] || "Block"]);
 if (!onK) cur = L.length - 1;
 var one = function (x, on) { return on ? '<b aria-current="true">' + esc(x[1]) + "</b>" : '<button data-do="crumb" data-v="' + esc(x[0]) + '">' + esc(x[1]) + "</button>"; };
-return '<nav class="bd-of-crumbs" aria-label="Where the tools are">' + L.map(function (x, i) { return (i ? '<i aria-hidden="true">›</i>' : "") + one(x, i === cur); }).join("") + (sub.length ? '<i aria-hidden="true">›</i>' + sub.map(function (x, i) { return (i ? '<i class="is-and" aria-hidden="true">·</i>' : "") + one(x, false); }).join("") : "") + "</nav>" + (e && !books && !prods ? '<div class="bd-of-bname">' + esc(NAMES[e.type] || "Block") + "</div>" : "");
+return '<nav class="bd-of-crumbs" aria-label="Where the tools are">' + L.map(function (x, i) { return (i ? '<i aria-hidden="true">›</i>' : "") + one(x, i === cur); }).join("") + (sub.length ? '<i aria-hidden="true">›</i>' + sub.map(function (x, i) { return (i ? '<i class="is-and" aria-hidden="true">·</i>' : "") + one(x, false); }).join("") : "") + "</nav>" + (e && !books && !prods ? '<div class="bd-of-bname"><span>' + esc(NAMES[e.type] || "Block") + "</span>" + kmBtns(e) + "</div>" : "");
 }
 /* THE TOOLS OF EACH LEVEL (Walid's notes 55–61, 3 Dec): THE SITE AND A SHEET ARE ONE LIST. A PAGE OR POST HAS TWO TABS BESIDE ITS NAME — STYLE (its look, its space, its title, description, address, and delete) AND CONTENT (everything that can be added; a block chosen on the page shows its tools under them). No headings inside a list: it is one set of tools */
 var PTABS = [["look", "Style", "palette"], ["content", "Content", "widgets"]];
@@ -1609,7 +1611,52 @@ function ovInkCell(path, own, mc, mn) { return ovCell("Text", path, own || mc, m
 function ovLinkCell(t) { var o = ovObj(t), own = ovRaw(o, "link.color"), m = ovMaster(t, "link.color"), mc = m.v || (site().colors || {}).ink || "#111111"; return ovCell("Links", t + "ov.link.color", own || mc, m.name, own ? ["ovclr", t + "|link.color"] : null); }
 function ovTrace(h) { h = h || ""; var i = h.indexOf("</div></div>"); return i < 0 ? ["", h] : [h.slice(0, i + 12), h.slice(i + 12)]; }
 function ovCols(cells, paperRest) { var tr = ovTrace(paperRest); return { col: '<div class="bd-of-c4b is-2x2">' + cells + "</div>" + tr[0], paper: tr[1] }; }
-function lookFold(q) { var L = q.lk; var b = L ? grp("Colours", L.col) + grp("Type", L.type) + grp("Paper", (L.paper || "") + grp("Grid and spacing", (q.cols || "") + (q.pad || "") + (L.grid || ""))) + grp("Links", L.links) + grp("Buttons", L.btn) + grp("Pages", L.pages) + grp("Motion", L.mo) : q.fold ? grp("Paper", q.lookPaper) + grp("Text and buttons", q.style) + grp("Space", q.pad + q.cols) : q.lookPaper + q.style + q.pad; if (!b) return ""; if (!q.fold) return cardH("Look", b + q.cols); var on = lookOpen(); return '<div class="bd-of-card bd-of-fold' + (on ? " is-open" : "") + '"><button class="bd-of-foldb" data-do="lookfold" aria-expanded="' + on + '"><span>Own look</span>' + (q.own ? '<i class="bd-of-fdot" title="It has a look of its own" aria-label="It has a look of its own"></i>' : "") + MS("expand_more") + '</button><div class="bd-of-foldin"' + (on ? "" : " inert") + "><div>" + b + "</div></div></div>"; }
+/* ONE LOOK BOX (v295, Walid, 17 Dec, on his mock-up "One look box, every level", https://claude.ai/artifact/1eFoT4KgKdyw72LkDceLX4: "Ok lets apply this to the office now"): the site master, a sheet, a card, a page, a post and each component show their look in one box. Icons at its head, one group shown at a time; the chosen icon widens and carries its name; the box eases to that group's height. The icon he is on carries across levels (U.lookG); where a level has no such group the box opens on its first. A lime dot = this level holds a value of its own in that group; on the master a lime number = how many sheets and pages override that group, listed at the foot of the group. No Own look pill and no fold: the dots say what is own */
+var LB_I = { col: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h8"/>', type: '<path d="M5 6h14M12 6v13M9 19h6"/>', frame: '<rect x="4" y="5" width="16" height="14" rx="2"/><rect x="8" y="9" width="8" height="6"/>', link: '<path d="M10 14a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1"/><path d="M14 10a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1"/>', mo: '<path d="M4 12h10M10 7l5 5-5 5"/><path d="M19 6v12"/>', pages: '<path d="M7 4h8l4 4v12H7z"/><path d="M15 4v4h4M10 13h6M10 16h4"/>', code: '<path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/>', blend: '<circle cx="9.5" cy="12" r="5.5"/><circle cx="14.5" cy="12" r="5.5"/>' };
+var LB_N = { col: "Colours", type: "Type", frame: "Frame", link: "Links", mo: "Motion", pages: "Pages", code: "Code", blend: "Blend" };
+var LB_ORD = ["col", "type", "blend", "frame", "link", "pages", "mo", "code"];
+/* A COMPONENT'S KEYS IN THE BOX'S GROUPS; any other key is Frame */
+var LB_KEY = { ink: "col", bg: "col", cardBg: "col", size: "type", lh: "type", tracking: "type", titleSize: "type", metaSize: "type", upper: "type", align: "type", marker: "type", tone: "blend", opacity: "blend", blend: "blend" };
+var BLP = null;
+function lbp(key, x) { if (BLP && x) BLP.push([key, x]); return x; }
+function lbOwn(h) { return /bd-of-from is-own/.test(h || ""); }
+/* gs = [[group, html, own (true / false / a count; null = read from the html), foot]] */
+function lookBox(gs) {
+gs = gs.filter(function (g) { return g && g[1]; });
+if (!gs.length) return "";
+var cur = gs.some(function (g) { return g[0] === U.lookG; }) ? U.lookG : gs[0][0];
+var bar = gs.map(function (g) { var on = g[0] === cur, n = g[2], num = typeof n === "number", own = num ? n > 0 : n == null ? lbOwn(g[1]) : !!n; return '<button type="button" class="bd-of-lbb' + (on ? " is-on" : "") + (own ? " is-own" : "") + '" data-do="lookg" data-v="' + g[0] + '" aria-pressed="' + on + '" aria-label="' + LB_N[g[0]] + (own ? num ? " · " + n + " own" : " · own" : "") + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + LB_I[g[0]] + "</svg><b>" + LB_N[g[0]] + "</b><i" + (num ? ' class="is-n"' : "") + ' aria-hidden="true">' + (num && n ? n : "") + "</i></button>"; }).join("");
+var st = gs.map(function (g) { var on = g[0] === cur; return '<div class="bd-of-lbg' + (on ? " is-on" : "") + '" data-g="' + g[0] + '"' + (on ? "" : " inert") + ">" + g[1] + (g[3] || "") + "</div>"; }).join("");
+return '<div class="bd-of-card bd-of-lbox"><div class="bd-of-lbar" role="toolbar" aria-label="Look">' + bar + '</div><div class="bd-of-lbst">' + st + "</div></div>";
+}
+/* A COMPONENT'S LOOK IN THE BOX: its keys sorted into the groups (a picture: Blend and Frame; a text: Colours and Type); a product's or cart's button under Links */
+function elBox(e, btn) { BLP = []; var parts; try { blockLook(e); parts = BLP; } finally { BLP = null; } var G = {}; parts.forEach(function (x) { var g = LB_KEY[x[0]] || "frame"; G[g] = (G[g] || "") + x[1]; }); if (btn) G.link = (G.link || "") + btn; return lookBox(LB_ORD.map(function (g) { return [g, G[g] || ""]; })); }
+/* FOLLOWS · MASTER ON THE COMPONENT'S NAME LINE (Walid's comment on the mock-up: "two buttons, lime which says follows, if clicked it toggles to whatever it says when it's unlinked, and next to it is master button … at the end of the component title line"). Follows (lime) unlinks; Unlinked (grey) links again; Master makes this one the master of its kind. On the master itself: a lime Master mark, and the held Apply to all while others differ. Each value of its own still has its reset tag */
+function kmBtns(e) {
+var kd = e && kmKind(e.type); if (!kd) return "";
+var mid = masterId(e.type), one = (NAMES[e.type] || kd[1]).toLowerCase(), many = kd[1].toLowerCase(), b = function (cls, act, t, tip, hold) { return '<button type="button" class="bd-of-kmb' + (cls ? " " + cls : "") + '" data-do="' + act + '"' + (hold ? ' data-hold="' + esc(hold) + '"' : "") + ' title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' + t + "</button>"; };
+if (mid === e.id) { var n = kmOthers(e).length; return (n ? b("", "km-all", "Apply to all (" + n + ")", "Hold to give this look to " + n + " more " + (n === 1 ? one : many), "apply this look to " + n + " more " + (n === 1 ? one : many)) : "") + '<span class="bd-of-kmb is-lime is-mark" title="The master of ' + esc(many) + '">Master</span>'; }
+if (!mid) return b("", "km-make", "Master", "Make this the master of " + many + ". Nothing else changes.");
+return (isUnlinked(e) ? b("", "km-link", "Unlinked", "Stands alone. Tap to link it to the master") : b("is-lime", "km-unlink", "Follows", "Follows the master. Tap to unlink: it keeps this look")) + b("", "km-make", "Master", "Make this the master of " + many + " instead");
+}
+/* WHO OVERRIDES THE MASTER: the sheets, cards and pages that hold a value of their own, per group of the box */
+function lbOver() {
+var s = site(), out = { col: [], type: [], frame: [], link: [], pages: [], mo: [] }, add = function (g, n) { if (n && out[g].indexOf(n) < 0) out[g].push(n); }, has = function (o) { return !!o && JSON.stringify(o) !== "{}"; };
+(s.sheets || []).forEach(function (k) { var ov = k.ov || {}, lk = ov.link || {}, n = isCardK(k) ? nameOf(page(k.pages[0])) : k.name || "Sheet";
+if (k.ink || lk.color || !kFollows(k, "thick")) add("col", n);
+if (has(ov.styles)) add("type", n);
+if (!kFollows(k, "deco") || !kFollows(k, "edge") || ov.gap != null || ov.space != null || ov.gapM != null || ov.spaceM != null) add("frame", n);
+if (Object.keys(lk).some(function (x) { return x !== "color"; }) || k.btn && k.btn.look) add("link", n); });
+P().order.forEach(function (id) { var p = page(id); if (!p) return; var ov = p.ov || {}, lk = ov.link || {}, bx = p.box || {}, n = nameOf(p);
+if (bx.ink || lk.color) add("col", n);
+if (has(ov.styles)) add("type", n);
+if (padOwn(bx) || ov.gap != null || ov.space != null || ov.gapM != null || ov.spaceM != null) add("frame", n);
+if (Object.keys(lk).some(function (x) { return x !== "color"; }) || bx.btn && bx.btn.look) add("link", n);
+if (p.header === true || p.header === false) add("pages", n); });
+return out;
+}
+function lbFoot(L) { return L && L.length ? '<p class="bd-of-lbov">Overridden on ' + L.map(function (x) { return "<b>" + esc(x) + "</b>"; }).join(", ") + "</p>" : ""; }
+function lookFold(q) { var L = q.lk; if (L) return lookBox([["col", L.col], ["type", L.type], ["frame", (L.paper || "") + grp("Grid and spacing", (q.cols || "") + (q.pad || "") + (L.grid || "")), q.own && padOwn((page(U.p) || {}).box || {}) ? true : null], ["link", L.links && L.btn ? grp("Links", L.links) + grp("Buttons", L.btn) : L.links || L.btn], ["pages", L.pages], ["mo", L.mo]]); var b = L ? grp("Colours", L.col) + grp("Type", L.type) + grp("Paper", (L.paper || "") + grp("Grid and spacing", (q.cols || "") + (q.pad || "") + (L.grid || ""))) + grp("Links", L.links) + grp("Buttons", L.btn) + grp("Pages", L.pages) + grp("Motion", L.mo) : q.fold ? grp("Paper", q.lookPaper) + grp("Text and buttons", q.style) + grp("Space", q.pad + q.cols) : q.lookPaper + q.style + q.pad; if (!b) return ""; if (!q.fold) return cardH("Look", b + q.cols); var on = lookOpen(); return '<div class="bd-of-card bd-of-fold' + (on ? " is-open" : "") + '"><button class="bd-of-foldb" data-do="lookfold" aria-expanded="' + on + '"><span>Own look</span>' + (q.own ? '<i class="bd-of-fdot" title="It has a look of its own" aria-label="It has a look of its own"></i>' : "") + MS("expand_more") + '</button><div class="bd-of-foldin"' + (on ? "" : " inert") + "><div>" + b + "</div></div></div>"; }
 function vhint(t, go, gl) { return '<div class="bd-of-pin"><div class="bd-of-name"><span class="bd-of-hint">' + esc(t) + "</span></div></div><!--/pin-->" + (go ? "" : "<!--hint-->") + (go ? '<section class="bd-of-sec is-tab">' + card(F("&nbsp;", chips(chip("st", go, gl)))) + "</section>" : ""); }
 function barHTML() {
 var tv = toolView();
@@ -2242,11 +2289,11 @@ kindKeys(t).forEach(function (key) {
 var f = defs.filter(function (x) { return x[0] === key; })[0];
 if (!f) return;
 var dp = f[2] === "dp", k = dp && ph ? key + "M" : key, v = ms[k], lab = (BLABEL[key] || f[1]) + (dp ? " · " + dev : ""), path = "master." + t + "." + k, cur = v == null || v === "" ? (k !== key && ms[key] != null && ms[key] !== "" ? ms[key] : f[3]) : v;
-if ((f[2] === "dp" || f[2] === "px") && FKEYS[key]) h += F(lab, fstat(key, path, v == null ? "" : v, cur == null || cur === "" ? 0 : cur, lab));
-else if (f[2] === "dp" || f[2] === "px") h += F(lab, amt(path, v == null ? "" : v, key === "cols" ? 1 : 0, key === "cols" ? 6 : key === "opacity" ? 100 : 60, { ph: cur == null || cur === "" ? 0 : cur, label: lab, mst: true, step: key === "cols" || key === "weight" ? 1 : 0 }));
-else if (f[2] === "color") h += F(lab, swatches(path, v || "", [["mset", t + "." + k + "=", !v, "none", "None"]]));
-else if (f[2] === "bool") h += F(lab, seg("mset", t + "." + k + "=" + (cur === "1" || cur === 1 || cur === true ? 1 : 0), [[t + "." + k + "=0", "Off"], [t + "." + k + "=1", "On"]]));
-else if (f[2] === "sel") h += F(lab, seg("mset", t + "." + k + "=" + cur, (f[4] || []).slice(0, key === "ratio" ? 5 : 4).map(function (o) { return [t + "." + k + "=" + o[0], o[1]]; })));
+if ((f[2] === "dp" || f[2] === "px") && FKEYS[key]) h += lbp(key, F(lab, fstat(key, path, v == null ? "" : v, cur == null || cur === "" ? 0 : cur, lab)));
+else if (f[2] === "dp" || f[2] === "px") h += lbp(key, F(lab, amt(path, v == null ? "" : v, key === "cols" ? 1 : 0, key === "cols" ? 6 : key === "opacity" ? 100 : 60, { ph: cur == null || cur === "" ? 0 : cur, label: lab, mst: true, step: key === "cols" || key === "weight" ? 1 : 0 })));
+else if (f[2] === "color") h += lbp(key, F(lab, swatches(path, v || "", [["mset", t + "." + k + "=", !v, "none", "None"]])));
+else if (f[2] === "bool") h += lbp(key, F(lab, seg("mset", t + "." + k + "=" + (cur === "1" || cur === 1 || cur === true ? 1 : 0), [[t + "." + k + "=0", "Off"], [t + "." + k + "=1", "On"]])));
+else if (f[2] === "sel") h += lbp(key, F(lab, seg("mset", t + "." + k + "=" + cur, (f[4] || []).slice(0, key === "ratio" ? 5 : 4).map(function (o) { return [t + "." + k + "=" + o[0], o[1]]; }))));
 });
 return h;
 }
@@ -2288,7 +2335,7 @@ else if (f[2] === "color") inner = swatches("bs." + e.id + "." + k, has ? mine :
 else if (f[2] === "bool") inner = seg("bsset", k + "=" + ((has ? mine : mv) === "1" || (has ? mine : mv) === 1 || (has ? mine : mv) === true ? 1 : 0), [[k + "=0", "Off"], [k + "=1", "On"]], nomaster ? null : k + "=" + (mv === "1" || mv === 1 || mv === true ? 1 : 0));
 else if (f[2] === "sel") inner = seg("bsset", k + "=" + (has ? mine : mv), (f[4] || []).slice(0, key === "ratio" ? 5 : 4).map(function (o) { return [k + "=" + o[0], o[1]]; }), nomaster ? null : k + "=" + mv);
 else return;
-h += FT(lab, tag, inner);
+h += lbp(key, FT(lab, tag, inner));
 });
 return h;
 }
@@ -2373,7 +2420,7 @@ var bks = e.props.items || [], bk = bks[U.item];
 var csrc = bk && (bk.assetId || bk.file || bk.src) ? E.imgSrc(bk, "edit") : "";
 if (bk && bk.file && (!csrc || /^data:image\/(gif|svg)/.test(csrc))) csrc = "/images/" + bk.file;
 /* FILTER | TITLES FOLLOW THE LIBRARIES MASTER TOO (Walid on the replica, 4 Dec): they sit in the look card, with the master icon */
-custom = cardH("Look", blockLook(e)) + masterCard(e) + card(F("Filter", onOff("prop", "filters=0", "filters=1", e.props.filters == null || e.props.filters === "" ? true : !!e.props.filters && e.props.filters !== "0")) + F("Titles", onOff("prop", "titles=0", "titles=1", e.props.titles == null || e.props.titles === "" ? false : !!e.props.titles && e.props.titles !== "0")) + F("Tracing sheet", seg("prop", "sheet=" + (e.props.sheet === "always" ? "always" : e.props.sheet && e.props.sheet !== "0" ? "1" : "0"), [["sheet=0", "Off"], ["sheet=1", "On tap"], ["sheet=always", "Always"]])));
+custom = elBox(e) + card(F("Filter", onOff("prop", "filters=0", "filters=1", e.props.filters == null || e.props.filters === "" ? true : !!e.props.filters && e.props.filters !== "0")) + F("Titles", onOff("prop", "titles=0", "titles=1", e.props.titles == null || e.props.titles === "" ? false : !!e.props.titles && e.props.titles !== "0")) + F("Tracing sheet", seg("prop", "sheet=" + (e.props.sheet === "always" ? "always" : e.props.sheet && e.props.sheet !== "0" ? "1" : "0"), [["sheet=0", "Off"], ["sheet=1", "On tap"], ["sheet=always", "Always"]])));
 custom += card(bk ? '<div class="bd-of-bhead"><div class="bd-of-bstack">' + count(U.item, bks.length, "books") + updown("item-move", U.item, bks.length) + '</div><button class="bd-of-bcover" data-do="cover" aria-label="Replace the cover" title="Replace the cover">' + (csrc ? '<img src="' + esc(csrc) + '" alt="">' : MS("add_photo_alternate")) + "</button></div>" + F("Title", txt("item.title", bk.title || "", "Title")) + F("Author", txt("item.author", bk.author || "", "Author")) + F("Few words", txt("item.note", bk.note || "", "A line shown on the tracing sheet")) + F("Link", txt("item.href", bk.href || "", "https://", true)) + F("Filter", txt("item.topics", (bk.topics || []).join(", "), "Art, Poetry")) + chip("item-del", null, "Remove book", "is-quiet is-red") : '<div class="bd-of-brow">' + count(-1, bks.length, "books") + "</div>", "bd-of-book");
 custom += card(chips(chip("item-add", null, PLUS + "book") + chip("pick", e.id, PLUS + "books from pictures")));
 }
@@ -2384,7 +2431,7 @@ name: '<div class="bd-of-namerow"><span class="bd-of-tag is-ink">' + esc(NAMES[e
 /* A PRODUCT'S LOOK IS THE SITE'S (Products card in the site tab); its own is one folded card, like a page's Own look */
 /* v228: every block's look is one folded Own look, after its content and its layout */
 /* v277: a component's look is its card "Look" (the mock-up), then "Master" */
-style: cardH("Look", blockLook(e) + (bt.look || "")) + masterCard(e),
+style: elBox(e, bt.look || ""), /* v295: the look box; Follows · Master stand on the name line (kmBtns) */
 layout: bt.layout,
 behave: bt.behave,
 content: bt.content,
@@ -3712,6 +3759,7 @@ say(allOf(e.type) + " on the site now start from this look");
 },
 /* ADD: PICK A TILE; THE WINDOW OPENS WITH THE PEN ON AND BLUE LINES SHOW WHERE IT CAN GO */
 elfold: function (v, el) { U.elShut = U.elShut === U.el ? "" : U.el; var f = el && el.closest && el.closest(".bd-of-fold"), on = U.elShut !== U.el; if (!f) return drawBar(); f.classList.toggle("is-open", on); el.setAttribute("aria-expanded", on); var inn = f.querySelector(".bd-of-foldin"); if (inn) { if (on) inn.removeAttribute("inert"); else inn.setAttribute("inert", ""); } },
+lookg: function (v, el) { U.lookG = v; var box = el && el.closest && el.closest(".bd-of-lbox"); if (!box) return drawBar(); var st = box.querySelector(".bd-of-lbst"), h0 = st.offsetHeight; box.querySelectorAll(".bd-of-lbb").forEach(function (b) { var on = b.getAttribute("data-v") === v; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); }); var now = null; st.querySelectorAll(".bd-of-lbg").forEach(function (g) { var on = g.getAttribute("data-g") === v; g.classList.toggle("is-on", on); if (on) { g.removeAttribute("inert"); now = g; } else g.setAttribute("inert", ""); }); if (!now || still()) return; var h1 = now.offsetHeight; if (Math.abs(h1 - h0) < 1) return; clearTimeout(st.bdT); st.style.height = h0 + "px"; st.offsetHeight; st.style.height = h1 + "px"; st.bdT = setTimeout(function () { st.style.height = ""; }, 320); },
 lookfold: function (v, el) { var k = [U.p, U.k, U.set].join("|"); U.lookShut = U.lookShut === k ? "" : k; var f = el && el.closest && el.closest(".bd-of-fold"), on = U.lookShut !== k; if (!f) return drawBar();
 /* THE MAT EXPANDS DOWN (Walid's note 102): no redraw, the fold opens in place */
 f.classList.toggle("is-open", on); el.setAttribute("aria-expanded", on); var fi = f.querySelector(".bd-of-foldin"); if (fi) fi.inert = !on; },
