@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FF80AB";
+var OF_BUILD = "#FFEA00";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1627,7 +1627,7 @@ if (!gs.length) return "";
 var cur = gs.some(function (g) { return g[0] === U.lookG; }) ? U.lookG : gs[0][0];
 var bar = gs.map(function (g) { var on = g[0] === cur, n = g[2], num = typeof n === "number", own = num ? n > 0 : n == null ? lbOwn(g[1]) : !!n; return '<button type="button" class="bd-of-lbb' + (on ? " is-on" : "") + (own ? " is-own" : "") + '" data-do="lookg" data-v="' + g[0] + '" aria-pressed="' + on + '" aria-label="' + LB_N[g[0]] + (own ? num ? " · " + n + " own" : " · own" : "") + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + LB_I[g[0]] + "</svg><b>" + LB_N[g[0]] + "</b><i" + (num ? ' class="is-n"' : "") + ' aria-hidden="true">' + (num && n ? n : "") + "</i></button>"; }).join("");
 var st = gs.map(function (g) { var on = g[0] === cur; return '<div class="bd-of-lbg' + (on ? " is-on" : "") + '" data-g="' + g[0] + '"' + (on ? "" : " inert") + ">" + g[1] + (g[3] || "") + "</div>"; }).join("");
-return '<div class="bd-of-card bd-of-lbox"><div class="bd-of-lbar" role="toolbar" aria-label="Look">' + bar + '</div><div class="bd-of-lbst">' + st + "</div></div>";
+return '<div class="bd-of-card bd-of-lkbox"><div class="bd-of-lbar" role="toolbar" aria-label="Look">' + bar + '</div><div class="bd-of-lbst">' + st + "</div></div>";
 }
 /* A COMPONENT'S LOOK IN THE BOX: its keys sorted into the groups (a picture: Blend and Frame; a text: Colours and Type); a product's or cart's button under Links */
 function elBox(e, btn) { BLP = []; var parts; try { blockLook(e); parts = BLP; } finally { BLP = null; } var G = {}; parts.forEach(function (x) { var g = LB_KEY[x[0]] || "frame"; G[g] = (G[g] || "") + x[1]; }); if (btn) G.link = (G.link || "") + btn; return lookBox(LB_ORD.map(function (g) { return [g, G[g] || ""]; })); }
@@ -3759,7 +3759,7 @@ say(allOf(e.type) + " on the site now start from this look");
 },
 /* ADD: PICK A TILE; THE WINDOW OPENS WITH THE PEN ON AND BLUE LINES SHOW WHERE IT CAN GO */
 elfold: function (v, el) { U.elShut = U.elShut === U.el ? "" : U.el; var f = el && el.closest && el.closest(".bd-of-fold"), on = U.elShut !== U.el; if (!f) return drawBar(); f.classList.toggle("is-open", on); el.setAttribute("aria-expanded", on); var inn = f.querySelector(".bd-of-foldin"); if (inn) { if (on) inn.removeAttribute("inert"); else inn.setAttribute("inert", ""); } },
-lookg: function (v, el) { U.lookG = v; var box = el && el.closest && el.closest(".bd-of-lbox"); if (!box) return drawBar(); var st = box.querySelector(".bd-of-lbst"), h0 = st.offsetHeight; box.querySelectorAll(".bd-of-lbb").forEach(function (b) { var on = b.getAttribute("data-v") === v; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); }); var now = null; st.querySelectorAll(".bd-of-lbg").forEach(function (g) { var on = g.getAttribute("data-g") === v; g.classList.toggle("is-on", on); if (on) { g.removeAttribute("inert"); now = g; } else g.setAttribute("inert", ""); }); if (!now || still()) return; var h1 = now.offsetHeight; if (Math.abs(h1 - h0) < 1) return; clearTimeout(st.bdT); st.style.height = h0 + "px"; st.offsetHeight; st.style.height = h1 + "px"; st.bdT = setTimeout(function () { st.style.height = ""; }, 320); },
+lookg: function (v, el) { U.lookG = v; var box = el && el.closest && el.closest(".bd-of-lkbox"); if (!box) return drawBar(); var st = box.querySelector(".bd-of-lbst"), h0 = st.offsetHeight; box.querySelectorAll(".bd-of-lbb").forEach(function (b) { var on = b.getAttribute("data-v") === v; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); }); var now = null; st.querySelectorAll(".bd-of-lbg").forEach(function (g) { var on = g.getAttribute("data-g") === v; g.classList.toggle("is-on", on); if (on) { g.removeAttribute("inert"); now = g; } else g.setAttribute("inert", ""); }); if (!now || still()) return; var h1 = now.offsetHeight; if (Math.abs(h1 - h0) < 1) return; clearTimeout(st.bdT); st.style.height = h0 + "px"; st.offsetHeight; st.style.height = h1 + "px"; st.bdT = setTimeout(function () { st.style.height = ""; }, 320); },
 lookfold: function (v, el) { var k = [U.p, U.k, U.set].join("|"); U.lookShut = U.lookShut === k ? "" : k; var f = el && el.closest && el.closest(".bd-of-fold"), on = U.lookShut !== k; if (!f) return drawBar();
 /* THE MAT EXPANDS DOWN (Walid's note 102): no redraw, the fold opens in place */
 f.classList.toggle("is-open", on); el.setAttribute("aria-expanded", on); var fi = f.querySelector(".bd-of-foldin"); if (fi) fi.inert = !on; },

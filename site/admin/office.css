@@ -11293,7 +11293,7 @@ bottom: calc(var(--ph-sheet) + 24px);
 }
 
 /* ONE LOOK BOX (v295, Walid: "Ok lets apply this to the office now", mock-up "One look box, every level") */
-html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel .bd-of-card.bd-of-lbox {
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel .bd-of-card.bd-of-lkbox {
 position: relative;
 margin: 0;
 padding: 0;
@@ -11301,9 +11301,9 @@ background: #1D1E20;
 border-radius: 14px;
 overflow: hidden;
 }
-html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar > * + .bd-of-card.bd-of-lbox,
-html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-sec > * + .bd-of-card.bd-of-lbox,
-html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel .bd-of-card.bd-of-lbox + * {
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar > * + .bd-of-card.bd-of-lkbox,
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-sec > * + .bd-of-card.bd-of-lkbox,
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel .bd-of-card.bd-of-lkbox + * {
 margin-top: 40px;
 }
 html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel .bd-of-lbar {
