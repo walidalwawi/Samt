@@ -1,4 +1,4 @@
-/* PUBLISHED mxr7ydq3 */
+/* PUBLISHED mxr85quj */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&display=swap");
 @font-face { font-family: "Wawi Lines"; src: url("/assets/fonts/wawi-lines.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
@@ -2804,28 +2804,6 @@ padding-top: var(--bd-wt);
 padding-right: var(--bd-wr);
 padding-bottom: var(--bd-wb);
 padding-left: calc(213.37599999999998px + max(0px, calc(var(--bd-pin-left, 0px) - 213.37599999999998px)) + var(--bd-wl));
--webkit-backdrop-filter: blur(1px);
-backdrop-filter: blur(1px);
-}
-.bd-ly-pane[data-page="fji5ongj"] {
-overflow: hidden;
-}
-.bd-ly-pane[data-page="fji5ongj"]::after {
-display: none;
-}
-.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper {
-height: calc(100% - 0px - 0px);
-box-sizing: border-box;
-overflow-y: auto;
-background-attachment: scroll;
-scrollbar-width: none;
-}
-.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper::-webkit-scrollbar {
-display: none;
-}
-.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper > .bd-panel {
-flex: none;
-height: auto;
 }
 .is-t-unfold .bd-ly-art.is-enter {
 transform-origin: 50% 0;
@@ -3680,8 +3658,8 @@ margin-left: 0;
 width: auto;
 }
 .bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper {
-margin: 0px 0px 0 0px;
-min-height: calc(100% - 0px - 0px);
+margin: calc(max(130.02599999999995px, var(--bd-pin-top, 0px)) + 0px) 0px 0 0px;
+min-height: calc(100% - calc(max(130.02599999999995px, var(--bd-pin-top, 0px)) + 0px) - 0px);
 box-shadow: none;
 }
 .bd-ly-pane[data-page="fji5ongj"] {
@@ -3692,26 +3670,5 @@ padding-top: var(--bd-wt);
 padding-right: var(--bd-wr);
 padding-bottom: var(--bd-wb);
 padding-left: var(--bd-wl);
-}
-.bd-ly-pane[data-page="fji5ongj"] {
-overflow: hidden;
-}
-.bd-ly-pane[data-page="fji5ongj"]::after {
-display: none;
-}
-.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper {
-height: calc(100% - 0px - 0px);
-box-sizing: border-box;
-padding-top: max(130.02599999999995px, var(--bd-pin-top, 0px));
-overflow-y: auto;
-background-attachment: scroll;
-scrollbar-width: none;
-}
-.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper::-webkit-scrollbar {
-display: none;
-}
-.bd-ly-pane[data-page="fji5ongj"] > .bd-ly-paper > .bd-panel {
-flex: none;
-height: auto;
 }
 }

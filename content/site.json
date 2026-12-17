@@ -849,7 +849,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "none",
@@ -1021,16 +1021,13 @@
    "box": {
     "mb": "",
     "mr": "",
-    "rim": {},
-    "cardA": 95,
-    "blur": 1
+    "rim": {}
    },
    "keepLay": {
     "mrM": "0",
     "ownLayout": true
    },
-   "pattern": "none",
-   "mode": "card"
+   "pattern": "none"
   },
   "aj2hm4y8": {
    "id": "aj2hm4y8",
