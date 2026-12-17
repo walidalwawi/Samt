@@ -1,4 +1,4 @@
-/* PUBLISHED mxr99mn9 */
+/* PUBLISHED mxr9bwlz */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&display=swap");
 @font-face { font-family: "Wawi Lines"; src: url("/assets/fonts/wawi-lines.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
@@ -37,7 +37,7 @@
 --bd-ls: 20px;
 --bd-ll: 25px;
 --bd-space: 45px;
---bd-head-x: 2;
+--bd-head-x: 3;
 --bd-head-space: 0px;
 --bd-btn-font: var(--bd-sans);
 --bd-btn-size: 24px;
@@ -1805,7 +1805,7 @@ column-gap: 30px;
 /* PAGE: ص مت */
 .bd-panel.bd-pg-56ud3gky {
 --bd-cols: 2;
---bd-head-x: 0;
+--bd-head-x: 1;
 }
 .bd-flow > .bd-e-yg3i5pdn {
 --x: 0;
@@ -1884,7 +1884,7 @@ mix-blend-mode: multiply;
 /* PAGE: JOURNAL */
 .bd-panel.bd-pg-fji5ongj {
 --bd-cols: 10;
---bd-head-x: 2;
+--bd-head-x: 3;
 }
 .bd-flow > .bd-e-5ygn83c2 {
 --x: 0;
@@ -2144,7 +2144,7 @@ max-width: 600px;
 /* PAGE: LIBRARY */
 .bd-panel.bd-pg-b2lr3tkr {
 --bd-cols: 10;
---bd-head-x: 2;
+--bd-head-x: 3;
 }
 .bd-flow > .bd-e-lb31qsc3 {
 --x: 0;
@@ -2170,7 +2170,7 @@ grid-column: span 2;
 /* PAGE: ABOUT */
 .bd-panel.bd-pg-nsye72w3 {
 --bd-cols: 10;
---bd-head-x: 2;
+--bd-head-x: 3;
 }
 .bd-flow > .bd-e-u2gfdifq {
 --x: 0;

@@ -120,7 +120,7 @@
   "master": {
    "space": 45,
    "spaceM": 45,
-   "headX": 2,
+   "headX": 3,
    "headXM": 1,
    "headSpace": 0,
    "headSpaceM": "",
@@ -849,7 +849,7 @@
   },
   "seeV1": true,
   "cssTidyV1": true,
-  "pubDot": 1,
+  "pubDot": 2,
   "home": "fji5ongj",
   "link": {
    "line": "none",
@@ -4765,9 +4765,9 @@
     "mbM": "0",
     "mlM": "0"
    },
+   "pattern": "none",
    "header": true,
-   "titleAt": "bottom",
-   "pattern": "none"
+   "titleAt": "bottom"
   }
  }
 }
