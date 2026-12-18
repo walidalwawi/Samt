@@ -93,7 +93,7 @@ library: [["filter", "Filter", "sel", "words", [["words", "Words"], ["tags", "Ta
 toggle: [["style", "Text style", "style", "body"], ["size", "Size", "dp", ""], ["lh", "Line", "dp", ""], ["marker", "Marker", "sel", "plus", [["plus", "+ / —"], ["arrow", "→ / ↓"], ["none", "None"]]], ["itemGap", "Between items", "px", 0], ["indent", "Indent items", "px", 0]],
 product: [["style", "Text style", "style", "body"], ["size", "Size", "dp", ""], ["lh", "Line", "dp", ""], ["align", "Align", "sel", "left", BS_ALIGN]],
 pager: [["style", "Text style (words)", "style", "body"], ["size", "Size", "dp", ""], ["lh", "Line", "dp", ""], ["align", "Align (words)", "sel", "left", BS_ALIGN]],
-postinfo: [["style", "Text style", "style", "small"], ["size", "Size", "dp", ""], ["lh", "Line", "dp", ""], ["upper", "Capitals", "bool", "0"], ["tracking", "Letter space (em)", "px", ""], ["ink", "Text colour", "color", ""], ["align", "Align", "sel", "left", [["left", "Left"], ["center", "Centre"], ["right", "Right"], ["spread", "Spread · back left, facts right"]]], ["padT", "Space above", "dp", ""], ["padB", "Space below", "dp", ""], ["line", "Line below", "bool", "0"], ["backGap", "Back link gap", "px", ""], ["backSize", "Back link size", "px", ""], ["backInk", "Back link colour", "color", ""], ["backDim", "Back link strength %", "px", ""]],
+postinfo: [["style", "Text style", "style", "small"], ["size", "Size", "dp", ""], ["lh", "Line", "dp", ""], ["upper", "Capitals", "bool", "0"], ["tracking", "Letter space (em)", "px", ""], ["ink", "Text colour", "color", ""], ["align", "Align", "sel", "left", [["left", "Left"], ["center", "Centre"], ["right", "Right"], ["spread", "Spread"]]], ["padT", "Space above", "dp", ""], ["padB", "Space below", "dp", ""], ["line", "Line below", "bool", "0"], ["backGap", "Back link gap", "px", ""], ["backSize", "Back link size", "px", ""], ["backInk", "Back link colour", "color", ""], ["backDim", "Back link strength %", "px", ""]],
 menubtn: [["style", "Link style", "style", "body"], ["size", "Link size", "dp", ""], ["lh", "Link line", "dp", ""], ["textCase", "Case", "sel", "none", BS_CASE], ["tracking", "Spacing (em)", "px", ""], ["itemGap", "Between links", "dp", 0], ["groupGap", "Between groups", "dp", 20], ["headGap", "Under heading", "px", 4], ["current", "Current page", "sel", "underline", [["underline", "Line"], ["dim", "Dim"], ["strike", "Strike"], ["arrow", "→"], ["none", "None"]]], ["hover", "Hover", "sel", "underline", [["underline", "Line"], ["dim", "Dim"], ["none", "None"]]], ["brandStyle", "Name style", "style", "body"], ["brandSize", "Name size", "dp", ""], ["brandLh", "Name line", "dp", ""], ["brandGap", "Name gap", "dp", 16]],
 ptitle: [["style", "Text style", "style", "body"], ["align", "Align", "sel", "left", BS_ALIGN]]
 };
@@ -5551,8 +5551,9 @@ var pp = kids.filter(function (pn, ix) { return !(stay && ix === m.pin); }).map(
 pp.forEach(function (x) { if (getComputedStyle(x).overflowY !== "visible") x.style.minHeight = ""; });
 pp = pp.filter(function (x) { return getComputedStyle(x).overflowY === "visible"; });
 if (stay && kids[m.pin] && kids[m.pin].querySelector(".bd-ly-paper")) kids[m.pin].querySelector(".bd-ly-paper").style.minHeight = "";
-if (pp.length < 2) return;
+/* v299: a paper left alone in its row (the other became card-like) keeps no lined-up height from before; it was only cleared when two or more were left */
 pp.forEach(function (x) { x.style.minHeight = ""; });
+if (pp.length < 2) return;
 /* THE BOTTOM EDGES LINE UP EVEN WHEN THE PAPERS START AT DIFFERENT HEIGHTS */
 var top = pp.map(function (x) { var pn = x.parentNode; return x.getBoundingClientRect().top - pn.getBoundingClientRect().top + pn.scrollTop; });
 var end = Math.max.apply(null, pp.map(function (x, n) { return top[n] + x.getBoundingClientRect().height; }));

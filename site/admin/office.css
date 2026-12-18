@@ -11331,7 +11331,7 @@ color: #9F9FA1;
 font-size: 13px;
 line-height: 1;
 cursor: pointer;
-transition: flex-grow 300ms var(--ed-ease, cubic-bezier(0.2, 0, 0, 1)), gap 300ms var(--ed-ease, cubic-bezier(0.2, 0, 0, 1)), background-color 200ms, color 200ms;
+transition: none;
 }
 html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel .bd-of-lbb.is-on {
 flex: 3 0 auto;
@@ -11356,7 +11356,7 @@ overflow: hidden;
 white-space: nowrap;
 font-weight: 400;
 opacity: 0;
-transition: max-width 300ms var(--ed-ease, cubic-bezier(0.2, 0, 0, 1)), opacity 200ms;
+transition: none;
 }
 html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel .bd-of-lbb.is-on b {
 max-width: 9em;
@@ -11404,12 +11404,13 @@ padding: 16px;
 margin: 0;
 opacity: 0;
 visibility: hidden;
+transition: none;
 }
 html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel .bd-of-lbg.is-on {
 position: relative;
 opacity: 1;
 visibility: visible;
-transition: opacity 160ms 60ms;
+transition: none;
 }
 html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel .bd-of-lbg > :first-child {
 margin-top: 0;
@@ -11527,4 +11528,17 @@ color: #FF4D1C;
 }
 html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel #bd-of-bar .bd-of-book > .bd-of-chip.is-red :is(.bd-of-wl, .bd-of-svi) {
 color: #FF4D1C;
+}
+
+/* NO FLASHING (v299, Walid, 18 Dec: "Hightlight of selcted tab flashes with animating there is a lot of flashing when animation ui elements") */
+/* a chosen mark never fades out and in again: the script slides one ghost from the old place to the new and shows the mark the frame the ghost leaves (feelHide / feelShow). The look box tabs keep no CSS transition of their own (ONE LOOK BOX above), the script moves them; its groups swap at once; the panel never fades in from nothing */
+/* the look box's tabs stand together at the head's left: with two or three tabs the unchosen ones stretched across the whole bar */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel .bd-of-lbb:not(.is-on) {
+max-width: 56px;
+}
+/* a track of five or more options gives each the room its word needs ("Columns" was cut) */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-panel .bd-of-seg:has(> button:nth-child(5)) > button {
+flex: 1 1 auto;
+padding-left: 4px;
+padding-right: 4px;
 }
