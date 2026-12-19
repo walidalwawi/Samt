@@ -11542,3 +11542,156 @@ flex: 1 1 auto;
 padding-left: 4px;
 padding-right: 4px;
 }
+
+
+/* CLEAN TOOLBARS (v300, Walid, 19 Dec, on a recording of the uiarc.dev toolbar: "should be this clean"). A toolbar is one outlined pill of symbols with nothing behind each one. A symbol names itself in place under a real pointer; the bar keeps its width because the resting word (Publish) folds while another is named. What was done says so in the same place: a tick and the word on a faint green ground */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar {
+display: flex;
+align-items: center;
+gap: 2px;
+height: 44px;
+padding: 0 3px;
+margin: 0;
+border: 1px solid rgba(237, 237, 239, 0.1);
+border-radius: 22px;
+background: transparent;
+box-sizing: border-box;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar > button {
+flex: none;
+width: auto;
+min-width: 36px;
+height: 36px;
+margin: 0;
+padding: 0 10px;
+gap: 0;
+border: 0;
+border-radius: 18px;
+background: transparent;
+color: #EDEDEF;
+font-size: 13px;
+line-height: 1;
+white-space: nowrap;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar > button.is-red {
+color: #FF4D1C;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar .bd-of-tl {
+display: block;
+max-width: 0;
+margin: 0;
+overflow: hidden;
+opacity: 0;
+transition: max-width 200ms var(--ed-ease), margin 200ms var(--ed-ease), opacity 200ms var(--ed-ease);
+}
+/* the word at rest: Publish, and what was just done */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar > button:is(.is-rest, .is-done) .bd-of-tl {
+max-width: 96px;
+margin-left: 6px;
+opacity: 1;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar > button.is-rest {
+padding: 0 14px 0 12px;
+background: rgba(237, 237, 239, 0.1);
+color: #EDEDEF;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar > button.is-rest:disabled {
+background: transparent;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar > button.is-done,
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar > button.is-done:disabled {
+padding: 0 14px 0 12px;
+background: rgba(52, 199, 89, 0.16);
+color: #B9F2C8;
+opacity: 1;
+}
+/* a tablet has no pointer to name a symbol: Discard keeps its word there, as before (v258) */
+@media (min-width: 601px) and (hover: none) {
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar > #bd-of-disc .bd-of-tl {
+max-width: 96px;
+margin-left: 6px;
+opacity: 1;
+}
+}
+@media (hover: hover) and (pointer: fine) {
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar > button:hover .bd-of-tl {
+max-width: 96px;
+margin-left: 6px;
+opacity: 1;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar > button:hover {
+background: rgba(237, 237, 239, 0.08);
+filter: none;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar > button.is-red:hover {
+background: rgba(255, 77, 28, 0.14);
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar:has(> button.bd-of-tb:hover) > button.is-rest:not(:hover):not(.is-done) .bd-of-tl {
+max-width: 0;
+margin-left: 0;
+opacity: 0;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar:has(> button.bd-of-tb:hover) > button.is-rest:not(:hover):not(.is-done) {
+padding: 0 10px;
+background: transparent;
+}
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar > button {
+transition: background-color 200ms var(--ed-ease), color 200ms var(--ed-ease), padding 200ms var(--ed-ease), opacity 200ms var(--ed-ease);
+}
+/* the views: the same pill, nothing behind a view that is not chosen */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-head > #bd-of-vbar {
+border-radius: 22px;
+padding: 3px 3px 2px;
+background: #1B1C1E;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-vbar :is(.bd-of-vb, .bd-of-vi) {
+border-radius: 18px;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-vbar :is(.bd-of-vb, .bd-of-vi):not(.is-on) {
+background: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-vbar :is(.bd-of-vb, .bd-of-vi):not(.is-on):hover {
+background: rgba(237, 237, 239, 0.08);
+}
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-head > #bd-of-vbtn {
+border-radius: 22px;
+}
+@media (max-width: 600px) {
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar {
+gap: 0;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar > button:not(.is-rest):not(.is-done) .bd-of-tl {
+display: none;
+}
+/* THE TOOLS ARE 70% OF THE WINDOW ON A PHONE (Walid, 19 Dec: "Tools panel on mobile should be 70 percent height of window"; v290 had half) */
+html body #bd-of-app#bd-of-app#bd-of-app {
+--ph-sheet: 70dvh;
+}
+/* THE TABS ARE THE WHOLE WINDOW ON A PHONE (Walid, 19 Dec: "Tabs should be the full height of window not half"): the tabs sheet runs from the top bar to the window's foot. The views pill is under the tabs while they are up */
+html body #bd-of-app#bd-of-app#bd-of-app > #bd-of-tools > #bd-of-side,
+html body #bd-of-app#bd-of-app#bd-of-app.has-tools > #bd-of-tools > #bd-of-side {
+top: calc(57px + env(safe-area-inset-top));
+height: auto;
+border-radius: 0;
+box-shadow: none;
+}
+html body #bd-of-app#bd-of-app#bd-of-app.is-tl > #bd-of-head {
+bottom: calc(12px + env(safe-area-inset-bottom));
+opacity: 0;
+pointer-events: none;
+transition: bottom 300ms var(--ed-ease), opacity 200ms var(--ed-ease);
+}
+html body #bd-of-app#bd-of-app#bd-of-app.is-tl.has-tools > #bd-of-head {
+bottom: calc(var(--ph-sheet) + 12px);
+}
+}
+/* no rule before Discard: the pill holds the group */
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar > #bd-of-disc {
+margin: 0;
+}
+html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar > #bd-of-disc::before {
+content: none;
+}

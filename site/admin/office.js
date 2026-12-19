@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#4DB6AC";
+var OF_BUILD = "#B0BEC5";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -661,11 +661,17 @@ U.tab = U.tab === "site" ? "site" : "";
 if (live) setR(r); else animTo(r);
 }
 /* LIVE / UNDO / DISCARD / PUBLISH: THE ROW ON TOP OF THE TOOLS PANEL */
+/* CLEAN TOOLBARS (v300, Walid on the uiarc.dev toolbar: "should be this clean"): the top bar's actions are one outlined pill of symbols; a symbol names itself in place under a real pointer (span.bd-of-tl), Publish keeps its word at rest; what was done says so in the same place for a moment (TBDONE: Published, Discarded) */
+var TBDONE = "", TBDT = 0;
+window.bdOfDone = tbDone;
+function tbDone(k) { TBDONE = k; clearTimeout(TBDT); heads(); TBDT = setTimeout(function () { TBDONE = ""; heads(); }, 1600); }
 function actsHTML() {
 /* ASKING TO DISCARD: ONLY THE QUESTION'S TWO ANSWERS SHOW, SO PUBLISH (ALSO RED) NEVER SITS BESIDE IT */
 /* ONE SHELL (v234): one row: the dot and one word · notes, undo, redo · Discard · Publish */
 var t = statusText(), st = '<span class="bd-of-status' + (draft() ? " is-draft" : "") + (t !== "Live" && t !== "Unpublished" ? " is-msg" : "") + '" id="bd-of-status" role="status" aria-label="' + esc(t) + '" title="' + esc(t) + '">' + statusIn(t) + "</span>";
-return st + '<span class="bd-of-btns"><button class="bd-of-chip is-quiet bd-of-icon bd-of-rfb" data-do="reload" aria-label="Refresh · load the newest office" title="Refresh">' + MS("refresh") + '<i class="bd-of-bdot" aria-hidden="true"></i></button><button class="bd-of-chip is-quiet bd-of-icon" data-do="undo" aria-label="Undo" title="Undo">' + MS("undo") + '</button><button class="bd-of-chip is-quiet bd-of-icon" data-do="redo" aria-label="Redo" title="Redo"' + (E.S.redo && E.S.redo.length ? "" : " disabled") + '>' + MS("redo") + '</button><button class="bd-of-chip is-red is-wi" id="bd-of-disc" data-do="discard-yes" data-hold="discard changes" aria-label="Hold to discard changes" title="Hold to discard changes"' + (draft() ? "" : " disabled") + '>' + IC_TRASH + '<span class="bd-of-wl">Discard</span></button><button class="bd-of-chip is-main" id="bd-of-pub" data-do="publish"' + (draft() && !U.busy ? "" : " disabled") + ">" + SVG_SHARE + "<span>Publish</span></button></span>";
+var tb = function (cls, act, name, ic, extra, lab) { return '<button class="bd-of-chip ' + cls + ' bd-of-tb" data-do="' + act + '" aria-label="' + name + '"' + (extra || "") + ">" + ic + '<span class="bd-of-tl">' + (lab || name) + "</span></button>"; };
+var dn = TBDONE, tick = '<svg class="bd-of-svi" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
+return st + '<span class="bd-of-btns bd-of-tbar" role="toolbar" aria-label="Actions">' + tb("is-quiet bd-of-rfb", "reload", "Refresh", MS("refresh") + '<i class="bd-of-bdot" aria-hidden="true"></i>') + tb("is-quiet", "undo", "Undo", MS("undo")) + tb("is-quiet", "redo", "Redo", MS("redo"), E.S.redo && E.S.redo.length ? "" : " disabled") + (dn === "disc" ? '<button class="bd-of-chip bd-of-tb is-done" id="bd-of-disc" disabled aria-label="Discarded">' + tick + '<span class="bd-of-tl">Discarded</span></button>' : '<button class="bd-of-chip is-red is-wi bd-of-tb" id="bd-of-disc" data-do="discard-yes" data-hold="discard changes" aria-label="Hold to discard changes"' + (draft() ? "" : " disabled") + '>' + IC_TRASH + '<span class="bd-of-wl bd-of-tl">Discard</span></button>') + (dn === "pub" ? '<button class="bd-of-chip bd-of-tb is-rest is-done" id="bd-of-pub" disabled aria-label="Published">' + tick + '<span class="bd-of-tl">Published</span></button>' : '<button class="bd-of-chip is-main bd-of-tb is-rest" id="bd-of-pub" data-do="publish"' + (draft() && !U.busy ? "" : " disabled") + ">" + SVG_SHARE + '<span class="bd-of-tl">Publish</span></button>') + "</span>";
 }
 function heads() {
 var he = !!U.homev && !!U.homeEdit, mp = $("bd-of-map"), hd = $("bd-of-head");
@@ -3504,6 +3510,7 @@ if (U.k && !sheet(U.k)) U.k = "";
 var fr = $("bd-of-prev"); if (fr) fr.bdFor = "x";
 say("Back to what is live");
 draw();
+if (n <= 100) tbDone("disc");
 }
 }, 100);
 },
@@ -3512,9 +3519,11 @@ publish: async function () {
 if (U.busy) return;
 U.busy = "Publishing…";
 status();
-try { await E.publish(); } catch (err) { note("Not published: " + (err && err.message || err)); }
+var pubOk = true;
+try { await E.publish(); } catch (err) { pubOk = false; note("Not published: " + (err && err.message || err)); }
 U.busy = "";
 status();
+if (pubOk && !draft()) tbDone("pub");
 },
 "add-page": function () {
 var last = P().order[P().order.length - 1];
@@ -4765,7 +4774,7 @@ var TIP = { el: null, t: 0, b: null, warm: 0 };
 function tipHide() { clearTimeout(TIP.t); var b = TIP.b; if (b && b.getAttribute("data-tipt") != null) { b.setAttribute("title", b.getAttribute("data-tipt")); b.removeAttribute("data-tipt"); } TIP.b = null; if (TIP.el) TIP.el.classList.remove("is-on"); }
 function tipShow(b) { if (!b.isConnected) return; var txt = b.getAttribute("title") || b.getAttribute("aria-label") || ""; if (!txt) return; if (!TIP.el) { TIP.el = document.createElement("div"); TIP.el.id = "bd-of-tip"; TIP.el.setAttribute("role", "tooltip"); document.body.appendChild(TIP.el); } if (b.hasAttribute("title")) { b.setAttribute("data-tipt", b.getAttribute("title")); b.removeAttribute("title"); } TIP.b = b; TIP.el.textContent = txt; var r = b.getBoundingClientRect(), w = TIP.el.offsetWidth, h = TIP.el.offsetHeight, x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)), y = r.top - h - 8; if (y < 8) y = r.bottom + 8; TIP.el.style.left = x + "px"; TIP.el.style.top = y + "px"; TIP.el.classList.add("is-on"); TIP.warm = Date.now(); }
 function tipFine() { return window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches; }
-document.addEventListener("pointerover", function (e) { if (e.pointerType !== "mouse" || !tipFine()) return; var b = e.target.closest && e.target.closest("#bd-of-app button"); if (b === TIP.b) return; tipHide(); if (!b || DRAG || HOLD.cur) return; /* v299: a press redraws the button under a pointer that has not moved; that is no new hover, so no tip pops up after a click. A look tab that shows its name needs none */ if (TIP.dn) { if (Math.abs(e.clientX - TIP.dn[0]) < 6 && Math.abs(e.clientY - TIP.dn[1]) < 6) return; TIP.dn = null; } if (b.classList.contains("bd-of-lbb") && b.classList.contains("is-on")) return; var plain = (b.textContent || "").replace(/\s+/g, "").length; if (plain > 2 && !b.classList.contains("is-wi") && !b.querySelector("svg")) return; if (!(b.getAttribute("title") || b.getAttribute("aria-label"))) return; var warm = Date.now() - TIP.warm < 800; TIP.t = setTimeout(function () { tipShow(b); }, warm ? 0 : 500); }, true);
+document.addEventListener("pointerover", function (e) { if (e.pointerType !== "mouse" || !tipFine()) return; var b = e.target.closest && e.target.closest("#bd-of-app button"); if (b === TIP.b) return; tipHide(); if (!b || DRAG || HOLD.cur) return; /* v299: a press redraws the button under a pointer that has not moved; that is no new hover, so no tip pops up after a click. A look tab that shows its name needs none */ if (TIP.dn) { if (Math.abs(e.clientX - TIP.dn[0]) < 6 && Math.abs(e.clientY - TIP.dn[1]) < 6) return; TIP.dn = null; } if (b.classList.contains("bd-of-lbb") && b.classList.contains("is-on")) return; if (b.classList.contains("bd-of-tb")) return; var plain = (b.textContent || "").replace(/\s+/g, "").length; if (plain > 2 && !b.classList.contains("is-wi") && !b.querySelector("svg")) return; if (!(b.getAttribute("title") || b.getAttribute("aria-label"))) return; var warm = Date.now() - TIP.warm < 800; TIP.t = setTimeout(function () { tipShow(b); }, warm ? 0 : 500); }, true);
 document.addEventListener("pointerout", function (e) { if (TIP.b && e.target.closest && e.target.closest("button") === TIP.b && !(e.relatedTarget && TIP.b.contains(e.relatedTarget))) { tipHide(); TIP.warm = Date.now(); } else if (!TIP.b) clearTimeout(TIP.t); }, true);
 ["pointerdown", "scroll", "keydown"].forEach(function (ev) { document.addEventListener(ev, function (e) { tipHide(); if (ev === "pointerdown") TIP.dn = [e.clientX, e.clientY]; }, true); });
 function toastWord(h) { h = String(h || "").trim(); var m = h.match(/^(delete|remove|dissolve|discard|clear)\b\s*(.*)$/i), done = { delete: "Deleted", remove: "Removed", dissolve: "Dissolved", discard: "Discarded", clear: "Cleared" }; if (m) return done[m[1].toLowerCase()] + (m[2] ? " " + m[2] : ""); return h.charAt(0).toUpperCase() + h.slice(1) + " · done"; }
