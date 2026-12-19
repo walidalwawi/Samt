@@ -1,4 +1,4 @@
-/* PUBLISHED mxr9bwlz */
+/* PUBLISHED mxum6tio */
 /* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&display=swap");
 @font-face { font-family: "Wawi Lines"; src: url("/assets/fonts/wawi-lines.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
@@ -2853,9 +2853,9 @@ transition-duration: 1ms;
 --bd-indent: 0px;
 --bd-ipg: var(--bd-lh);
 --bd-label: 88px;
---bd-fs: 15px;
+--bd-fs: 14px;
 --bd-lh: 23px;
---bd-ms: 13px;
+--bd-ms: 14px;
 --bd-ml: 18px;
 --bd-ls: 25px;
 --bd-ll: 31px;
@@ -2912,7 +2912,7 @@ padding: 16px;
 .bd-site,
 .bd-ts-body,
 .bd-list.is-body ul {
-font-size: 15px;
+font-size: 14px;
 line-height: 23px;
 --bd-pg: 23px;
 }
@@ -2942,7 +2942,7 @@ line-height: 31px;
 .bd-ts-mono,
 .bd-notes,
 .bd-list.is-mono ul {
-font-size: 13px;
+font-size: 14px;
 line-height: 18px;
 --bd-pg: 18px;
 }

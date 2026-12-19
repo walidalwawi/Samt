@@ -165,8 +165,9 @@ var pp = kids.filter(function (pn, ix) { return !(stay && ix === m.pin); }).map(
 pp.forEach(function (x) { if (getComputedStyle(x).overflowY !== "visible") x.style.minHeight = ""; });
 pp = pp.filter(function (x) { return getComputedStyle(x).overflowY === "visible"; });
 if (stay && kids[m.pin] && kids[m.pin].querySelector(".bd-ly-paper")) kids[m.pin].querySelector(".bd-ly-paper").style.minHeight = "";
-if (pp.length < 2) return;
+/* v299: a paper left alone in its row (the other became card-like) keeps no lined-up height from before; it was only cleared when two or more were left */
 pp.forEach(function (x) { x.style.minHeight = ""; });
+if (pp.length < 2) return;
 /* THE BOTTOM EDGES LINE UP EVEN WHEN THE PAPERS START AT DIFFERENT HEIGHTS */
 var top = pp.map(function (x) { var pn = x.parentNode; return x.getBoundingClientRect().top - pn.getBoundingClientRect().top + pn.scrollTop; });
 var end = Math.max.apply(null, pp.map(function (x, n) { return top[n] + x.getBoundingClientRect().height; }));
