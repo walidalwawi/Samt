@@ -2119,8 +2119,8 @@ if (ovSet(ov.width)) { var cw = phone ? (ovSet(ov.widthM) ? parseFloat(ov.widthM
 /* ONE PICTURE HEIGHT AND A FAINT LINE (v303, Walid: "all images should have unified height regardless of width and add a very faint gray border thin to all images"): every picture and film of the page is as high as the next, as wide as its own shape, uncropped; several stand in one row that scrolls sideways when it is longer than the page. Card pictures keep their own shape and take the line */
 var ph = ovPv(ov, "picH", phone), P0 = ".bd-site " + sc + " .bd-el";
 if (ph != null && ph > 0) {
-out.push([P0 + ".bd-figure img", P0 + ".bd-gallery .bd-gi img", P0 + " > video"].join(",\n") + " {\nheight: " + ph + "px !important;" + (phone ? "" : "\nwidth: auto !important;\nmax-width: none !important;\naspect-ratio: auto;\nobject-fit: contain;") + "\n}");
-if (!phone) out.push([P0 + ".bd-figure", P0 + ".bd-gallery:not(.is-slides) .bd-gi"].join(",\n") + " {\noverflow-x: auto;\noverflow-y: hidden;\noverscroll-behavior-x: contain;\nscrollbar-width: none;\n}\n" + P0 + ".bd-gallery:not(.is-slides) .bd-gi {\ndisplay: flex;\nflex-wrap: nowrap;\nalign-items: flex-start;\ngap: var(--bd-gap);\npadding-bottom: 0;\n}\n" + P0 + ".bd-gallery:not(.is-slides) .bd-gi > figure {\nflex: none;\nmargin: 0;\n}");
+out.push([P0 + ".bd-figure img", P0 + ".bd-gallery:not(.is-fill) .bd-gi img", P0 + " > video"].join(",\n") + " {\nheight: " + ph + "px !important;" + (phone ? "" : "\nwidth: auto !important;\nmax-width: none !important;\naspect-ratio: auto;\nobject-fit: contain;") + "\n}");
+if (!phone) out.push([P0 + ".bd-figure", P0 + ".bd-gallery:not(.is-slides):not(.is-fill) .bd-gi"].join(",\n") + " {\noverflow-x: auto;\noverflow-y: hidden;\noverscroll-behavior-x: contain;\nscrollbar-width: none;\n}\n" + P0 + ".bd-gallery:not(.is-slides):not(.is-fill) .bd-gi {\ndisplay: flex;\nflex-wrap: nowrap;\nalign-items: flex-start;\ngap: var(--bd-gap);\npadding-bottom: 0;\n}\n" + P0 + ".bd-gallery:not(.is-slides):not(.is-fill) .bd-gi > figure {\nflex: none;\nmargin: 0;\n}");
 }
 if (ph != null && ph > 0 && !phone) out.push([P0 + ".bd-figure img", P0 + " > video"].join(",\n") + " {\nmax-width: 100% !important;\n}");
 if (!phone && String(ov.picLine) === "1") out.push([P0 + ".bd-figure img", P0 + ".bd-gallery .bd-gi img", P0 + " > video", P0 + ".bd-posts .bd-post-img img"].join(",\n") + " {\nbox-sizing: border-box;\nborder: 1px solid color-mix(in srgb, var(--bd-ink) 10%, transparent);\n}");
@@ -2842,6 +2842,21 @@ flex-grow: 999;
 flex-grow: var(--r);
 flex-basis: calc(var(--r) * var(--rowh));
 }
+/* FILL (v305, Walid: "the house main image should have the archive image next to it"): one row that fills the width, every picture the same height */
+.bd-gallery.is-fill .bd-gi {
+display: flex;
+align-items: flex-start;
+gap: var(--gut);
+}
+.bd-gallery.is-fill .bd-gi > figure {
+flex: var(--r) 1 0;
+min-width: 0;
+margin: 0;
+}
+.bd-gallery.is-fill .bd-gi img {
+width: 100%;
+height: auto;
+}
 .bd-gallery.is-free .bd-gi {
 position: relative;
 height: 0;
@@ -3308,9 +3323,9 @@ return { w: w, s: s, n: Math.max(1, Math.floor(w / s)) };
 }
 /* THE LINE UNDER A ROW (v304, Walid: "a thin line like scroll bar under the carousel that people can use to scroll as well"): a gallery that scrolls sideways (Layout > Scroll, or a link only page with one Picture height) carries .bd-rowbar; bdGalleries() draws and drags it */
 function rowPicH(e) { var q = pageOfEl(e), ov = q && ovOf(q); return !!(ov && ovPv(ov, "picH", false) > 0); }
-function rowScrolls(e) { return e.type === "gallery" && (e.props.layout === "strip" || (e.props.layout !== "slides" && rowPicH(e))); }
+function rowScrolls(e) { return e.type === "gallery" && (e.props.layout === "strip" || (e.props.layout !== "slides" && e.props.layout !== "fill" && rowPicH(e))); }
 /* a picture that has one height holds its width before it arrives */
-function onePicH(e, w, h) { return w && h && rowPicH(e) ? ' style="aspect-ratio: auto ' + w + " / " + h + '"' : ""; }
+function onePicH(e, w, h) { return w && h && e.props.layout !== "fill" && rowPicH(e) ? ' style="aspect-ratio: auto ' + w + " / " + h + '"' : ""; }
 /* names always beside the ticks where the side of the page has room for them; else only while a finger is on the line */
 var RAIL_CSS = ".bd-rail {\nposition: fixed;\nleft: 16px;\ntop: 50%;\nz-index: 30;\ndisplay: flex;\nflex-direction: column;\ntransform: translateY(-50%);\nfont-size: var(--bd-ms);\nline-height: 1;\ntouch-action: none;\n-webkit-user-select: none;\nuser-select: none;\n-webkit-touch-callout: none;\n}\n.bd-rail button {\ndisplay: flex;\nalign-items: center;\ngap: 8px;\nbox-sizing: border-box;\nwidth: 100%;\nheight: 22px;\nmargin: 0;\npadding: 0;\nborder: 0;\nbackground: none;\ncolor: color-mix(in srgb, var(--bd-ink) 50%, transparent);\nfont: inherit;\ntext-align: left;\ncursor: pointer;\ntransition: color 200ms;\n-webkit-tap-highlight-color: transparent;\n}\n.bd-rail button::before {\ncontent: \"\";\nflex: none;\nwidth: 20px;\nheight: 2px;\nbackground: currentColor;\ntransform: scaleX(0.5);\ntransform-origin: 0 50%;\ntransition: transform 200ms var(--bd-g-ease);\n}\n.bd-rail button.is-on {\ncolor: var(--bd-ink);\n}\n.bd-rail button.is-on::before {\ntransform: none;\n}\n.bd-rail span {\nmin-width: 0;\npadding: 4px 0;\noverflow: hidden;\nwhite-space: nowrap;\ntext-overflow: ellipsis;\n}\n.bd-rail button:focus-visible {\noutline: 1px solid var(--bd-ink);\noutline-offset: 1px;\n}\n@media (hover: hover) and (pointer: fine) {\n.bd-rail button:hover {\ncolor: var(--bd-ink);\n}\n}\n@media (prefers-reduced-motion: reduce) {\n.bd-rail button::before {\ntransition: none;\n}\n}\n", RAIL_FOLD = ".bd-rail {\nleft: 0;\npadding: 8px 4px;\n}\n.bd-rail button {\ngap: 0;\n}\n.bd-rail button::before {\nwidth: 16px;\n}\n.bd-rail span {\nmax-width: 0;\nopacity: 0;\ntransition: opacity 200ms;\n}\n.bd-rail.is-glide {\npadding-right: 12px;\nbackground: var(--bd-paper, var(--bd-page));\n}\n.bd-rail.is-glide button {\ngap: 8px;\n}\n.bd-rail.is-glide span {\nmax-width: 200px;\nopacity: 1;\n}\n";
 var ROWBAR_CSS = ".bd-rowbar {\nposition: relative;\nheight: 24px;\nmargin-top: 6px;\ncursor: grab;\ntouch-action: pan-y;\n-webkit-user-select: none;\nuser-select: none;\n-webkit-tap-highlight-color: transparent;\n}\n.bd-rowbar[hidden] {\ndisplay: none;\n}\n.bd-rowbar.is-drag {\ncursor: grabbing;\n}\n.bd-rowbar::before,\n.bd-rowbar::after {\ncontent: \"\";\nposition: absolute;\n}\n.bd-rowbar::before {\ninset: -6px 0 -10px;\n}\n.bd-rowbar::after {\nleft: 0;\nright: 0;\ntop: 12px;\nheight: 1px;\nbackground: color-mix(in srgb, var(--bd-ink) 15%, transparent);\npointer-events: none;\n}\n.bd-rowbar > i {\nposition: absolute;\nz-index: 1;\nleft: 0;\ntop: 11px;\nheight: 2px;\nwidth: 0;\nbackground: var(--bd-ink);\npointer-events: none;\n}\n.bd-gi:has(+ .bd-rowbar) {\nscrollbar-width: none;\n}\n.bd-gi:has(+ .bd-rowbar)::-webkit-scrollbar {\ndisplay: none;\n}\n";
@@ -3359,7 +3374,7 @@ if ((g.layout === "grid" || g.layout === "strip") && g.ratio !== "auto") out.pus
 var H = freeHeight(g);
 (g.items || []).forEach(function (it) {
 var isel = ".bd-e-" + e.id + " .bd-i-" + it.id;
-if (g.layout === "justify") out.push(isel + " {\n--r: " + (it.w && it.h ? Math.round(it.w / it.h * 1000) / 1000 : 1.333) + ";\n}");
+if (g.layout === "justify" || g.layout === "fill") out.push(isel + " {\n--r: " + (it.w && it.h ? Math.round(it.w / it.h * 1000) / 1000 : 1.333) + ";\n}");
 if (g.layout === "free") out.push(isel + " {\nleft: " + Math.round(it.fx * 100) / 100 + "%;\ntop: " + Math.round(it.fy / H * 10000) / 100 + "%;\nwidth: " + Math.round(it.fw * 100) / 100 + "%;\n}");
 });
 });
@@ -8516,7 +8531,7 @@ return h;
 }
 function galleryPanel(g) {
 var p = "el";
-var h = field("Layout", select(p + ".layout", g.layout, [["grid", "Grid"], ["columns", "Columns"], ["strip", "Scroll"], ["justify", "Justify"], ["free", "Freeform"], ["slides", "Slideshow"]]));
+var h = field("Layout", select(p + ".layout", g.layout, [["grid", "Grid"], ["columns", "Columns"], ["strip", "Scroll"], ["justify", "Justify"], ["fill", "Fill"], ["free", "Freeform"], ["slides", "Slideshow"]]));
 if (g.layout === "grid" || g.layout === "columns") h += row(dpIn("Columns", p + ".cols", p + ".colsM", g.cols, g.colsM, "int"), g.layout !== "slides" ? dpIn("Gutter", p + ".gutter", p + ".gutterM", g.gutter, g.gutterM, "int") : "");
 if (g.layout === "grid") h += row(field("Crop", select(p + ".ratio", g.ratio, [["auto", "Original"], ["1", "Square"], ["4/3", "4 : 3"], ["3/2", "3 : 2"], ["16/9", "16 : 9"], ["3/4", "3 : 4"]])), field("Align", select(p + ".align", g.align, [["start", "Top"], ["center", "Middle"], ["end", "Bottom"]])));
 if (g.layout === "justify") h += row(dpIn("Row height", p + ".rowH", p + ".rowHM", g.rowH, g.rowHM, "int"), dpIn("Gutter", p + ".gutter", p + ".gutterM", g.gutter, g.gutterM, "int"));
