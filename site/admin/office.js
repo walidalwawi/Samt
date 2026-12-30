@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FFCC80";
+var OF_BUILD = "#81D4FA";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -2197,6 +2197,7 @@ if (gl === "slides") r.behave += F("Counter", onoff("counter", pp.counter, false
 var its = pp.items || [], pk = its.filter(function (it) { return it.id === U.pic; })[0] || its[0];
 var fDef = E.rowFull(e) ? "top" : "center";
 r.content += F("Pictures", chip("pick", e.id, "Add images")) + F("&nbsp;", '<span class="bd-of-strip is-pics">' + its.map(function (it) { return '<span class="bd-of-cell' + (it === pk ? " is-on" : "") + '"><img data-do="pic-sel" data-v="' + e.id + "|" + it.id + '" src="' + esc(E.imgSrc(it, "edit")) + '" style="object-position: ' + FOCUS_CSS[it.focus || fDef] + '" alt=""><button data-do="item-del-id" data-v="' + e.id + "|" + it.id + '" data-hold="remove this image" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>");
+if (pk && E.rowFull(e) && its.length > 1) r.content += F("Frame", chips('<button class="bd-of-chip ' + (pp.lead === pk.id ? "is-on" : "is-quiet") + '" data-do="pic-lead" data-v="' + pk.id + '" aria-pressed="' + (pp.lead === pk.id) + '">Row follows picture ' + (its.indexOf(pk) + 1) + "</button>"));
 if (pk) r.content += F("Focus · picture " + (its.indexOf(pk) + 1), focusSeg(pk.focus || fDef));
 } else if (t === "prod") {
 /* A PRODUCT (v207): the block shows one product of site.shop.products; with products already made, a new block asks which one or a new one */
@@ -3864,6 +3865,7 @@ var f = $("bd-of-file"); f.multiple = true; f.bdEl = e.id; f.bdNew = ""; f.bdCov
 "prod-swap": function (v) { var e = elOf(v); if (!e) return; E.snap(); e.props.pid = ""; E.changed(); restage(); },
 "prod-img-del": function (v) { var a = v.split("|"), sp = E.shopProd(a[0]); if (!sp) return; E.snap(); sp.items = (sp.items || []).filter(function (it) { return it.id !== a[1]; }); E.changed(); restage(); },
 "pic-sel": function (v) { U.pic = v.split("|")[1]; drawBar(); },
+"pic-lead": function (v) { var e = elOf(U.el); if (!e) return; E.snap(); if (e.props.lead === v) delete e.props.lead; else e.props.lead = v; E.changed(); restage(); drawBar(); },
 "pic-focus": function (v) { var e = elOf(U.el); if (!e) return; var its = e.props.items || [], x = e.type === "gallery" ? its.filter(function (it) { return it.id === U.pic; })[0] || its[0] : e.props; if (!x) return; E.snap(); x.focus = v; E.changed(); restage(); drawBar(); },
 pick: function (v) { var f = $("bd-of-file"), e = elOf(v); f.multiple = /^shop:/.test(v) || !!e && (e.type === "gallery" || e.type === "library"); f.bdEl = v; f.bdNew = ""; f.bdCover = ""; U.replaceItem = ""; f.click(); },
 /* A PAGE SWITCH THAT IS ON WHEN BLANK: OFF WRITES false, ON DELETES THE KEY */

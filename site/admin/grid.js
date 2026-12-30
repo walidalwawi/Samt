@@ -2139,6 +2139,9 @@ out.push([P + ".bd-figure img", P + " > video"].join(",\n") + " {\ndisplay: bloc
 q.els.forEach(function (e) {
 if (e.type !== "gallery" || e.props.layout === "slides") return;
 var n = (e.props.items || []).length, R = Math.max.apply(null, (e.props.items || []).map(function (it) { return it.w && it.h ? it.w / it.h : 0; }).concat(0));
+/* A ROW CAN FOLLOW ONE PICTURE (office v312, Walid: "let me choose which image does the carousel follow the height of"): props.lead = that picture; every picture takes its frame, border included, and is cropped inside it */
+var ld = (e.props.items || []).filter(function (it) { return it.id === e.props.lead && it.w && it.h; })[0];
+if (ld) R = ld.w / ld.h;
 if (!n) return;
 var fr = P + ".bd-e-" + e.id + ".bd-gallery .bd-gi";
 var w = n === 1 ? "100%" : n === 2 ? "calc((100% - var(--bd-gap)) / 2)" : "calc((100% - var(--bd-gap) * 2) / 2.25)";
