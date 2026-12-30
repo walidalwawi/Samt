@@ -2116,15 +2116,8 @@ if (d.length) out.push(OV_ROLE[r].split(",\n").map(function (x) { return x === "
 });
 /* CONTENT WIDTH (v303, Walid: "centered content horizontally but only 70% width"): a share of the window, in the middle. A phone keeps the whole width until it has a value of its own */
 if (ovSet(ov.width)) { var cw = phone ? (ovSet(ov.widthM) ? parseFloat(ov.widthM) : 100) : parseFloat(ov.width); out.push(sc + " > .bd-main {\nbox-sizing: border-box;\nwidth: " + (cw >= 100 ? "auto" : Math.max(20, cw) + "vw") + ";\nmax-width: 100%;\nmargin-left: auto;\nmargin-right: auto;\n}"); }
-/* ONE PICTURE HEIGHT AND A FAINT LINE (v303, Walid: "all images should have unified height regardless of width and add a very faint gray border thin to all images"): every picture and film of the page is as high as the next, as wide as its own shape, uncropped; several stand in one row that scrolls sideways when it is longer than the page. Card pictures keep their own shape and take the line */
-var ph = ovPv(ov, "picH", phone), P0 = ".bd-site " + sc + " .bd-el";
-if (ph != null && ph > 0) {
-out.push([P0 + ".bd-figure img", P0 + ".bd-gallery:not(.is-fill) .bd-gi img", P0 + " > video"].join(",\n") + " {\nheight: " + ph + "px !important;" + (phone ? "" : "\nwidth: auto !important;\nmax-width: none !important;\naspect-ratio: auto;\nobject-fit: contain;") + "\n}");
-if (!phone) out.push([P0 + ".bd-figure", P0 + ".bd-gallery:not(.is-slides):not(.is-fill) .bd-gi"].join(",\n") + " {\noverflow-x: auto;\noverflow-y: hidden;\noverscroll-behavior-x: contain;\nscrollbar-width: none;\n}\n" + P0 + ".bd-gallery:not(.is-slides):not(.is-fill) .bd-gi {\ndisplay: flex;\nflex-wrap: nowrap;\nalign-items: flex-start;\ngap: var(--bd-gap);\npadding-bottom: 0;\n}\n" + P0 + ".bd-gallery:not(.is-slides):not(.is-fill) .bd-gi > figure {\nflex: none;\nmargin: 0;\n}");
-}
-if (ph != null && ph > 0 && !phone) out.push([P0 + ".bd-figure img", P0 + " > video"].join(",\n") + " {\nmax-width: 100% !important;\n}");
-/* A PICTURE ON ITS OWN FILLS THE PHONE (v306, Walid: "if an image is solo on mobile make it full width"): the one height is for rows of pictures; a single picture or film takes the content width and its own shape */
-if (ph != null && ph > 0 && phone) out.push([P0 + ".bd-figure img", P0 + " > video"].join(",\n") + " {\nwidth: 100% !important;\nheight: auto !important;\n}");
+/* A FAINT LINE ROUND EVERY PICTURE (v303) */
+var P0 = ".bd-site " + sc + " .bd-el";
 if (!phone && String(ov.picLine) === "1") out.push([P0 + ".bd-figure img", P0 + ".bd-gallery .bd-gi img", P0 + " > video", P0 + ".bd-posts .bd-post-img img"].join(",\n") + " {\nbox-sizing: border-box;\nborder: 1px solid color-mix(in srgb, var(--bd-ink) 10%, transparent);\n}");
 if (vars.length) out.unshift(W + " {\n" + vars.join("\n") + "\n}");
 var L = ov.link;
@@ -2139,15 +2132,19 @@ var out = [];
 sheetList().forEach(function (k) { if (k && k.ov) { var r = ovRules(k.ov, '.bd-ly-k[data-k="' + k.id + '"]', phone); if (r) out.push(r); } });
 S.project.order.forEach(function (id) { var q = S.project.pages[id]; var ov = q && ovOf(q); if (ov) { var r = ovRules(ov, ".bd-pg-" + q.id, phone); if (r) out.push(r); }
 /* ONE SPACE BETWEEN THE BLOCKS (v306, Walid: "one equal margin between elements vertically"): on a link only page every block is Space between components under the one before, whatever its kind */
-/* A ROW HAS ONE FRAME (v308, Walid: "the height of a carousel should be the height of its shortest image and all others cropped to meet it, top focus aligned"): every picture of a row that scrolls takes the shape of its shortest one (the widest for its height), at Picture height, never wider than the page; the others are cut to it from the bottom */
-var rh = q && ov ? ovPv(ov, "picH", phone) : null;
-if (rh > 0) q.els.forEach(function (e) {
-if (!rowScrolls(e)) return;
-var R = Math.max.apply(null, (e.props.items || []).map(function (it) { return it.w && it.h ? it.w / it.h : 0; }).concat(0));
-if (!R) return;
-var fr = ".bd-site .bd-pg-" + q.id + " .bd-el.bd-e-" + e.id + ".bd-gallery .bd-gi";
-out.push(fr + " figure {\nflex: 0 0 min(" + Math.round(rh * R) + "px, 100%) !important;\nwidth: auto !important;\nmin-width: 0;\n}\n" + fr + " img {\nwidth: 100% !important;\nheight: auto !important;\nmax-width: 100% !important;\naspect-ratio: " + R.toFixed(4) + " !important;\nobject-fit: cover !important;\nobject-position: 50% 0 !important;\n}");
+/* ONE WIDTH FOR EVERY PICTURE AND FILM (v309, Walid: "stick to one continuous structure and sizing"): a page with Full width pictures gives every picture block the content width, on every screen. One picture or film fills it, two share it in halves, three or more show two and a quarter and scroll. In a block of two or more every picture takes the shape of the shortest one, cut from the bottom */
+if (!phone && ov && ovPv(ov, "full", false) == 1) {
+var P = ".bd-site .bd-pg-" + q.id + " .bd-el";
+out.push([P + ".bd-figure img", P + " > video"].join(",\n") + " {\ndisplay: block;\nwidth: 100% !important;\nmax-width: 100% !important;\nheight: auto !important;\n}");
+q.els.forEach(function (e) {
+if (e.type !== "gallery" || e.props.layout === "slides") return;
+var n = (e.props.items || []).length, R = Math.max.apply(null, (e.props.items || []).map(function (it) { return it.w && it.h ? it.w / it.h : 0; }).concat(0));
+if (!n) return;
+var fr = P + ".bd-e-" + e.id + ".bd-gallery .bd-gi";
+var w = n === 1 ? "100%" : n === 2 ? "calc((100% - var(--bd-gap)) / 2)" : "calc((100% - var(--bd-gap) * 2) / 2.25)";
+out.push(fr + " {\ndisplay: flex !important;\nflex-wrap: nowrap;\nalign-items: flex-start;\ngap: var(--bd-gap);\ncolumns: auto;\npadding-bottom: 0;\noverflow-x: " + (n > 2 ? "auto" : "visible") + ";\noverflow-y: hidden;\noverscroll-behavior-x: contain;\nscrollbar-width: none;\n}\n" + fr + " > figure {\nflex: 0 0 " + w + " !important;\nwidth: auto !important;\nmin-width: 0;\nmargin: 0;\n}\n" + fr + " img {\nwidth: 100% !important;\nmax-width: 100% !important;\nheight: auto !important;" + (n > 1 && R ? "\naspect-ratio: " + R.toFixed(4) + " !important;\nobject-fit: cover !important;\nobject-position: 50% 0 !important;" : "") + "\n}");
 });
+}
 if (q && unlisted(q) && !phone) out.push(".bd-site .bd-pg-" + q.id + " .bd-flow > .bd-el.bd-el + .bd-el {\nmargin-top: var(--bd-space);\n}");
 });
 return out.join("\n");
@@ -3334,10 +3331,8 @@ var w = effPlace(e, phone).w, a = Math.max(1, parseFloat(across) || 1), s = Math
 return { w: w, s: s, n: Math.max(1, Math.floor(w / s)) };
 }
 /* THE LINE UNDER A ROW (v304, Walid: "a thin line like scroll bar under the carousel that people can use to scroll as well"): a gallery that scrolls sideways (Layout > Scroll, or a link only page with one Picture height) carries .bd-rowbar; bdGalleries() draws and drags it */
-function rowPicH(e) { var q = pageOfEl(e), ov = q && ovOf(q); return !!(ov && ovPv(ov, "picH", false) > 0); }
-function rowScrolls(e) { return e.type === "gallery" && (e.props.layout === "strip" || (e.props.layout !== "slides" && e.props.layout !== "fill" && rowPicH(e))); }
-/* a picture that has one height holds its width before it arrives */
-function onePicH(e, w, h) { return w && h && e.props.layout !== "fill" && rowPicH(e) ? ' style="aspect-ratio: auto ' + w + " / " + h + '"' : ""; }
+function rowFull(e) { var q = pageOfEl(e), ov = q && ovOf(q); return !!(ov && ovPv(ov, "full", false) == 1); }
+function rowScrolls(e) { if (e.type !== "gallery" || e.props.layout === "slides") return false; return rowFull(e) ? (e.props.items || []).length > 2 : e.props.layout === "strip"; }
 /* v307 (Walid: "move the ruler content thing to the top left so it's aligned with the title"): the line starts at the top left, its first tick level with the title */
 /* names always beside the ticks where the side of the page has room for them; else only while a finger is on the line */
 var RAIL_CSS = ".bd-rail {\nposition: fixed;\nleft: 16px;\ntop: var(--bd-wt, 50px);\nz-index: 30;\ndisplay: flex;\nflex-direction: column;\nfont-size: var(--bd-ms);\nline-height: 1;\ntouch-action: none;\n-webkit-user-select: none;\nuser-select: none;\n-webkit-touch-callout: none;\n}\n.bd-rail button {\ndisplay: flex;\nalign-items: center;\ngap: 8px;\nbox-sizing: border-box;\nwidth: 100%;\nheight: 22px;\nmargin: 0;\npadding: 0;\nborder: 0;\nbackground: none;\ncolor: color-mix(in srgb, var(--bd-ink) 50%, transparent);\nfont: inherit;\ntext-align: left;\ncursor: pointer;\ntransition: color 200ms;\n-webkit-tap-highlight-color: transparent;\n}\n.bd-rail button::before {\ncontent: \"\";\nflex: none;\nwidth: 20px;\nheight: 2px;\nbackground: currentColor;\ntransform: scaleX(0.5);\ntransform-origin: 0 50%;\ntransition: transform 200ms var(--bd-g-ease);\n}\n.bd-rail button.is-on {\ncolor: var(--bd-ink);\n}\n.bd-rail button.is-on::before {\ntransform: none;\n}\n.bd-rail span {\nmin-width: 0;\npadding: 4px 0;\noverflow: hidden;\nwhite-space: nowrap;\ntext-overflow: ellipsis;\n}\n.bd-rail button:focus-visible {\noutline: 1px solid var(--bd-ink);\noutline-offset: 1px;\n}\n@media (hover: hover) and (pointer: fine) {\n.bd-rail button:hover {\ncolor: var(--bd-ink);\n}\n}\n@media (prefers-reduced-motion: reduce) {\n.bd-rail button::before {\ntransition: none;\n}\n}\n", RAIL_FOLD = ".bd-rail {\nleft: 0;\ntop: calc(var(--bd-wt, 50px) - 8px);\npadding: 8px 4px;\n}\n.bd-rail button {\ngap: 0;\n}\n.bd-rail button::before {\nwidth: 16px;\n}\n.bd-rail span {\nmax-width: 0;\nopacity: 0;\ntransition: opacity 200ms;\n}\n.bd-rail.is-glide {\npadding-right: 12px;\nbackground: var(--bd-paper, var(--bd-page));\n}\n.bd-rail.is-glide button {\ngap: 8px;\n}\n.bd-rail.is-glide span {\nmax-width: 200px;\nopacity: 1;\n}\n";
@@ -4270,7 +4265,7 @@ if (!p.assetId || !src) {
 if (ctx === "export") return "";
 return '<figure class="' + base + ' bd-figure is-empty">Choose an image in the panel</figure>';
 }
-return '<figure class="' + base + " bd-figure" + (p.fit === "cover" ? " is-cover" : "") + (p.zoom !== false && S.project.site.zoom ? " has-zoom" : "") + '">\n<img src="' + esc(src) + '" alt="' + esc(p.alt) + '"' + imgWH(p, ctx) + onePicH(e, p.w, p.h) + (ctx === "export" ? ' loading="lazy"' : "") + ">\n" + (p.caption ? "<figcaption>" + p.caption + "</figcaption>\n" : "") + "</figure>";
+return '<figure class="' + base + " bd-figure" + (p.fit === "cover" ? " is-cover" : "") + (p.zoom !== false && S.project.site.zoom ? " has-zoom" : "") + '">\n<img src="' + esc(src) + '" alt="' + esc(p.alt) + '"' + imgWH(p, ctx) + (ctx === "export" ? ' loading="lazy"' : "") + ">\n" + (p.caption ? "<figcaption>" + p.caption + "</figcaption>\n" : "") + "</figure>";
 }
 if (e.type === "gallery") {
 var items = p.items || [];
@@ -4282,7 +4277,7 @@ var gc = " bd-gallery is-" + p.layout + (p.captions ? "" : " has-nocap") + (p.zo
 var attrs = p.layout === "slides" ? ' data-nav="' + p.nav + '" data-auto="' + (p.auto || 0) + '" data-counter="' + (p.counter ? 1 : 0) + '"' : "";
 var figs = items.map(function (it, i) {
 var src = imgSrc(it, ctx);
-return '<figure class="bd-i-' + it.id + (p.layout === "slides" && i === 0 ? " is-on" : "") + '"><img src="' + esc(src) + '" alt="' + esc(it.alt) + '"' + (it.w ? ' width="' + it.w + '" height="' + it.h + '"' + onePicH(e, it.w, it.h) : "") + (ctx === "export" ? ' loading="lazy"' : ' draggable="false"') + ">" + (it.caption ? "<figcaption>" + it.caption + "</figcaption>" : "") + "</figure>";
+return '<figure class="bd-i-' + it.id + (p.layout === "slides" && i === 0 ? " is-on" : "") + '"><img src="' + esc(src) + '" alt="' + esc(it.alt) + '"' + (it.w ? ' width="' + it.w + '" height="' + it.h + '"' : "") + (ctx === "export" ? ' loading="lazy"' : ' draggable="false"') + ">" + (it.caption ? "<figcaption>" + it.caption + "</figcaption>" : "") + "</figure>";
 }).join("\n");
 return '<div class="' + base + gc + '"' + attrs + '>\n<div class="bd-gi"' + (rowScrolls(e) ? ' tabindex="0" role="group" aria-label="Pictures, scroll sideways"' : "") + '>\n' + figs + "\n</div>" + (rowScrolls(e) ? '\n<div class="bd-rowbar" aria-hidden="true" hidden><i></i></div>' : "") + "\n</div>";
 }
