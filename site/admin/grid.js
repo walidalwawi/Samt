@@ -2123,6 +2123,8 @@ out.push([P0 + ".bd-figure img", P0 + ".bd-gallery:not(.is-fill) .bd-gi img", P0
 if (!phone) out.push([P0 + ".bd-figure", P0 + ".bd-gallery:not(.is-slides):not(.is-fill) .bd-gi"].join(",\n") + " {\noverflow-x: auto;\noverflow-y: hidden;\noverscroll-behavior-x: contain;\nscrollbar-width: none;\n}\n" + P0 + ".bd-gallery:not(.is-slides):not(.is-fill) .bd-gi {\ndisplay: flex;\nflex-wrap: nowrap;\nalign-items: flex-start;\ngap: var(--bd-gap);\npadding-bottom: 0;\n}\n" + P0 + ".bd-gallery:not(.is-slides):not(.is-fill) .bd-gi > figure {\nflex: none;\nmargin: 0;\n}");
 }
 if (ph != null && ph > 0 && !phone) out.push([P0 + ".bd-figure img", P0 + " > video"].join(",\n") + " {\nmax-width: 100% !important;\n}");
+/* A PICTURE ON ITS OWN FILLS THE PHONE (v306, Walid: "if an image is solo on mobile make it full width"): the one height is for rows of pictures; a single picture or film takes the content width and its own shape */
+if (ph != null && ph > 0 && phone) out.push([P0 + ".bd-figure img", P0 + " > video"].join(",\n") + " {\nwidth: 100% !important;\nheight: auto !important;\n}");
 if (!phone && String(ov.picLine) === "1") out.push([P0 + ".bd-figure img", P0 + ".bd-gallery .bd-gi img", P0 + " > video", P0 + ".bd-posts .bd-post-img img"].join(",\n") + " {\nbox-sizing: border-box;\nborder: 1px solid color-mix(in srgb, var(--bd-ink) 10%, transparent);\n}");
 if (vars.length) out.unshift(W + " {\n" + vars.join("\n") + "\n}");
 var L = ov.link;
@@ -2136,8 +2138,9 @@ function ovCSS(phone) {
 var out = [];
 sheetList().forEach(function (k) { if (k && k.ov) { var r = ovRules(k.ov, '.bd-ly-k[data-k="' + k.id + '"]', phone); if (r) out.push(r); } });
 S.project.order.forEach(function (id) { var q = S.project.pages[id]; var ov = q && ovOf(q); if (ov) { var r = ovRules(ov, ".bd-pg-" + q.id, phone); if (r) out.push(r); }
-/* A SUB HEADER STANDS ON ITS TEXT (v304): on a link only page a Heading text with a text under it is as far from it as Headings > Paragraphs says */
-if (q && unlisted(q)) { var hs = Object.assign({}, S.project.site.styles.heading, ov && ov.styles && ov.styles.heading), hg = phone && ovSet(hs.pgM) ? hs.pgM : hs.pg; if (ovSet(hg)) out.push(".bd-pg-" + q.id + " .bd-flow > .bd-text.is-heading + .bd-text:not(.is-heading) {\nmargin-top: " + Math.max(0, parseFloat(hg)) + "px;\n}"); } });
+/* ONE SPACE BETWEEN THE BLOCKS (v306, Walid: "one equal margin between elements vertically"): on a link only page every block is Space between components under the one before, whatever its kind */
+if (q && unlisted(q) && !phone) out.push(".bd-site .bd-pg-" + q.id + " .bd-flow > .bd-el.bd-el + .bd-el {\nmargin-top: var(--bd-space);\n}");
+});
 return out.join("\n");
 }
 /* THE ROWS OF A FLOW THAT HOLDS BLOCKS SIDE BY SIDE: ONE GROUP PER PAGE COLUMN, ONLY FOR A COLUMN WHERE SOME BLOCK HAS own.beside. A BLOCK FIXED TO THE WINDOW TAKES NO ROW */
