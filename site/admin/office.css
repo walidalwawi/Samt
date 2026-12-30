@@ -11695,3 +11695,15 @@ margin: 0;
 html body #bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app#bd-of-app > #bd-of-top > #bd-of-acts > .bd-of-tbar > #bd-of-disc::before {
 content: none;
 }
+/* A LONG CHOICE IS A SMALL TABLE (v302): when the names do not fit one line they stand in even rows, not in one tall list; six options are three to a row */
+#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-bar .bd-of-seg.is-2col {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+grid-auto-flow: row;
+}
+#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-bar .bd-of-seg.is-2col:has(> button:nth-of-type(6)) {
+grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-bar .bd-of-seg.is-2col > button {
+width: auto;
+}
