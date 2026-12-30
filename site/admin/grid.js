@@ -6675,7 +6675,7 @@ rwAll();
 if (!root.__bdRail) {
 root.__bdRail = true;
 var rail = null;
-var rlB = function () { return [].slice.call(rail.querySelectorAll("button")); };
+var rlB = function () { return [].slice.call(rail.querySelectorAll("button:not(.is-top)")); };
 var rlMax = function () { return Math.max(0, document.documentElement.scrollHeight - window.innerHeight); };
 var rlTop = function (b) { var c = b.getAttribute("data-to"), n = c && root.querySelector("." + c); return n ? Math.max(0, Math.min(rlMax(), n.getBoundingClientRect().top + window.scrollY - 48)) : 0; };
 var rlOn = null, rlRaf = 0;
@@ -6692,7 +6692,7 @@ window.addEventListener("scroll", function () { if (!rlRaf) rlRaf = requestAnima
 window.addEventListener("resize", rlSync);
 root.addEventListener("pointerdown", function (ev) {
 var n = ev.target.closest && ev.target.closest(".bd-rail");
-if (!n || ev.button || rlD) return;
+if (!n || ev.button || rlD || ev.target.closest("button.is-top")) return;
 rail = n;
 rlD = { id: ev.pointerId, y: ev.clientY, tops: rlB().map(rlTop), moved: false };
 clearTimeout(rlT); rail.classList.add("is-glide");
@@ -6712,7 +6712,7 @@ clearTimeout(rlT); rlT = setTimeout(function () { rail.classList.remove("is-glid
 };
 root.addEventListener("pointerup", rlEnd);
 root.addEventListener("pointercancel", rlEnd);
-root.addEventListener("click", function (ev) { var b = ev.target.closest && ev.target.closest(".bd-rail button"); if (b && !ev.detail) { rail = b.parentNode; rlTo(b); } });
+root.addEventListener("click", function (ev) { var b = ev.target.closest && ev.target.closest(".bd-rail button"); if (b && (!ev.detail || b.classList.contains("is-top"))) { rail = b.parentNode; rlTo(b); } });
 root.addEventListener("contextmenu", function (ev) { if (ev.target.closest && ev.target.closest(".bd-rail")) ev.preventDefault(); });
 rlSync();
 }
@@ -6938,6 +6938,7 @@ var railed = Object.keys(S.project.pages).map(function (id) { return S.project.p
 if (railed.length) {
 out.push("/* THE SECTION LINE */\n" + RAIL_CSS + "@media (max-width: 999px) {\n" + RAIL_FOLD + "}\n");
 railed.forEach(function (q) { var cw = parseFloat((ovOf(q) || {}).width), side = cw > 0 && cw < 100 ? (100 - Math.max(20, cw)) / 2 : 0, own = ".bd-pg-" + q.id + " "; out.push(side >= 10 ? "@media (min-width: 1000px) {\n" + own + ".bd-rail {\nwidth: calc(" + side + "vw - 24px);\n}\n}\n" : RAIL_FOLD.replace(/\.bd-rail/g, own + ".bd-rail")); });
+if (railed.length) out.push("@media (max-width: 600px) {\n.bd-rail.bd-rail {\ntop: calc(var(--bd-wt, 50px) - 3px);\n}\n.bd-rail.bd-rail button {\nheight: 12px;\n}\n}\n");
 }
 var ovd = ovCSS(false);
 if (ovd) out.push("/* OWN LOOKS */\n" + ovd + "\n");
@@ -6981,7 +6982,7 @@ if (!ov || String(ov.rail) !== "1") return "";
 var L = page.els.filter(function (e) { return e.type === "text" && (e.props.style === "heading") && words(e); });
 if (L.length < 2) return "";
 var row = function (to, name) { return '<button type="button" data-to="' + to + '"><span>' + name + "</span></button>\n"; };
-return '<nav class="bd-rail" aria-label="Sections">\n' + row("", esc(page.h1 || page.title)) + L.map(function (e) { return row("bd-e-" + e.id, words(e)); }).join("") + "</nav>\n";
+return '<nav class="bd-rail" aria-label="Sections">\n' + row("", esc(page.h1 || page.title)) + L.map(function (e) { return row("bd-e-" + e.id, words(e)); }).join("") + '<button type="button" class="is-top" data-to=""><span>Back to top</span></button>\n</nav>\n';
 }
 /* BROWSER TAB TITLE: "Page — Site"; A PAGE WHOSE NAME IS ONLY A DASH OR THE SITE'S OWN NAME IS JUST THE SITE NAME */
 function tabTitle(page) {
