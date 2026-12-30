@@ -11768,3 +11768,9 @@ margin: 0;
 #bd-of-app .bd-of-strip.is-pics {
 gap: 16px;
 }
+
+/* A LIST ROW'S LINK (v315) */
+html body .bd-of-app .bd-of-lrow .bd-of-llink {
+grid-column: 1 / -1;
+width: 100%;
+}

@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#E6EE9C";
+var OF_BUILD = "#80D8FF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -2241,7 +2241,7 @@ r.layout += padFields("el." + e.id, pp, "", "", "p");
 r.behave += F("Fold", seg("fold", "0", [["0", "Off"], ["1", "On"]]));
 var lp0 = page(U.p), plain = function (h) { var d = document.createElement("div"); d.innerHTML = String(h == null ? "" : h).replace(/<br\s*\/?>/gi, "\n"); return d.textContent; };
 r.content += F("Heading", txt("lhead." + e.id, plain(pp.heading), "Heading", true));
-r.content += F("Rows · date and text", '<div class="bd-of-lrows">' + rows.map(function (rw, n) { return '<div class="bd-of-lrow"><input type="text" class="bd-of-in bd-of-ldate" data-set="lrow.' + e.id + "." + n + '.0" value="' + esc(plain(rw[0])) + '" placeholder="Date" aria-label="Date"><textarea class="bd-of-in bd-of-ltext" data-set="lrow.' + e.id + "." + n + '.1" rows="2" placeholder="Text" aria-label="Text">' + esc(plain(rw[1])) + '</textarea><div class="bd-of-lbtns"><button data-do="lrow-move" data-v="' + e.id + "|" + n + '|-1"' + (n ? "" : " disabled") + ' aria-label="Move up">' + MS("north") + '</button><button data-do="lrow-move" data-v="' + e.id + "|" + n + '|1"' + (n < rows.length - 1 ? "" : " disabled") + ' aria-label="Move down">' + MS("south") + "</button>" + chip("lrow-del", e.id + "|" + n, "Remove", "is-quiet is-red") + "</div></div>"; }).join("") + "</div>");
+r.content += F("Rows · date and text", '<div class="bd-of-lrows">' + rows.map(function (rw, n) { return '<div class="bd-of-lrow"><input type="text" class="bd-of-in bd-of-ldate" data-set="lrow.' + e.id + "." + n + '.0" value="' + esc(plain(rw[0])) + '" placeholder="Date" aria-label="Date"><textarea class="bd-of-in bd-of-ltext" data-set="lrow.' + e.id + "." + n + '.1" rows="2" placeholder="Text" aria-label="Text">' + esc(plain(rw[1])) + '</textarea><input type="url" class="bd-of-in bd-of-llink" data-set="lrow.' + e.id + "." + n + '.2" value="' + esc(plain(rw[2] || "")) + '" placeholder="Link (optional)" aria-label="Link"><div class="bd-of-lbtns"><button data-do="lrow-move" data-v="' + e.id + "|" + n + '|-1"' + (n ? "" : " disabled") + ' aria-label="Move up">' + MS("north") + '</button><button data-do="lrow-move" data-v="' + e.id + "|" + n + '|1"' + (n < rows.length - 1 ? "" : " disabled") + ' aria-label="Move down">' + MS("south") + "</button>" + chip("lrow-del", e.id + "|" + n, "Remove", "is-quiet is-red") + "</div></div>"; }).join("") + "</div>");
 r.content += F("&nbsp;", chips(chip("lrow-add", e.id, PLUS + "row")));
 r.layout += amtF("Gap between items · every list on this page", "lpage.listGap", lp0.listGap == null ? "" : lp0.listGap, 0, 0, 48, { step: 2 }) + amtF("Date width · every list on this page", "lpage.listDate", lp0.listDate == null ? "" : lp0.listDate, parseFloat(site().labelW) || 100, 40, 200, { step: 4 });
 } else if (t === "toggle") {
@@ -3081,7 +3081,7 @@ var h2 = n.querySelector("h2");
 if (h2) editable(h2, e, none, function (h) { e.props.heading = cellHTML(h); });
 n.querySelectorAll("li").forEach(function (li, r) {
 li.querySelectorAll(":scope > span").forEach(function (sp, c) {
-editable(sp, e, function () { return r; }, function (h) { var row = e.props.rows[r]; if (row) row[c] = cellHTML(h); });
+editable(sp, e, function () { return r; }, function (h) { var row = e.props.rows[r]; if (row) row[c] = row[2] && c === 1 ? cellHTML(h).replace(/<\/?a\b[^>]*>/g, "").replace(/\s*\u2197\s*$/, "") : cellHTML(h); });
 });
 });
 } else if (e.type === "toggle") {

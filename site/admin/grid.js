@@ -4273,7 +4273,7 @@ if (e.type === "notes") {
 return '<ol class="' + base + ' bd-notes">\n' + (p.items || []).map(function (i) { return "<li>" + i + "</li>"; }).join("\n") + "\n</ol>";
 }
 if (e.type === "list") {
-return '<section class="' + base + ' bd-list is-' + (p.style || "body") + '">\n' + (p.heading ? "<h2>" + p.heading + "</h2>\n" : "") + "<ul>\n" + (p.rows || []).map(function (r) { return "<li><span>" + (r[0] || "") + "</span><span>" + (r[1] || "") + "</span></li>"; }).join("\n") + "\n</ul>\n</section>";
+return '<section class="' + base + ' bd-list is-' + (p.style || "body") + '">\n' + (p.heading ? "<h2>" + p.heading + "</h2>\n" : "") + "<ul>\n" + (p.rows || []).map(function (r) { var tx = r[1] || ""; if (/^https?:\/\//i.test(r[2] || "")) tx = '<a href="' + r[2] + '" target="_blank" rel="noopener">' + tx + " \u2197</a>"; return "<li><span>" + (r[0] || "") + "</span><span>" + tx + "</span></li>"; }).join("\n") + "\n</ul>\n</section>";
 }
 if (e.type === "image") {
 var src = imgSrc(p, ctx);
