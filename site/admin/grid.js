@@ -2139,6 +2139,15 @@ var out = [];
 sheetList().forEach(function (k) { if (k && k.ov) { var r = ovRules(k.ov, '.bd-ly-k[data-k="' + k.id + '"]', phone); if (r) out.push(r); } });
 S.project.order.forEach(function (id) { var q = S.project.pages[id]; var ov = q && ovOf(q); if (ov) { var r = ovRules(ov, ".bd-pg-" + q.id, phone); if (r) out.push(r); }
 /* ONE SPACE BETWEEN THE BLOCKS (v306, Walid: "one equal margin between elements vertically"): on a link only page every block is Space between components under the one before, whatever its kind */
+/* A ROW HAS ONE FRAME (v308, Walid: "the height of a carousel should be the height of its shortest image and all others cropped to meet it, top focus aligned"): every picture of a row that scrolls takes the shape of its shortest one (the widest for its height), at Picture height, never wider than the page; the others are cut to it from the bottom */
+var rh = q && ov ? ovPv(ov, "picH", phone) : null;
+if (rh > 0) q.els.forEach(function (e) {
+if (!rowScrolls(e)) return;
+var R = Math.max.apply(null, (e.props.items || []).map(function (it) { return it.w && it.h ? it.w / it.h : 0; }).concat(0));
+if (!R) return;
+var fr = ".bd-site .bd-pg-" + q.id + " .bd-el.bd-e-" + e.id + ".bd-gallery .bd-gi";
+out.push(fr + " figure {\nflex: 0 0 min(" + Math.round(rh * R) + "px, 100%) !important;\nwidth: auto !important;\nmin-width: 0;\n}\n" + fr + " img {\nwidth: 100% !important;\nheight: auto !important;\nmax-width: 100% !important;\naspect-ratio: " + R.toFixed(4) + " !important;\nobject-fit: cover !important;\nobject-position: 50% 0 !important;\n}");
+});
 if (q && unlisted(q) && !phone) out.push(".bd-site .bd-pg-" + q.id + " .bd-flow > .bd-el.bd-el + .bd-el {\nmargin-top: var(--bd-space);\n}");
 });
 return out.join("\n");
