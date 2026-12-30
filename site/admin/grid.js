@@ -2083,7 +2083,7 @@ var hsel = sel.split(",\n").map(function (x) { return x + ":hover"; }).join(",\n
 if (L.hover === "dim") out += "\n" + hsel + " {\nopacity: 0.55;\n}";
 else if (L.hover === "line") out += "\n" + hsel + " {\n" + (line === "none" ? "text-decoration-line: underline;\ntext-decoration-thickness: " + thick + "px;\ntext-underline-offset: " + gap + "px;" : "text-decoration-line: none;") + "\n}";
 /* THE MENU'S LINKS FOLLOW THE SITE'S LINKS TOO (Walid, 4 Dec: "the link settings in the site settings don't seem to apply to the links in it"): same line, colour and hover on a links block and a link block; their own border line is left alone, so a menu's mark for the current page stays */
-var msel = ".bd-site .bd-mlist a,\n.bd-site .bd-sheetmenu a,\n.bd-site a.bd-link,\n.bd-site .bd-pagerbar.is-text a,\n.bd-site .bd-pagerbar a"; /* v280 (Walid: "next button in posts is a link isn't it why is it not affected by master link settings"): the posts' next and previous links take the site's Links too */
+var msel = ".bd-site .bd-mlist a,\n.bd-site .bd-sheetmenu a,\n.bd-site a.bd-link,\n.bd-site .bd-pagerbar.is-text a,\n.bd-site .bd-pagerbar a,\n.bd-site .bd-crumb"; /* v280 (Walid: "next button in posts is a link isn't it why is it not affected by master link settings"): the posts' next and previous links take the site's Links too */
 out += "\n" + msel + " {\n" + deco + lcase + (L.color ? "\ncolor: " + L.color + ";" : "") + "\ntransition: opacity 0.15s;\n}";
 var mh = msel.split(",\n").map(function (x) { return x + ":hover"; }).join(",\n");
 if (L.hover === "dim") out += "\n" + mh + " {\nopacity: 0.55;\n}";
@@ -2114,6 +2114,15 @@ if (!phone && ovSet(o.tracking)) d.push("letter-spacing: " + parseFloat(o.tracki
 if (!phone && /^(none|uppercase|capitalize)$/.test(o.textCase || "")) d.push("text-transform: " + o.textCase + ";");
 if (d.length) out.push(OV_ROLE[r].split(",\n").map(function (x) { return x === ".bd-site" ? W : W + " " + x; }).join(",\n") + " {\n" + d.join("\n") + "\n}");
 });
+/* CONTENT WIDTH (v303, Walid: "centered content horizontally but only 70% width"): a share of the window, in the middle. A phone keeps the whole width until it has a value of its own */
+if (ovSet(ov.width)) { var cw = phone ? (ovSet(ov.widthM) ? parseFloat(ov.widthM) : 100) : parseFloat(ov.width); out.push(sc + " > .bd-main {\nbox-sizing: border-box;\nwidth: " + (cw >= 100 ? "auto" : Math.max(20, cw) + "vw") + ";\nmax-width: 100%;\nmargin-left: auto;\nmargin-right: auto;\n}"); }
+/* ONE PICTURE HEIGHT AND A FAINT LINE (v303, Walid: "all images should have unified height regardless of width and add a very faint gray border thin to all images"): every picture and film of the page is as high as the next, as wide as its own shape, uncropped; several stand in one row that scrolls sideways when it is longer than the page. Card pictures keep their own shape and take the line */
+var ph = ovPv(ov, "picH", phone), P0 = ".bd-site " + sc + " .bd-el";
+if (ph != null && ph > 0) {
+out.push([P0 + ".bd-figure img", P0 + ".bd-gallery .bd-gi img", P0 + " > video"].join(",\n") + " {\nheight: " + ph + "px !important;" + (phone ? "" : "\nwidth: auto !important;\nmax-width: none !important;\naspect-ratio: auto;\nobject-fit: contain;") + "\n}");
+if (!phone) out.push([P0 + ".bd-figure", P0 + ".bd-gallery:not(.is-slides) .bd-gi"].join(",\n") + " {\noverflow-x: auto;\noverflow-y: hidden;\noverscroll-behavior-x: contain;\nscrollbar-width: thin;\n}\n" + P0 + ".bd-gallery:not(.is-slides) .bd-gi {\ndisplay: flex;\nflex-wrap: nowrap;\nalign-items: flex-start;\ngap: var(--bd-gap);\npadding-bottom: 0;\n}\n" + P0 + ".bd-gallery:not(.is-slides) .bd-gi > figure {\nflex: none;\nmargin: 0;\n}");
+}
+if (!phone && String(ov.picLine) === "1") out.push([P0 + ".bd-figure img", P0 + ".bd-gallery .bd-gi img", P0 + " > video", P0 + ".bd-posts .bd-post-img img"].join(",\n") + " {\nbox-sizing: border-box;\nborder: 1px solid color-mix(in srgb, var(--bd-ink) 10%, transparent);\n}");
 if (vars.length) out.unshift(W + " {\n" + vars.join("\n") + "\n}");
 var L = ov.link;
 if (!phone && L && Object.keys(L).some(function (k) { return L[k] !== "" && L[k] != null; })) {
@@ -2125,7 +2134,7 @@ return out.join("\n");
 function ovCSS(phone) {
 var out = [];
 sheetList().forEach(function (k) { if (k && k.ov) { var r = ovRules(k.ov, '.bd-ly-k[data-k="' + k.id + '"]', phone); if (r) out.push(r); } });
-S.project.order.forEach(function (id) { var q = S.project.pages[id]; if (q && q.ov) { var r = ovRules(q.ov, ".bd-pg-" + q.id, phone); if (r) out.push(r); } });
+S.project.order.forEach(function (id) { var q = S.project.pages[id]; var ov = q && ovOf(q); if (ov) { var r = ovRules(ov, ".bd-pg-" + q.id, phone); if (r) out.push(r); } });
 return out.join("\n");
 }
 /* THE ROWS OF A FLOW THAT HOLDS BLOCKS SIDE BY SIDE: ONE GROUP PER PAGE COLUMN, ONLY FOR A COLUMN WHERE SOME BLOCK HAS own.beside. A BLOCK FIXED TO THE WINDOW TAKES NO ROW */
@@ -3349,7 +3358,7 @@ function layoutRules(page, phone) {
 var r = isMaster(page) ? flowRules(page, phone) : posRules(page, phone ? "m" : "d");
 var g = galleryRules(page, phone);
 var b = blockRules(page, phone);
-var x = layersOn() || page.kind === "pin" ? "" : pageBoxCSS(page, phone, ".bd-panel.bd-pg-" + page.id, null) + (underPatternCSS(page, ".bd-panel.bd-pg-" + page.id, phone) ? "\n" + underPatternCSS(page, ".bd-panel.bd-pg-" + page.id, phone) : "") + (!phone && effPage(page).sheetBg ? '\n.bd-site[data-bd-page="' + page.slug + '"] {\nbackground: ' + bgVal(effPage(page).sheetBg) + ";\n}" : "");
+var x = (layersOn() && !unlisted(page)) || page.kind === "pin" ? "" : pageBoxCSS(page, phone, ".bd-panel.bd-pg-" + page.id, null) + (underPatternCSS(page, ".bd-panel.bd-pg-" + page.id, phone) ? "\n" + underPatternCSS(page, ".bd-panel.bd-pg-" + page.id, phone) : "") + (!phone && effPage(page).sheetBg ? '\n.bd-site[data-bd-page="' + page.slug + '"] {\nbackground: ' + bgVal(effPage(page).sheetBg) + ";\n}" : "");
 var sc = S.project.site, pn = paperCols(page, phone);
 var nc = paperCols(page, false) !== sc.cols || paperCols(page, true) !== sc.colsM ? ".bd-panel.bd-pg-" + page.id + " {\n--bd-cols: " + pn + ";\n--bd-head-x: " + clamp(Math.round((Number(phone ? pv(sc.master.headXM, sc.master.headX) : sc.master.headX) || 0) * pn / ((phone ? sc.colsM : sc.cols) || pn)), 0, pn - 1) + ";\n}\n" : "";
 return nc + r + (g ? "\n" + g : "") + (b ? "\n" + b : "") + (x.trim() ? "\n" + x.trim() : "");
@@ -3375,9 +3384,12 @@ return phone && b[k + "M"] !== "" && b[k + "M"] != null ? b[k + "M"] : b[k];
 }
 /* POST PAGES: THE MASTER LOOK (site.postBox) UNDER EACH POST'S OWN SPACE & CARD */
 function effPage(q) {
-if (!q || !q.parent || typeof S === "undefined" || !S.project) return q;
+if (!q || typeof S === "undefined" || !S.project) return q;
+var led = leadBox(q);
+if (!q.parent) return Object.keys(led).length ? Object.assign({}, q, { box: ovMerge(led, q.box) }) : q;
 var pb = S.project.site.postBox;
-if (!pb) return q;
+if (!pb && !Object.keys(led).length) return q;
+pb = Object.assign({}, pb || {}, led);
 var own = q.box || {};
 var m = {};
 Object.keys(pb).forEach(function (k) {
@@ -3932,6 +3944,37 @@ function unlisted(q) {
 var b = q && q.parent ? S.project.pages[q.parent] : null;
 return !!(q && (q.unlisted || (b && b.unlisted)));
 }
+/* THE LINK ONLY PAGE IS THE MASTER OF WHAT IT SHOWS (v303, Walid: "apply the design changed in the pp master page to all the posts in it … since it's their master page"): a post follows its blog, and a blog whose cards stand on another link only page follows that page. What a page holds itself still wins. Only link only pages have such a master: every other post follows the site */
+function leadOf(q) {
+if (!q || !unlisted(q)) return null;
+if (q.parent) return S.project.pages[q.parent] || null;
+if (!q.blog) return null;
+var id = S.project.order.filter(function (i) { var r = S.project.pages[i]; return r && r !== q && !r.parent && r.unlisted && (r.els || []).some(function (e) { return e.type === "posts" && e.props.blog === q.id; }) && !(q.els || []).some(function (e) { return e.type === "posts" && e.props.blog === r.id; }); })[0];
+return id ? S.project.pages[id] : null;
+}
+function topLead(q) {
+var l = leadOf(q), n = 0;
+while (l && leadOf(l) && n++ < 5) l = leadOf(l);
+return l;
+}
+function ovMerge(a, b) {
+var o = Object.assign({}, a || {});
+Object.keys(b || {}).forEach(function (k) { var v = b[k]; if (v && typeof v === "object") o[k] = ovMerge(o[k], v); else if (v !== "" && v != null) o[k] = v; });
+return o;
+}
+function ovOf(q) {
+var l = leadOf(q);
+return l ? ovMerge(ovOf(l), q.ov) : q.ov;
+}
+/* THE PARTS OF A PAGE'S BOX THAT ITS POSTS FOLLOW: padding, text colour, buttons */
+var LEAD_BOX = ["pt", "pr", "pb", "pl", "ptM", "prM", "pbM", "plM", "ink", "btn"];
+function leadBox(q) {
+var l = leadOf(q), o = {};
+if (!l) return o;
+o = leadBox(l);
+LEAD_BOX.forEach(function (k) { var v = (l.box || {})[k]; if (v !== "" && v != null) o[k] = v; });
+return o;
+}
 function sitePages() {
 return seqPages().filter(function (q) { return !q.parent; });
 }
@@ -4304,7 +4347,7 @@ function pinHTML(p, ctx) {
 return '<div class="bd-pin bd-p-' + p.id + " is-" + p.pin.place + (p.pin.fixed ? " is-fixed" : "") + '"' + (ctx === "edit" ? ' data-pin="' + p.id + '"' : "") + ">\n" + contentHTML(p, ctx === "edit" ? "view" : ctx) + "\n</div>";
 }
 /* A BLOG'S TITLE = HOW MANY POSTS + ITS NAME; A POST'S TITLE = ITS NUMBER + ITS NAME (BOTH, NAME ONLY OR NUMBER ONLY) */
-var HEAD_MODES = [["both", "Number and name"], ["name", "Name only"], ["num", "Number only"]];
+var HEAD_MODES = [["both", "Number and name"], ["name", "Name only"], ["num", "Number only"], ["path", "Breadcrumbs"]];
 function headMode(page) {
 var s = S.project.site;
 if (page.blog) return page.titleMode || s.blogHead || "both";
@@ -4322,6 +4365,8 @@ var m = headMode(page);
 var name = esc(page.h1 || page.title);
 if (!m) return (page.num && s.showNum ? '<span class="bd-num">' + esc(page.num) + "</span>\n" : "") + "<h1>" + name + "</h1>\n";
 var num = headNumber(page);
+/* BREADCRUMBS (v303, Walid: "a back link before each blog title that is breadcrumbs so site name / postname"): the page it hangs from, a link back, then its own name */
+if (m === "path") { var up = topLead(page) || (page.parent ? S.project.pages[page.parent] : null); return "<h1>" + (up ? '<a class="bd-crumb" href="/' + esc(up.slug) + '">' + esc(up.h1 || up.title) + "</a> / " : "") + name + "</h1>\n"; }
 if (m === "num") return "<h1>" + esc(num) + "</h1>\n";
 return (m === "both" ? '<span class="bd-num">' + esc(num) + "</span>\n" : "") + "<h1>" + name + "</h1>\n";
 }
