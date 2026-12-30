@@ -2120,8 +2120,9 @@ if (ovSet(ov.width)) { var cw = phone ? (ovSet(ov.widthM) ? parseFloat(ov.widthM
 var ph = ovPv(ov, "picH", phone), P0 = ".bd-site " + sc + " .bd-el";
 if (ph != null && ph > 0) {
 out.push([P0 + ".bd-figure img", P0 + ".bd-gallery .bd-gi img", P0 + " > video"].join(",\n") + " {\nheight: " + ph + "px !important;" + (phone ? "" : "\nwidth: auto !important;\nmax-width: none !important;\naspect-ratio: auto;\nobject-fit: contain;") + "\n}");
-if (!phone) out.push([P0 + ".bd-figure", P0 + ".bd-gallery:not(.is-slides) .bd-gi"].join(",\n") + " {\noverflow-x: auto;\noverflow-y: hidden;\noverscroll-behavior-x: contain;\nscrollbar-width: thin;\n}\n" + P0 + ".bd-gallery:not(.is-slides) .bd-gi {\ndisplay: flex;\nflex-wrap: nowrap;\nalign-items: flex-start;\ngap: var(--bd-gap);\npadding-bottom: 0;\n}\n" + P0 + ".bd-gallery:not(.is-slides) .bd-gi > figure {\nflex: none;\nmargin: 0;\n}");
+if (!phone) out.push([P0 + ".bd-figure", P0 + ".bd-gallery:not(.is-slides) .bd-gi"].join(",\n") + " {\noverflow-x: auto;\noverflow-y: hidden;\noverscroll-behavior-x: contain;\nscrollbar-width: none;\n}\n" + P0 + ".bd-gallery:not(.is-slides) .bd-gi {\ndisplay: flex;\nflex-wrap: nowrap;\nalign-items: flex-start;\ngap: var(--bd-gap);\npadding-bottom: 0;\n}\n" + P0 + ".bd-gallery:not(.is-slides) .bd-gi > figure {\nflex: none;\nmargin: 0;\n}");
 }
+if (ph != null && ph > 0 && !phone) out.push([P0 + ".bd-figure img", P0 + " > video"].join(",\n") + " {\nmax-width: 100% !important;\n}");
 if (!phone && String(ov.picLine) === "1") out.push([P0 + ".bd-figure img", P0 + ".bd-gallery .bd-gi img", P0 + " > video", P0 + ".bd-posts .bd-post-img img"].join(",\n") + " {\nbox-sizing: border-box;\nborder: 1px solid color-mix(in srgb, var(--bd-ink) 10%, transparent);\n}");
 if (vars.length) out.unshift(W + " {\n" + vars.join("\n") + "\n}");
 var L = ov.link;
@@ -2134,7 +2135,9 @@ return out.join("\n");
 function ovCSS(phone) {
 var out = [];
 sheetList().forEach(function (k) { if (k && k.ov) { var r = ovRules(k.ov, '.bd-ly-k[data-k="' + k.id + '"]', phone); if (r) out.push(r); } });
-S.project.order.forEach(function (id) { var q = S.project.pages[id]; var ov = q && ovOf(q); if (ov) { var r = ovRules(ov, ".bd-pg-" + q.id, phone); if (r) out.push(r); } });
+S.project.order.forEach(function (id) { var q = S.project.pages[id]; var ov = q && ovOf(q); if (ov) { var r = ovRules(ov, ".bd-pg-" + q.id, phone); if (r) out.push(r); }
+/* A SUB HEADER STANDS ON ITS TEXT (v304): on a link only page a Heading text with a text under it is as far from it as Headings > Paragraphs says */
+if (q && unlisted(q)) { var hs = Object.assign({}, S.project.site.styles.heading, ov && ov.styles && ov.styles.heading), hg = phone && ovSet(hs.pgM) ? hs.pgM : hs.pg; if (ovSet(hg)) out.push(".bd-pg-" + q.id + " .bd-flow > .bd-text.is-heading + .bd-text:not(.is-heading) {\nmargin-top: " + Math.max(0, parseFloat(hg)) + "px;\n}"); } });
 return out.join("\n");
 }
 /* THE ROWS OF A FLOW THAT HOLDS BLOCKS SIDE BY SIDE: ONE GROUP PER PAGE COLUMN, ONLY FOR A COLUMN WHERE SOME BLOCK HAS own.beside. A BLOCK FIXED TO THE WINDOW TAKES NO ROW */
@@ -3303,11 +3306,19 @@ function gridSpan(e, across, phone) {
 var w = effPlace(e, phone).w, a = Math.max(1, parseFloat(across) || 1), s = Math.max(1, Math.min(w, Math.round(w / a)));
 return { w: w, s: s, n: Math.max(1, Math.floor(w / s)) };
 }
+/* THE LINE UNDER A ROW (v304, Walid: "a thin line like scroll bar under the carousel that people can use to scroll as well"): a gallery that scrolls sideways (Layout > Scroll, or a link only page with one Picture height) carries .bd-rowbar; bdGalleries() draws and drags it */
+function rowPicH(e) { var q = pageOfEl(e), ov = q && ovOf(q); return !!(ov && ovPv(ov, "picH", false) > 0); }
+function rowScrolls(e) { return e.type === "gallery" && (e.props.layout === "strip" || (e.props.layout !== "slides" && rowPicH(e))); }
+/* a picture that has one height holds its width before it arrives */
+function onePicH(e, w, h) { return w && h && rowPicH(e) ? ' style="aspect-ratio: auto ' + w + " / " + h + '"' : ""; }
+/* names always beside the ticks where the side of the page has room for them; else only while a finger is on the line */
+var RAIL_CSS = ".bd-rail {\nposition: fixed;\nleft: 16px;\ntop: 50%;\nz-index: 30;\ndisplay: flex;\nflex-direction: column;\ntransform: translateY(-50%);\nfont-size: var(--bd-ms);\nline-height: 1;\ntouch-action: none;\n-webkit-user-select: none;\nuser-select: none;\n-webkit-touch-callout: none;\n}\n.bd-rail button {\ndisplay: flex;\nalign-items: center;\ngap: 8px;\nbox-sizing: border-box;\nwidth: 100%;\nheight: 22px;\nmargin: 0;\npadding: 0;\nborder: 0;\nbackground: none;\ncolor: color-mix(in srgb, var(--bd-ink) 50%, transparent);\nfont: inherit;\ntext-align: left;\ncursor: pointer;\ntransition: color 200ms;\n-webkit-tap-highlight-color: transparent;\n}\n.bd-rail button::before {\ncontent: \"\";\nflex: none;\nwidth: 20px;\nheight: 2px;\nbackground: currentColor;\ntransform: scaleX(0.5);\ntransform-origin: 0 50%;\ntransition: transform 200ms var(--bd-g-ease);\n}\n.bd-rail button.is-on {\ncolor: var(--bd-ink);\n}\n.bd-rail button.is-on::before {\ntransform: none;\n}\n.bd-rail span {\nmin-width: 0;\npadding: 4px 0;\noverflow: hidden;\nwhite-space: nowrap;\ntext-overflow: ellipsis;\n}\n.bd-rail button:focus-visible {\noutline: 1px solid var(--bd-ink);\noutline-offset: 1px;\n}\n@media (hover: hover) and (pointer: fine) {\n.bd-rail button:hover {\ncolor: var(--bd-ink);\n}\n}\n@media (prefers-reduced-motion: reduce) {\n.bd-rail button::before {\ntransition: none;\n}\n}\n", RAIL_FOLD = ".bd-rail {\nleft: 0;\npadding: 8px 4px;\n}\n.bd-rail button {\ngap: 0;\n}\n.bd-rail button::before {\nwidth: 16px;\n}\n.bd-rail span {\nmax-width: 0;\nopacity: 0;\ntransition: opacity 200ms;\n}\n.bd-rail.is-glide {\npadding-right: 12px;\nbackground: var(--bd-paper, var(--bd-page));\n}\n.bd-rail.is-glide button {\ngap: 8px;\n}\n.bd-rail.is-glide span {\nmax-width: 200px;\nopacity: 1;\n}\n";
+var ROWBAR_CSS = ".bd-rowbar {\nposition: relative;\nheight: 24px;\nmargin-top: 6px;\ncursor: grab;\ntouch-action: pan-y;\n-webkit-user-select: none;\nuser-select: none;\n-webkit-tap-highlight-color: transparent;\n}\n.bd-rowbar[hidden] {\ndisplay: none;\n}\n.bd-rowbar.is-drag {\ncursor: grabbing;\n}\n.bd-rowbar::before,\n.bd-rowbar::after {\ncontent: \"\";\nposition: absolute;\n}\n.bd-rowbar::before {\ninset: -6px 0 -10px;\n}\n.bd-rowbar::after {\nleft: 0;\nright: 0;\ntop: 12px;\nheight: 1px;\nbackground: color-mix(in srgb, var(--bd-ink) 15%, transparent);\npointer-events: none;\n}\n.bd-rowbar > i {\nposition: absolute;\nz-index: 1;\nleft: 0;\ntop: 11px;\nheight: 2px;\nwidth: 0;\nbackground: var(--bd-ink);\npointer-events: none;\n}\n.bd-gi:has(+ .bd-rowbar) {\nscrollbar-width: none;\n}\n.bd-gi:has(+ .bd-rowbar)::-webkit-scrollbar {\ndisplay: none;\n}\n";
 /* A ROW THAT SCROLLS SIDEWAYS (v302, Walid: "in a gallery row scrollable horizontally"): one line of pictures, each on whole columns with the site's gap. When there are more pictures than fit, a picture gives up (or takes) one column so the next one is seen cut off at the edge: that is what says the row moves */
 function stripCSS(e, gs, n, phone) {
 var w = gs.w, s = gs.s, sel = ".bd-site .bd-e-" + e.id + " .bd-gi";
 if (n * s > w && w % s === 0) s = [s - 1, s + 1].filter(function (x) { return x > 0 && x < w && w % x; })[0] || s;
-return sel + " {\n" + (phone ? "" : "display: grid;\ngrid-auto-flow: column;\nalign-items: start;\ngap: var(--bd-gap);\noverflow-x: auto;\noverflow-y: hidden;\noverscroll-behavior-x: contain;\nscroll-snap-type: x proximity;\nscrollbar-width: thin;\npadding-bottom: 12px;\n") + "grid-auto-columns: calc((100% - " + (w - 1) + " * var(--bd-gap)) / " + w + " * " + s + " + " + (s - 1) + " * var(--bd-gap));\n}" + (phone ? "" : "\n" + sel + " > figure {\nscroll-snap-align: start;\n}");
+return sel + " {\n" + (phone ? "" : "display: grid;\ngrid-auto-flow: column;\nalign-items: start;\ngap: var(--bd-gap);\noverflow-x: auto;\noverflow-y: hidden;\noverscroll-behavior-x: contain;\nscroll-snap-type: x proximity;\nscrollbar-width: none;\npadding-bottom: 0;\n") + "grid-auto-columns: calc((100% - " + (w - 1) + " * var(--bd-gap)) / " + w + " * " + s + " + " + (s - 1) + " * var(--bd-gap));\n}" + (phone ? "" : "\n" + sel + " > figure {\nscroll-snap-align: start;\n}");
 }
 function galleryRules(page, phone) {
 var out = [];
@@ -4231,7 +4242,7 @@ if (!p.assetId || !src) {
 if (ctx === "export") return "";
 return '<figure class="' + base + ' bd-figure is-empty">Choose an image in the panel</figure>';
 }
-return '<figure class="' + base + " bd-figure" + (p.fit === "cover" ? " is-cover" : "") + (p.zoom !== false && S.project.site.zoom ? " has-zoom" : "") + '">\n<img src="' + esc(src) + '" alt="' + esc(p.alt) + '"' + imgWH(p, ctx) + (ctx === "export" ? ' loading="lazy"' : "") + ">\n" + (p.caption ? "<figcaption>" + p.caption + "</figcaption>\n" : "") + "</figure>";
+return '<figure class="' + base + " bd-figure" + (p.fit === "cover" ? " is-cover" : "") + (p.zoom !== false && S.project.site.zoom ? " has-zoom" : "") + '">\n<img src="' + esc(src) + '" alt="' + esc(p.alt) + '"' + imgWH(p, ctx) + onePicH(e, p.w, p.h) + (ctx === "export" ? ' loading="lazy"' : "") + ">\n" + (p.caption ? "<figcaption>" + p.caption + "</figcaption>\n" : "") + "</figure>";
 }
 if (e.type === "gallery") {
 var items = p.items || [];
@@ -4243,9 +4254,9 @@ var gc = " bd-gallery is-" + p.layout + (p.captions ? "" : " has-nocap") + (p.zo
 var attrs = p.layout === "slides" ? ' data-nav="' + p.nav + '" data-auto="' + (p.auto || 0) + '" data-counter="' + (p.counter ? 1 : 0) + '"' : "";
 var figs = items.map(function (it, i) {
 var src = imgSrc(it, ctx);
-return '<figure class="bd-i-' + it.id + (p.layout === "slides" && i === 0 ? " is-on" : "") + '"><img src="' + esc(src) + '" alt="' + esc(it.alt) + '"' + (it.w ? ' width="' + it.w + '" height="' + it.h + '"' : "") + (ctx === "export" ? ' loading="lazy"' : ' draggable="false"') + ">" + (it.caption ? "<figcaption>" + it.caption + "</figcaption>" : "") + "</figure>";
+return '<figure class="bd-i-' + it.id + (p.layout === "slides" && i === 0 ? " is-on" : "") + '"><img src="' + esc(src) + '" alt="' + esc(it.alt) + '"' + (it.w ? ' width="' + it.w + '" height="' + it.h + '"' + onePicH(e, it.w, it.h) : "") + (ctx === "export" ? ' loading="lazy"' : ' draggable="false"') + ">" + (it.caption ? "<figcaption>" + it.caption + "</figcaption>" : "") + "</figure>";
 }).join("\n");
-return '<div class="' + base + gc + '"' + attrs + '>\n<div class="bd-gi"' + (p.layout === "strip" ? ' tabindex="0" role="group" aria-label="Pictures, scroll sideways"' : "") + '>\n' + figs + "\n</div>\n</div>";
+return '<div class="' + base + gc + '"' + attrs + '>\n<div class="bd-gi"' + (rowScrolls(e) ? ' tabindex="0" role="group" aria-label="Pictures, scroll sideways"' : "") + '>\n' + figs + "\n</div>" + (rowScrolls(e) ? '\n<div class="bd-rowbar" aria-hidden="true" hidden><i></i></div>' : "") + "\n</div>";
 }
 if (e.type === "link") {
 var lc = p.style === "underline" ? " is-underline" : p.style === "arrow" ? " is-arrow" : "";
@@ -4376,7 +4387,7 @@ var s = S.project.site, own = page.header === true || page.header === false;
 if (!(own ? page.header : s.header) || page.kind === "pin") return "";
 var at = (own ? page.titleAt : s.titleAt) === "bottom" ? "bottom" : "top";
 if (at !== (where || "top")) return "";
-return '<header class="bd-head' + (page.parent ? " is-post" : "") + (at === "bottom" ? " is-bottom" : "") + '">\n' + headInner(page) + "</header>\n";
+return '<header class="bd-head' + (page.parent || unlisted(page) ? " is-post" : "") + (at === "bottom" ? " is-bottom" : "") + '">\n' + headInner(page) + "</header>\n";
 }
 /* LAYERS */
 function layersOn() {
@@ -6573,6 +6584,99 @@ else img.addEventListener("load", function () { later(img); }, { once: true });
 }
 function bdGalleries(root) {
 var host = root.querySelector(".bd-site") || (root.classList && root.classList.contains("bd-site") ? root : document.body);
+/* THE LINE UNDER A ROW OF PICTURES: AS LONG AS THE PART THAT SHOWS, DRAGGED OR TAPPED TO SCROLL; NONE WHERE EVERYTHING FITS */
+if (!root.__bdRows) {
+root.__bdRows = true;
+var rwOf = function (bar) { return bar && bar.previousElementSibling; };
+var rwDraw = function (bar) {
+var r = rwOf(bar), w = r ? r.clientWidth : 0, s = r ? r.scrollWidth : 0, k = bar.firstElementChild;
+if (!w || !k) return;
+bar.hidden = s <= w + 1;
+if (bar.hidden) return;
+var t = Math.max(32, w * w / s);
+k.style.width = t + "px";
+k.style.transform = "translateX(" + (w - t) * Math.max(0, Math.min(1, r.scrollLeft / (s - w))) + "px)";
+};
+var rwAll = function () { [].forEach.call(root.querySelectorAll(".bd-rowbar"), rwDraw); };
+root.addEventListener("scroll", function (ev) { var n = ev.target && ev.target.nextElementSibling; if (n && n.classList.contains("bd-rowbar")) rwDraw(n); }, true);
+root.addEventListener("load", function (ev) { var g = ev.target && ev.target.closest && ev.target.closest(".bd-gi"), n = g && g.nextElementSibling; if (n && n.classList.contains("bd-rowbar")) rwDraw(n); }, true);
+window.addEventListener("resize", rwAll);
+if (window.ResizeObserver) { var rwRO = new ResizeObserver(rwAll); [].forEach.call(root.querySelectorAll(".bd-rowbar"), function (b) { rwRO.observe(rwOf(b)); }); }
+var rwD = null;
+var rwEnd = function (ev) {
+if (!rwD || (ev && ev.pointerId !== rwD.id)) return;
+var d = rwD; rwD = null;
+d.bar.classList.remove("is-drag");
+d.r.style.scrollSnapType = "";
+};
+root.addEventListener("pointerdown", function (ev) {
+var bar = ev.target.closest && ev.target.closest(".bd-rowbar");
+if (!bar || ev.button || rwD) return;
+var r = rwOf(bar), w = r.clientWidth, s = r.scrollWidth, t = bar.firstElementChild.offsetWidth, x = ev.clientX - bar.getBoundingClientRect().left, at = (w - t) * r.scrollLeft / (s - w);
+var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+rwD = { id: ev.pointerId, bar: bar, r: r, x: ev.clientX, on: x >= at - 12 && x <= at + t + 12, from: r.scrollLeft, k: (s - w) / Math.max(1, w - t), to: (x - t / 2) * (s - w) / Math.max(1, w - t), still: still, moved: false };
+try { bar.setPointerCapture(ev.pointerId); } catch (er) {}
+if (ev.pointerType === "mouse") ev.preventDefault();
+});
+root.addEventListener("pointermove", function (ev) {
+if (!rwD || ev.pointerId !== rwD.id) return;
+var dx = ev.clientX - rwD.x;
+if (!rwD.moved && Math.abs(dx) < 3) return;
+if (!rwD.moved) { rwD.moved = true; rwD.bar.classList.add("is-drag"); rwD.r.style.scrollSnapType = "none"; if (!rwD.on) rwD.from = rwD.to; }
+rwD.r.scrollLeft = rwD.from + dx * rwD.k;
+});
+root.addEventListener("pointerup", function (ev) {
+if (rwD && ev.pointerId === rwD.id && !rwD.moved && !rwD.on) rwD.r.scrollTo({ left: rwD.to, behavior: rwD.still ? "auto" : "smooth" });
+rwEnd(ev);
+});
+root.addEventListener("pointercancel", rwEnd);
+rwAll();
+}
+/* THE SECTION LINE: THE SECTION ON THE SCREEN HAS THE LONG TICK; A TAP GOES TO A SECTION, A GLIDE ALONG THE LINE MOVES THE PAGE WITH THE FINGER */
+if (!root.__bdRail) {
+root.__bdRail = true;
+var rail = null;
+var rlB = function () { return [].slice.call(rail.querySelectorAll("button")); };
+var rlMax = function () { return Math.max(0, document.documentElement.scrollHeight - window.innerHeight); };
+var rlTop = function (b) { var c = b.getAttribute("data-to"), n = c && root.querySelector("." + c); return n ? Math.max(0, Math.min(rlMax(), n.getBoundingClientRect().top + window.scrollY - 48)) : 0; };
+var rlOn = null, rlRaf = 0;
+var rlMark = function (b) { if (b === rlOn && b.classList.contains("is-on")) return; if (rlOn) { rlOn.classList.remove("is-on"); rlOn.removeAttribute("aria-current"); } rlOn = b; if (b) { b.classList.add("is-on"); b.setAttribute("aria-current", "true"); } };
+var rlSync = function () { rlRaf = 0; if (rlD && rlD.moved) return; rail = root.querySelector(".bd-rail"); if (!rail) return; var L = rlB(), y = window.scrollY, at = L[0]; if (!L.length) return; if (rlMax() - y < 2 && y > 0) at = L[L.length - 1]; else L.forEach(function (b) { if (rlTop(b) <= y + Math.min(y, window.innerHeight * 0.3)) at = b; }); rlMark(rlGo || at); };
+var rlD = null, rlGo = null, rlT = 0, rlS = 0;
+var rlTo = function (b) {
+rlGo = b; rlMark(b);
+clearTimeout(rlS); rlS = setTimeout(function () { rlGo = null; }, 1200);
+window.scrollTo({ top: rlTop(b), behavior: window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+};
+var rlAt = function (y) { var L = rlB(), c = L.map(function (b) { var r = b.getBoundingClientRect(); return r.top + r.height / 2; }), i = 0; while (i < L.length - 1 && y > c[i + 1]) i++; var f = i < L.length - 1 ? Math.max(0, Math.min(1, (y - c[i]) / (c[i + 1] - c[i]))) : 0; return { b: L[f > 0.5 ? i + 1 : i], y: f ? rlD.tops[i] + (rlD.tops[i + 1] - rlD.tops[i]) * f : rlD.tops[i] }; };
+window.addEventListener("scroll", function () { if (!rlRaf) rlRaf = requestAnimationFrame(rlSync); }, { passive: true });
+window.addEventListener("resize", rlSync);
+root.addEventListener("pointerdown", function (ev) {
+var n = ev.target.closest && ev.target.closest(".bd-rail");
+if (!n || ev.button || rlD) return;
+rail = n;
+rlD = { id: ev.pointerId, y: ev.clientY, tops: rlB().map(rlTop), moved: false };
+clearTimeout(rlT); rail.classList.add("is-glide");
+try { rail.setPointerCapture(ev.pointerId); } catch (er) {}
+});
+root.addEventListener("pointermove", function (ev) {
+if (!rlD || ev.pointerId !== rlD.id) return;
+if (!rlD.moved && Math.abs(ev.clientY - rlD.y) < 5) return;
+rlD.moved = true; rlGo = null;
+var g = rlAt(ev.clientY); rlMark(g.b); window.scrollTo(0, g.y);
+});
+var rlEnd = function (ev) {
+if (!rlD || ev.pointerId !== rlD.id) return;
+var g = rlAt(ev.clientY), mv = rlD.moved; rlD = null;
+if (!mv && ev.type === "pointerup") rlTo(g.b);
+clearTimeout(rlT); rlT = setTimeout(function () { rail.classList.remove("is-glide"); }, 900);
+};
+root.addEventListener("pointerup", rlEnd);
+root.addEventListener("pointercancel", rlEnd);
+root.addEventListener("click", function (ev) { var b = ev.target.closest && ev.target.closest(".bd-rail button"); if (b && !ev.detail) { rail = b.parentNode; rlTo(b); } });
+root.addEventListener("contextmenu", function (ev) { if (ev.target.closest && ev.target.closest(".bd-rail")) ev.preventDefault(); });
+rlSync();
+}
 /* GESTURES — HOVER TEASES, A TAP OR CLICK PLAYS THE FULL MOVE, THEN THE LINK OPENS */
 if (!root.__bdGesture) {
 root.__bdGesture = true;
@@ -6790,6 +6894,12 @@ if (r) out.push("/* PAGE: " + (unlisted(p) ? "link only" : p.title || p.slug).to
 });
 var cs = cssSplit(s.css);
 if (layersOn()) out.push("/* LAYERS */\n" + layerCSS(false) + "\n");
+if (Object.keys(S.project.pages).some(function (id) { return S.project.pages[id].els.some(rowScrolls); })) out.push("/* THE LINE UNDER A ROW */\n" + ROWBAR_CSS);
+var railed = Object.keys(S.project.pages).map(function (id) { return S.project.pages[id]; }).filter(function (q) { return unlisted(q) && railHTML(q); });
+if (railed.length) {
+out.push("/* THE SECTION LINE */\n" + RAIL_CSS + "@media (max-width: 999px) {\n" + RAIL_FOLD + "}\n");
+railed.forEach(function (q) { var cw = parseFloat((ovOf(q) || {}).width), side = cw > 0 && cw < 100 ? (100 - Math.max(20, cw)) / 2 : 0, own = ".bd-pg-" + q.id + " "; out.push(side >= 10 ? "@media (min-width: 1000px) {\n" + own + ".bd-rail {\nwidth: calc(" + side + "vw - 24px);\n}\n}\n" : RAIL_FOLD.replace(/\.bd-rail/g, own + ".bd-rail")); });
+}
 var ovd = ovCSS(false);
 if (ovd) out.push("/* OWN LOOKS */\n" + ovd + "\n");
 if (cs.desk.trim()) out.push("/* CUSTOM */\n" + cs.desk.trim() + "\n");
@@ -6822,7 +6932,17 @@ var s = S.project.site;
 var alone = unlisted(page);
 if (layersOn() && page.kind !== "pin" && !alone) return exportLayered(page, tabTitle(page), framePage(page));
 var title = tabTitle(page);
-return "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>" + esc(title) + "</title>\n" + (page.desc ? '<meta name="description" content="' + esc(page.desc) + '">\n' : "") + (alone ? '<meta name="robots" content="noindex">\n' : "") + '<link rel="stylesheet" href="/assets/bd.css">\n' + (s.head && s.head.trim() ? "<!-- HEAD -->\n" + s.head.trim() + "\n" : "") + (!isSpread(s) && isSpreadPage(page) ? "<style>\n/* SPREAD */\n:root {\n--bd-w: 100%;\n}\n</style>\n" : "") + (page.css && page.css.trim() ? "<style>\n/* PAGE */\n" + page.css.trim() + "\n</style>\n" : "") + '<script src="/assets/bd.js" defer><\/script>\n</head>\n<body class="bd-site" data-bd-page="' + esc(page.slug) + '">\n' + pageHTML(page, "export") + "\n</body>\n</html>\n";
+return "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>" + esc(title) + "</title>\n" + (page.desc ? '<meta name="description" content="' + esc(page.desc) + '">\n' : "") + (alone ? '<meta name="robots" content="noindex">\n' : "") + '<link rel="stylesheet" href="/assets/bd.css">\n' + (s.head && s.head.trim() ? "<!-- HEAD -->\n" + s.head.trim() + "\n" : "") + (!isSpread(s) && isSpreadPage(page) ? "<style>\n/* SPREAD */\n:root {\n--bd-w: 100%;\n}\n</style>\n" : "") + (page.css && page.css.trim() ? "<style>\n/* PAGE */\n" + page.css.trim() + "\n</style>\n" : "") + '<script src="/assets/bd.js" defer><\/script>\n</head>\n<body class="bd-site" data-bd-page="' + esc(page.slug) + '">\n' + (alone ? aloneHTML(page, "export") : pageHTML(page, "export")) + "\n</body>\n</html>\n";
+}
+/* THE SECTION LINE (v304, Walid: "add something like this to the side of each post and on the main, with sections of the page people can glide through, it shows names of section next to each tick and takes to that section"): a link only page with Section line on carries one tick for its top and one for each Heading text; bdGalleries() marks the section on the screen and lets a finger glide */
+function aloneHTML(page, ctx) { return pageHTML(page, ctx).replace(/<\/div>\s*$/, function (z) { return railHTML(page) + z; }); }
+function railHTML(page) {
+var ov = ovOf(page), words = function (e) { return String(e.props.html || "").replace(/<[^>]*>/g, " ").trim(); };
+if (!ov || String(ov.rail) !== "1") return "";
+var L = page.els.filter(function (e) { return e.type === "text" && (e.props.style === "heading") && words(e); });
+if (L.length < 2) return "";
+var row = function (to, name) { return '<button type="button" data-to="' + to + '"><span>' + name + "</span></button>\n"; };
+return '<nav class="bd-rail" aria-label="Sections">\n' + row("", esc(page.h1 || page.title)) + L.map(function (e) { return row("bd-e-" + e.id, words(e)); }).join("") + "</nav>\n";
 }
 /* BROWSER TAB TITLE: "Page — Site"; A PAGE WHOSE NAME IS ONLY A DASH OR THE SITE'S OWN NAME IS JUST THE SITE NAME */
 function tabTitle(page) {
