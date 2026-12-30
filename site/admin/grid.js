@@ -2145,6 +2145,16 @@ var w = n === 1 ? "100%" : n === 2 ? "calc((100% - var(--bd-gap)) / 2)" : "calc(
 out.push(fr + " {\ndisplay: flex !important;\nflex-wrap: nowrap;\nalign-items: flex-start;\ngap: var(--bd-gap);\ncolumns: auto;\npadding-bottom: 0;\noverflow-x: " + (n > 2 ? "auto" : "visible") + ";\noverflow-y: hidden;\noverscroll-behavior-x: contain;\nscrollbar-width: none;\n}\n" + fr + " > figure {\nflex: 0 0 " + w + " !important;\nwidth: auto !important;\nmin-width: 0;\nmargin: 0;\n}\n" + fr + " img {\nwidth: 100% !important;\nmax-width: 100% !important;\nheight: auto !important;" + (n > 1 && R ? "\naspect-ratio: " + R.toFixed(4) + " !important;\nobject-fit: cover !important;\nobject-position: 50% 0 !important;" : "") + "\n}");
 });
 }
+/* THE LISTS OF A PAGE (v310, Walid: "a date on the left, then space and the text … a gap between each item"): page.listGap and page.listDate (the list's tools). A list with no date at all drops the date column */
+if (q && !phone && (q.listGap != null || q.listDate != null)) {
+var LP = ".bd-site .bd-pg-" + q.id + " .bd-list";
+if (q.listGap != null) out.push(LP + " li + li {\nmargin-top: " + q.listGap + "px;\n}");
+if (q.listDate != null) out.push(LP + " li {\ngrid-template-columns: " + q.listDate + "px minmax(0, 1fr);\n}");
+q.els.forEach(function (e) {
+if (e.type !== "list" || !(e.props.rows || []).length || e.props.rows.some(function (r) { return String(r[0] || "").trim(); })) return;
+out.push(LP + ".bd-e-" + e.id + " li {\ngrid-template-columns: minmax(0, 1fr);\n}\n" + LP + ".bd-e-" + e.id + " li > span:first-child {\ndisplay: none;\n}");
+});
+}
 if (q && unlisted(q) && !phone) out.push(".bd-site .bd-pg-" + q.id + " .bd-flow > .bd-el.bd-el + .bd-el {\nmargin-top: var(--bd-space);\n}");
 });
 return out.join("\n");

@@ -11707,3 +11707,43 @@ grid-template-columns: repeat(3, minmax(0, 1fr));
 #bd-of-app#bd-of-app#bd-of-app#bd-of-app #bd-of-bar .bd-of-seg.is-2col > button {
 width: auto;
 }
+
+/* A LIST'S ROWS IN THE TOOLS (v310) */
+#bd-of-app .bd-of-tools .bd-of-lrows {
+display: flex;
+flex-direction: column;
+gap: 24px;
+}
+#bd-of-app .bd-of-tools .bd-of-lrow {
+display: grid;
+grid-template-columns: 76px minmax(0, 1fr);
+gap: 8px;
+align-items: start;
+}
+#bd-of-app .bd-of-tools .bd-of-lrow .bd-of-in {
+width: 100%;
+min-width: 0;
+box-sizing: border-box;
+}
+#bd-of-app .bd-of-tools .bd-of-ltext {
+min-height: 56px;
+resize: vertical;
+font: inherit;
+line-height: 1.4;
+}
+#bd-of-app .bd-of-tools .bd-of-lbtns {
+grid-column: 2;
+display: flex;
+gap: 8px;
+}
+#bd-of-app .bd-of-tools .bd-of-lbtns > button:not(.bd-of-chip) {
+width: 36px;
+height: 36px;
+border: 0;
+border-radius: 8px;
+background: #292A2C;
+color: #EDEDEF;
+}
+#bd-of-app .bd-of-tools .bd-of-lbtns > button:disabled {
+opacity: 0.35;
+}

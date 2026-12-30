@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#FFCC80";
+var OF_BUILD = "#C5E1A5";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -2232,7 +2232,11 @@ var rows = pp.rows || [];
 /* A LIST HAS PADDING (Walid, 10 Dec: "add padding settings for lists"): four strips like a page's, 0 … 120 px, no master; the phone follows the desktop until it is given its own */
 r.layout += padFields("el." + e.id, pp, "", "", "p");
 r.behave += F("Fold", seg("fold", "0", [["0", "Off"], ["1", "On"]]));
-r.content += F("Row", count(U.item, rows.length, "rows")) + F("&nbsp;", updown("item-move", U.item, rows.length)) + F("&nbsp;", chips(chip("item-add", null, PLUS + "row") + (U.item > -1 ? chip("item-del", null, "Remove row", "is-quiet is-red") : "")));
+var lp0 = page(U.p), plain = function (h) { var d = document.createElement("div"); d.innerHTML = String(h == null ? "" : h).replace(/<br\s*\/?>/gi, "\n"); return d.textContent; };
+r.content += F("Heading", txt("lhead." + e.id, plain(pp.heading), "Heading", true));
+r.content += F("Rows · date and text", '<div class="bd-of-lrows">' + rows.map(function (rw, n) { return '<div class="bd-of-lrow"><input type="text" class="bd-of-in bd-of-ldate" data-set="lrow.' + e.id + "." + n + '.0" value="' + esc(plain(rw[0])) + '" placeholder="Date" aria-label="Date"><textarea class="bd-of-in bd-of-ltext" data-set="lrow.' + e.id + "." + n + '.1" rows="2" placeholder="Text" aria-label="Text">' + esc(plain(rw[1])) + '</textarea><div class="bd-of-lbtns"><button data-do="lrow-move" data-v="' + e.id + "|" + n + '|-1"' + (n ? "" : " disabled") + ' aria-label="Move up">' + MS("north") + '</button><button data-do="lrow-move" data-v="' + e.id + "|" + n + '|1"' + (n < rows.length - 1 ? "" : " disabled") + ' aria-label="Move down">' + MS("south") + "</button>" + chip("lrow-del", e.id + "|" + n, "Remove", "is-quiet is-red") + "</div></div>"; }).join("") + "</div>");
+r.content += F("&nbsp;", chips(chip("lrow-add", e.id, PLUS + "row")));
+r.layout += amtF("Gap between items · every list on this page", "lpage.listGap", lp0.listGap == null ? "" : lp0.listGap, 0, 0, 48, { step: 2 }) + amtF("Date width · every list on this page", "lpage.listDate", lp0.listDate == null ? "" : lp0.listDate, parseFloat(site().labelW) || 100, 40, 200, { step: 4 });
 } else if (t === "toggle") {
 var its = pp.items || [];
 r.behave += F("Fold", seg("fold", "1", [["0", "Off"], ["1", "On"]])) + F("Starts", seg("prop", "open=" + (pp.open ? 1 : 0), [["open=0", "Closed"], ["open=1", "Open"]]));
@@ -3892,6 +3896,10 @@ own: function (v) { var e = elOf(U.el); if (!e) return; var k = v.slice(0, v.ind
 prop: function (v) { var e = elOf(U.el); if (!e) return; var k = v.slice(0, v.indexOf("=")), x = v.slice(v.indexOf("=") + 1); E.snap(); e.props[k] = x === "1" ? true : x === "0" ? false : x; E.changed(); restage(); },
 ftopic: function (v) { var a = v.split("|"), e = elOf(a[0]) || libEl(page(U.p)); if (!e) return; var tops = libTops(e.props).map(function (t) { return t.toLowerCase(); }), hid = (e.props.fhide || []).map(function (x) { return String(x).toLowerCase(); }).filter(function (x) { return tops.indexOf(x) > -1; }); E.snap(); if (a[1] === "*") hid = a[2] === "1" ? [] : tops; else if (a[2] === "1") hid = hid.filter(function (x) { return x !== a[1]; }); else if (hid.indexOf(a[1]) < 0) hid.push(a[1]); if (hid.length) e.props.fhide = hid; else delete e.props.fhide; E.changed(); restage(); },
 propflip: function (v) { var e = elOf(U.el); if (!e) return; var dflt = /!$/.test(v), k = v.replace(/!$/, ""), on = e.props[k] == null ? dflt : !!e.props[k]; E.snap(); e.props[k] = !on; E.changed(); restage(); },
+/* A LIST'S ROWS ARE EDITED IN THE TOOLS (v310, Walid: "I don't know how to edit the lists") */
+"lrow-add": function (v) { var e = elOf(v); if (!e) return; E.snap(); (e.props.rows = e.props.rows || []).push(["", ""]); E.changed(); restage(); },
+"lrow-move": function (v) { var a = v.split("|"), e = elOf(a[0]); if (!e) return; var L = e.props.rows || [], i = +a[1], j = i + (+a[2]); if (j < 0 || j >= L.length) return; E.snap(); var x = L[i]; L[i] = L[j]; L[j] = x; E.changed(); restage(); },
+"lrow-del": function (v) { var a = v.split("|"), e = elOf(a[0]); if (!e) return; E.snap(); (e.props.rows || []).splice(+a[1], 1); E.changed(); restage(); },
 /* THE ROWS OF A LIST, THE ITEMS OF A FOLD-OUT LIST, THE BOOKS OF A LIBRARY */
 "item-move": function (v) { var e = elOf(U.el), a = itemsOf(e), i = U.item, j = i + (+v); if (!a || i < 0 || j < 0 || j >= a.length) return; E.snap(); var x = a[i]; a[i] = a[j]; a[j] = x; U.item = j; E.changed(); restage(); },
 "item-add": function () {
@@ -4025,7 +4033,10 @@ document.addEventListener("mousedown", function (ev) { if (ev.target.closest("[d
 function setPath(path, v) {
 var a = path.split("."), s = site(), p = page(U.p), k = selK();
 if (a[0] === "kov" || a[0] === "pov") { var t0 = a[0][0], rest = a.slice(1).join("."), base = rest.replace(/M$/, ""), mv = ovMaster(t0, OV_M[base.split(".").pop()] ? base : rest).v; if (String(v) === String(mv) && !/M$/.test(rest)) v = ""; ovSetPath(ovObj(t0), rest, v); return; }
-if (a[0] === "page" && p) {
+if (a[0] === "lrow") { var le = elOf(a[1]), lr = le && (le.props.rows || [])[+a[2]]; if (lr) lr[+a[3]] = esc(v).replace(/\n/g, "<br>"); }
+else if (a[0] === "lhead") { var lh = elOf(a[1]); if (lh) lh.props.heading = esc(v); }
+else if (a[0] === "lpage" && p) { var ln = parseInt(v, 10); if (v === "" || isNaN(ln)) delete p[a[1]]; else p[a[1]] = Math.max(0, ln); }
+else if (a[0] === "page" && p) {
 p[a[1]] = v;
 /* A LIVE ADDRESS NEVER CHANGES BY ITSELF: IT FOLLOWS THE NAME ONLY WHILE IT IS STILL THE ONE A NEW PAGE OR POST WAS GIVEN */
 if (a[1] === "title" && p.slug !== "" && /^(new-page|post|blog|page)(-\d+)?$/.test(p.slug || "")) p.slug = E.uniqueSlug(E.slugify(v) || "page", p.id);
