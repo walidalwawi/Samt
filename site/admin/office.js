@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#B0BEC5";
+var OF_BUILD = "#827717";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -80,7 +80,7 @@ function under() { return E.stackList().filter(function (x) { return x.p; }).map
 /* ONE ORDER FOR ALL THE PAPER (Walid, 5 Dec): sheets and cards as "k:<id>" / "p:<id>", top first (grid.js stackList, site.stack) */
 /* 9 Dec: a blog's posts are a stack with its own place in the order ("b:<blog page id>"); a stack that was never moved lies at the bottom, under every sheet */
 function stackKeys() {
-var list = E.stackList().map(function (x) { return x.k ? "k:" + x.k.id : "p:" + x.p.id; }), raw = site().stack || [], blogs = P().order.map(page).filter(function (q) { return q && isBlog(q) && posts(q.id).length; }).map(function (q) { return "b:" + q.id; });
+var list = E.stackList().map(function (x) { return x.k ? "k:" + x.k.id : "p:" + x.p.id; }), raw = site().stack || [], blogs = P().order.map(page).filter(function (q) { return q && isBlog(q) && !E.unlisted(q) && posts(q.id).length; }).map(function (q) { return "b:" + q.id; });
 blogs.forEach(function (b) { var at = raw.indexOf(b), i, j = -1; if (at < 0) { list.push(b); return; } for (i = at - 1; i >= 0 && j < 0; i--) j = list.indexOf(raw[i]); list.splice(j + 1, 0, b); });
 return list;
 }
@@ -178,7 +178,7 @@ function paperAll() {
 var s = site(), on = {};
 s.sheets = s.sheets.filter(function (k) { return (k.pages || []).some(function (id) { return !!page(id); }); });
 s.sheets.forEach(function (k) { if (k.card && k.pages.length !== 1) { delete k.card; delete k.under; } k.pages.forEach(function (id) { on[id] = 1; }); });
-P().order.map(page).filter(function (q) { return q && q.kind !== "pin" && !q.parent && !on[q.id]; }).forEach(paperCard);
+P().order.map(page).filter(function (q) { return q && q.kind !== "pin" && !q.parent && !E.unlisted(q) && !on[q.id]; }).forEach(paperCard);
 setTidy();
 pinTidy();
 hangTidy();
@@ -785,6 +785,8 @@ var ph = ""; sl.forEach(function (s2, i) { ph += pageRow(s2.q, k, i === sl.lengt
 h += '<div class="bd-of-trk' + (hidden(k.id) ? " is-hid" : "") + '" style="--of-n:' + Math.max(1, (ph.match(/class="bd-of-trr /g) || []).length) + '" data-sheet="' + k.id + '" data-stack="k:' + k.id + '"><div class="bd-of-trr is-sheet' + (!U.pop && U.k === k.id && skOn() ? " is-on" : "") + '" data-drag="sheet" data-id="' + k.id + '"><i class="bd-of-trd"></i><span>' + esc(k.name || "Sheet") + "</span>" + (E.sheetPin(k) ? "" : TRW(k.id)) + eyeBtn(k.id) + (E.sheetPin(k) ? "" : TRX("k:" + k.id, k.name || "Sheet")) + '<i class="bd-of-trg" aria-hidden="true">' + MS("drag_handle") + "</i></div>";
 h += ph + "</div>";
 });
+/* LINK ONLY PAGES (30 Dec) lie on no paper: a row each under the order, opened by a tap; they do not drag */
+P().order.map(page).filter(function (q) { return q && q.kind !== "pin" && !q.parent && E.unlisted(q) && !sheetOf(q.id); }).forEach(function (q) { h += '<div class="bd-of-trk is-card">' + pageRow(q, null, true).replace(' data-drag="page"', ' data-do="page" data-v="' + q.id + '"').replace(' data-drag="sheet" data-id="b:' + q.id + '" title="Drag to place the posts in the order"', "").replace(/<i class="bd-of-trg"[\s\S]*?<\/i>/, "") + "</div>"; });
 /* BASE: the one colour behind everything, the last row; it never moves */
 h += '<div class="bd-of-trr is-base"><i class="bd-of-trd"></i><span>Base</span>' + colOne("site.backdrop", hexOr(site().backdrop || "#ffffff"), "Base colour") + "</div>";
 return h + '<div class="bd-of-under is-end" data-under="1"></div>';
@@ -982,12 +984,13 @@ function siteCSS() { var d = pdoc(); if (d.css == null) d.css = E.exportCSS(); r
 function siteJS() { var d = pdoc(); if (d.js == null) d.js = E.exportJS(); return d.js; }
 function pageDoc(p) {
 var css = siteCSS();
-var doc = E.exportLayered(p, p.title + " — " + site().name), body = E.layerDoc(p, "view");
+var alone = E.unlisted(p), doc = alone ? E.exportPage(p) : E.exportLayered(p, p.title + " — " + site().name), body = alone ? E.pageHTML(p, "view") : E.layerDoc(p, "view");
 var only = "\nhtml::after{display:none}\n*,*::before,*::after{transition:none !important;animation:none !important}\n";
 /* NO RUNTIME: THE BLOCKS LIE BY CSS ALONE, AND THE RUNTIME WOULD ONLY BAKE DRAWINGS AND MEASURE STRIPS NOBODY SEES */
 return doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + only + "</style>").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body.replace(/<script[\s\S]*?<\/script>/g, "") + "\n</body>"; });
 }
 function wireBase(fd, q) {
+if (E.unlisted(q)) return fd.querySelector(".bd-pg-" + q.id);
 var k = sheetOf(q.id);
 if (k) return fd.querySelector('.bd-ly-k[data-k="' + k.id + '"] .bd-ly-pane[data-page="' + q.id + '"] > .bd-ly-paper');
 var art = fd.querySelector('.bd-ly-art[data-id="' + q.id + '"]');
@@ -1035,7 +1038,7 @@ fr.bdT = setInterval(function () {
 var fd = null;
 try { fd = fr.contentDocument; } catch (err) {}
 if (++tries > 300 || !fr.isConnected) { fr.classList.remove("is-load"); return clearInterval(fr.bdT); }
-if (!fd || fd.URL !== "about:srcdoc" || fd.readyState === "loading" || !fd.getElementById("bd-ly")) return;
+if (!fd || fd.URL !== "about:srcdoc" || fd.readyState === "loading" || !pageRoot(fd)) return;
 if (++seen < 6) return;
 var m = wireMeasure(fd, q);
 if (!m) return;
@@ -1808,6 +1811,8 @@ var ptl = headField(p);
 if (isBlog(p)) ptl += F("Its title shows", seg("pset", "titleMode=" + (p.titleMode || ""), [["titleMode=", "As the site"]].concat(HEADS.map(function (x) { return ["titleMode=" + x[0], x[1]]; }))));
 var pct = ctSplit(r.lookPaper), pk0 = sheetOf(p.parent || p.id), pmn = pk0 && pk0.ink ? (isCardK(pk0) ? "Card" : "Sheet") : "Site", pmc = pk0 && pk0.ink || (site().colors || {}).ink || "#111111", pg0 = ovCols((pct[1] ? ovPaperCell(pageLook(p, sheetOf(p.id)), pageSrc(p).master()) : "") + ovInkCell("pink", (p.box || {}).ink, pmc, pmn) + ovLinkCell("p"), pct[1]); r.lk = { col: pg0.col, type: ovType("p"), pages: ptl, paper: pg0.paper, grid: ovGrid("p"), links: ovLinks("p"), btn: btnField("pbtn", p.box && p.box.btn && p.box.btn.look, btnOfK(k), k ? (isCardK(k) ? "Card" : "Sheet") : "Site", "Look"), mo: ovPostsIn(p) }; if (ovHas(p)) r.own = true; r.lookPaper = ""; r.style = "";
 r.details = F("Description", txt("page.desc", p.desc || "", "For Google and link previews", true)) + addrField(p);
+/* LINK ONLY (30 Dec): off the paper, out of every other page, hidden from search; reached by its address. Not for a page that shares a sheet or the page the site opens on */
+if (p.unlisted || ((!k || isCardK(k)) && p.id !== site().home)) r.details += F("Link only", seg("linkonly", p.unlisted ? "1" : "0", [["0", "Off"], ["1", "On"]]));
 var np = isBlog(p) ? posts(p.id).length : 0;
 r.end = confirmBtn("del", isBlog(p) ? (np ? "Delete blog and " + np + (np === 1 ? " post" : " posts") : "Delete blog") : "Delete page", "del-yes");
 return r;
@@ -2468,6 +2473,8 @@ var key = p.id + "|" + U.device + "|" + rev(), nx = wn.querySelector("iframe.is-
 /* THE PAGE IS NOT LOADED ON THE WAY (Walid, 3 Dec): sliding through the views loads nothing; a page already there fades in, any other waits for Window to be held */
 if (fr.bdFor !== key && !(nx && nx.bdFor === key)) wn.style.opacity = "0";
 }
+/* WHAT A DRAWN PAGE HANGS FROM: the paper, or the page itself when it is link only */
+function pageRoot(fd) { return fd.getElementById("bd-ly") || fd.querySelector("body > .bd-panel"); }
 /* WINDOW: THE REAL PAGE AT THE REAL WINDOW SIZE, EDITED ON THE PAGE ITSELF */
 function homeId() { var h = ""; try { h = E.sheetHome(); } catch (err) {} return page(h) ? h : U.p; }
 /* HOME STATE: WHICH PAGE THE SITE OPENS ON AND WHICH PAGE EVERY SHEET RESTS ON, READ FROM THE REAL PAGE IN WINDOW (the page you are on, if Window is not open) */
@@ -2475,7 +2482,7 @@ function frameState() {
 var fd = null, out = { focus: U.p, k: {} };
 if (mode() !== "window") return out;
 try { fd = $("bd-of-prev").contentDocument; } catch (err) {}
-var ly = fd && fd.getElementById("bd-ly");
+var ly = fd && pageRoot(fd);
 if (!ly) return out;
 var w = fd.defaultView, vw = w.innerWidth, vh = w.innerHeight;
 if (ly.getAttribute("data-focus")) out.focus = ly.getAttribute("data-focus");
@@ -2535,8 +2542,9 @@ var doc;
 var css = siteCSS();
 WINCSS = css.replace(/<\/style/gi, "<\\/style");
 var js = siteJS();
-doc = E.exportLayered(p, p.title + " — " + site().name);
-var body = E.layerDoc(p, "view");
+var alone = E.unlisted(p);
+doc = alone ? E.exportPage(p) : E.exportLayered(p, p.title + " — " + site().name);
+var body = alone ? E.pageHTML(p, "view") : E.layerDoc(p, "view");
 var back = "<script>try{var k=parent.__bdOfKeep;if(k){document.querySelectorAll(\".bd-ly-content, .bd-ly-pane\").forEach(function(x,i){if(k[i])x.scrollTop=k[i];});}}catch(e){}<\/script>";
 doc = doc.replace(/<link rel="stylesheet" href="\/assets\/bd.css">/, "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + "\nhtml::after{display:none}\nhtml.bd-of-still *,html.bd-of-still *::before,html.bd-of-still *::after{transition:none !important;animation:none !important}\n.bd-of-can{cursor:pointer}\nhtml.bd-of-still .bd-flow{background-image:repeating-linear-gradient(to right,rgba(43,75,255,.45) 0,rgba(43,75,255,.45) 1px,rgba(43,75,255,.07) 1px,rgba(43,75,255,.07) calc(var(--bd-colw) - 1px),rgba(43,75,255,.45) calc(var(--bd-colw) - 1px),rgba(43,75,255,.45) var(--bd-colw),transparent var(--bd-colw),transparent calc(var(--bd-colw) + var(--bd-gap)))}\nhtml.bd-of-wire .bd-flow > .bd-el,html.bd-of-wire .bd-head{outline:1px solid rgba(43,75,255,.9);outline-offset:-1px;background:rgba(43,75,255,.1) !important;border-color:transparent !important;box-shadow:none !important;color:transparent !important;text-shadow:none !important;min-height:18px}\nhtml.bd-of-wire .bd-flow > .bd-el > *,html.bd-of-wire .bd-head > *{visibility:hidden !important}\nhtml.bd-of-wire .bd-head::before{content:\"Title\" !important}\nhtml.bd-of-wire .bd-flow > .bd-el::before,html.bd-of-wire .bd-head::before{content:attr(data-ofn);position:absolute;visibility:visible;margin:calc(5px * var(--of-ws,1)) 0 0 calc(22px * var(--of-ws,1));padding:0;font:500 calc(10px * var(--of-ws,1))/1 -apple-system,BlinkMacSystemFont,\"Helvetica Neue\",Arial,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap;color:rgb(43,75,255);background:none;border:0;width:auto;height:auto;pointer-events:none}\nhtml.bd-of-still .bd-spacer{outline:1px dashed rgba(43,75,255,.45);outline-offset:-1px;background:rgba(43,75,255,.05)}\n[contenteditable]{cursor:text;-webkit-user-select:text;user-select:text;outline:none}\n</style>").replace(/<script src="\/assets\/bd.js" defer><\/script>/, "<script>window.BD_PREVIEW = true;<\/script>").replace(/<body([^>]*)>[\s\S]*<\/body>/, function (m, a) { return "<body" + a + ">\n" + body + "\n" + back + "\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>\n</body>"; });
 return doc;
@@ -2616,7 +2624,7 @@ var L = PATCHED, fd = null;
 if (!L || L.fr !== fr || L.pid !== p.id || L.dev !== U.device || L.p !== p || L.els.length !== p.els.length || L.els.some(function (e) { return p.els.indexOf(e) < 0; })) return why("another page, device, or new blocks");
 
 try { fd = fr.contentDocument; } catch (err) {}
-if (!fd || !fd.getElementById("bd-ly") || fr.parentNode.querySelector("iframe.is-next")) return why("a page is loading");
+if (!fd || !pageRoot(fd) || fr.parentNode.querySelector("iframe.is-next")) return why("a page is loading");
 var nd;
 try { nd = new DOMParser().parseFromString(winDoc(p), "text/html"); } catch (err) { return why("the page could not be drawn"); }
 var os = L.dom.head.querySelectorAll("style"), ns = nd.head.querySelectorAll("style"), ls = fd.head.querySelectorAll("style"), ops = [], i;
@@ -2683,7 +2691,7 @@ nf.bdT = setInterval(function () {
 var fd = null;
 try { fd = nf.contentDocument; } catch (err) {}
 if (++tries > 400 || !nf.isConnected) return clearInterval(nf.bdT);
-if (!fd || fd.URL !== "about:srcdoc" || fd.readyState === "loading" || !fd.getElementById("bd-ly")) { if (fd && fd.readyState === "complete" && fd.URL === "about:srcdoc" && !fd.getElementById("bd-ly") && fd.body && fd.body.textContent) { clearInterval(nf.bdT); swap(); box.classList.remove("is-wait"); } return; }
+if (!fd || fd.URL !== "about:srcdoc" || fd.readyState === "loading" || !pageRoot(fd)) { if (fd && fd.readyState === "complete" && fd.URL === "about:srcdoc" && !pageRoot(fd) && fd.body && fd.body.textContent) { clearInterval(nf.bdT); swap(); box.classList.remove("is-wait"); } return; }
 clearInterval(nf.bdT);
 swap();
 box.classList.remove("is-wait");
@@ -2805,11 +2813,11 @@ r = DRAG.kind === "lmove" ? { l: a.l + (m.l - st.l), r: a.r + (m.l - st.l), t: a
 kind = DRAG.kind === "lmove" ? "loose" : DRAG.kind;
 } else {
 try { fd = fr.contentDocument; } catch (err) {}
-if (!fd || !fd.getElementById("bd-ly")) return;
+if (!fd || !pageRoot(fd)) return;
 var un = function (list) { var u = null; list.forEach(function (n) { var b = n.getBoundingClientRect(); if (b.width < 2 || b.height < 2) return; u = u ? { l: Math.min(u.l, b.left), r: Math.max(u.r, b.right), t: Math.min(u.t, b.top), b: Math.max(u.b, b.bottom) } : { l: b.left, r: b.right, t: b.top, b: b.bottom }; }); return u; };
 var k = selK(), lp = loosePage();
 if (skOn() && k) { r = un(fd.querySelectorAll('.bd-ly-k[data-k="' + k.id + '"] .bd-ly-paper')); kind = "sheet"; }
-else if (lp) { var art = fd.querySelector('.bd-ly-art[data-id="' + lp.id + '"]'); r = art ? un([art.querySelector(".bd-pg-" + lp.id) || art]) : null; kind = "loose"; }
+else if (lp) { var art = fd.querySelector('.bd-ly-art[data-id="' + lp.id + '"]'); art = art || fd.querySelector(".bd-pg-" + lp.id); r = art ? un([art.querySelector(".bd-pg-" + lp.id) || art]) : null; kind = "loose"; }
 else if (k && U.p && (k.pages || []).indexOf(U.p) > -1) { r = un(fd.querySelectorAll('.bd-ly-k[data-k="' + k.id + '"] .bd-ly-pane[data-page="' + U.p + '"] > .bd-ly-paper')); kind = "page"; }
 if (r) { var v = V(); r = { l: Math.max(0, r.l), r: Math.min(v.w, r.r), t: Math.max(0, r.t), b: Math.min(v.h, r.b) }; }
 WR = r;
@@ -3011,7 +3019,7 @@ function wireSync() {
 if (ANIMATING || mode() !== "window") return;
 var fr = $("bd-of-prev"), fd = null;
 try { fd = fr && fr.contentDocument; } catch (err) {}
-if (!fd || !fd.getElementById("bd-ly") || !page(U.p) || fr.bdHooked !== U.p || fd.bdWire === wireKey()) return;
+if (!fd || !pageRoot(fd) || !page(U.p) || fr.bdHooked !== U.p || fd.bdWire === wireKey()) return;
 hook(); mark();
 }
 setInterval(wireSync, 300);
@@ -3031,7 +3039,7 @@ function hook() {
 viewApply();
 var fr = $("bd-of-prev"), p = page(U.p), fd = null;
 try { fd = fr.contentDocument; } catch (err) {}
-if (!fd || !p || !fd.getElementById("bd-ly")) return;
+if (!fd || !p || !pageRoot(fd)) return;
 fr.bdHooked = p.id;
 /* THE PAGE MEASURES ITS PINNED STRIP AS IT LOADS; MEASURED BEFORE ITS FONT HAS COME, THE STRIP STAYED A FEW PX SHORT. ONCE THE FONTS ARE IN, IT MEASURES AGAIN */
 try { fd.fonts.ready.then(function () { try { fd.defaultView.dispatchEvent(new Event("resize")); } catch (err) {} }); } catch (err) {}
@@ -3111,7 +3119,7 @@ var q = P().order.map(page).filter(function (x) { return x && x.kind !== "pin" &
 var w = fd.defaultView, u = "";
 try { u = new URL(href, "https://office.invalid/").href; } catch (err) {}
 if (U.homev && u && w.bdLayerOpen && w.bdLayerOpen(u)) return;
-if (q && q.id !== U.p && U.eye && u && w.bdLayerOpen && w.bdLayerOpen(u)) {
+if (q && !E.unlisted(q) && q.id !== U.p && U.eye && u && w.bdLayerOpen && w.bdLayerOpen(u)) {
 fr.bdFor = q.id + "|" + U.device + "|" + rev();
 pick(q.id); draw();
 return;
@@ -3123,7 +3131,7 @@ if (U.el) { U.el = ""; U.item = -1; U.linking = false; drawBar(); mark(); }
 }, true);
 /* REAL PAGES ON: WHATEVER MOVES THE SITE (A LINK, A TAPPED STRIP, ESCAPE) THE OFFICE FOLLOWS TO THAT PAGE */
 if (!fd.bdClick && window.MutationObserver) {
-var ly = fd.getElementById("bd-ly");
+var ly = pageRoot(fd);
 if (ly) new MutationObserver(function () {
 var id = ly.getAttribute("data-focus");
 if (!U.eye || U.homev || mode() !== "window" || !id || id === U.p || !page(id) || $("bd-of-prev") !== fr) return;
@@ -3843,6 +3851,15 @@ pflag: function (v) { var p = page(U.p); if (!p) return; var k = v.split("=")[0]
 pset: function (v) { var p = page(U.p); if (!p) return; var k = v.split("=")[0], x = v.slice(k.length + 1); change(function () { if (x) p[k] = x; else delete p[k]; }); if (mode() === "window") restage(); },
 inmenu: function (v) { var p = page(U.p), m = site().menus[menuIdx()]; if (!p || !m) return; change(function () { if (v === "1") { if (!m.items.some(function (x) { return x.type === "page" && x.page === p.id; })) m.items.push({ id: E.uid(), type: "page", page: p.id, label: "" }); } else m.items = m.items.filter(function (x) { return !(x.type === "page" && x.page === p.id); }); }); if (mode() === "window") restage(); },
 /* ONE FEATURED POST PER BLOG, AS THE ENGINE KEEPS IT */
+linkonly: function (v) {
+var p = page(U.p); if (!p || p.parent) return;
+change(function () {
+if (v !== "1") { delete p.unlisted; return; }
+p.unlisted = true;
+var k = sheetOf(p.id); if (k && isCardK(k)) { site().sheets = site().sheets.filter(function (x) { return x !== k; }); if (site().stack) site().stack = site().stack.filter(function (x) { return x !== "k:" + k.id; }); }
+});
+U.k = ""; U.sk = false; draw(); if (mode() === "window") restage();
+},
 feat: function (v) { var p = page(U.p); if (!p || !p.parent) return; change(function () { posts(p.parent).forEach(function (x) { x.featured = false; }); p.featured = v === "1"; }); if (mode() === "window") restage(); },
 "cover-pick": function () { var f = $("bd-of-file"); f.multiple = false; f.bdEl = ""; f.bdNew = ""; f.bdCover = U.p; f.click(); },
 "cover-del": function () { var p = page(U.p); if (!p) return; change(function () { delete p.cover; }); if (mode() === "window") restage(); },
@@ -4268,8 +4285,8 @@ if (best && best.id === id && bd === 0) return gridSelf(best.n, x, id, fd, dxf);
 if (best && best.id !== id) { var ba = elAny(best.id); if (ba) return gridDrop({ p: ba.p.id, ref: best.id, after: y > best.r.top + best.r.height / 2, rect: best.r }, best.n, x, y, id, fd, dxf); }
 if (best && best.id === id) return gridSelf(best.n, x, id, fd, dxf);
 }
-var col = n && n.closest(".bd-col[data-col]"), host = n && (n.closest(".bd-ly-pane[data-page]") || n.closest(".bd-ly-art[data-id]"));
-var pid = host ? host.getAttribute("data-page") || host.getAttribute("data-id") : "";
+var col = n && n.closest(".bd-col[data-col]"), host = n && (n.closest(".bd-ly-pane[data-page]") || n.closest(".bd-ly-art[data-id]") || n.closest("body > .bd-panel"));
+var pid = host ? host.getAttribute("data-page") || host.getAttribute("data-id") || (host.className.match(/\bbd-pg-([\w-]+)/) || [])[1] || "" : "";
 if (!page(pid)) return null;
 return col ? { p: pid, col: +col.getAttribute("data-col"), rect: col.getBoundingClientRect() } : { p: pid, rect: host.getBoundingClientRect() };
 }
@@ -4660,7 +4677,7 @@ var q = page(id), fr = $("bd-of-prev"), w = null;
 if (!q) return false;
 if (q.id === U.p) return true;
 try { w = fr && fr.contentWindow; } catch (err) {}
-if (w && w.bdLayerOpen && w.bdLayerOpen("https://office.invalid/" + (q.slug || ""))) fr.bdFor = q.id + "|" + U.device + "|" + rev();
+if (!E.unlisted(q) && w && w.bdLayerOpen && w.bdLayerOpen("https://office.invalid/" + (q.slug || ""))) fr.bdFor = q.id + "|" + U.device + "|" + rev();
 pick(q.id); draw();
 return true;
 }

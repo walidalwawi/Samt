@@ -3920,6 +3920,11 @@ return { layout: "grid", items: [], cols: 3, colsM: 2, ratio: "auto", align: "st
 function seqPages() {
 return S.project.order.map(function (id) { return S.project.pages[id]; }).filter(function (q) { return q && q.kind !== "pin"; });
 }
+/* A LINK ONLY PAGE (30 Dec): page.unlisted, and every post of it. It is published as a page of its own that search engines are told to skip, and it is in no other page: not on the paper, not in the list bd.js carries, not in an arrow run */
+function unlisted(q) {
+var b = q && q.parent ? S.project.pages[q.parent] : null;
+return !!(q && (q.unlisted || (b && b.unlisted)));
+}
 function sitePages() {
 return seqPages().filter(function (q) { return !q.parent; });
 }
@@ -4108,7 +4113,7 @@ var inner = p.mode === "list" ? menuListHTML(e) : '<span class="bd-mslot" data-b
 return '<div class="' + base + mc + '">\n' + menuBrandHTML(e) + inner + "\n</div>";
 }
 if (e.type === "pager") {
-var seq = sitePages();
+var seq = sitePages().filter(function (q) { return !unlisted(q); });
 var fp0 = forPage();
 if (p.scope === "blog" && fp0 && fp0.parent) seq = postsOf(fp0.parent);
 var cp = forPage();
@@ -4554,7 +4559,7 @@ return (s.sheets || []).filter(function (k) { return k && k.id; });
 function stackList() {
 var s = S.project.site, K = sheetList(), P = S.project.pages;
 var on = {}; K.forEach(function (k) { (k.pages || []).forEach(function (id) { on[id] = 1; }); });
-var cards = S.project.order.map(function (id) { return P[id]; }).filter(function (q) { return q && q.kind !== "pin" && !q.parent && !on[q.id]; });
+var cards = S.project.order.map(function (id) { return P[id]; }).filter(function (q) { return q && q.kind !== "pin" && !q.parent && !unlisted(q) && !on[q.id]; });
 var st = s.stack || [], nb = {}, at = {}, seen = 0, has = {};
 K.forEach(function (k) { has["k:" + k.id] = 1; });
 st.forEach(function (x, i) { if (has[x]) seen++; else if (String(x).slice(0, 2) === "p:") { nb[x.slice(2)] = seen; at[x.slice(2)] = i; } });
@@ -4608,7 +4613,7 @@ return ids;
 }
 function sheetContent() {
 var used = sheetUsed();
-return S.project.order.map(function (id) { return S.project.pages[id]; }).filter(function (q) { return q && q.kind !== "pin" && used.indexOf(q.id) < 0; });
+return S.project.order.map(function (id) { return S.project.pages[id]; }).filter(function (q) { return q && q.kind !== "pin" && !unlisted(q) && used.indexOf(q.id) < 0; });
 }
 /* THE PAGE "/" OPENS ON: THE FIRST PAGE OF THE FIRST SHEET THAT LIES OPEN */
 /* HOME STATE (1 Dec, Walid): site.home = the page the website opens on, chosen in the office (with every sheet resting on its ★ page as it was when he chose it); blank = the first page of the first open sheet as before */
@@ -4718,7 +4723,7 @@ function indexLinkHTML(e, base) {
 var p = e.props;
 var mp = menuPageOf();
 var map = {};
-S.project.order.forEach(function (id) { var q = S.project.pages[id]; if (q && q.kind !== "pin") map[q.id] = crumbsOf(q); });
+S.project.order.forEach(function (id) { var q = S.project.pages[id]; if (q && q.kind !== "pin" && !unlisted(q)) map[q.id] = crumbsOf(q); });
 var focus = S.layerFocus || (S.renderPage ? S.renderPage.id : "");
 var sep = p.sep == null ? " / " : p.sep;
 var now = map[focus] ? map[focus].map(function (c) { return '<a class="bd-ix-c" href="/' + esc(c.s) + '">' + esc(c.t) + "</a>"; }).join(esc(sep)) : "";
@@ -6224,7 +6229,7 @@ return S.project.order.some(function (id) { var p = S.project.pages[id]; return 
 }
 function chromeData(pageSlug) {
 var s = S.project.site;
-var pages = S.project.order.map(function (id) { return S.project.pages[id]; }).filter(function (p) { return p && p.kind !== "pin"; }).map(function (p) {
+var pages = S.project.order.map(function (id) { return S.project.pages[id]; }).filter(function (p) { return p && p.kind !== "pin" && !unlisted(p); }).map(function (p) {
 return { section: p.section, slug: p.slug, num: p.num, title: p.title };
 });
 return { site: s.name, menu: s.menu || hasMenuButton(), groups: menuGroups(s.nav.menu).map(function (g) { return { label: g.label, items: g.items.map(function (it) { return it.url ? { title: it.title, url: it.url, ext: !!it.ext } : { title: it.title, slug: it.slug }; }) }; }), pager: s.pager, nav: { icon: s.nav.icon, label: s.nav.label, openLabel: s.nav.openLabel, corner: s.nav.corner, headings: s.nav.headings, accordion: s.nav.accordion, current: s.nav.current, title: s.nav.title }, sections: s.sections, pages: pages, externals: s.externals, current: pageSlug };
@@ -6729,7 +6734,7 @@ var pr = pinRules(false);
 if (pr) out.push("/* HEADER + FOOTER */\n" + pr + "\n");
 pages.forEach(function (p) {
 var r = layoutRules(p, false);
-if (r) out.push("/* PAGE: " + (p.title || p.slug).toUpperCase().replace(/\*\//g, "") + " */\n" + r + "\n");
+if (r) out.push("/* PAGE: " + (unlisted(p) ? "link only" : p.title || p.slug).toUpperCase().replace(/\*\//g, "") + " */\n" + r + "\n");
 });
 var cs = cssSplit(s.css);
 if (layersOn()) out.push("/* LAYERS */\n" + layerCSS(false) + "\n");
@@ -6741,7 +6746,7 @@ var prm = pinRules(true);
 if (prm) mob.push("/* HEADER + FOOTER */\n" + prm);
 pages.forEach(function (p) {
 var r = layoutRules(p, true);
-if (r) mob.push("/* PAGE: " + (p.title || p.slug).toUpperCase().replace(/\*\//g, "") + " */\n" + r);
+if (r) mob.push("/* PAGE: " + (unlisted(p) ? "link only" : p.title || p.slug).toUpperCase().replace(/\*\//g, "") + " */\n" + r);
 });
 if (layersOn()) mob.push("/* LAYERS */\n" + layerCSS(true));
 var ovm = ovCSS(true);
@@ -6762,9 +6767,10 @@ return (layersOn() ? "/* LAYERS */\n" + bdSheetPlan.toString() + "\n" + bdLayers
 }
 function exportPage(page) {
 var s = S.project.site;
-if (layersOn() && page.kind !== "pin") return exportLayered(page, tabTitle(page), framePage(page));
+var alone = unlisted(page);
+if (layersOn() && page.kind !== "pin" && !alone) return exportLayered(page, tabTitle(page), framePage(page));
 var title = tabTitle(page);
-return "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>" + esc(title) + "</title>\n" + (page.desc ? '<meta name="description" content="' + esc(page.desc) + '">\n' : "") + '<link rel="stylesheet" href="/assets/bd.css">\n' + (s.head && s.head.trim() ? "<!-- HEAD -->\n" + s.head.trim() + "\n" : "") + (!isSpread(s) && isSpreadPage(page) ? "<style>\n/* SPREAD */\n:root {\n--bd-w: 100%;\n}\n</style>\n" : "") + (page.css && page.css.trim() ? "<style>\n/* PAGE */\n" + page.css.trim() + "\n</style>\n" : "") + '<script src="/assets/bd.js" defer><\/script>\n</head>\n<body class="bd-site" data-bd-page="' + esc(page.slug) + '">\n' + pageHTML(page, "export") + "\n</body>\n</html>\n";
+return "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>" + esc(title) + "</title>\n" + (page.desc ? '<meta name="description" content="' + esc(page.desc) + '">\n' : "") + (alone ? '<meta name="robots" content="noindex">\n' : "") + '<link rel="stylesheet" href="/assets/bd.css">\n' + (s.head && s.head.trim() ? "<!-- HEAD -->\n" + s.head.trim() + "\n" : "") + (!isSpread(s) && isSpreadPage(page) ? "<style>\n/* SPREAD */\n:root {\n--bd-w: 100%;\n}\n</style>\n" : "") + (page.css && page.css.trim() ? "<style>\n/* PAGE */\n" + page.css.trim() + "\n</style>\n" : "") + '<script src="/assets/bd.js" defer><\/script>\n</head>\n<body class="bd-site" data-bd-page="' + esc(page.slug) + '">\n' + pageHTML(page, "export") + "\n</body>\n</html>\n";
 }
 /* BROWSER TAB TITLE: "Page — Site"; A PAGE WHOSE NAME IS ONLY A DASH OR THE SITE'S OWN NAME IS JUST THE SITE NAME */
 function tabTitle(page) {
