@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#C5E1A5";
+var OF_BUILD = "#FFCC80";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -1429,6 +1429,8 @@ function seg(act, cur, opts, mv) { if (opts.length === 2 && opts[0][1] === "Off"
 if (opts.length === 2 && !opts[0][2] && !opts[1][2]) { var zi = /^(off|none|no)$/i.test(opts[0][1]) ? 0 : /^(off|none|no)$/i.test(opts[1][1]) ? 1 : -1; if (zi >= 0 && !/^(off|none|no)$/i.test(opts[1 - zi][1])) return sw(act, cur, opts[zi][0], opts[1 - zi][0], mv, opts[1 - zi][1]); } var ic = opts.some(function (o) { return o[2]; }), two = !ic && opts.length >= 4 && opts.map(function (o) { return o[1]; }).join("").length > 26; return '<div class="bd-of-seg' + (ic ? " is-icons" : "") + (two ? " is-2col" : "") + '">' + opts.map(function (o) { return '<button data-do="' + act + '" data-v="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) || mv != null && String(mv) === String(o[0]) ? ' class="' + (String(cur) === String(o[0]) ? "is-on" : "") + (mv != null && String(mv) === String(o[0]) ? " is-m" : "") + '"' : "") + (o[2] ? ' aria-label="' + esc(o[1]) + '" title="' + esc(o[1]) + '">' + MS(o[2]) + '<span class="bd-of-tn">' + esc(o[1]) + "</span>" : ">" + esc(o[1])) + "</button>"; }).join("") + "</div>"; }
 /* A CHOICE THAT IS A LOOK IS DRAWN, NOT NAMED (Walid on the replica, 4 Dec: "a button with a line in it, not the word line"): o = [value, name for aria-label, what i.bd-of-ls draws] */
 function drawSeg(act, cur, opts) { return '<div class="bd-of-seg is-drawn">' + opts.map(function (o) { return '<button data-do="' + act + '" data-v="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) ? ' class="is-on"' : "") + ' aria-label="' + esc(o[1]) + '" title="' + esc(o[1]) + '"><i class="bd-of-ls is-' + o[2] + '" aria-hidden="true"></i></button>'; }).join("") + "</div>"; }
+var FOCUS_CSS = { top: "50% 0", center: "50% 50%", bottom: "50% 100%", left: "0 50%", right: "100% 50%" };
+function focusSeg(cur) { return seg("pic-focus", cur, [["top", "Top"], ["center", "Centre"], ["bottom", "Bottom"], ["left", "Left"], ["right", "Right"]]); }
 function txt(set, v, ph, wide) { return '<input type="text" class="bd-of-in' + (wide ? " is-wide" : "") + '" data-set="' + set + '" value="' + esc(v) + '" placeholder="' + esc(ph || "") + '">'; }
 function num(set, v, ph, hi, lo, name) { return amt(set, v, lo || 0, hi || 120, { ph: parseFloat(ph) || lo || 0, label: name || set }); }
 /* THE THREE PICKERS (Walid approved the artifact "Office pickers, unified", 10 Dec: "apply to office exactly identical the same"). COLOUR = one row of round swatches (colRow) · AMOUNT = one strip (amt) · OPTION = one pill track (seg). Red marks only the master's value inside each picker: the ring round its swatch, the tag under the strip, the outline round its option */
@@ -2180,6 +2182,7 @@ return r;
 r.content += F("Code", '<textarea class="bd-of-in is-wide is-code" data-set="el.' + e.id + '.code" rows="12" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="<p>Paste HTML, an embed or a <style> here</p>">' + esc(pp.code || "") + "</textarea>");
 } else if (t === "image") {
 r.content += F("Picture", chips(chip("pick", e.id, "Replace") + chip("img-more", e.id, "Add pictures")));
+if (pp.fit === "cover") r.content += F("Focus", focusSeg(pp.focus || "center"));
 r.details += F("Caption", txt("el." + e.id + ".caption", pp.caption || "", "")) + F("Description", txt("el." + e.id + ".alt", pp.alt || "", "For people who cannot see it", true));
 } else if (t === "gallery") {
 var gl = pp.layout || "grid", dv = phone() ? "phone" : "desktop", gM = phone() ? "M" : "";
@@ -2191,7 +2194,10 @@ if (gl === "justify") r.layout += gn("Row height", "rowH");
 if (gl === "grid" || gl === "strip") r.layout += F("Crop", seg("prop", "ratio=" + (pp.ratio || "auto"), CROPS.map(function (x) { return ["ratio=" + x[0], x[1]]; })));
 r.behave += F("Captions", onoff("captions", pp.captions, true));
 if (gl === "slides") r.behave += F("Counter", onoff("counter", pp.counter, false));
-r.content += F("Pictures", chip("pick", e.id, "Add images")) + F("&nbsp;", '<span class="bd-of-strip">' + (pp.items || []).map(function (it) { return '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(it, "edit")) + '" alt=""><button data-do="item-del-id" data-v="' + e.id + "|" + it.id + '" data-hold="remove this image" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>");
+var its = pp.items || [], pk = its.filter(function (it) { return it.id === U.pic; })[0] || its[0];
+var fDef = E.rowFull(e) ? "top" : "center";
+r.content += F("Pictures", chip("pick", e.id, "Add images")) + F("&nbsp;", '<span class="bd-of-strip is-pics">' + its.map(function (it) { return '<span class="bd-of-cell' + (it === pk ? " is-on" : "") + '"><img data-do="pic-sel" data-v="' + e.id + "|" + it.id + '" src="' + esc(E.imgSrc(it, "edit")) + '" style="object-position: ' + FOCUS_CSS[it.focus || fDef] + '" alt=""><button data-do="item-del-id" data-v="' + e.id + "|" + it.id + '" data-hold="remove this image" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>");
+if (pk) r.content += F("Focus · picture " + (its.indexOf(pk) + 1), focusSeg(pk.focus || fDef));
 } else if (t === "prod") {
 /* A PRODUCT (v207): the block shows one product of site.shop.products; with products already made, a new block asks which one or a new one */
 var shp = E.shopOf(), sp = pp.pid ? E.shopProd(pp.pid) : null;
@@ -3109,6 +3115,9 @@ var id = blk.getAttribute("data-of"), it = U.el === id ? U.item : -1;
 /* A TAPPED BOOK IS THE BOOK THE BAR EDITS */
 var bk = e && e.type === "library" && t.closest(".bd-lib-item");
 if (bk) it = (e.props.items || []).map(function (x) { return x.id; }).indexOf(bk.getAttribute("data-k"));
+/* A TAPPED PICTURE IS THE PICTURE THE FOCUS IS FOR (v311) */
+var gf = e && e.type === "gallery" && t.closest(".bd-gi > figure");
+if (gf) { var gm = /(?:^| )bd-i-([\w-]+)/.exec(gf.className); if (gm && gm[1] !== U.pic) { U.pic = gm[1]; if (U.el === id) drawBar(); } }
 /* A TAPPED BLOCK BRINGS ITS TOOLS WHEREVER THE PANEL WAS (Walid, 10 Dec): the site's tools or the posts' give way to it */
 if (U.el !== id || it !== U.item || U.pop || U.tab) { U.el = id; U.item = it; U.confirm = ""; U.linking = false; U.pop = false; U.tab = ""; drawBar(); mark(); }
 if (PHONEQ.matches && !U.sh) { choose(); sheetUp(true); }
@@ -3854,6 +3863,8 @@ var f = $("bd-of-file"); f.multiple = true; f.bdEl = e.id; f.bdNew = ""; f.bdCov
 "prod-use": function (v) { var a = v.split("|"), e = elOf(a[0]); if (!e || !E.shopProd(a[1])) return; E.snap(); e.props.pid = a[1]; E.changed(); restage(); },
 "prod-swap": function (v) { var e = elOf(v); if (!e) return; E.snap(); e.props.pid = ""; E.changed(); restage(); },
 "prod-img-del": function (v) { var a = v.split("|"), sp = E.shopProd(a[0]); if (!sp) return; E.snap(); sp.items = (sp.items || []).filter(function (it) { return it.id !== a[1]; }); E.changed(); restage(); },
+"pic-sel": function (v) { U.pic = v.split("|")[1]; drawBar(); },
+"pic-focus": function (v) { var e = elOf(U.el); if (!e) return; var its = e.props.items || [], x = e.type === "gallery" ? its.filter(function (it) { return it.id === U.pic; })[0] || its[0] : e.props; if (!x) return; E.snap(); x.focus = v; E.changed(); restage(); drawBar(); },
 pick: function (v) { var f = $("bd-of-file"), e = elOf(v); f.multiple = /^shop:/.test(v) || !!e && (e.type === "gallery" || e.type === "library"); f.bdEl = v; f.bdNew = ""; f.bdCover = ""; U.replaceItem = ""; f.click(); },
 /* A PAGE SWITCH THAT IS ON WHEN BLANK: OFF WRITES false, ON DELETES THE KEY */
 bflag: function (v) { var p = page(U.blog); if (!p) return; var k = v.split("=")[0], on = v.split("=")[1] === "1"; change(function () { if (on) delete p[k]; else p[k] = false; }); if (mode() === "window") restage(); },

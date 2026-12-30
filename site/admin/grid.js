@@ -3341,6 +3341,9 @@ var w = effPlace(e, phone).w, a = Math.max(1, parseFloat(across) || 1), s = Math
 return { w: w, s: s, n: Math.max(1, Math.floor(w / s)) };
 }
 /* THE LINE UNDER A ROW (v304, Walid: "a thin line like scroll bar under the carousel that people can use to scroll as well"): a gallery that scrolls sideways (Layout > Scroll, or a link only page with one Picture height) carries .bd-rowbar; bdGalleries() draws and drags it */
+/* EACH PICTURE HAS ITS FOCUS (office v311, Walid: "allow me to choose each image focus center in its frame"): item.focus / props.focus = which part stays when a frame cuts the picture; written on the picture itself, over the page's own crop rule */
+var FOCUS_AT = { top: "50% 0", center: "50% 50%", bottom: "50% 100%", left: "0 50%", right: "100% 50%" };
+function focusStyle(f) { return FOCUS_AT[f] ? ' style="object-position: ' + FOCUS_AT[f] + ' !important"' : ""; }
 function rowFull(e) { var q = pageOfEl(e), ov = q && ovOf(q); return !!(ov && ovPv(ov, "full", false) == 1); }
 function rowScrolls(e) { if (e.type !== "gallery" || e.props.layout === "slides") return false; return rowFull(e) ? (e.props.items || []).length > 2 : e.props.layout === "strip"; }
 /* v307 (Walid: "move the ruler content thing to the top left so it's aligned with the title"): the line starts at the top left, its first tick level with the title */
@@ -4275,7 +4278,7 @@ if (!p.assetId || !src) {
 if (ctx === "export") return "";
 return '<figure class="' + base + ' bd-figure is-empty">Choose an image in the panel</figure>';
 }
-return '<figure class="' + base + " bd-figure" + (p.fit === "cover" ? " is-cover" : "") + (p.zoom !== false && S.project.site.zoom ? " has-zoom" : "") + '">\n<img src="' + esc(src) + '" alt="' + esc(p.alt) + '"' + imgWH(p, ctx) + (ctx === "export" ? ' loading="lazy"' : "") + ">\n" + (p.caption ? "<figcaption>" + p.caption + "</figcaption>\n" : "") + "</figure>";
+return '<figure class="' + base + " bd-figure" + (p.fit === "cover" ? " is-cover" : "") + (p.zoom !== false && S.project.site.zoom ? " has-zoom" : "") + '">\n<img src="' + esc(src) + '" alt="' + esc(p.alt) + '"' + focusStyle(p.focus) + imgWH(p, ctx) + (ctx === "export" ? ' loading="lazy"' : "") + ">\n" + (p.caption ? "<figcaption>" + p.caption + "</figcaption>\n" : "") + "</figure>";
 }
 if (e.type === "gallery") {
 var items = p.items || [];
@@ -4287,7 +4290,7 @@ var gc = " bd-gallery is-" + p.layout + (p.captions ? "" : " has-nocap") + (p.zo
 var attrs = p.layout === "slides" ? ' data-nav="' + p.nav + '" data-auto="' + (p.auto || 0) + '" data-counter="' + (p.counter ? 1 : 0) + '"' : "";
 var figs = items.map(function (it, i) {
 var src = imgSrc(it, ctx);
-return '<figure class="bd-i-' + it.id + (p.layout === "slides" && i === 0 ? " is-on" : "") + '"><img src="' + esc(src) + '" alt="' + esc(it.alt) + '"' + (it.w ? ' width="' + it.w + '" height="' + it.h + '"' : "") + (ctx === "export" ? ' loading="lazy"' : ' draggable="false"') + ">" + (it.caption ? "<figcaption>" + it.caption + "</figcaption>" : "") + "</figure>";
+return '<figure class="bd-i-' + it.id + (p.layout === "slides" && i === 0 ? " is-on" : "") + '"><img src="' + esc(src) + '" alt="' + esc(it.alt) + '"' + focusStyle(it.focus) + (it.w ? ' width="' + it.w + '" height="' + it.h + '"' : "") + (ctx === "export" ? ' loading="lazy"' : ' draggable="false"') + ">" + (it.caption ? "<figcaption>" + it.caption + "</figcaption>" : "") + "</figure>";
 }).join("\n");
 return '<div class="' + base + gc + '"' + attrs + '>\n<div class="bd-gi"' + (rowScrolls(e) ? ' tabindex="0" role="group" aria-label="Pictures, scroll sideways"' : "") + '>\n' + figs + "\n</div>" + (rowScrolls(e) ? '\n<div class="bd-rowbar" aria-hidden="true" hidden><i></i></div>' : "") + "\n</div>";
 }

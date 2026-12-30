@@ -11747,3 +11747,24 @@ color: #EDEDEF;
 #bd-of-app .bd-of-tools .bd-of-lbtns > button:disabled {
 opacity: 0.35;
 }
+
+/* A PICTURE'S FOCUS (v311) */
+#bd-of-app .bd-of-strip.is-pics .bd-of-cell img {
+width: 48px;
+height: 48px;
+cursor: pointer;
+}
+#bd-of-app .bd-of-strip.is-pics .bd-of-cell.is-on img {
+outline: 2px solid var(--of-ink);
+outline-offset: 2px;
+}
+#bd-of-app .bd-of-strip.is-pics .bd-of-cell button::after {
+inset: 0;
+width: auto;
+height: auto;
+transform: none;
+margin: 0;
+}
+#bd-of-app .bd-of-strip.is-pics {
+gap: 16px;
+}
