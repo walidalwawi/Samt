@@ -3294,6 +3294,12 @@ function gridSpan(e, across, phone) {
 var w = effPlace(e, phone).w, a = Math.max(1, parseFloat(across) || 1), s = Math.max(1, Math.min(w, Math.round(w / a)));
 return { w: w, s: s, n: Math.max(1, Math.floor(w / s)) };
 }
+/* A ROW THAT SCROLLS SIDEWAYS (v302, Walid: "in a gallery row scrollable horizontally"): one line of pictures, each on whole columns with the site's gap. When there are more pictures than fit, a picture gives up (or takes) one column so the next one is seen cut off at the edge: that is what says the row moves */
+function stripCSS(e, gs, n, phone) {
+var w = gs.w, s = gs.s, sel = ".bd-site .bd-e-" + e.id + " .bd-gi";
+if (n * s > w && w % s === 0) s = [s - 1, s + 1].filter(function (x) { return x > 0 && x < w && w % x; })[0] || s;
+return sel + " {\n" + (phone ? "" : "display: grid;\ngrid-auto-flow: column;\nalign-items: start;\ngap: var(--bd-gap);\noverflow-x: auto;\noverflow-y: hidden;\noverscroll-behavior-x: contain;\nscroll-snap-type: x proximity;\nscrollbar-width: thin;\npadding-bottom: 12px;\n") + "grid-auto-columns: calc((100% - " + (w - 1) + " * var(--bd-gap)) / " + w + " * " + s + " + " + (s - 1) + " * var(--bd-gap));\n}" + (phone ? "" : "\n" + sel + " > figure {\nscroll-snap-align: start;\n}");
+}
 function galleryRules(page, phone) {
 var out = [];
 page.els.forEach(function (e) {
@@ -3318,6 +3324,7 @@ var g = e.props;
 var sel = ".bd-e-" + e.id + " .bd-gi";
 var gs = gridSpan(e, phone ? pv(g.colsM, g.cols) : g.cols, phone);
 if (g.layout === "grid") out.push(".bd-site .bd-e-" + e.id + " .bd-gi {\ngrid-template-columns: repeat(" + gs.w + ", minmax(0, 1fr));\n}\n.bd-site .bd-e-" + e.id + " .bd-gi > figure {\ngrid-column: span " + gs.s + ";\n}");
+if (g.layout === "strip") out.push(stripCSS(e, gs, (g.items || []).length, phone));
 if (phone) {
 out.push(sel + " {\n--cols: " + gs.n + ";\n--gut: var(--bd-gap);\n--rowh: " + pv(g.rowHM, g.rowH) + "px;\n}");
 if (g.layout === "free" && g.freeM === "stack") out.push(sel + " {\nheight: auto;\npadding-bottom: 0;\n}\n" + sel + " figure {\nposition: static;\nwidth: 100% !important;\n}\n" + sel + " figure + figure {\nmargin-top: var(--gut);\n}");
@@ -3328,7 +3335,7 @@ if (g.layout === "grid" && g.align !== "start") m.push("align-items: " + g.align
 if (g.layout === "free") m.push("padding-bottom: " + freeHeight(g) + "%;");
 m.push("}");
 out.push(m.join("\n"));
-if (g.layout === "grid" && g.ratio !== "auto") out.push(sel + " img {\naspect-ratio: " + g.ratio + ";\nobject-fit: cover;\n}");
+if ((g.layout === "grid" || g.layout === "strip") && g.ratio !== "auto") out.push(sel + " img {\naspect-ratio: " + g.ratio + ";\nobject-fit: cover;\n}");
 var H = freeHeight(g);
 (g.items || []).forEach(function (it) {
 var isel = ".bd-e-" + e.id + " .bd-i-" + it.id;
@@ -4195,7 +4202,7 @@ var figs = items.map(function (it, i) {
 var src = imgSrc(it, ctx);
 return '<figure class="bd-i-' + it.id + (p.layout === "slides" && i === 0 ? " is-on" : "") + '"><img src="' + esc(src) + '" alt="' + esc(it.alt) + '"' + (it.w ? ' width="' + it.w + '" height="' + it.h + '"' : "") + (ctx === "export" ? ' loading="lazy"' : ' draggable="false"') + ">" + (it.caption ? "<figcaption>" + it.caption + "</figcaption>" : "") + "</figure>";
 }).join("\n");
-return '<div class="' + base + gc + '"' + attrs + '>\n<div class="bd-gi">\n' + figs + "\n</div>\n</div>";
+return '<div class="' + base + gc + '"' + attrs + '>\n<div class="bd-gi"' + (p.layout === "strip" ? ' tabindex="0" role="group" aria-label="Pictures, scroll sideways"' : "") + '>\n' + figs + "\n</div>\n</div>";
 }
 if (e.type === "link") {
 var lc = p.style === "underline" ? " is-underline" : p.style === "arrow" ? " is-arrow" : "";
@@ -8344,7 +8351,7 @@ return h;
 }
 function galleryPanel(g) {
 var p = "el";
-var h = field("Layout", select(p + ".layout", g.layout, [["grid", "Grid"], ["columns", "Columns"], ["justify", "Justify"], ["free", "Freeform"], ["slides", "Slideshow"]]));
+var h = field("Layout", select(p + ".layout", g.layout, [["grid", "Grid"], ["columns", "Columns"], ["strip", "Scroll"], ["justify", "Justify"], ["free", "Freeform"], ["slides", "Slideshow"]]));
 if (g.layout === "grid" || g.layout === "columns") h += row(dpIn("Columns", p + ".cols", p + ".colsM", g.cols, g.colsM, "int"), g.layout !== "slides" ? dpIn("Gutter", p + ".gutter", p + ".gutterM", g.gutter, g.gutterM, "int") : "");
 if (g.layout === "grid") h += row(field("Crop", select(p + ".ratio", g.ratio, [["auto", "Original"], ["1", "Square"], ["4/3", "4 : 3"], ["3/2", "3 : 2"], ["16/9", "16 : 9"], ["3/4", "3 : 4"]])), field("Align", select(p + ".align", g.align, [["start", "Top"], ["center", "Middle"], ["end", "Bottom"]])));
 if (g.layout === "justify") h += row(dpIn("Row height", p + ".rowH", p + ".rowHM", g.rowH, g.rowHM, "int"), dpIn("Gutter", p + ".gutter", p + ".gutterM", g.gutter, g.gutterM, "int"));

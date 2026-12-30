@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#827717";
+var OF_BUILD = "#F06292";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -2178,11 +2178,11 @@ r.details += F("Caption", txt("el." + e.id + ".caption", pp.caption || "", "")) 
 } else if (t === "gallery") {
 var gl = pp.layout || "grid", dv = phone() ? "phone" : "desktop", gM = phone() ? "M" : "";
 var gn = function (lab, key) { return F(lab + " · " + dv, num("el." + e.id + "." + key + gM, pp[key + gM], gM ? String(pp[key] == null ? "" : pp[key]) : "", key === "cols" ? 6 : key === "rowH" ? 600 : 0, key === "cols" ? 1 : 0, lab)); };
-r.layout += F("Layout", seg("prop", "layout=" + gl, [["layout=grid", "Grid"], ["layout=columns", "Columns"], ["layout=justify", "Rows"], ["layout=free", "Free"], ["layout=slides", "Slides"]]));
-if (gl === "grid" || gl === "columns") r.layout += gn("Across", "cols");
+r.layout += F("Layout", seg("prop", "layout=" + gl, [["layout=grid", "Grid"], ["layout=strip", "Scroll"], ["layout=columns", "Columns"], ["layout=justify", "Rows"], ["layout=free", "Free"], ["layout=slides", "Slides"]]));
+if (gl === "grid" || gl === "columns" || gl === "strip") r.layout += gn("Across", "cols");
 if (gl === "justify") r.layout += gn("Row height", "rowH");
 /* v185: the old editor's Crop, Captions and Counter */
-if (gl === "grid") r.layout += F("Crop", seg("prop", "ratio=" + (pp.ratio || "auto"), CROPS.map(function (x) { return ["ratio=" + x[0], x[1]]; })));
+if (gl === "grid" || gl === "strip") r.layout += F("Crop", seg("prop", "ratio=" + (pp.ratio || "auto"), CROPS.map(function (x) { return ["ratio=" + x[0], x[1]]; })));
 r.behave += F("Captions", onoff("captions", pp.captions, true));
 if (gl === "slides") r.behave += F("Counter", onoff("counter", pp.counter, false));
 r.content += F("Pictures", chip("pick", e.id, "Add images")) + F("&nbsp;", '<span class="bd-of-strip">' + (pp.items || []).map(function (it) { return '<span class="bd-of-cell"><img src="' + esc(E.imgSrc(it, "edit")) + '" alt=""><button data-do="item-del-id" data-v="' + e.id + "|" + it.id + '" data-hold="remove this image" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>");
