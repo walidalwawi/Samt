@@ -4097,7 +4097,7 @@ var parts = [];
 if (p.showImage) {
 var cv = postCover(q);
 var cs = cv ? imgSrc(cv, ctx) : "";
-if (cs) parts.push('<span class="bd-post-img"><img src="' + esc(cs) + '" alt=""' + imgWH(cv, ctx) + (ctx === "export" ? ' loading="lazy"' : ' draggable="false"') + "></span>");
+if (cs) parts.push('<span class="bd-post-img"><img src="' + esc(cs) + '" alt=""' + imgWH(cv, ctx) + focusStyle(cv.focus) + (ctx === "export" ? ' loading="lazy"' : ' draggable="false"') + "></span>");
 }
 var txt = [];
 if (p.showTitle) txt.push('<span class="bd-post-t bd-ts-' + (feat ? E(e, "fTitleStyle") || "heading" : E(e, "titleStyle") || "heading") + '">' + esc(q.h1 || q.title) + "</span>");
@@ -7229,6 +7229,7 @@ var list = [];
 var pg = (pr || S.project).pages[id];
 if (!pg) return;
 if (pg.cover && pg.cover.file) list.push(pg.cover);
+if (pg.coverWas && pg.coverWas.file) list.push(pg.coverWas);
 pg.els.forEach(function (e) {
 if ((e.type === "image" || e.type === "product") && e.props.file) list.push(e.props);
 if (e.type === "gallery" || e.type === "library") (e.props.items || []).forEach(function (it) { if (it.file) list.push(it); });

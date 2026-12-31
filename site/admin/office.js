@@ -14,7 +14,7 @@ var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;"
 /* A PART IS REBUILT ONLY WHEN WHAT IT SHOWS HAS CHANGED (a redraw never restarts a motion or drops what the finger is on) */
 function put(n, h) { if (!n || n.bdH === h) return false; n.bdH = h; n.innerHTML = h; return true; }
 /* THE BUILD COLOUR (as in the Body — Dept. office): the dot on Refresh. A new primary colour on every release, so one look after a refresh says whether the newest office loaded */
-var OF_BUILD = "#CCFF90";
+var OF_BUILD = "#18FFFF";
 var KEY = "bd-gh-key";
 var SITE = "bd-site-current";
 var UIKEY = "bd-office-ui";
@@ -2154,6 +2154,11 @@ return h;
 }
 /* THE TAPPED BLOCK, SORTED LIKE EVERYTHING ELSE: { layout, behave, content, details } */
 var CROPS = [["auto", "As is"], ["1", "1 : 1"], ["4/3", "4 : 3"], ["3/2", "3 : 2"], ["16/9", "16 : 9"], ["3/4", "3 : 4"]];
+/* v317 (Walid: "tap any image in a post and set it as cover"): key = the image block's id, or "gallery:picture". The card image he had (post.cover) is kept in post.coverWas and comes back when this is turned off */
+function coverField(p, key) {
+var on = p.thumb === key && !(p.cover && (p.cover.assetId || p.cover.file));
+return F("Cover", chips('<button class="bd-of-chip ' + (on ? "is-on" : "is-quiet") + '" data-do="pic-cover" data-v="' + key + '" aria-pressed="' + on + '">Post cover</button>'));
+}
 /* WHAT THE LIVE SHOP SAYS IS LEFT (asked once per visit; the site's own /api/catalog) */
 var SHOP_LIVE = null;
 function shopLive(pid) {
@@ -2197,6 +2202,7 @@ if (gl === "slides") r.behave += F("Counter", onoff("counter", pp.counter, false
 var its = pp.items || [], pk = its.filter(function (it) { return it.id === U.pic; })[0] || its[0];
 var fDef = E.rowFull(e) ? "top" : "center";
 r.content += F("Pictures", chip("pick", e.id, "Add images")) + F("&nbsp;", '<span class="bd-of-strip is-pics">' + its.map(function (it) { return '<span class="bd-of-cell' + (it === pk ? " is-on" : "") + '"><img data-do="pic-sel" data-v="' + e.id + "|" + it.id + '" src="' + esc(E.imgSrc(it, "edit")) + '" style="object-position: ' + FOCUS_CSS[it.focus || fDef] + '" alt=""><button data-do="item-del-id" data-v="' + e.id + "|" + it.id + '" data-hold="remove this image" aria-label="Remove this image">✕</button></span>'; }).join("") + "</span>");
+if (pk && p.parent && (pk.assetId || pk.file)) r.content += coverField(p, e.id + ":" + pk.id);
 if (pk && E.rowFull(e) && its.length > 1) r.content += F("Frame", chips('<button class="bd-of-chip ' + (pp.lead === pk.id ? "is-on" : "is-quiet") + '" data-do="pic-lead" data-v="' + pk.id + '" aria-pressed="' + (pp.lead === pk.id) + '">Row follows picture ' + (its.indexOf(pk) + 1) + "</button>"));
 if (pk) r.content += F("Focus · picture " + (its.indexOf(pk) + 1), focusSeg(pk.focus || fDef));
 } else if (t === "prod") {
@@ -2287,10 +2293,7 @@ r.content += F("Each card shows", chips([["showImage", "Image"], ["showTitle", "
 if (pp.back !== false) r.content += F("Back link words", txt("el." + e.id + ".backLabel", pp.backLabel || "", "<"));
 r.content += F("Shows", chips([["back", "Back link", true], ["date", "Date", false], ["words", "Words", true], ["time", "Minutes", true]].map(function (x) { var on = pp[x[0]] == null ? x[2] : !!pp[x[0]]; return '<button class="bd-of-chip ' + (on ? "is-on" : "is-quiet") + '" data-do="propflip" data-v="' + x[0] + (x[2] ? "!" : "") + '">' + x[1] + "</button>"; }).join("")));
 }
-if (t === "image" && p.parent && (pp.assetId || pp.file)) {
-var card = !(p.cover && (p.cover.assetId || p.cover.file)) && E.postCover && E.postCover(p) === pp;
-r.behave += F("Post card", card ? '<span class="bd-of-tag is-ink">★ Card image</span>' : chip("thumb", e.id, "☆ Use on the card"));
-}
+if (t === "image" && p.parent && (pp.assetId || pp.file)) r.content += coverField(p, e.id);
 /* EVERY BLOCK HAS A POSITION (v210, Walid: "allow a component to be fixed or pinned or relative in a page"): own.pos / own.corner, read by the engine's flowRules */
 var eo = e.own || {};
 r.layout += F("Position", seg("own", "pos=" + (eo.pos || ""), [["pos=", "Relative"], ["pos=pin", "Pinned"], ["pos=fix", "Fixed"]]));
@@ -3866,6 +3869,7 @@ var f = $("bd-of-file"); f.multiple = true; f.bdEl = e.id; f.bdNew = ""; f.bdCov
 "prod-img-del": function (v) { var a = v.split("|"), sp = E.shopProd(a[0]); if (!sp) return; E.snap(); sp.items = (sp.items || []).filter(function (it) { return it.id !== a[1]; }); E.changed(); restage(); },
 "pic-sel": function (v) { U.pic = v.split("|")[1]; drawBar(); },
 "pic-lead": function (v) { var e = elOf(U.el); if (!e) return; E.snap(); if (e.props.lead === v) delete e.props.lead; else e.props.lead = v; E.changed(); restage(); drawBar(); },
+"pic-cover": function (v) { var p = page(U.p); if (!p) return; var on = p.thumb === v && !(p.cover && (p.cover.assetId || p.cover.file)); E.snap(); if (on) { delete p.thumb; if (p.coverWas) { p.cover = p.coverWas; delete p.coverWas; } } else { if (p.cover) { p.coverWas = p.cover; delete p.cover; } p.thumb = v; } E.changed(); restage(); drawBar(); },
 "pic-focus": function (v) { var e = elOf(U.el); if (!e) return; var its = e.props.items || [], x = e.type === "gallery" ? its.filter(function (it) { return it.id === U.pic; })[0] || its[0] : e.props; if (!x) return; E.snap(); x.focus = v; E.changed(); restage(); drawBar(); },
 pick: function (v) { var f = $("bd-of-file"), e = elOf(v); f.multiple = /^shop:/.test(v) || !!e && (e.type === "gallery" || e.type === "library"); f.bdEl = v; f.bdNew = ""; f.bdCover = ""; U.replaceItem = ""; f.click(); },
 /* A PAGE SWITCH THAT IS ON WHEN BLANK: OFF WRITES false, ON DELETES THE KEY */
