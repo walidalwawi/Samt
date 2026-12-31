@@ -2104,6 +2104,8 @@ function ovRules(ov, sc, phone) {
 if (!ov || typeof ov !== "object") return "";
 var out = [], W = ":where(" + sc + ")", vars = [];
 ["gap", "space"].forEach(function (k) { var v = ovPv(ov, k, phone); if (v != null) vars.push("--bd-" + k + ": " + Math.max(0, v) + "px;"); });
+/* TITLE INDENT (v316, Walid: "half it"): columns the title starts in, halves allowed; one value for both screens */
+if (!phone && ovSet(ov.headX)) vars.push("--bd-head-x: " + Math.max(0, parseFloat(ov.headX) || 0) + ";");
 Object.keys(OV_ROLE).forEach(function (r) {
 var o = (ov.styles || {})[r]; if (!o) return;
 var d = [], fs = ovPv(o, "size", phone), lh = ovPv(o, "lh", phone), pg = ovPv(o, "pg", phone);
